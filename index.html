@@ -57,6 +57,13 @@ header.site .brand small{display:block;font-family:"EB Garamond",serif;font-weig
 .langtoggle{display:flex;border:1px solid var(--gold);border-radius:999px;overflow:hidden}
 .langtoggle button{border:0;background:transparent;color:var(--wood-muted);padding:.5rem .8rem;min-height:40px;font-size:.95rem}
 .langtoggle button.on{background:var(--gold);color:#2a1607}
+/* Master mute (Phase 12): a small, always-visible speaker in the brand
+   bar — one tap silences every feed in the house (book, jukebox,
+   ambience), and only this button brings the sound back. */
+.mutebtn{flex:none;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--gold);border-radius:999px;background:transparent;color:var(--wood-muted);cursor:pointer}
+.mutebtn svg{width:21px;height:21px}
+.mutebtn.muted{color:#e0a08e;border-color:#a5573f}
 /* ---------- Main menu: tavern sign / game menu (Phase 5) ---------- */
 nav.menu{background:linear-gradient(180deg,var(--wood),var(--wood2));border-bottom:1px solid var(--gold);box-shadow:0 6px 16px rgba(20,10,4,.35)}
 nav.menu .menu-inner{max-width:760px;margin:0 auto;padding:.45rem 1rem;display:flex;gap:.5rem;flex-wrap:wrap}
@@ -564,6 +571,7 @@ html.lb-open, body.lb-open{overflow:hidden}
       <button id="langEs" type="button">ES</button>
       <button id="langEn" type="button">EN</button>
     </div>
+    <button id="muteBtn" class="mutebtn" type="button" aria-label="Silenciar todo"></button>
   </div>
 </header>
 <nav class="menu" id="mainMenu" aria-label="Menu">
@@ -660,6 +668,7 @@ const STR = {
       welcomeBack:'Qué bueno verte', welcomeBackSub:'La mesa te estaba esperando.',
       welcomeEnter:'Entrar', welcomeSwitch:'Cambiar', welcomeSkip:'Solo vengo de visita',
       ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', ctlLabel:'Controles de lectura',
+      muteAll:'Silenciar todo', unmuteAll:'Activar sonido',
       jukebox:'La rockola de la taberna', jukeboxSub:'Todas las melodías de la casa: pon una y quédate junto al fuego.',
       board:'El tablón', quoteDay:'La frase del día', vote:'Votar', seeResults:'Ver resultados',
       gbPeek:'Últimas firmas', progressKicker:'Tu avance', ofText:'de', startStory:'Empieza la historia',
@@ -704,6 +713,7 @@ const STR = {
       welcomeBack:'Good to see you', welcomeBackSub:'The table was waiting for you.',
       welcomeEnter:'Come in', welcomeSwitch:'Switch', welcomeSkip:'Just visiting',
       ambVolLabel:'Ambience volume', volumeLabel:'Volume', ctlLabel:'Reading controls',
+      muteAll:'Mute all', unmuteAll:'Unmute',
       jukebox:'Tavern jukebox', jukeboxSub:'Every tune in the house: put one on and stay by the fire.',
       board:'The notice board', quoteDay:'Line of the day', vote:'Vote', seeResults:'See results',
       gbPeek:'Latest signatures', progressKicker:'Your progress', ofText:'of', startStory:'Start the story',
@@ -723,7 +733,7 @@ const STR = {
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, raMode:'off', identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.6, bookVol:1};
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, raMode:'off', identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false};
 let storedRaMode=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ const parsed=JSON.parse(raw); storedRaMode=parsed.raMode; S=Object.assign(S, parsed); } }catch(e){}
 /* Phase 11: the read-along toggle became a three-way mode —
@@ -750,6 +760,7 @@ if(S.volV!==2){
 }
 if(typeof S.bookVol!=='number' || !(S.bookVol>=0 && S.bookVol<=1.6)) S.bookVol=1.35;
 if(typeof S.ambVol!=='number' || !(S.ambVol>=0 && S.ambVol<=1)) S.ambVol=0.6;
+S.muted=!!S.muted; /* Phase 12: the master mute rides the same state (see the mute block at the player) */
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 save(); /* persist the migration (and the fresh defaults) exactly once settled */
 const FONTSTEPS=[1.0,1.15,1.3];
@@ -772,6 +783,7 @@ function setLang(l){ S.lang=l; save(); document.documentElement.lang=l;
   document.getElementById('langEn').classList.toggle('on', l==='en');
   document.getElementById('brandSub').textContent=t().library;
   document.getElementById('footNote').textContent=t().foot;
+  applyMuteBtn(); /* the mute button's aria-label speaks the UI language too */
   const pvl=document.getElementById('pVolLbl'); if(pvl) pvl.textContent=t().volumeLabel;
   document.querySelectorAll('[data-nl]').forEach(el=>{ const k=el.getAttribute('data-nl'); if(t().nav[k]) el.textContent=t().nav[k]; });
   renderApp();
@@ -815,6 +827,7 @@ const FANFARE_SRC='music/fanfare.mp3';  // grade-unlock sting
 const FANFARE_TITLE='Victory Roll';
 function toggleTrack(src){
   if(!src) return;
+  if(S.muted) return; /* master mute: no feed starts while the house is silent */
   settleAutoHome();
   if(curTrack===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
   curTrack=src; curVoice=null; music.loop=false; music.src=src; music.play().catch(()=>{});
@@ -841,6 +854,7 @@ music.addEventListener('ended', ()=>{ cancelFade(true); refreshTrackButtons(); r
 /* ---------- Meet the voices: sample clips ride the same #music element ---------- */
 function toggleVoice(src){
   if(!src) return;
+  if(S.muted) return; /* master mute */
   settleAutoHome();
   if(curVoice===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
   curVoice=src; curTrack=null; music.loop=false; music.src=src; music.play().catch(()=>{});
@@ -892,6 +906,7 @@ function applyAmbVolume(){
   }, 25);
 }
 function toggleAmbience(){
+  if(S.muted) return; /* master mute: the bed stays down and untoggled */
   settleAutoHome();
   ambOn=!ambOn;
   curAmb=ambOn? AMB_SRC : null;
@@ -938,6 +953,7 @@ function bindAmbienceButtons(root){
 /* The grade-unlock sting: played once per grade submission, through #music,
    under the same mutual-exclusion rules as every other source. */
 function playFanfare(){
+  if(S.muted) return; /* master mute: the sting stays silent too */
   settleAutoHome();
   curTrack=null; curVoice=null; music.loop=false;
   music.src=FANFARE_SRC; music.play().catch(()=>{});
@@ -979,6 +995,7 @@ function settleAutoHome(){
   cancelFade(true);
 }
 function startHomeFade(){
+  if(S.muted){ autoHomeSpent=true; disarmAutoHome(); return; } /* master mute: no fade-in, and no armed starter either */
   curTrack=HOME_SRC; curVoice=null; music.loop=false;
   music.src=HOME_SRC;
   cancelFade(false);
@@ -1012,19 +1029,21 @@ function startHomeFade(){
   }
 }
 function autoHomeTouch(e){
+  if(S.muted){ disarmAutoHome(); autoHomeSpent=true; return; } /* a muted house stays silent, first touch or not */
   if(autoHomeSpent || !autoHomePending) return;
   /* A first touch ON a playback control is that control's own gesture:
      its click handler runs the playback itself (settling the welcome on
      the way), so the starter must not race it — e.g. toggling the
      just-started home theme straight back off, or hijacking a voice
      clip the visitor explicitly chose. */
-  if(e && e.target && e.target.closest && e.target.closest('[data-trackbtn],[data-voicebtn],[data-ambbtn],#ambToggle,#player')) return;
+  if(e && e.target && e.target.closest && e.target.closest('[data-trackbtn],[data-voicebtn],[data-ambbtn],#ambToggle,#player,#muteBtn')) return;
   disarmAutoHome();
   startHomeFade();
 }
 /* Called once, at the end of load(): only a landing on Inicio earns the
    attempt. Any other landing window retires it for this page load. */
 function maybeAutoHome(){
+  if(S.muted){ autoHomeSpent=true; return; } /* muted at load: the attempt retires before it begins */
   if(autoHomeSpent || autoHomePending) return;
   if(curTab()!=='inicio'){ autoHomeSpent=true; return; }
   startHomeFade();
@@ -1187,6 +1206,9 @@ function dismissWelcome(){
 function welcomeGesture(){
   if(welcomeDone) return;
   welcomeDone=true;
+  /* Master mute: the greeting still shows and closes — it just never
+     becomes a music start, and any pending attempt stands down. */
+  if(S.muted){ settleAutoHome(); return; }
   /* A blocked load attempt is waiting for a first touch: this is it. */
   if(autoHomePending){ disarmAutoHome(); startHomeFade(); return; }
   /* The load attempt already brought the music up: just close. */
@@ -1543,96 +1565,111 @@ function tvGlow(x, y, r, a){
     C.fillStyle=g; C.fillRect(x-r, y-r, r*2, r*2);
   }catch(e){}
 }
+/* Phase 12 rescale: the company redrawn at ONE shared pixel scale
+   (TVSC=2, Divad the human = 54 canvas px) in their true relative
+   sizes — Tlahco the orc tallest (62), Groto the tortle a shade
+   under human height but by far the widest (52 across), Arlet just
+   under human (50), Braunduril the dwarf chest-high on Divad (40),
+   Velken the fairy a tiny 20. Feet stay on each post's base line;
+   bubble anchors ride c.topY, which the draw sets from the new
+   heights, and tap centres ride c.hh (half the drawn height). */
 const TV_GROTO=[
-'......WWWWWWWWWW......',
-'....WWWWWWWWWWWWWW....',
-'....WWWWWWWWWWWWWW....',
-'.....wwwwwwwwwwwwww.....',
+'.......WWWWWWWWWW.......',
+'.....WWWWWWWWWWWWWW.....',
+'.....WWWWWWWWWWWWWW.....',
+'......wwwwwwwwwwww......',
 '....GGGGGGGGGGGGGGGG....',
 '...GGGGGGGGGGGGGGGGGG...',
-'...GGEEGGGGGGEEGGGGGG...',
 '...GGGGGGGGGGGGGGGGGG...',
-'...GGGGGgDDggDDgGGGGG...',
-'...GGGGGGDDDDDDGGGGGG...',
+'...GGEEGGGGGGGGEEGGGG...',
+'...GGGGGGGGGGGGGGGGGG...',
+'....GGGGGDDDDDDGGGGG....',
 '.....GGGGGGGGGGGGGG.....',
 '..SSSSSSSSSSSSSSSSSSSS..',
 '..SWWWWWWWWWWWWWWWWWWS..',
-'..SWWWWBWWWWWWWWBWWWS...',
+'..SWWWWWBWWWWWWBWWWWWS..',
 '..SWWWWWWWWWWWWWWWWWWS..',
-'..SWWWWBWWWWWWWWBWWWS...',
+'..SWWWWWBWWWWWWBWWWWWS..',
 '..SWWWWWWWWWWWWWWWWWWS..',
-'..SWWWWWWWWWWWWWWWWWWSG'];
+'..SWWWWWWWWWWWWWWWWWWS..',
+'..SWWWWWWWWWWWWWWWWWWS..',
+'..SWWWWWWWWWWWWWWWWWWS..',
+'..SWWWWWWWWWWWWWWWWWWS..',
+'..SWWWWWWWWWWWWWWWWWWS..',
+'...SSSSSSSSSSSSSSSSSS...',
+'....GGGGGGGGGGGGGGGG....',
+'....GGG..GGGGGG..GGG....',
+'....GGG..GGGGGG..GGG....'];
 const TV_GROTO_PAL={W:'#f8f4e6', w:'#ddd3b8', G:'#7fae4c', g:'#93c05e', D:'#446b26', E:'#2e2013', S:'#8a6f3c', B:'#b97f26'};
 const TV_BRAUN=[
-'.....RRRRRR.....',
-'....RRRRRRRR....',
-'....RFFFFFFR....',
-'....RFEEFEER....',
-'....RRFFFFRR....',
-'.....RRRRRR.....',
-'....RRRRRRRR....',
-'...TTRRRRRRTT...',
-'...TTTTTTTTTT...',
-'...TTTTTTTTTT...',
-'..TTTTTTTTTTTT..',
-'..TFTTTTTTTTFT..',
-'...TTTTTTTTTT...',
-'...TTTBBBBTTT...',
-'...TTTTTTTTTT...',
-'....TTT..TTT....',
-'....TTT..TTT....',
-'....TTT..TTT....',
-'....TTT..TTT....',
-'....TTT..TTT....',
-'....TTT..TTT....',
-'....TTT..TTT....',
-'....BBB..BBB....',
-'....BBB..BBB....'];
+'......RRRRRR......',
+'.....RRRRRRRR.....',
+'.....RFFFFFFR.....',
+'.....RFEEFEER.....',
+'.....RRFFFFRR.....',
+'......RRRRRR......',
+'....RRRRRRRRRR....',
+'...TTRRRRRRRRTT...',
+'..TTTTTTTTTTTTTT..',
+'..TFTTTTTTTTTTFT..',
+'..TTTTTTTTTTTTTT..',
+'..TTTTTTBBBBTTTT..',
+'..TTTTTTTTTTTTTT..',
+'...TTTTTTTTTTTT...',
+'....TTTTTTTTTT....',
+'....TTT....TTT....',
+'....TTT....TTT....',
+'....TTT....TTT....',
+'....BBB....BBB....',
+'....BBB....BBB....'];
 const TV_BRAUN_W=[
-'.....RRRRRR.....',
-'....RRRRRRRR....',
-'....RFFFFFFR....',
-'....RFEEFEER....',
-'....RRFFFFRR....',
-'.....RRRRRR.....',
-'....RRRRRRRR....',
-'...TTRRRRRRTT...',
-'...TTTTTTTTTT...',
-'...TTTTTTTTTT...',
-'..TTTTTTTTTTTT..',
-'..TFTTTTTTTTFT..',
-'...TTTTTTTTTT...',
-'...TTTBBBBTTT...',
-'...TTTTTTTTTT...',
-'...TTT....TTT...',
-'...TTT....TTT...',
-'...TTT....TTT...',
-'...TTT....TTT...',
-'..TTT......TTT..',
-'..TTT......TTT..',
-'..TTT......TTT..',
-'..BBB......BBB..',
-'..BBB......BBB..'];
+'......RRRRRR......',
+'.....RRRRRRRR.....',
+'.....RFFFFFFR.....',
+'.....RFEEFEER.....',
+'.....RRFFFFRR.....',
+'......RRRRRR......',
+'....RRRRRRRRRR....',
+'...TTRRRRRRRRTT...',
+'..TTTTTTTTTTTTTT..',
+'..TFTTTTTTTTTTFT..',
+'..TTTTTTTTTTTTTT..',
+'..TTTTTTBBBBTTTT..',
+'..TTTTTTTTTTTTTT..',
+'...TTTTTTTTTTTT...',
+'...TTT......TTT...',
+'...TTT......TTT...',
+'...TTT......TTT...',
+'..TTT........TTT..',
+'..BBB........BBB..',
+'..BBB........BBB..'];
 const TV_BRAUN_PAL={R:'#b4502a', F:'#e0aa7e', E:'#2e2013', T:'#5a4632', B:'#3a2a18'};
 const TV_ARLET=[
-'......HHHHHH......',
-'.....HHHHHHHH.....',
-'....HHFFFFFFHH....',
-'....HFEFFFFEFH....',
-'....HFFFFFFFFH....',
-'.....HFFFFFFH.....',
-'......FFFFFF......',
-'.....RWWRRWWR.....',
-'....RRRRRRRRRR....',
-'...RRRRRRRRRRRR...',
-'...RRRRRRRRRRRR...',
-'...RRRRRRRRRRRFF..',
-'..RRRRRRRRRRRRRR..',
-'.RRRRRRRRRRRRRRRR.',
-'.RrRRRRRRRRRRRRrR.',
-'.RRRRRRRRRRRRRRRR.',
-'.RRRRRRRRRRRRRRRR.',
-'..RRRRRRRRRRRRRR..'];
+'.......HHHHHH.......',
+'......HHHHHHHH......',
+'.....HHFFFFFFHH.....',
+'.....HFEFFFFEFH.....',
+'.....HFFFFFFFFH.....',
+'......HFFFFFFH......',
+'.......FFFFFF.......',
+'.....RRRRWWRRRR.....',
+'....RRRRRRRRRRR.....',
+'...RRRRRRRRRRRRR....',
+'...RRRRRRRRRRRRRR...',
+'...RRRRRRRRRRRRRR...',
+'..RRRRRRRRRRRRRRRR..',
+'..RRRRRRRRRRRRRRRR..',
+'..RRrRRRRRRRRRRrRR..',
+'..RRRRRRRRRRRRRRRR..',
+'..RRRRRRRRRRRRRRRR..',
+'..RRRRRRRRRRRRRRRR..',
+'..RRRRRRRRRRRRRRRR..',
+'..RRRRRRRRRRRRRRRR..',
+'..RRRRRRRRRRRRRRRR..',
+'..RRRRRRRRRRRRRRRR..',
+'..RRRRRRRRRRRRRRRR..',
+'..RRRRRRRRRRRRRRRR..',
+'..rrrrrrrrrrrrrrrr..'];
 const TV_ARLET_PAL={H:'#5a3a1e', F:'#e8b48c', E:'#2e2013', R:'#a52a24', r:'#7e1f1a', W:'#f3ead2'};
 const TV_DIVAD=[
 '....HHHHHH....',
@@ -1692,76 +1729,92 @@ const TV_DIVAD_W=[
 '.BBB......BBB.'];
 const TV_DIVAD_PAL={H:'#241a12', F:'#e0aa7e', E:'#2e2013', M:'#8a5a2e', C:'#3a3230', W:'#f3ead2', G:'#d9a441', B:'#241a12'};
 const TV_TLAH=[
-'.....HHHHHH.....',
-'....HHHHHHHH....',
-'...HHKKKKKKHH...',
-'...HHKEKKEKHH...',
-'...HHKKKKKKHH...',
-'....HKKKKKKH....',
-'....HHKKKKHH....',
-'......KKKK......',
-'....KWWKKWWK....',
-'...TTTTTTTTTT...',
-'..HTTTTTTTTTH..',
-'..HTTTTTTTTTH..',
-'..KTTTTTTTTTK..',
-'..KTTTTTTTTTK..',
-'...TTTTTTTTTT...',
-'...tttttttttt...',
-'....ttt..ttt....',
-'....ttt..ttt....',
-'....ttt..ttt....',
-'....ttt..ttt....',
-'....ttt..ttt....',
-'....ttt..ttt....',
-'....ttt..ttt....',
-'....ttt..ttt....',
-'....ttt..ttt....',
-'....KKK..KKK....',
-'....KKK..KKK....'];
+'......HHHHHH......',
+'.....HHHHHHHH.....',
+'....HHKKKKKKHH....',
+'....HHKEKKEKHH....',
+'....HHKKKKKKHH....',
+'.....HKKKKKKH.....',
+'.....HHKKKKHH.....',
+'.......KKKK.......',
+'....KWWKKKKWWK....',
+'...TTTTTTTTTTTT...',
+'..HTTTTTTTTTTTTH..',
+'..HTTTTTTTTTTTTH..',
+'..KTTTTTTTTTTTTK..',
+'..KTTTTTTTTTTTTK..',
+'...TTTTTTTTTTTT...',
+'...TTTTTTTTTTTT...',
+'....tttttttttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....ttt....ttt....',
+'....KKK....KKK....',
+'....KKK....KKK....'];
 const TV_TLAH_W=[
-'.....HHHHHH.....',
-'....HHHHHHHH....',
-'...HHKKKKKKHH...',
-'...HHKEKKEKHH...',
-'...HHKKKKKKHH...',
-'....HKKKKKKH....',
-'....HHKKKKHH....',
-'......KKKK......',
-'....KWWKKWWK....',
-'...TTTTTTTTTT...',
-'..HTTTTTTTTTH..',
-'..HTTTTTTTTTH..',
-'..KTTTTTTTTTK..',
-'..KTTTTTTTTTK..',
-'...TTTTTTTTTT...',
-'...tttttttttt...',
-'...ttt....ttt...',
-'...ttt....ttt...',
-'...ttt....ttt...',
-'...ttt....ttt...',
-'..ttt......ttt..',
-'..ttt......ttt..',
-'..ttt......ttt..',
-'..ttt......ttt..',
-'..ttt......ttt..',
-'..KKK......KKK..',
-'..KKK......KKK..'];
+'......HHHHHH......',
+'.....HHHHHHHH.....',
+'....HHKKKKKKHH....',
+'....HHKEKKEKHH....',
+'....HHKKKKKKHH....',
+'.....HKKKKKKH.....',
+'.....HHKKKKHH.....',
+'.......KKKK.......',
+'....KWWKKKKWWK....',
+'...TTTTTTTTTTTT...',
+'..HTTTTTTTTTTTTH..',
+'..HTTTTTTTTTTTTH..',
+'..KTTTTTTTTTTTTK..',
+'..KTTTTTTTTTTTTK..',
+'...TTTTTTTTTTTT...',
+'...TTTTTTTTTTTT...',
+'...tttttttttttt...',
+'...ttt......ttt...',
+'...ttt......ttt...',
+'...ttt......ttt...',
+'...ttt......ttt...',
+'...ttt......ttt...',
+'..ttt........ttt..',
+'..ttt........ttt..',
+'..ttt........ttt..',
+'..ttt........ttt..',
+'..ttt........ttt..',
+'..ttt........ttt..',
+'..ttt........ttt..',
+'..KKK........KKK..',
+'..KKK........KKK..'];
 const TV_TLAH_PAL={H:'#241a12', K:'#8a5a34', E:'#2e2013', W:'#e8dcc0', T:'#6e5626', t:'#54401d'};
 const TV_VELK_A=[
-'.W......W.',
-'.WW....WW.',
-'..WFEFFW..',
-'...PPPP...',
-'...PPPP...',
-'....PP....'];
+'.W............W.',
+'.WW..........WW.',
+'..WW..FFFF..WW..',
+'...W.FEFFEF.W...',
+'......FFFF......',
+'.....PPPPPP.....',
+'....PPPPPPPP....',
+'....PPPPPPPP....',
+'.....P....P.....',
+'.....P....P.....'];
 const TV_VELK_B=[
-'...FFFF...',
-'...FEFF...',
-'..PPPPPP..',
-'.WPPPPPPW.',
-'.W.PPPP...',
-'....PP....'];
+'......FFFF......',
+'.....FEFFEF.....',
+'.WW...FFFF...WW.',
+'.WWW.PPPPPP.WWW.',
+'..W.PPPPPPPP.W..',
+'....PPPPPPPP....',
+'....PPPPPPPP....',
+'.....PPPPPP.....',
+'.....P....P.....',
+'.....P....P.....'];
 const TV_VELK_PAL={W:'#e8dcc0', F:'#e8b48c', E:'#2e2013', P:'#6b4a7a'};
 /* Posts: {x (sprite left), base (feet line), layer, face, idle range in
    ticks}. 'back' sprites draw BEFORE the table/counter fronts (behind
@@ -1769,19 +1822,19 @@ const TV_VELK_PAL={W:'#e8dcc0', F:'#e8b48c', E:'#2e2013', P:'#6b4a7a'};
    waypoint around the counter's end (via x) so he steps out from
    behind it instead of walking through it. */
 const TV_CHARS=[
- {id:'groto', map:TV_GROTO, pal:TV_GROTO_PAL, w:22, h:18, speed:1.7, via:344,
+ {id:'groto', map:TV_GROTO, pal:TV_GROTO_PAL, w:24, h:26, speed:1.7, via:344,
   posts:[{x:398,base:TVCTOP,layer:'back',face:1,idle:[220,380]},
          {x:284,base:TVFLOOR,layer:'front',face:-1,idle:[200,340]}]},
- {id:'braunduril', map:TV_BRAUN, walk:TV_BRAUN_W, pal:TV_BRAUN_PAL, w:16, h:24, speed:1.5,
+ {id:'braunduril', map:TV_BRAUN, walk:TV_BRAUN_W, pal:TV_BRAUN_PAL, w:18, h:20, speed:1.5,
   posts:[{x:150,base:TVFLOOR,layer:'front',face:-1,idle:[260,440]},
          {x:334,base:TVFLOOR,layer:'front',face:-1,idle:[220,380]}]},
- {id:'arlet', map:TV_ARLET, pal:TV_ARLET_PAL, w:18, h:18, speed:1.3,
+ {id:'arlet', map:TV_ARLET, pal:TV_ARLET_PAL, w:20, h:25, speed:1.3,
   posts:[{x:226,base:182,layer:'back',face:1,idle:[480,760]},
          {x:188,base:TVFLOOR,layer:'front',face:1,idle:[240,400]}]},
  {id:'divad', map:TV_DIVAD, walk:TV_DIVAD_W, pal:TV_DIVAD_PAL, w:14, h:27, speed:1.9,
   posts:[{x:484,base:TVFLOOR,layer:'front',face:-1,idle:[220,400]},
          {x:116,base:TVFLOOR,layer:'front',face:-1,idle:[220,400]}]},
- {id:'tlahco', map:TV_TLAH, walk:TV_TLAH_W, pal:TV_TLAH_PAL, w:16, h:27, speed:0.85,
+ {id:'tlahco', map:TV_TLAH, walk:TV_TLAH_W, pal:TV_TLAH_PAL, w:18, h:31, speed:0.85,
   posts:[{x:408,base:TVFLOOR,layer:'front',face:-1,idle:[1000,1600]},
          {x:66,base:TVFLOOR,layer:'front',face:-1,idle:[500,800]}]}
 ];
@@ -1794,8 +1847,8 @@ function tvInitRoom(){
       hasBowl:false, bowlRest:0, ph:Math.random()*6.28, dx:p.x, dy:p.base-d.h*TVSC, cx:p.x+d.w, topY:p.base-d.h*TVSC};
   });
   tav.velk={isVelk:true, mode:'fly', va:0.6, t:300+Math.floor(Math.random()*160),
-    x:256+Math.cos(0.6)*196, y:30+Math.sin(0.6)*10, tx:0, ty:0, dx:0, dy:0, cx:0, topY:0};
-  tav.velk.cx=tav.velk.x+10; tav.velk.topY=tav.velk.y; tav.velk.dx=tav.velk.x; tav.velk.dy=tav.velk.y;
+    x:256+Math.cos(0.6)*196, y:30+Math.sin(0.6)*10, tx:0, ty:0, dx:0, dy:0, cx:0, topY:0, hh:TV_VELK_A.length*TVSC/2};
+  tav.velk.cx=tav.velk.x+TV_VELK_A[0].length*TVSC/2; tav.velk.topY=tav.velk.y; tav.velk.dx=tav.velk.x; tav.velk.dy=tav.velk.y;
   const el=document.getElementById('tavBubble'); if(el) el.classList.remove('show');
 }
 function tvWalkers(){ return tav.chars.filter(c=>c.state==='walk').length; }
@@ -1841,7 +1894,7 @@ function tvStepVelk(){
     v.va+=0.02;
     v.x=256+Math.cos(v.va)*196;
     v.y=30+Math.sin(v.va)*10;
-    if(--v.t<=0){ v.mode='go'; v.tx=368; v.ty=138; }
+    if(--v.t<=0){ v.mode='go'; v.tx=368; v.ty=126; } /* the counter top (146) minus his 20 px: he lands ON it, tiny as he should be */
   } else if(v.mode==='go'){
     const dx=v.tx-v.x, dy=v.ty-v.y, dd=Math.sqrt(dx*dx+dy*dy);
     if(dd<3){
@@ -1854,7 +1907,7 @@ function tvStepVelk(){
       v.tx=256+Math.cos(v.va)*196; v.ty=30+Math.sin(v.va)*10;
     }
   }
-  v.dx=v.x; v.dy=v.y; v.cx=v.x+10; v.topY=v.y;
+  v.dx=v.x; v.dy=v.y; v.cx=v.x+TV_VELK_A[0].length*TVSC/2; v.topY=v.y;
 }
 /* ---------- Speech: their own words, and their open threads ----------
    Two sources, both straight from campaign.json, nothing invented.
@@ -1920,6 +1973,7 @@ function tvSpeak(who){
   return true;
 }
 tav.speak=tvSpeak; tav.pickLine=tvPickLine; tav.quotesFor=tvQuotesFor; tav.threadsFor=tvThreadsFor;
+tav.geom={sc:TVSC, velkH:TV_VELK_A.length, velkW:TV_VELK_A[0].length}; /* Phase 12: sprite-scale exposure for the harness */
 function tvBubbleStep(){
   if(tavReduced()) return;
   if(!tav.bubble && tav.tick>=tav.nextBubble){
@@ -1944,7 +1998,7 @@ function tavTap(e){
   const ix=(e.clientX-r.left)*(TVW/r.width), iy=(e.clientY-r.top)*(TVH/r.height);
   let best=null, bd=1e9;
   tav.chars.concat(tav.velk? [tav.velk] : []).forEach(c=>{
-    const dx=c.cx-ix, dy=(c.topY+(c.isVelk? 6 : 22))-iy, dd=dx*dx+dy*dy;
+    const dx=c.cx-ix, dy=(c.topY+(c.hh||20))-iy, dd=dx*dx+dy*dy;
     if(dd<bd){ bd=dd; best=c; }
   });
   if(best && bd<=48*48 && tvSpeak(best)) tav.nextBubble=tav.tick+180+Math.floor(Math.random()*120);
@@ -1962,17 +2016,19 @@ function tvDrawChar(c){
   let map=d.map;
   if(walking && d.walk) map=((tk>>2)%2)? d.walk : d.map;
   const x=Math.round(c.x), y=Math.round(c.base-d.h*TVSC+bob);
-  c.dx=x; c.dy=y; c.cx=x+d.w; c.topY=y;
+  c.dx=x; c.dy=y; c.cx=x+d.w; c.topY=y; c.hh=(d.h*TVSC)/2;
   tvSpr(map, d.pal, x, y, TVSC, c.face<0);
   if(d.id==='braunduril' && (walking || c.post===0)){
-    const bx= c.face<0? x-4 : x+24;
-    tvR(bx, y+24, 12, 9, '#7a3a2e');
-    tvR(bx+1, y+25, 10, 7, '#d9c9a3');
-    tvR(bx+5, y+25, 1, 7, '#b39b72');
-    if(!walking && (tk%300)>284) tvR(bx+6, y+24, 5, 7, '#f8f4e6'); /* a page turns */
+    /* the book rides at HIS chest height (Phase 12: a fraction of the
+       drawn height, not the old absolute offset for a taller dwarf) */
+    const bx= c.face<0? x-4 : x+d.w*TVSC-8, by= y+Math.round(d.h*TVSC*0.45);
+    tvR(bx, by, 12, 9, '#7a3a2e');
+    tvR(bx+1, by+1, 10, 7, '#d9c9a3');
+    tvR(bx+5, by+1, 1, 7, '#b39b72');
+    if(!walking && (tk%300)>284) tvR(bx+6, by, 5, 7, '#f8f4e6'); /* a page turns */
   }
   if(d.id==='groto' && walking && c.hasBowl){
-    tvBowlAt(c.face<0? x-9 : x+d.w*TVSC-2, y+26); /* carried out to the table */
+    tvBowlAt(c.face<0? x-9 : x+d.w*TVSC-2, y+Math.round(d.h*TVSC*0.6)); /* carried out to the table, at his hand */
   }
   if(d.id==='divad' && !walking && c.post===0){
     const arc=Math.abs(Math.sin(tk*0.11))*9;
@@ -2036,10 +2092,13 @@ function drawTavern(){
   tvR(352, 134, 9, 12, '#8a4a3a');
   tvR(436, 136, 28, 14, '#3a3f4a'); tvR(433, 132, 34, 5, '#59616e'); tvR(439, 138, 22, 3, '#59616e');
   if(groto && groto.state==='idle' && groto.post===0){
-    const sph=(tk>>3)%2;
-    tvR(431, 126+sph, 5, 5, '#7fae4c');
-    for(let i=0;i<=8;i++) tvR(434+i, 128+sph+Math.round(i*1.15), 2, 2, '#7a4a21');
-    tvR(444, 139+sph, 5, 3, '#8a5a2e');
+    /* the stirring arm + spoon ride on Groto's drawn box (Phase 12:
+       he is taller now, so the hand is found from dx/dy, not from
+       constants measured on the old sprite) */
+    const sph=(tk>>3)%2, gx=groto.dx, gy=groto.dy;
+    tvR(gx+38, gy+30+sph, 5, 5, '#7fae4c');
+    for(let i=0;i<=8;i++) tvR(gx+41+i, gy+32+sph+Math.round(i*1.15), 2, 2, '#7a4a21');
+    tvR(gx+52, gy+43+sph, 5, 3, '#8a5a2e');
   }
   for(let s=0;s<3;s++){
     const ph=(tk*0.5+s*7)%18;
@@ -2052,7 +2111,7 @@ function drawTavern(){
   const v=tav.velk;
   if(v){
     if(v.mode!=='rest'){
-      tav.trail.push({x:v.x+10, y:v.y+6});
+      tav.trail.push({x:v.x+TV_VELK_A[0].length*TVSC/2, y:v.y+TV_VELK_A.length*TVSC/2});
       if(tav.trail.length>14) tav.trail.shift();
       tav.trail.forEach((p,i)=>{ C.fillStyle='rgba(217,164,65,'+(0.10+0.30*(i/tav.trail.length)).toFixed(3)+')'; C.fillRect(p.x-1, p.y-1, 2, 2); });
     } else tav.trail.length=0;
@@ -2618,7 +2677,7 @@ function loadSegment(i, atTime, autoplay){
   P.idx=i;
   P.attempt=0;
   raClear();
-  P.autoplayWanted=!!autoplay;
+  P.autoplayWanted=!!autoplay && !S.muted; /* master mute: the segment loads and the player opens, but silent */
   const seg=P.queue[i];
   audio.src=seg.src;
   audio.dataset.segKey=P.book.id+':'+S.lang+':'+i;
@@ -2631,7 +2690,7 @@ function loadSegment(i, atTime, autoplay){
      offsetHeight at unhide time can still be settling). */
   requestAnimationFrame(()=>syncChrome());
   const nx=P.queue[i+1]; if(nx){ try{ prefetchEl.src=nx.src; }catch(e){} } else { prefetchEl.removeAttribute('src'); }
-  if(autoplay) audio.play().catch(()=>{});
+  if(autoplay && !S.muted) audio.play().catch(()=>{});
 }
 function updatePlayerMeta(){
   if(!P.book) return;
@@ -2657,7 +2716,7 @@ function saveListenPos(){
   save();
   FB.pushSoon();
 }
-document.getElementById('pPlay').onclick=()=>{ if(audio.paused) audio.play().catch(()=>{}); else audio.pause(); };
+document.getElementById('pPlay').onclick=()=>{ if(audio.paused){ if(S.muted) return; audio.play().catch(()=>{}); } else audio.pause(); };
 document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else loadSegment(P.idx-1, 0, true); };
 document.getElementById('pNext').onclick=()=>loadSegment(P.idx+1, 0, true);
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
@@ -2691,7 +2750,7 @@ function ensureGain(){
     AC=new Ctor();
     const srcNode=AC.createMediaElementSource(audio);
     bookGain=AC.createGain();
-    bookGain.gain.value=S.bookVol;
+    bookGain.gain.value= S.muted? 0 : S.bookVol; /* a context born while muted is born silent */
     srcNode.connect(bookGain);
     bookGain.connect(AC.destination);
     audio.volume=1; /* the gain stage owns the level from here on */
@@ -2699,12 +2758,63 @@ function ensureGain(){
   }catch(e){ AC=null; bookGain=null; return false; }
 }
 function applyBookVolume(){
-  if(bookGain) bookGain.gain.value=S.bookVol;
-  else audio.volume=Math.max(0, Math.min(1, S.bookVol));
+  /* The master mute rides this same stage: muted means gain 0 (or
+     element volume 0 on the no-WebAudio fallback), whatever the
+     slider says — the slider's own value is never overwritten. */
+  if(bookGain) bookGain.gain.value= S.muted? 0 : S.bookVol;
+  else audio.volume= S.muted? 0 : Math.max(0, Math.min(1, S.bookVol));
 }
 applyBookVolume();
 audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); });
 audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textContent='▶'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); });
+/* ---------- Master mute (Phase 12) ----------
+   Victor: "a discrete mute button up top all the time, so they can
+   stop any audio feed easily." One small speaker in the brand bar —
+   outside #app, on every window — drives a single persisted flag,
+   S.muted. While it is set:
+   · every sounding feed (#audio, #music, #amb) pauses on the spot,
+     remembering exactly which were playing (muteResume);
+   · the narration's gain stage drops to 0 as belt-and-braces (and
+     the element volume on the no-WebAudio fallback — applyBookVolume
+     owns both);
+   · the welcome fade-in / first-touch starter stand down, and a
+     house muted at load never makes a sound at all;
+   · NO playback control can start audio — the track/voice/fanfare/
+     ambience toggles, the deck, the player bar, the media-session
+     keys and the book's autoplay all check the flag first. The
+     controls still respond (buttons render, the book still opens),
+     but the ONLY way sound returns is this button: strict, simple,
+     impossible to undo by accident.
+   Unmuting restores the gain and resumes exactly the remembered set
+   — book, jukebox track and ambience each come back only if they
+   were sounding when the house went quiet. */
+const SVG_SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9.8a3.6 3.6 0 0 1 0 4.4"/><path d="M18.2 7.2a7.4 7.4 0 0 1 0 9.6"/></svg>';
+const SVG_SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.8l5 4.4M21 9.8l-5 4.4"/></svg>';
+let muteResume={audio:false, music:false, amb:false};
+function applyMuteBtn(){
+  const b=document.getElementById('muteBtn'); if(!b) return;
+  b.classList.toggle('muted', !!S.muted);
+  b.setAttribute('aria-label', S.muted? t().unmuteAll : t().muteAll);
+  b.innerHTML= S.muted? SVG_SND_OFF : SVG_SND_ON;
+}
+function setMuted(m){
+  S.muted=!!m; save();
+  if(S.muted){
+    muteResume={audio:!audio.paused, music:!music.paused, amb:!amb.paused};
+    [audio, music, amb].forEach(el=>{ if(!el.paused) el.pause(); });
+    settleAutoHome();   /* a pending welcome attempt cannot start sound now */
+    applyBookVolume();  /* gain (or fallback volume) to 0 while muted */
+  } else {
+    applyBookVolume();  /* the stage comes back before anything resumes */
+    if(muteResume.amb) amb.play().catch(()=>{});
+    if(muteResume.music) music.play().catch(()=>{});
+    if(muteResume.audio) audio.play().catch(()=>{});
+    muteResume={audio:false, music:false, amb:false};
+  }
+  applyMuteBtn();
+}
+document.getElementById('muteBtn').onclick=()=>setMuted(!S.muted);
+applyMuteBtn();
 let lastSave=0;
 audio.addEventListener('timeupdate', ()=>{
   const d=audio.duration||0, c=audio.currentTime||0;
@@ -2733,7 +2843,7 @@ audio.addEventListener('ended', ()=>{
 if('mediaSession' in navigator){
   const ms=navigator.mediaSession;
   const set=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(e){} };
-  set('play', ()=>audio.play().catch(()=>{}));
+  set('play', ()=>{ if(S.muted) return; audio.play().catch(()=>{}); });
   set('pause', ()=>audio.pause());
   set('previoustrack', ()=>{ if(audio.currentTime>8) audio.currentTime=0; else loadSegment(P.idx-1,0,true); });
   set('nexttrack', ()=>loadSegment(P.idx+1,0,true));

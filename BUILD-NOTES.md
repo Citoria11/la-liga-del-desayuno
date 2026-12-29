@@ -1991,3 +1991,131 @@ Text-data (also connector-pushable): the 12 word files in
 `readalong-words/` (`la-torre-que-quiso-celebrar-<es|en>-<1..6>.json`).
 Binary (browser upload): `img/quotes/q01.jpg` … `q10.jpg` (10 files).
 Nothing has been pushed from this phase yet.
+
+---
+
+# Phase 12 — Sprite scale + master mute (built locally 2026-12-29)
+
+## Part A — The company at its true sizes
+
+Victor: the tavern sprites were all the same height, "and you have
+the sheets." The palette maps were redrawn at ONE shared pixel scale
+(TVSC = 2, Divad the human = 27 rows = 54 canvas px) in the party's
+real relative proportions:
+
+| Character | Rows × cols | Drawn | vs human |
+|---|---|---|---|
+| Tlahco (orc) | 31 × 18 | 62 px | 1.148 (target ≈1.15) — tallest, broad |
+| Groto (tortle) | 26 × 24 | 52 px | 0.963 (≈0.95) — and by far the WIDEST (48 px across; the shell is furniture) |
+| Divad (human) | 27 × 14 | 54 px | 1.000 — the reference, unchanged |
+| Arlet (human) | 25 × 20 | 50 px | 0.926 (≈0.94) |
+| Braunduril (dwarf) | 20 × 18 | 40 px | 0.741 (≈0.72) — chest-high on Divad, stocky |
+| Velken (fairy) | 10 × 16 | 20 px | 0.370 (≈0.38) |
+
+Geometry that moved with the bodies:
+
+- **Baselines**: every post still puts its feet on its base line —
+  the shared floor (200) for floor posts; only the two
+  behind-furniture posts sit higher (Groto behind the counter, 150;
+  Arlet at the table, 182), as before.
+- **Waypoints/posts**: x positions unchanged (the wider bodies still
+  clear the counter end via Groto's `via` leg and the doorway), but
+  Velken's counter landing is re-aimed: his rest target is now
+  y = 126, so his feet meet the counter top (146) exactly — at 20 px
+  tall he finally reads as tiny up there.
+- **Accessories ride fractions, not absolutes**: Braunduril's book
+  sits at 45% of his drawn height, Groto's carried bowl at 60%, and
+  the counter spoon/stirring arm is drawn from Groto's live `dx/dy`
+  box instead of constants measured on the old sprite.
+- **Bubble anchors**: unchanged mechanism — the bubble rides
+  `c.topY`, which the draw sets from the new sprite top, so Tlahco's
+  bubble now floats above a genuinely taller head.
+- **Tap-to-speak**: the nearest-sprite test now measures to each
+  sprite's true centre (`c.hh` = half the drawn height, set per
+  frame; Velken carries his from init) instead of the old fixed
+  +22 px guess.
+- All Phase 10 behaviour is untouched: waypoint state machines,
+  ≤2 walkers, quote/thread bubbles, reduced-motion still frame,
+  pause rules. `tav.geom` exposes {sc, velkH, velkW} for the harness.
+
+## Part B — Master mute
+
+Victor: "a discrete mute button up top all the time, so they can
+stop any audio feed easily." A 40 px speaker button now sits in the
+brand bar beside the language toggle — static HTML outside `#app`,
+so it is present on every window at all times. It drives one
+persisted flag, `S.muted` (in liga-biblio-v1, default false):
+
+- **Muting** pauses every sounding feed on the spot (#audio, #music,
+  #amb), remembering exactly which were playing; drops the
+  narration's WebAudio gain to 0 as belt-and-braces (the element
+  volume on the no-WebAudio fallback — `applyBookVolume` owns both,
+  and `ensureGain` now births a muted context at gain 0); and settles
+  any pending welcome auto-start.
+- **While muted, nothing can start sound**: the welcome fade-in and
+  its first-touch starter stand down (`maybeAutoHome` retires the
+  attempt, `welcomeGesture` closes silently), and every playback
+  entry point checks the flag first — track/voice toggles, the deck,
+  the fanfare, the ambience toggle, the book's segment autoplay
+  (the segment still loads and the player opens, paused), the
+  player bar's play button, and the media-session play key. The
+  mute button itself is also excluded from the first-touch starter,
+  so tapping it can never trigger the music it exists to stop.
+- **Design choice (deliberate)**: while muted, playback controls do
+  NOT un-mute and do not start audio — the ONLY way sound returns is
+  the mute button itself. Strict and simple; a stray tap in a quiet
+  room can't undo it.
+- **Unmuting** restores the gain first, then resumes exactly the
+  remembered set — book, track and bed each come back only if they
+  were sounding when the house went quiet.
+- **Muted at load**: no audio may start (the welcome still shows and
+  dismisses normally); the button renders its muted state (struck
+  speaker, warm rust tint) with the bilingual aria-label pair
+  "Silenciar todo / Mute all" ↔ "Activar sonido / Unmute", following
+  the UI language via `setLang`.
+
+## Service worker
+
+Cache bumped to `liga-biblioteca-v19`. CORE unchanged.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js`; all files
+  serve HTTP 200 locally (`index.html` 201,696 B).
+- Sprite maps validated mechanically as pasted: every map a clean
+  rectangle, walk maps row-matched to idle maps, drawn ratios
+  1.148 / 0.963 / 1.000 / 0.926 / 0.741 / 0.370 against targets
+  1.15 / 0.95 / 1.00 / 0.94 / 0.72 / 0.38.
+- **jsdom harness: 685/685 checks passed, 0 failed** — the 647-check
+  Phase 11 base adapted in exactly one place (Run V's tap now aims
+  at Groto's true centre via `g.hh`: at the old +22 px point the
+  nearest centre is genuinely Tlahco's — the two sprites overlap at
+  that corner of the room, and nearest-centre-wins is the site's
+  correct rule) plus two new suites:
+  - **Run SG** (19 checks): the geometry exposure; every ratio
+    within ±0.045 of target; Groto widest by a clear margin; defs
+    carry the drawn size; walk/idle row parity; baselines (only
+    back-layer posts leave the floor line; everyone has a floor
+    post); feet on the base line at the new heights after a real
+    draw; bubble anchor == sprite top; Velken's state machine lands
+    him with his feet on the counter top (146 ± 4); Tlahco's bubble
+    top tracks his taller head.
+  - **Run MU** (19 checks): the button lives in the brand bar
+    outside #app; a muted boot is fully silent (no fade call, the
+    welcome dismisses into silence, the flag persisted, muted
+    icon/label in ES); with the gain stage live, book + ambience
+    sounding → one tap pauses both and zeroes the gain → player,
+    ambience and track controls start nothing while muted → unmute
+    resumes exactly book + bed (no invented track), gain restored
+    to 1.35, button flipped back; on the no-WebAudio path a jukebox
+    track mutes and resumes alone, book and bed untouched.
+- Harness kept at `/tmp/p10test/harness.js` (ephemeral; this section
+  documents the adaptations). NOT verified visually (no headless
+  browser on this VM): the room's new proportions at a glance and
+  the mute button's look — Victor's phone is the test, as ever.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`BUILD-NOTES.md`. No data files, no binaries, nothing else.
+Nothing has been pushed from this phase yet.

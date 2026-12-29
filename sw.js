@@ -1,4 +1,4 @@
-const CACHE = 'liga-biblioteca-v18';
+const CACHE = 'liga-biblioteca-v19';
 /* Phase 11: the word-level read-along files (readalong-words/*.json) and
    the quote illustrations (img/quotes/*.jpg) are deliberately NOT in
    CORE — they are runtime-fetched and kept by the cache-first handler

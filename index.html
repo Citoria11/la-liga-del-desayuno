@@ -112,8 +112,8 @@ footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted)
     </div>
   </div>
 </div>
-<audio id="audio" preload="metadata"></audio>
-<audio id="prefetch" preload="auto" style="display:none"></audio>
+<audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+<audio id="prefetch" preload="auto" crossorigin="anonymous" style="display:none"></audio>
 <script>
 'use strict';
 const STR = {
@@ -234,6 +234,8 @@ function startPlayback(book, segIdx, atTime){
 function loadSegment(i, atTime, autoplay){
   if(!P.book || i<0 || i>=P.queue.length) return;
   P.idx=i;
+  P.corsRetried=false;
+  P.autoplayWanted=!!autoplay;
   const seg=P.queue[i];
   audio.src=seg.src;
   audio.dataset.segKey=P.book.id+':'+S.lang+':'+i;
@@ -284,6 +286,20 @@ audio.addEventListener('timeupdate', ()=>{
     try{ navigator.mediaSession.setPositionState({duration:d, playbackRate:audio.playbackRate||1, position:Math.min(c,d)}); }catch(e){}
   }
   const now=Date.now(); if(now-lastSave>5000){ lastSave=now; saveListenPos(); }
+});
+audio.addEventListener('error', ()=>{
+  // If the CORS-mode load is refused (e.g. a host policy change), retry once in plain mode.
+  if(!P.book || !audio.src) return;
+  if(audio.crossOrigin && !P.corsRetried){
+    P.corsRetried=true;
+    const seg=P.queue[P.idx]; if(!seg) return;
+    const tPos=audio.currentTime||0; const go=P.autoplayWanted || !audio.paused;
+    audio.crossOrigin=null; audio.removeAttribute('crossorigin');
+    audio.src=seg.src;
+    const sk=()=>{ if(tPos>0){ try{ audio.currentTime=tPos; }catch(e){} } audio.removeEventListener('loadedmetadata', sk); };
+    audio.addEventListener('loadedmetadata', sk);
+    if(go) audio.play().catch(()=>{});
+  }
 });
 audio.addEventListener('ended', ()=>{
   if(P.idx < P.queue.length-1){ loadSegment(P.idx+1, 0, true); }

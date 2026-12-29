@@ -149,6 +149,20 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .insight .spiderwrap{display:flex;justify-content:center}
 .insight ul{margin:.6rem 0 0;padding-left:1.2rem}
 .insight li{margin:.25rem 0}
+.chapter-body p{transition:background-color .35s ease, box-shadow .35s ease}
+.chapter-body p.ra-hl{background:rgba(217,164,65,.30);box-shadow:0 0 0 .38em rgba(217,164,65,.30);border-radius:4px}
+.btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1.1rem;margin:0 0 1.2rem}
+.voicecard{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.voicecard .pwrap{aspect-ratio:4/5;overflow:hidden;background:var(--surface2)}
+.voicecard img.portrait{width:100%;height:100%;object-fit:cover;display:block}
+.voicecard .initial{height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%, #4a3b2a 0%, #241b12 72%);color:rgba(236,225,205,.85);font-family:Cinzel,serif;font-size:5rem}
+.voicecard .cinfo{padding:.8rem .95rem 1rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
+.voicecard h3{margin:0;font-size:1.12rem}
+.voicecard .vname{color:var(--accent);font-size:.92rem;font-style:italic}
+.voicecard .vline{color:var(--muted);font-size:.95rem}
+.voicecard .vwait{color:var(--muted);font-size:.95rem;font-style:italic}
+.voicecard .vbtn{margin-top:auto;padding-top:.55rem}
 footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted);font-size:.92rem;text-align:center}
 </style>
 </head>
@@ -200,6 +214,7 @@ const STR = {
       gradeTitle:'Califica al DM', gradeSub:'Tu calificación es privada: solo la ve Victor, para su diagnóstico de DM. Al enviarla, desbloqueas la carta de tu personaje en esta campaña.',
       yourChar:'¿Qué personaje es el tuyo?', comment:'Comentario (opcional)', submitGrade:'Enviar y desbloquear',
       gradeDone:'¡Gracias! Tu carta de personaje está desbloqueada aquí abajo.', insightTitle:'Tu personaje en esta campaña',
+      readalong:'Leer con audio', voices:'Las voces', voicesSub:'El reparto que da voz al audiolibro.', hearVoice:'Escuchar su voz',
       dmAxes:{pacing:'Ritmo', improv:'Improvisación', agency:'Agencia', npcs:'Personajes', desc:'Descripción', mech:'Mecánicas', emo:'Emoción', table:'Mesa'},
       spider:{spotlight:'Protagonismo', combat:'Combate', heart:'Corazón', chaos:'Caos', solving:'Ingenio', mystery:'Misterio'}},
   en:{library:'Campaign library', read:'Read', listen:'Listen', continueListening:'Continue listening',
@@ -213,11 +228,12 @@ const STR = {
       gradeTitle:'Grade the DM', gradeSub:'Your grade is private: only Victor sees it, for his DM diagnosis. Submitting unlocks your character card for this campaign.',
       yourChar:'Which character is yours?', comment:'Comment (optional)', submitGrade:'Submit & unlock',
       gradeDone:'Thank you! Your character card is unlocked below.', insightTitle:'Your character in this campaign',
+      readalong:'Read along', voices:'The Voices', voicesSub:'The cast behind the audiobook.', hearVoice:'Hear the voice',
       dmAxes:{pacing:'Pacing', improv:'Improvisation', agency:'Agency', npcs:'NPCs', desc:'Description', mech:'Mechanics', emo:'Emotional', table:'Table'},
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}};
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false};
 try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S, JSON.parse(raw)); }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 const FONTSTEPS=[1.0,1.15,1.3];
@@ -226,7 +242,9 @@ const audio=document.getElementById('audio');
 const prefetchEl=document.getElementById('prefetch');
 let LIB=[];           // loaded book objects
 let CAMP=null;        // campaign.json (characters, quests, quotes, npcs, soundtrack, next session)
-let view={name:'shelf', bookId:null};
+let RA=null;          // readalong.json (per-paragraph narration timings)
+let VOICES=null;      // voices.json (audiobook cast + sample clips)
+let view={name:'shelf', bookId:null, ch:1};
 let P={book:null, queue:[], idx:0};  // player state
 const t=()=>STR[S.lang];
 const esc=s=>s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -246,6 +264,8 @@ document.getElementById('langEn').onclick=()=>setLang('en');
 
 async function load(){
   try{ CAMP=await (await fetch('campaign.json')).json(); }catch(e){ CAMP=null; }
+  try{ RA=await (await fetch('readalong.json')).json(); }catch(e){ RA=null; }
+  try{ VOICES=await (await fetch('voices.json')).json(); }catch(e){ VOICES=null; }
   try{
     const lib=await (await fetch('library.json')).json();
     for(const entry of lib.books){
@@ -260,10 +280,12 @@ function listenPos(bookId){ const p=(S.listen[bookId]||{})[S.lang]; return p && 
 /* ---------- Soundtrack (independent from the audiobook player) ---------- */
 const music=document.getElementById('music');
 let curTrack=null;    // src of the soundtrack track currently loaded in #music
+let curVoice=null;    // src of the voice clip currently loaded in #music (third source, same element)
 function toggleTrack(src){
   if(!src) return;
   if(curTrack===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
-  curTrack=src; music.src=src; music.play().catch(()=>{});
+  curTrack=src; curVoice=null; music.src=src; music.play().catch(()=>{});
+  refreshVoiceButtons();
 }
 function refreshTrackButtons(){
   document.querySelectorAll('[data-trackbtn]').forEach(btn=>{
@@ -278,9 +300,48 @@ function bindTrackButtons(root){
     btn.onclick=()=>toggleTrack(btn.getAttribute('data-track')||null);
   });
 }
-music.addEventListener('play', ()=>{ if(!audio.paused) audio.pause(); refreshTrackButtons(); });
-music.addEventListener('pause', refreshTrackButtons);
-music.addEventListener('ended', refreshTrackButtons);
+music.addEventListener('play', ()=>{ if(!audio.paused) audio.pause(); refreshTrackButtons(); refreshVoiceButtons(); });
+music.addEventListener('pause', ()=>{ refreshTrackButtons(); refreshVoiceButtons(); });
+music.addEventListener('ended', ()=>{ refreshTrackButtons(); refreshVoiceButtons(); });
+
+/* ---------- Meet the voices: sample clips ride the same #music element ---------- */
+function toggleVoice(src){
+  if(!src) return;
+  if(curVoice===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
+  curVoice=src; curTrack=null; music.src=src; music.play().catch(()=>{});
+  refreshTrackButtons();
+}
+function refreshVoiceButtons(){
+  document.querySelectorAll('[data-voicebtn]').forEach(btn=>{
+    const src=btn.getAttribute('data-clip')||'';
+    const on=!!src && src===curVoice && !music.paused;
+    btn.textContent=btn.getAttribute('data-label')+(on?' ⏸':' ▶');
+  });
+}
+function bindVoiceButtons(root){
+  (root||document).querySelectorAll('[data-voicebtn]').forEach(btn=>{
+    btn.onclick=()=>toggleVoice(btn.getAttribute('data-clip')||null);
+  });
+}
+function voicesHTML(b){
+  if(!VOICES || !VOICES.books || !VOICES.books[b.id]) return '';
+  let h=secHead(t().voices, t().voicesSub)+'<div class="voices">';
+  h+=VOICES.books[b.id].map(v=>{
+    const visual=v.portrait? '<img class="portrait" src="'+esc(v.portrait)+'" alt="'+esc(v.name)+'" loading="lazy">'
+                           : '<div class="initial">'+esc(v.initial||v.name.charAt(0))+'</div>';
+    let inner='<article class="voicecard"><div class="pwrap">'+visual+'</div><div class="cinfo"><h3>'+esc(v.name)+'</h3>'
+      +'<div class="vname">'+esc(v.voice[S.lang])+'</div>';
+    if(v.clip && v.clip[S.lang]){
+      const label='♪ '+t().hearVoice;
+      inner+='<div class="vline">'+esc(v.line[S.lang])+'</div>'
+        +'<div class="vbtn"><button class="btn" type="button" data-voicebtn data-clip="'+esc(v.clip[S.lang])+'" data-label="'+esc(label)+'">'+esc(label)+' ▶</button></div>';
+    } else if(v.waitNote){
+      inner+='<div class="vwait">'+esc(v.waitNote[S.lang])+'</div>';
+    }
+    return inner+'</div></article>';
+  }).join('')+'</div>';
+  return h;
+}
 function themeBtn(track, ownerName){
   const src=track&&track.src? track.src:'';
   const label='♪ '+((track&&track.title&&track.title[S.lang])||t().theme);
@@ -394,9 +455,9 @@ function readPos(bookId){ const p=(S.read[bookId]||{})[S.lang]; return p? p.ch :
 function openReader(bookId){ renderReader(bookId, true); }
 function renderReader(bookId, scrollTop){
   const b=LIB.find(x=>x.id===bookId); if(!b){ renderShelf(); return; }
-  view={name:'reader', bookId};
   const chaps=b.chapters[S.lang]||[];
   let ch=readPos(bookId); if(ch<1||ch>chaps.length) ch=1;
+  view={name:'reader', bookId, ch};
   const c=chaps[ch-1];
   const segs=b.segments[S.lang]||[];
   const hasSeg=segs.some(s=>s.chapter===ch);
@@ -405,11 +466,12 @@ function renderReader(bookId, scrollTop){
     +recapHTML(b)
     +(hasSeg? '<div class="listenrow"><button class="btn primary" id="bkListen">▶ '+esc(t().listenChapter)+'</button></div>':'')
     +'<div class="chapbar"><select id="bkChap">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select>'
+    +'<button class="btn" id="raToggle" type="button">🎧 '+esc(t().readalong)+'</button>'
     +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
     +'<div class="chapter-body" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'+c.html+'</div>'
     +'<div class="navrow">'+(ch>1? '<button class="btn" id="bkPrev">'+esc(t().prev)+'</button>':'<span></span>')
     +(ch<chaps.length? '<button class="btn" id="bkNext">'+esc(t().next)+'</button>':'<span></span>')+'</div>'
-    +ostHTML(b)+gradeHTML(b)+'<div id="insightSlot"></div>';
+    +ostHTML(b)+voicesHTML(b)+gradeHTML(b)+'<div id="insightSlot"></div>';
   document.getElementById('bkBack').onclick=renderShelf;
   document.getElementById('bkChap').onchange=e=>{ setChapter(b, parseInt(e.target.value,10)); };
   document.getElementById('fDown').onclick=()=>{ S.font=Math.max(0,S.font-1); save(); renderReader(bookId,false); };
@@ -417,7 +479,12 @@ function renderReader(bookId, scrollTop){
   const pv=document.getElementById('bkPrev'); if(pv) pv.onclick=()=>setChapter(b, ch-1);
   const nx=document.getElementById('bkNext'); if(nx) nx.onclick=()=>setChapter(b, ch+1);
   const ls=document.getElementById('bkListen'); if(ls) ls.onclick=()=>{ const i=segs.findIndex(s=>s.chapter===ch); if(i>=0) startPlayback(b, i, 0); };
+  const raB=document.getElementById('raToggle');
+  raB.classList.toggle('on', !!S.readalong);
+  raB.onclick=()=>{ S.readalong=!S.readalong; save(); raB.classList.toggle('on', S.readalong); if(S.readalong) raUpdate(true); else raClear(); };
+  raCur=-1;
   bindTrackButtons(app);
+  bindVoiceButtons(app);
   bindGradePanel(b);
   if(scrollTop) window.scrollTo(0,0);
 }
@@ -457,6 +524,7 @@ function loadSegment(i, atTime, autoplay){
   if(!P.book || i<0 || i>=P.queue.length) return;
   P.idx=i;
   P.attempt=0;
+  raClear();
   P.autoplayWanted=!!autoplay;
   const seg=P.queue[i];
   audio.src=seg.src;
@@ -496,7 +564,7 @@ document.getElementById('pNext').onclick=()=>loadSegment(P.idx+1, 0, true);
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
-audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; });
+audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); });
 audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textContent='▶'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); });
 let lastSave=0;
 audio.addEventListener('timeupdate', ()=>{
@@ -508,6 +576,7 @@ audio.addEventListener('timeupdate', ()=>{
     try{ navigator.mediaSession.setPositionState({duration:d, playbackRate:audio.playbackRate||1, position:Math.min(c,d)}); }catch(e){}
   }
   const now=Date.now(); if(now-lastSave>5000){ lastSave=now; saveListenPos(); }
+  raUpdate(false);
 });
 audio.addEventListener('error', ()=>{
   // Walk the source chain for this segment: primary host, then the alternate, then plain mode.
@@ -532,6 +601,56 @@ if('mediaSession' in navigator){
   set('seekforward', d=>{ audio.currentTime=Math.min(audio.duration||0, audio.currentTime+((d&&d.seekOffset)||30)); });
   set('seekto', d=>{ if(d.seekTime!=null) audio.currentTime=d.seekTime; });
 }
+
+/* ---------- Read-along: highlight the paragraph being narrated ----------
+   Timings come from readalong.json (character-length proportion estimates
+   generated by gen_readalong.py from the audiobook scripts). Highlighting only
+   ever touches the reader view; with the toggle off, nothing here runs. */
+let raCur=-1;          // paragraph index currently highlighted (-1 = none)
+let raHoldUntil=0;     // auto-scroll suspended until this timestamp (the reader scrolled by hand)
+let raSelfScroll=false;
+function raSegData(){
+  if(!RA || !RA.books || !P.book) return null;
+  const seg=P.queue[P.idx]; if(!seg) return null;
+  const chData=((RA.books[P.book.id]||{})[S.lang]||{})[String(seg.chapter)];
+  if(!chData) return null;
+  return chData.segments.find(s=>s.index===seg.index) || null;
+}
+function raClear(){
+  if(raCur>=0){
+    const ps=document.querySelectorAll('.chapter-body p');
+    if(ps[raCur]) ps[raCur].classList.remove('ra-hl');
+    raCur=-1;
+  }
+}
+function raUpdate(force){
+  if(!S.readalong || view.name!=='reader' || !P.book){ return; }
+  const seg=P.queue[P.idx];
+  if(!seg || seg.chapter!==view.ch){ raClear(); return; }
+  const data=raSegData(); if(!data){ raClear(); return; }
+  const tNow=audio.currentTime||0;
+  let target=-1;
+  for(const pr of data.paras){ if(pr.start<=tNow) target=pr.p; else break; }
+  if(target===raCur && !force) return;
+  const ps=document.querySelectorAll('.chapter-body p');
+  if(raCur>=0 && ps[raCur]) ps[raCur].classList.remove('ra-hl');
+  raCur=target;
+  if(target>=0 && ps[target]){
+    const el=ps[target];
+    el.classList.add('ra-hl');
+    if(Date.now()>=raHoldUntil){
+      const r=el.getBoundingClientRect(), vh=window.innerHeight||0;
+      if(r.top<vh*0.22 || r.bottom>vh*0.72){
+        raSelfScroll=true;
+        el.scrollIntoView({block:'center', behavior:'smooth'});
+        setTimeout(()=>{ raSelfScroll=false; }, 900);
+      }
+    }
+  }
+}
+window.addEventListener('scroll', ()=>{ if(!raSelfScroll && S.readalong) raHoldUntil=Date.now()+10000; }, {passive:true});
+window.addEventListener('wheel', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});
+window.addEventListener('touchmove', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});
 
 /* ---------- Book-page extras: recap + soundtrack listing ---------- */
 function recapHTML(b){

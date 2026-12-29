@@ -1435,3 +1435,199 @@ Code: `index.html`, `sw.js`; one binary copied locally (see Pending).
   (BUILD-NOTES.md rides along if K pushes docs).
 
 
+
+---
+
+# Phase 9 — Responsive / welcome fix pass (built locally 2026-12-29)
+
+Nothing uploaded. Service worker cache bumped to `liga-biblioteca-v16`.
+Driven by a live phone audit of the shipped Phase 8 site (plus Victor's
+own phone: the welcome window landed off-centre/clipped on first load).
+Code: `index.html`, `sw.js`; data: `campaign.json` (+`roadmap`),
+`la-torre.book.json` (+`previously`). Everything else — diorama, welcome
+logic, mix, deck, Firebase, grades/poll/reactions, read-along offset
+−1.0 — preserved and regression-proven below.
+
+## A. Welcome overlay centering (the top priority)
+
+Root causes eliminated: first-load layout race, `100vh` vs dynamic
+mobile chrome, overlay content widening the page.
+
+- **Geometry:** `#welcome` is `position:fixed; inset:0; display:grid;
+  place-items:center; height:100vh; height:100dvh; padding:16px`. The
+  card is `width:min(94vw, 430px)`, `max-height:calc(100dvh - 32px)`
+  (vh fallback first), `overflow-y:auto` — if it ever needs more room
+  it scrolls INTERNALLY, never the page. `#welcome, #welcome
+  *{box-sizing:border-box}` guards the subtree.
+- **Chips:** the picker is now a grid,
+  `grid-template-columns:repeat(3,minmax(0,1fr))` — columns can shrink
+  to zero-content width, so nothing forces the card wider than the
+  phone. Chips are compact (40 px portraits, tighter padding) and names
+  render in `.wname`, clamped to 2 lines (`-webkit-line-clamp:2`,
+  controlled line-height, break-word) — the ~150 px tall-chip cards
+  are gone.
+- **Show timing:** the overlay is built hidden (`opacity:0`) and only
+  revealed via the **`.win` class after window `load` + one rAF**
+  (`revealWelcome()`; if `readyState` is already `complete` it reveals
+  on the next frame). First paint is already centred — no race. The
+  card's rise/fade is a transition keyed off `.win`; `.bye` still wins
+  on dismissal (declared after `.win`).
+- **visualViewport:** while the card is open, `welcomeViewport()`
+  mirrors the visible viewport's height/top inline on the overlay and
+  a `visualViewport` `resize` listener keeps it glued as the URL bar
+  collapses/expands (removed on dismissal). CSS dvh does the rest.
+- All Phase 7 behaviour is untouched: dismissals (pick / ✕ / skip /
+  backdrop / Esc / scroll-past-200px), the shared `setIdentity()`, the
+  personal variant, and the exactly-one music start.
+
+## B. Phone ergonomics (the audit list)
+
+1. **One combined bottom chrome.** `syncChrome()` was rewritten: on
+   mobile the tab bar docks directly on top of the open player (its
+   `bottom` = the player's height, as before), and the pair's
+   COMBINED height is published as **`--chrome-h`** on `:root`
+   (desktop: the player's height alone, or 0). The footer's bottom
+   padding is `calc(var(--chrome-h) + 1rem)` — the footer is the last
+   element of every window, so reader text, the last quote card and
+   the guestbook footer all scroll fully above the chrome.
+   `syncChrome()` also publishes **`--top-h`** (the sticky topwrap's
+   measured height) and now runs on resize, player open/close, every
+   `renderApp()` and boot. A pre-JS estimate (`--chrome-h:64px` at
+   ≤719 px) covers first paint.
+2. **Dead vertical space removed.** Its cause was arithmetic, not
+   min-heights: main's fixed bottom padding (7.5 rem desktop /
+   11.5 rem mobile) stacked with the footer's 5.25 rem into ~250 px of
+   emptiness after the last card. Main's bottom padding is now a
+   compact 1.25 rem and the ONLY chrome clearance is the footer's
+   `--chrome-h`-derived padding (item 1) — each window ends shortly
+   after its last card + the footer line. No view carries a
+   `min-height:100vh/%` rule (asserted in the harness).
+3. **Tab bar icons.** Each `.mnav` is now an icon-over-label column:
+   small inline stroke SVGs (house, company, book, quill, chat bubble)
+   in `.mnav-ic`, labels at `clamp(.64rem, 2.9vw, .82rem)` with
+   letter-spacing 0 and tighter bar padding/gaps — larger than the old
+   fixed .74 rem at typical phone widths, still fitting all five
+   labels (COMUNIDAD included) at 360 px without truncation.
+4. **Hearth stacks on phones (≤560 px).** `.hearth` goes
+   `flex-direction:column`: thumbs row on top, `.hearth-main` /
+   `.hearth-side` full width below, and the countdown time is
+   `white-space:nowrap` — one clean line, no mid-phrase wraps.
+5. **Portrait cap (≤560 px).** `.charcard .pwrap` and `.npc .pwrap`
+   get `max-height:340px` (over the 4/3.4 aspect frame) with
+   `object-position:top` — one La partida card ≈ one screen.
+6. **Reader.** (a) *Story so far* — see the amendment below.
+   (b) **Sticky chapter bar:** `.chapbar{position:sticky;
+   top:calc(var(--top-h) + .35rem)}` on its own parchment plaque
+   (surface bg, border, soft shadow); at ≤560 px the chapter select
+   takes its own full row so the controls wrap into two tidy rows.
+   (c) **Read-along no longer jumps:** `raUpdate()` computes the free
+   band between the sticky chrome (`raSafeTop()` = topwrap + chapbar
+   heights + 12; `raSafeBottom()` = tab bar + player heights). If the
+   narrated paragraph is inside it, NOTHING scrolls — enabling the
+   toggle included. Only an off-band paragraph glides the page (via
+   `window.scrollTo`, no more `scrollIntoView` centering) to land just
+   below the sticky bar. The 10 s manual-scroll suspension is kept.
+7. **El libro.** A coverless book (the Bienvenida) now gets
+   `.coverwrap.short` — a 150 px typographic panel at normal
+   shelf-card height instead of the ~450 px empty tower. (Book-card
+   buttons clearing the chrome is item 1's padding.)
+8. **Crónica poll.** `.pollopt` options are full-width flex rows
+   (`width:100%`, label left, 44 px min-height); the result rows
+   already were full-width and keep Phase 8's visible tracks.
+9. **Comunidad.** The guestbook's "Firmar el libro / Sign the book"
+   button is full-width (`.gbform .btn{align-self:stretch}` in the
+   column form).
+
+### Amendment to B6(a) — the story-so-far, rethought (Victor)
+
+Collapsing the reader's recap card was not enough: it distracts and is
+seldom useful mid-read. Superseded by:
+
+1. **The reader has NO story-so-far card at all** (`recapHTML` and its
+   call are gone; the `.recap` styles went with it).
+2. **Chapter epigraphs:** chapters 2+ open with ONE italic line at the
+   very top of the chapter body — "Antes: … / Previously: …" — a
+   single sentence naming the previous chapter's closing beat. Data:
+   top-level **`previously`** in `la-torre.book.json`,
+   `{"2"…"6": {es, en}}` (inserted after `chapters`; the file still
+   round-trips byte-identically in its `indent=1` format). Each
+   sentence was derived from the previous chapter's final paragraphs
+   of the finalized text — the company regrouping in the marsh and
+   Arlet starting her hag story (→Ch 2); the twilight apple pie, Groto
+   tasting again, Arlet listening westward (→Ch 3); Braunduril finding
+   nothing to read in Tinsel while Arlet readies her inner eyes
+   (→Ch 4); the stolen star and Tinsel's frantic cry (→Ch 5); the hunt
+   ending in an invitation, the thieves become guests (→Ch 6). No
+   invented facts; chapter 1 has none. The line renders as a
+   **`<div class="epigraph">`** — deliberately not a `<p>`, so the
+   read-along paragraph stream and the drop cap are untouched.
+3. **The fuller recap moved to the book's shelf card** in El libro:
+   `shelfRecapHTML()` renders the existing `campaign.json` recap text
+   as `<details class="recap-exp">` labelled "La historia hasta aquí /
+   The story so far", **closed by default** — available before
+   starting, never inside the reading flow.
+
+## C. Roadmap — "En camino / On the way" (Comunidad)
+
+Victor's request: players should SEE that profile pictures are coming
+(with accounts), shown as an upcoming feature. Built as a notice-board
+card (`.board.roadmap`, the tablón's clothes) in Comunidad, between the
+identity picker and the guestbook, **data-driven from
+`campaign.json.roadmap`** — an array of `{es, en, status}` with
+`status ∈ soon | progress | always`, rendered by `roadmapHTML()` with
+bilingual status pills (Próximamente/Coming soon · En curso/In
+progress · Siempre/Always; STR keys `roadmap*`). Future items are data
+edits only.
+
+**The incoming-changes list (as shipped):**
+1. *Foto de perfil a tu elección — cuando lleguen las cuentas, podrás
+   cambiar tu retrato / Your own profile picture — once accounts
+   arrive, you'll be able to switch your portrait* — **soon**
+   (Próximamente / Coming soon).
+2. *Lectura palabra por palabra / Word-by-word read-along* —
+   **progress** (En curso / In progress).
+3. *Retratos nuevos con cada libro / New portraits with every book* —
+   **always** (Siempre / Always), a standing promise.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js` (cache
+  `liga-biblioteca-v16`); `campaign.json` and `la-torre.book.json` both
+  still round-trip byte-identically in their established formats after
+  the data edits.
+- **jsdom harness: 531/531 checks passed, 0 failed** — the 484-check
+  Phase 8 base adapted (the two Phase 8 footer checks now assert the
+  `--chrome-h` mechanism: stubbed nav 62 px + player 90 px at a stubbed
+  390 px width → `--chrome-h:152px` and the tab bar docked at
+  `bottom:90px`; player closed → `62px`) plus **Run Q** (Phase 9):
+  CSS-level assertions for the overlay geometry (100dvh, grid
+  place-items center, `.win` reveal, `min(94vw,430px)` card, internal
+  scroll, border-box guard, `minmax(0,1fr)` chip grid, 40 px chips,
+  2-line name clamp), no dead-space min-heights, compact main padding,
+  viewport-scaled tab labels, hearth stacking, the 340 px portrait
+  cap, the sticky chapbar, full-width poll options, the full-width
+  sign button, the short cover panel, and the roadmap data shape;
+  DOM assertions: the welcome hidden until load + rAF then `.win`,
+  overlay height mirroring a stubbed visualViewport (700 px → 640 px
+  on a fired resize), five tab icons, the Bienvenida's short panel,
+  the shelf recap expander (present, closed, label + exact recap
+  text), `previously` data for chapters 2–6 only, the reader carrying
+  NO recap element, chapter 1 without an epigraph, chapter 2 opening
+  with the exact "Antes: …" line as a `<div>`, read-along scrolling
+  ZERO times with the narrated paragraph stubbed in view and exactly
+  once (landing at scrollY + top − safeTop, just below the sticky bar)
+  with it stubbed off-screen, and the roadmap rendering its three
+  items with the right statuses in ES and EN. All base runs (palette,
+  A full tour, B fake Firebase, C ring, D autoplay, W welcome, M mix,
+  P polish, T diorama) pass unchanged in behaviour.
+- All files serve HTTP 200 locally, including the edited
+  `campaign.json` / `la-torre.book.json`. NOT verified (no headless
+  browser on this VM): the visual result itself at a true 390 px —
+  geometry rests on the dvh/grid/var mechanisms above plus the
+  DOM-model assertions, same caveat as previous phases.
+
+## Pending uploads
+
+None — text/data only. Files ready to push via the connector when K
+ships it: `index.html`, `sw.js`, `campaign.json`,
+`la-torre.book.json` (BUILD-NOTES.md rides along if K pushes docs).

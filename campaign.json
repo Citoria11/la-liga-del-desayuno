@@ -711,5 +711,22 @@
       }
     ],
     "closes": "2027-01-10"
-  }
+  },
+  "roadmap": [
+    {
+      "es": "Foto de perfil a tu elección — cuando lleguen las cuentas, podrás cambiar tu retrato",
+      "en": "Your own profile picture — once accounts arrive, you'll be able to switch your portrait",
+      "status": "soon"
+    },
+    {
+      "es": "Lectura palabra por palabra",
+      "en": "Word-by-word read-along",
+      "status": "progress"
+    },
+    {
+      "es": "Retratos nuevos con cada libro",
+      "en": "New portraits with every book",
+      "status": "always"
+    }
+  ]
 }

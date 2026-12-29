@@ -25,6 +25,14 @@
   --page:#f8eed3; --page2:#f3e3bd; --page-ink:#2e2013;
   --shadow:0 10px 30px rgba(46,26,12,.28);
   --fs:1.06rem;
+  /* Phase 9: measured chrome geometry, kept current by syncChrome().
+     --chrome-h = the fixed bottom chrome's height (mobile tab bar +
+     the audio player when it is open; player alone on desktop) — page
+     bottom clearance is derived from it, never a fixed guess.
+     --top-h = the sticky topwrap's height — the reader's chapter bar
+     sticks just under it. */
+  --chrome-h:0px;
+  --top-h:104px;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#170d07; --surface:#2e1c10; --surface2:#3a2415; --ink:#f2e3c2; --muted:#c2a87e;
@@ -55,10 +63,17 @@ nav.menu .menu-inner{max-width:760px;margin:0 auto;padding:.45rem 1rem;display:f
 .mnav{flex:1 1 auto;border:1px solid var(--gold-soft);border-radius:8px;padding:.42rem .6rem;
   background:linear-gradient(180deg,rgba(217,164,65,.10),rgba(0,0,0,.18)),linear-gradient(180deg,var(--wood-hi),var(--wood));
   color:var(--wood-muted);font-family:Cinzel,serif;font-size:.86rem;letter-spacing:.05em;
-  box-shadow:inset 0 1px 0 rgba(240,223,186,.14), 0 2px 5px rgba(0,0,0,.35);white-space:nowrap}
+  box-shadow:inset 0 1px 0 rgba(240,223,186,.14), 0 2px 5px rgba(0,0,0,.35);white-space:nowrap;
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.14rem}
+/* Phase 9: each tab carries a small line icon over its label (game-menu
+   readability at a glance); labels scale with the viewport so all five —
+   COMUNIDAD included — fit a 360px phone without truncation. */
+.mnav-ic{line-height:0;color:inherit}
+.mnav-ic svg{width:19px;height:19px;display:block}
+.mnav [data-nl]{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mnav.on{background:linear-gradient(180deg,var(--gold-hi),#b97f26);color:#2a1607;border-color:var(--gold-hi);
   box-shadow:0 0 14px rgba(217,164,65,.55), inset 0 1px 0 rgba(255,244,214,.65)}
-main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
+main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
 #app.vin{animation:vin .28s ease both}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Inicio hearth strip (Phase 6): hero + countdown + progress ring + continue
@@ -87,18 +102,32 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .deck{min-width:0}
 .deck-chips{max-width:100%}
 .board-note blockquote{overflow-wrap:break-word}
+/* Phase 9 phone layout: the hearth stops squeezing into two columns —
+   on a phone it stacks (thumbs row on top, text full width below, the
+   countdown in one clean line) — and La partida's portraits are capped
+   so a card is about one screen, not a tower. */
+@media (max-width:560px){
+  .hearth{flex-direction:column;gap:.75rem}
+  .hearth-figs{flex:none}
+  .hearth-main,.hearth-side{flex:none;width:100%}
+  .hearth-cd .cd-time{white-space:nowrap}
+  .charcard .pwrap,.npc .pwrap{max-height:340px}
+  .charcard img.portrait,.npc img.portrait{object-position:top center}
+  .chapbar select{flex:1 1 100%}
+}
 /* Tavern diorama (Phase 8): a living pixel-tavern strip inside the hearth.
    Decorative canvas, drawn + animated in code (see the diorama block in
    the script); ~81 px tall on a phone, capped at 150 px on desktop. */
 .tavern{flex:1 1 100%;margin-top:.15rem;border:1px solid var(--gold-soft);border-radius:10px;overflow:hidden;background:#170d06;line-height:0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
 .tavern canvas{display:block;width:100%;max-width:600px;height:auto;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges}
 @media (max-width:719px){
+  /* Pre-JS estimate of the fixed tab bar's height; syncChrome() replaces
+     it with the measured value as an inline property on :root. */
+  :root{--chrome-h:64px}
   nav.menu{position:fixed;left:0;right:0;bottom:0;z-index:40;border-bottom:0;border-top:2px solid var(--gold);
     padding-bottom:env(safe-area-inset-bottom)}
-  nav.menu .menu-inner{padding:.4rem .5rem;flex-wrap:nowrap;gap:.35rem}
-  .mnav{flex:1 1 0;font-size:.74rem;padding:.5rem .15rem;text-align:center;letter-spacing:.02em}
-  main{padding-bottom:11.5rem}
-  footer.site{padding-bottom:5.25rem}
+  nav.menu .menu-inner{padding:.4rem .35rem;flex-wrap:nowrap;gap:.25rem}
+  .mnav{flex:1 1 0;min-width:0;font-size:clamp(.64rem, 2.9vw, .82rem);padding:.45rem .1rem;text-align:center;letter-spacing:0}
 }
 #progress{position:fixed;top:0;left:0;height:3px;background:var(--gold-hi);width:0;z-index:60;transition:width .1s linear}
 .hero-kicker{font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-hi)}
@@ -113,6 +142,10 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .card .coverwrap{aspect-ratio:4/3.4;overflow:hidden;background:var(--surface2);border-bottom:2px solid var(--gold)}
 .card img.cover{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .card .nocover{height:100%;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:2.6rem;color:var(--accent);padding:1rem;text-align:center}
+/* Phase 9: a book with no cover art (the Bienvenida) gets a SHORT
+   typographic panel at a normal shelf-card height, not a ~450px tower. */
+.card .coverwrap.short{aspect-ratio:auto;height:150px}
+.card .coverwrap.short .nocover{font-size:1.55rem;padding:.5rem 1rem}
 .card .info{padding:.9rem 1rem 1.05rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
 .card h2{margin:0;font-size:1.22rem;line-height:1.25}
 .card .sub{color:var(--muted);font-style:italic;font-size:1rem}
@@ -126,7 +159,13 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .readerhead .back{margin-bottom:.6rem}
 .readerhead h2{font-size:1.7rem;margin:.2rem 0 .1rem;line-height:1.2}
 .readerhead .sub{color:var(--muted);font-style:italic;margin-bottom:.8rem}
-.chapbar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.7rem 0 1.1rem}
+/* Phase 9: the chapter bar is STICKY — it rides just under the sticky
+   brand bar (--top-h, measured by syncChrome) while reading, on its own
+   parchment plaque so the controls stay legible over the page. */
+.chapbar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.7rem 0 1.1rem;
+  position:sticky;top:calc(var(--top-h, 104px) + .35rem);z-index:20;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:.5rem .6rem;box-shadow:0 6px 14px rgba(46,26,12,.16)}
 .chapbar select{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.4rem .6rem;max-width:100%}
 .fontctl{display:flex;gap:.3rem;margin-left:auto}
 .fontctl button{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:.25rem .6rem;font-size:.95rem}
@@ -202,9 +241,23 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .npc h3{margin:0;font-size:1.12rem}
 .npc .role{color:var(--accent);font-size:.9rem;font-family:Cinzel,serif;letter-spacing:.03em}
 .npc .desc{color:var(--muted);font-size:.97rem}
-.recap{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:1rem 1.1rem;margin:0 0 1.2rem}
-.recap .rt{font-family:Cinzel,serif;color:var(--accent);font-size:.88rem;letter-spacing:.06em;margin-bottom:.35rem}
-.recap p{margin:0;font-size:1.02rem}
+/* Phase 9 (as amended): "The story so far" LEFT the reader entirely —
+   it lives on the book's shelf card as this expander, closed by
+   default, available before starting and never inside the reading
+   flow. Inside the reader, chapters 2+ carry only the .epigraph line. */
+.recap-exp{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:.7rem .9rem;margin-top:.45rem}
+.recap-exp summary{font-family:Cinzel,serif;color:var(--accent);font-size:.88rem;letter-spacing:.06em;cursor:pointer;list-style:none}
+.recap-exp summary::-webkit-details-marker{display:none}
+.recap-exp summary::after{content:"▾";float:right;color:var(--gold);font-size:1rem}
+.recap-exp[open ] summary{margin-bottom:.35rem}
+.recap-exp[open ] summary::after{content:"▴"}
+.recap-exp p{margin:0;font-size:.99rem}
+/* Chapter epigraph: ONE italic "Antes: … / Previously: …" line at the
+   very top of the chapter body (chapters 2+), naming the previous
+   chapter's closing beat — data: book.previously[n]. It is a <div>,
+   never a <p>: read-along indexes the chapter's <p> stream, and the
+   drop cap belongs to the first real paragraph. */
+.epigraph{font-style:italic;color:#7d6448;text-align:center;font-size:.92em;line-height:1.5;margin:0 0 1.3em}
 .ost{background:var(--surface);border:1px solid var(--gold-soft);border-radius:12px;padding:1rem 1.1rem;margin:0 0 1.2rem}
 .ost h3{margin:0 0 .4rem;font-size:1.1rem}
 .track{display:flex;align-items:center;gap:.7rem;padding:.5rem 0;border-top:1px solid var(--border)}
@@ -259,12 +312,14 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .gbform{display:flex;flex-direction:column;gap:.5rem;margin-top:.9rem}
 .gbform input,.gbform textarea{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.45rem .6rem;width:100%}
 .gbform textarea{resize:vertical}
-.gbform .btn{align-self:flex-start}
+.gbform .btn{align-self:stretch}
 .reactrow{display:flex;align-items:center;gap:.7rem;margin:1.1rem 0 0}
 .reactrow .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .reactlbl{color:var(--muted);font-style:italic;font-size:.95rem}
 .poll{margin-top:2.4rem}
-.pollopt{margin:0 .45rem .45rem 0;min-height:44px;display:inline-flex;align-items:center}
+/* Phase 9: poll options are full-width rows (label left; the result
+   rows put the % right), never uneven pills. */
+.pollopt{display:flex;width:100%;margin:0 0 .5rem;min-height:44px;align-items:center;justify-content:flex-start;text-align:left}
 .pollrow{margin:.6rem 0}
 .polltop{display:flex;justify-content:space-between;gap:.6rem}
 .pollrow.mine .polltop{font-weight:600}
@@ -323,18 +378,41 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .gbpeek-card.compact .gbnote{margin:.35rem 0}
 .gbpeek-card .gbentry:first-of-type{border-top:0}
 .gbpeek .btn{margin-top:.7rem}
-footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted);font-size:.92rem;text-align:center}
-/* ---------- Welcome window (fades in over the tavern on every fresh load) ---------- */
-#welcome{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:1rem;
+/* ---------- Roadmap: "En camino / On the way" (Comunidad, Phase 9) ----------
+   A notice-board card in the tablón's clothes, data-driven from
+   campaign.json `roadmap` — future items are data edits, not code. */
+.roadmap .rm-item{display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;padding:.55rem 0;border-top:1px solid rgba(217,164,65,.25);color:var(--wood-ink)}
+.roadmap .rm-item:first-of-type{border-top:0;padding-top:0}
+.roadmap .rm-text{flex:1;min-width:0;font-size:1rem;line-height:1.4}
+.roadmap .rm-status{flex:none;font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-hi);border:1px solid var(--gold-soft);border-radius:999px;padding:.18rem .6rem;margin-top:.15rem;white-space:nowrap}
+/* The footer is the last thing on every window: its bottom padding IS
+   the end-of-page clearance, sized from the measured chrome (--chrome-h)
+   so the footer line always scrolls fully above the fixed tab bar +
+   player stack — and no further (Phase 9: the old fixed 7.5rem/11.5rem
+   main padding + 5.25rem footer padding stacked into ~250px of dead
+   space at the end of every window). */
+footer.site{max-width:760px;margin:0 auto;padding:0 1rem calc(var(--chrome-h, 0px) + 1rem);color:var(--muted);font-size:.92rem;text-align:center}
+/* ---------- Welcome window (fades in over the tavern on every fresh load) ----------
+   Phase 9 geometry: the overlay is a fixed, grid-centred sheet sized by
+   the DYNAMIC viewport (100dvh, 100vh fallback) so mobile URL-bar
+   chrome can never push it off-centre, and the card is width-capped in
+   vw with its own internal scroll — nothing inside it can widen the
+   page. It is only REVEALED (the .win class) after window load + one
+   rAF, so the first paint is already centred: no first-load race.
+   While it is open, a visualViewport listener keeps its height/top in
+   step with the visible viewport as the URL bar collapses. */
+#welcome, #welcome *{box-sizing:border-box}
+#welcome{position:fixed;inset:0;z-index:70;display:grid;place-items:center;height:100vh;height:100dvh;padding:16px;
   background:radial-gradient(720px 420px at 50% 108%, rgba(201,106,36,.30), transparent 62%),rgba(20,10,4,.62);
-  animation:wvin .45s ease both;transition:opacity .4s ease}
+  opacity:0;transition:opacity .45s ease}
+#welcome.win{opacity:1}
 #welcome.bye{opacity:0}
-@keyframes wvin{from{opacity:0}to{opacity:1}}
-.wcard{position:relative;width:100%;max-width:430px;max-height:calc(100vh - 2rem);overflow-y:auto;text-align:center;color:var(--wood-ink);
+.wcard{position:relative;width:min(94vw, 430px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center;color:var(--wood-ink);
   background:radial-gradient(420px 200px at 50% 118%, rgba(201,106,36,.32), transparent 62%),linear-gradient(180deg,var(--wood-hi),var(--wood2));
   border:1px solid var(--gold);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);
-  padding:1.4rem 1.3rem 1.15rem;animation:wcard .5s ease both}
-@keyframes wcard{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  padding:1.4rem 1.3rem 1.15rem;opacity:0;transform:translateY(14px) scale(.98);transition:opacity .5s ease,transform .5s ease}
+#welcome.win .wcard{opacity:1;transform:none}
+#welcome.bye .wcard{opacity:0}
 .wx{position:absolute;top:.45rem;right:.55rem;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);
   background:rgba(0,0,0,.25);color:var(--wood-muted);font-size:.95rem;line-height:1;display:flex;align-items:center;justify-content:center}
 .wx:hover{color:var(--wood-ink);border-color:var(--gold-hi)}
@@ -342,12 +420,13 @@ footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted)
 .wtitle{font-family:Cinzel,serif;font-size:1.45rem;line-height:1.2;margin:.45rem 0 .3rem;color:#f2cf7e;text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .wsub{margin:0 0 .9rem;font-style:italic;color:var(--wood-muted);font-size:1rem}
 .wq{font-family:Cinzel,serif;font-size:.92rem;letter-spacing:.05em;margin-bottom:.6rem;color:#e5b95c}
-.wchips{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center;margin-bottom:.95rem}
-.wchip{display:flex;flex-direction:column;align-items:center;gap:.32rem;width:76px;padding:.5rem .2rem .45rem;border:1px solid var(--gold-soft);
+.wchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-bottom:.95rem}
+.wchip{display:flex;flex-direction:column;align-items:center;gap:.3rem;min-width:0;padding:.45rem .15rem .4rem;border:1px solid var(--gold-soft);
   border-radius:10px;background:linear-gradient(180deg,rgba(217,164,65,.10),rgba(0,0,0,.20)),linear-gradient(180deg,var(--wood-hi),var(--wood));
-  color:var(--wood-ink);font-size:.86rem;line-height:1.15;box-shadow:inset 0 1px 0 rgba(240,223,186,.14)}
-.wchip img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid var(--gold);display:block}
-.wchip .wglyph{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold-hi);font-size:1.15rem;background:rgba(0,0,0,.25)}
+  color:var(--wood-ink);font-size:.84rem;line-height:1.15;box-shadow:inset 0 1px 0 rgba(240,223,186,.14)}
+.wchip img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid var(--gold);display:block}
+.wchip .wglyph{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold-hi);font-size:1.1rem;background:rgba(0,0,0,.25)}
+.wchip .wname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.16;overflow-wrap:break-word;max-width:100%}
 .wchip:active{transform:scale(.97)}
 .wenter{display:block;margin:.2rem auto .55rem;min-width:11rem}
 .wskip{display:block;margin:.35rem auto 0;background:none;border:0;color:var(--wood-muted);font-family:Cinzel,serif;font-size:.84rem;letter-spacing:.05em;text-decoration:underline;text-underline-offset:3px}
@@ -376,11 +455,11 @@ footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted)
 </header>
 <nav class="menu" id="mainMenu" aria-label="Menu">
   <div class="menu-inner">
-    <button type="button" class="mnav" data-navtab="inicio"><span data-nl="inicio">Inicio</span></button>
-    <button type="button" class="mnav" data-navtab="partida"><span data-nl="partida">La partida</span></button>
-    <button type="button" class="mnav" data-navtab="libro"><span data-nl="libro">El libro</span></button>
-    <button type="button" class="mnav" data-navtab="cronica"><span data-nl="cronica">Crónica</span></button>
-    <button type="button" class="mnav" data-navtab="comunidad"><span data-nl="comunidad">Comunidad</span></button>
+    <button type="button" class="mnav" data-navtab="inicio"><span class="mnav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span data-nl="inicio">Inicio</span></button>
+    <button type="button" class="mnav" data-navtab="partida"><span class="mnav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.7c2.3.2 3.9 1.8 4.4 4.3"/></svg></span><span data-nl="partida">La partida</span></button>
+    <button type="button" class="mnav" data-navtab="libro"><span class="mnav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C10.2 4.6 8 4 5 4v14c3 0 5.2.6 7 2 1.8-1.4 4-2 7-2V4c-3 0-5.2.6-7 2z"/><path d="M12 6v14"/></svg></span><span data-nl="libro">El libro</span></button>
+    <button type="button" class="mnav" data-navtab="cronica"><span class="mnav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-5.5 0-11.5 3.2-13.5 9.5L5 19l5.5-1.5C16.8 15.5 20 9.5 20 4z"/><path d="M5 19c4-6 8-10 13-13"/></svg></span><span data-nl="cronica">Crónica</span></button>
+    <button type="button" class="mnav" data-navtab="comunidad"><span class="mnav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9.5L4 19.5z"/><path d="M8 9h8M8 12h5"/></svg></span><span data-nl="comunidad">Comunidad</span></button>
   </div>
 </nav>
 </div>
@@ -422,7 +501,7 @@ const STR = {
       company:'La compañía', companySub:'Los cinco de la Liga — y un invitado.', quests:'Hilos abiertos',
       questsSub:'Lo que la noche dejó sin cerrar.', quotes:'Frases de la noche', quotesSub:'Palabras textuales del libro.',
       npcs:'Gente del pantano', npcsSub:'Amigos, anfitriones y sombras de Hither.', lost:'Perdió', gift:'Su regalo',
-      statusL:'Ahora', recap:'La historia hasta aquí', ost:'Banda sonora original', theme:'Tema', soon:'pronto',
+      statusL:'Ahora', recap:'La historia hasta aquí', previously:'Antes', ost:'Banda sonora original', theme:'Tema', soon:'pronto',
       nextSession:'Próxima sesión', days:'días', sessionToday:'¡Hoy hay sesión!',
       gradeTitle:'Califica al DM', gradeSub:'Tu calificación es privada: solo la ve Victor, para su diagnóstico de DM. Al enviarla, desbloqueas la carta de tu personaje en esta campaña.',
       yourChar:'¿Qué personaje es el tuyo?', comment:'Comentario (opcional)', submitGrade:'Enviar y desbloquear',
@@ -444,6 +523,7 @@ const STR = {
       jukebox:'La rockola de la taberna', jukeboxSub:'Todas las melodías de la casa: pon una y quédate junto al fuego.',
       board:'El tablón', quoteDay:'La frase del día', vote:'Votar', seeResults:'Ver resultados',
       gbPeek:'Últimas firmas', progressKicker:'Tu avance', ofText:'de', startStory:'Empieza la historia',
+      roadmap:'En camino', roadmapSoon:'Próximamente', roadmapProgress:'En curso', roadmapAlways:'Siempre',
       tavern:'La taberna', forReading:'Para leer', fanfareOwner:'Al desbloquear una carta',
       deckPrev:'Anterior / Previous', deckNext:'Siguiente / Next', deckPlay:'Reproducir / Play', deckPause:'Pausar / Pause',
       nav:{inicio:'Inicio', partida:'La partida', libro:'El libro', cronica:'Crónica', comunidad:'Comunidad'},
@@ -463,7 +543,7 @@ const STR = {
       company:'The Company', companySub:"The League's five — and one guest.", quests:'Open Threads',
       questsSub:'What the night left unfinished.', quotes:'Lines of the Night', quotesSub:'Words taken verbatim from the book.',
       npcs:'People of the Marsh', npcsSub:'Friends, hosts and shadows of Hither.', lost:'Lost', gift:'The gift',
-      statusL:'Now', recap:'The story so far', ost:'Original Soundtrack', theme:'Theme', soon:'soon',
+      statusL:'Now', recap:'The story so far', previously:'Previously', ost:'Original Soundtrack', theme:'Theme', soon:'soon',
       nextSession:'Next session', days:'days', sessionToday:'Session day — today!',
       gradeTitle:'Grade the DM', gradeSub:'Your grade is private: only Victor sees it, for his DM diagnosis. Submitting unlocks your character card for this campaign.',
       yourChar:'Which character is yours?', comment:'Comment (optional)', submitGrade:'Submit & unlock',
@@ -485,6 +565,7 @@ const STR = {
       jukebox:'Tavern jukebox', jukeboxSub:'Every tune in the house: put one on and stay by the fire.',
       board:'The notice board', quoteDay:'Line of the day', vote:'Vote', seeResults:'See results',
       gbPeek:'Latest signatures', progressKicker:'Your progress', ofText:'of', startStory:'Start the story',
+      roadmap:'On the way', roadmapSoon:'Coming soon', roadmapProgress:'In progress', roadmapAlways:'Always',
       tavern:'The tavern', forReading:'For reading', fanfareOwner:'On unlocking a card',
       deckPrev:'Anterior / Previous', deckNext:'Siguiente / Next', deckPlay:'Reproducir / Play', deckPause:'Pausar / Pause',
       nav:{inicio:'Home', partida:'The Party', libro:'The Book', cronica:'Chronicle', comunidad:'Community'},
@@ -805,8 +886,8 @@ let welcomeScrollAcc=0, welcomeTouchY=null;
 function welcomePickerHTML(){
   const chars=(CAMP&&CAMP.characters)||[];
   let h='<div class="wchips">';
-  chars.forEach(c=>{ h+='<button type="button" class="wchip" data-wchip="'+esc(c.id)+'"><img src="'+esc(c.portrait||'')+'" alt=""><span>'+esc(c.name)+'</span></button>'; });
-  h+='<button type="button" class="wchip" data-wchip="guest"><span class="wglyph" aria-hidden="true">✦</span><span>'+esc(t().guestName)+'</span></button>';
+  chars.forEach(c=>{ h+='<button type="button" class="wchip" data-wchip="'+esc(c.id)+'"><img src="'+esc(c.portrait||'')+'" alt=""><span class="wname">'+esc(c.name)+'</span></button>'; });
+  h+='<button type="button" class="wchip" data-wchip="guest"><span class="wglyph" aria-hidden="true">✦</span><span class="wname">'+esc(t().guestName)+'</span></button>';
   return h+'</div>';
 }
 function welcomeCardHTML(personal){
@@ -834,6 +915,25 @@ function renderWelcome(personal){
   const enter=body.querySelector('#wEnter'); if(enter) enter.onclick=()=>dismissWelcome();
   const sw=body.querySelector('#wSwitch'); if(sw) sw.onclick=()=>renderWelcome(false);
 }
+/* Phase 9: keep the overlay glued to the VISIBLE viewport. CSS 100dvh
+   does most of this, but while the card is open a visualViewport
+   listener also mirrors the visible height/top inline, so the card
+   stays centred as the mobile URL bar collapses or expands. */
+function welcomeViewport(){
+  if(!welcomeEl || !window.visualViewport) return;
+  try{
+    const vv=window.visualViewport;
+    welcomeEl.style.height=vv.height+'px';
+    welcomeEl.style.top=vv.offsetTop+'px';
+  }catch(e){}
+}
+/* Reveal only once the page has fully loaded AND a frame has been
+   presented, so the first paint is already centred (Phase 9: the old
+   immediate fade-in raced first layout and could land clipped). */
+function revealWelcome(){
+  if(!welcomeEl) return;
+  requestAnimationFrame(()=>{ if(welcomeEl) welcomeEl.classList.add('win'); });
+}
 function showWelcome(){
   if(welcomeEl || !document.body) return;
   welcomeEl=document.createElement('div');
@@ -851,6 +951,10 @@ function showWelcome(){
   window.addEventListener('keydown', welcomeKeyCheck);
   welcomeEl.addEventListener('wheel', welcomeWheel, {passive:true});
   welcomeEl.addEventListener('touchmove', welcomeTouchMove, {passive:true});
+  welcomeViewport();
+  if(window.visualViewport){ try{ window.visualViewport.addEventListener('resize', welcomeViewport); }catch(e){} }
+  if(document.readyState==='complete') revealWelcome();
+  else window.addEventListener('load', revealWelcome, {once:true});
 }
 function welcomeScrollCheck(){
   if(!welcomeOpen) return;
@@ -879,6 +983,7 @@ function dismissWelcome(){
   welcomeOpen=false;
   window.removeEventListener('scroll', welcomeScrollCheck);
   window.removeEventListener('keydown', welcomeKeyCheck);
+  if(window.visualViewport){ try{ window.visualViewport.removeEventListener('resize', welcomeViewport); }catch(e){} }
   if(welcomeEl){
     welcomeEl.classList.add('bye');
     welcomeEl.style.pointerEvents='none';
@@ -985,6 +1090,7 @@ function renderApp(){
   else if(view.name==='reader' && view.bookId && LIB.some(b=>b.id===view.bookId)) renderReader(view.bookId, false);
   else renderShelf();
   markNav();
+  syncChrome();
 }
 /* ---------- Tavern bundle (Inicio): jukebox, El tablón, guestbook peek, progress ring ----------
    All four are additive Inicio sections riding existing machinery: the jukebox
@@ -1581,10 +1687,26 @@ function renderCronica(){
 function renderComunidad(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  app.innerHTML=identityHTML()+guestbookHTML();
+  app.innerHTML=identityHTML()+roadmapHTML()+guestbookHTML();
   bindIdentity();
   bindGuestbook();
   animIn();
+}
+/* ---------- Roadmap: "En camino / On the way" (data: campaign.json) ----------
+   The incoming-changes board for the players: what is coming to the
+   library, each item with its standing (Próximamente / En curso /
+   Siempre). Data-driven from CAMP.roadmap — {es, en, status} with
+   status soon | progress | always — so new promises are data edits. */
+function roadmapHTML(){
+  const items=(CAMP&&CAMP.roadmap)||[];
+  if(!items.length) return '';
+  const stKey={soon:'roadmapSoon', progress:'roadmapProgress', always:'roadmapAlways'};
+  let h='<section class="board roadmap"><h2 class="board-ttl">'+esc(t().roadmap)+'</h2>';
+  items.forEach(it=>{
+    h+='<div class="rm-item"><span class="rm-text">'+esc(it[S.lang]||it.es||'')+'</span>'
+      +'<span class="rm-status">'+esc(t()[stKey[it.status]||'roadmapSoon'])+'</span></div>';
+  });
+  return h+'</section>';
 }
 /* ---------- Home sections (all driven by campaign.json) ---------- */
 function secHead(title, sub){
@@ -1679,9 +1801,10 @@ function renderShelf(){
     const segs=(b.segments[S.lang]||[]).length;
     const pos=listenPos(b.id);
     return '<article class="card">'
-      +'<div class="coverwrap">'+(coverOf(b)? '<img class="cover" src="'+coverOf(b)+'" alt="">' : '<div class="nocover">'+esc(b.title[S.lang])+'</div>')+'</div>'
+      +'<div class="coverwrap'+(coverOf(b)? '' : ' short')+'">'+(coverOf(b)? '<img class="cover" src="'+coverOf(b)+'" alt="">' : '<div class="nocover">'+esc(b.title[S.lang])+'</div>')+'</div>'
       +'<div class="info"><h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div>'
       +'<div class="meta">'+(b.chapters[S.lang]||[]).length+' '+esc(t().chapters)+(segs? ' · ♪':'')+'</div>'
+      +shelfRecapHTML(b)
       +'<div class="actions"><button class="btn primary" data-act="read" data-id="'+b.id+'">'+esc(t().read)+'</button>'
       +(segs? '<button class="btn" data-act="listen" data-id="'+b.id+'">'+esc(t().listen)+'</button>':'')
       +(pos? '<button class="btn" data-act="resume" data-id="'+b.id+'">'+esc(t().continueListening)+'</button>':'')
@@ -1712,14 +1835,16 @@ function renderReader(bookId, scrollTop){
   const hasSeg=segs.some(s=>s.chapter===ch);
   app.innerHTML='<div class="readerhead"><button class="btn back" id="bkBack">'+esc(t().back)+'</button>'
     +'<h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div></div>'
-    +recapHTML(b)
     +(hasSeg? '<div class="listenrow"><button class="btn primary" id="bkListen">▶ '+esc(t().listenChapter)+'</button></div>':'')
     +'<div class="chapbar"><select id="bkChap">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select>'
     +'<button class="btn" id="raToggle" type="button">🎧 '+esc(t().readalong)+'</button>'
     +'<button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button>'
     +'<span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span>'
     +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
-    +'<div class="chapter-body" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'+c.html+'</div>'
+    +'<div class="chapter-body" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'
+    +((b.previously && b.previously[String(ch)] && b.previously[String(ch)][S.lang])
+       ? '<div class="epigraph">'+esc(t().previously)+': '+esc(b.previously[String(ch)][S.lang])+'</div>' : '')
+    +c.html+'</div>'
     +'<div class="reactrow hidden" id="reactRow"><button class="btn" id="reactBtn" type="button" aria-label="❤">❤ <span id="reactCount">0</span></button><span class="reactlbl">'+esc(t().reactLabel)+'</span></div>'
     +'<div class="navrow">'+(ch>1? '<button class="btn" id="bkPrev">'+esc(t().prev)+'</button>':'<span></span>')
     +(ch<chaps.length? '<button class="btn" id="bkNext">'+esc(t().next)+'</button>':'<span></span>')+'</div>'
@@ -1758,17 +1883,30 @@ window.addEventListener('scroll', ()=>{
 
 /* ---------- Player ---------- */
 const playerEl=document.getElementById('player');
-/* On mobile the menu is a fixed bottom tab bar; when the player is open the
-   tab bar rides on top of it instead of hiding behind it. */
+/* Chrome geometry (Phase 9): the fixed bottom chrome is ONE combined
+   unit — on mobile the tab bar docks directly on top of the open player
+   (the player keeps its own fixed slot, the bar rides above it), and
+   the pair's COMBINED height is published as --chrome-h on :root. The
+   footer's bottom padding is calc(var(--chrome-h) + 1rem), so every
+   window's last line — reader text, the last quote card, the guestbook
+   footer — scrolls fully into view above the chrome, with no dead
+   space beyond it. --top-h publishes the sticky topwrap's height for
+   the reader's sticky chapter bar. Called on resize, on player
+   open/close, after every render and at boot. */
 function syncChrome(){
   const mb=document.getElementById('mainMenu'); if(!mb) return;
-  const foot=document.getElementById('footNote');
-  if(window.innerWidth<720 && !playerEl.classList.contains('hidden')){
-    mb.style.bottom=playerEl.offsetHeight+'px';
-    /* The footer line must clear BOTH the tab bar and the player riding
-       under it (Phase 8) — pad it past the whole stack. */
-    if(foot) foot.style.paddingBottom=(playerEl.offsetHeight+mb.offsetHeight+18)+'px';
-  } else { mb.style.bottom=''; if(foot) foot.style.paddingBottom=''; }
+  const tw=document.querySelector('.topwrap');
+  if(tw) document.documentElement.style.setProperty('--top-h', tw.offsetHeight+'px');
+  const playerOpen=!playerEl.classList.contains('hidden');
+  let chrome=0;
+  if(window.innerWidth<720){
+    mb.style.bottom=playerOpen? playerEl.offsetHeight+'px' : '';
+    chrome=(mb.offsetHeight||0) + (playerOpen? (playerEl.offsetHeight||0) : 0);
+  } else {
+    mb.style.bottom='';
+    chrome=playerOpen? (playerEl.offsetHeight||0) : 0;
+  }
+  document.documentElement.style.setProperty('--chrome-h', chrome+'px');
 }
 window.addEventListener('resize', syncChrome);
 function startPlayback(book, segIdx, atTime){
@@ -1909,6 +2047,23 @@ function raClear(){
     raCur=-1;
   }
 }
+/* Phase 9: the read-along never JUMPS the page. If the narrated
+   paragraph is already visible in the free band between the sticky
+   chrome (top: brand bar + sticky chapter bar; bottom: tab bar +
+   player), nothing scrolls at all — enabling the toggle included.
+   Only when it sits outside that band does the page glide so the
+   paragraph lands just below the sticky chapter bar. */
+function raSafeTop(){
+  const tw=document.querySelector('.topwrap');
+  const cb=document.querySelector('.chapbar');
+  return (tw? tw.offsetHeight:0) + (cb? cb.offsetHeight:0) + 12;
+}
+function raSafeBottom(){
+  let h=0;
+  if(window.innerWidth<720){ const mb=document.getElementById('mainMenu'); if(mb) h+=mb.offsetHeight||0; }
+  if(!playerEl.classList.contains('hidden')) h+=playerEl.offsetHeight||0;
+  return h;
+}
 function raUpdate(force){
   if(!S.readalong || view.name!=='reader' || !P.book){ return; }
   const seg=P.queue[P.idx];
@@ -1926,9 +2081,12 @@ function raUpdate(force){
     el.classList.add('ra-hl');
     if(Date.now()>=raHoldUntil){
       const r=el.getBoundingClientRect(), vh=window.innerHeight||0;
-      if(r.top<vh*0.22 || r.bottom>vh*0.72){
+      const safeTop=raSafeTop(), safeBot=raSafeBottom();
+      const inView=r.bottom>safeTop && r.top<vh-safeBot;
+      if(!inView){
         raSelfScroll=true;
-        el.scrollIntoView({block:'center', behavior:'smooth'});
+        const y=Math.max(0, (window.scrollY||0) + r.top - safeTop);
+        window.scrollTo({top:y, behavior:'smooth'});
         setTimeout(()=>{ raSelfScroll=false; }, 900);
       }
     }
@@ -1939,9 +2097,12 @@ window.addEventListener('wheel', ()=>{ raHoldUntil=Date.now()+10000; }, {passive
 window.addEventListener('touchmove', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});
 
 /* ---------- Book-page extras: recap + soundtrack listing ---------- */
-function recapHTML(b){
+/* The fuller recap, on the book's SHELF card (Phase 9 amendment): an
+   expander labelled "La historia hasta aquí / The story so far",
+   closed by default — read before starting, never in the reader. */
+function shelfRecapHTML(b){
   if(!CAMP || !CAMP.recaps || !CAMP.recaps[b.id]) return '';
-  return '<section class="recap"><div class="rt">'+esc(t().recap)+'</div><p>'+esc(CAMP.recaps[b.id][S.lang])+'</p></section>';
+  return '<details class="recap-exp"><summary>'+esc(t().recap)+'</summary><p>'+esc(CAMP.recaps[b.id][S.lang])+'</p></details>';
 }
 function charName(id){ const c=(CAMP&&CAMP.characters||[]).find(x=>x.id===id); return c? c.name : id; }
 function ostHTML(b){

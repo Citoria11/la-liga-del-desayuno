@@ -7,8 +7,8 @@
       },
       "id": "arlet",
       "lost": {
-        "en": "Her ability to keep silent",
-        "es": "La capacidad de callarse"
+        "es": "La capacidad de mentir",
+        "en": "The ability to lie"
       },
       "name": "Arlet Cardinal",
       "portrait": "img/arlet.jpg",
@@ -23,6 +23,42 @@
       "tagline": {
         "en": "The cleric who cannot keep silent: her body sneezes at every lie.",
         "es": "La clériga que no puede callarse: su cuerpo estornuda ante cada mentira."
+      },
+      "ddb": {
+        "level": 3,
+        "race": {
+          "es": "Humana",
+          "en": "Human"
+        },
+        "class": {
+          "es": "Clériga (Dominio de la Luz)",
+          "en": "Cleric (Light Domain)"
+        },
+        "hp": {
+          "current": 21,
+          "max": 21
+        },
+        "ac": 14,
+        "speed": 30,
+        "abilities": {
+          "STR": 13,
+          "DEX": 11,
+          "CON": 14,
+          "INT": 14,
+          "WIS": 18,
+          "CHA": 15
+        },
+        "proficiencyBonus": 2,
+        "passivePerception": 14,
+        "background": {
+          "es": "Acólita",
+          "en": "Acolyte"
+        },
+        "xp": 900
+      },
+      "handicap": {
+        "es": "Estornuda cuando le mienten",
+        "en": "She sneezes when she is lied to."
       }
     },
     {
@@ -32,8 +68,8 @@
       },
       "id": "braunduril",
       "lost": {
-        "en": "The words of others",
-        "es": "Las palabras de los otros"
+        "es": "La Piedra Rúnica de Traducción",
+        "en": "The Translation Rune Stone"
       },
       "name": "Braunduril Stonecaller",
       "portrait": "img/braunduril.jpg",
@@ -48,6 +84,41 @@
       "tagline": {
         "en": "The company's chronicler: everything is written down in his notebook.",
         "es": "El cronista de la compañía: todo queda apuntado en su libreta."
+      },
+      "ddb": {
+        "level": 3,
+        "race": {
+          "es": "Enano",
+          "en": "Dwarf"
+        },
+        "class": {
+          "es": "Bardo (Colegio del Saber)",
+          "en": "Bard (College of Lore)"
+        },
+        "hp": {
+          "current": 24,
+          "max": 24
+        },
+        "ac": 12,
+        "abilities": {
+          "STR": 12,
+          "DEX": 14,
+          "CON": 13,
+          "INT": 16,
+          "WIS": 10,
+          "CHA": 16
+        },
+        "proficiencyBonus": 2,
+        "passivePerception": 11,
+        "background": {
+          "es": "Sabio",
+          "en": "Sage"
+        }
+      },
+      "ddbPortrait": "img/braunduril-ddb.jpg",
+      "handicap": {
+        "es": "Los saberes antiguos se le escapan",
+        "en": "Ancient lore slips away from him."
       }
     },
     {
@@ -57,8 +128,8 @@
       },
       "id": "groto",
       "lost": {
-        "en": "His sense of taste — which came back, for one night, in the hag's hut",
-        "es": "El sentido del gusto — que volvió, por una noche, en la choza de la hag"
+        "es": "El sentido del gusto",
+        "en": "The sense of taste"
       },
       "name": "Groto",
       "portrait": "img/groto.jpg",
@@ -73,6 +144,40 @@
       "tagline": {
         "en": "The cook who seasons from memory and from hope.",
         "es": "El cocinero que sazona de memoria y de esperanza."
+      },
+      "ddb": {
+        "level": 3,
+        "race": {
+          "es": "Tortle",
+          "en": "Tortle"
+        },
+        "class": {
+          "es": "Brujo (patrón archifata)",
+          "en": "Warlock (Archfey patron)"
+        },
+        "hp": {
+          "current": 27,
+          "max": 27
+        },
+        "ac": 17,
+        "abilities": {
+          "STR": 8,
+          "DEX": 10,
+          "CON": 16,
+          "INT": 8,
+          "WIS": 10,
+          "CHA": 17
+        },
+        "proficiencyBonus": 2,
+        "passivePerception": 10,
+        "background": {
+          "es": "Tortle chef de gran dedicación y aún más hambre",
+          "en": "A tortle chef of great dedication and even greater hunger"
+        }
+      },
+      "handicap": {
+        "es": "La sangre de las hadas lo llama",
+        "en": "The blood of the fey calls to him."
       }
     },
     {
@@ -82,8 +187,8 @@
       },
       "id": "divad",
       "lost": {
-        "en": "His grandmother's collar",
-        "es": "El collar de su abuela"
+        "es": "El collar mágico de su abuela",
+        "en": "His grandmother's magical collar"
       },
       "name": "Divad",
       "portrait": "img/divad.jpg",
@@ -98,6 +203,40 @@
       "tagline": {
         "en": "The duelist who always steps up front when there is an offense to answer.",
         "es": "El duelista que siempre va al frente cuando hay una ofensa de por medio."
+      },
+      "ddb": {
+        "level": 3,
+        "race": {
+          "es": "Humano variante",
+          "en": "Variant Human"
+        },
+        "class": {
+          "es": "Pícaro (aún sin arquetipo)",
+          "en": "Rogue (no archetype chosen yet)"
+        },
+        "hp": {
+          "current": 21,
+          "max": 21
+        },
+        "ac": 14,
+        "abilities": {
+          "STR": 12,
+          "DEX": 16,
+          "CON": 13,
+          "INT": 8,
+          "WIS": 10,
+          "CHA": 15
+        },
+        "proficiencyBonus": 2,
+        "passivePerception": 12,
+        "background": {
+          "es": "Noble",
+          "en": "Noble"
+        }
+      },
+      "handicap": {
+        "es": "El terror le cala hondo",
+        "en": "Fright takes a deep hold on him."
       }
     },
     {
@@ -107,8 +246,8 @@
       },
       "id": "tlahco",
       "lost": {
-        "en": "What he lost in Prismeer: this night never names it",
-        "es": "Lo que perdió en Prismeer: esta noche no lo nombra"
+        "es": "Un lugar al que pertenecer",
+        "en": "A place to belong"
       },
       "name": "Tlahco Atl",
       "portrait": "img/tlahco.jpg",
@@ -123,14 +262,45 @@
       "tagline": {
         "en": "The one who missed the feast: he slept through his fever while the night went on without him.",
         "es": "El que faltó a la fiesta: durmió su fiebre mientras la noche pasaba sin él."
-      }
+      },
+      "ddb": {
+        "level": 1,
+        "race": {
+          "es": "Orco",
+          "en": "Orc"
+        },
+        "class": {
+          "es": "Druida (aún sin círculo)",
+          "en": "Druid (no circle yet)"
+        },
+        "hp": {
+          "current": 13,
+          "max": 13
+        },
+        "ac": 15,
+        "abilities": {
+          "STR": 10,
+          "DEX": 12,
+          "CON": 17,
+          "INT": 13,
+          "WIS": 14,
+          "CHA": 10
+        },
+        "proficiencyBonus": 2,
+        "passivePerception": 14,
+        "background": {
+          "es": "Granjero",
+          "en": "Farmer"
+        }
+      },
+      "handicap": null
     },
     {
       "gift": null,
       "guest": true,
       "id": "velken",
       "lost": null,
-      "name": "Velken",
+      "name": "Velken Selester",
       "portrait": "img/velken.jpg",
       "role": {
         "en": "Winged faerie · Guest of the League",
@@ -143,6 +313,37 @@
       "tagline": {
         "en": "The tiny faerie who rides on Braunduril's shoulder in the company portrait. His story is told at another table.",
         "es": "El hada diminuta que viaja sobre el hombro de Braunduril en el retrato de la compañía. Su historia se cuenta en otra mesa."
+      },
+      "ddb": {
+        "level": 1,
+        "race": {
+          "es": "Hada",
+          "en": "Fairy"
+        },
+        "class": {
+          "es": "Brujo (Pacto de la Hoja; patrón sin nombre)",
+          "en": "Warlock (Pact of the Blade; patron not named)"
+        },
+        "hp": {
+          "current": 8,
+          "max": 9
+        },
+        "ac": 13,
+        "abilities": {
+          "STR": 10,
+          "DEX": 15,
+          "CON": 12,
+          "INT": 10,
+          "WIS": 10,
+          "CHA": 17
+        },
+        "proficiencyBonus": 2,
+        "passivePerception": 10,
+        "background": {
+          "es": "Mano del Witchlight",
+          "en": "Witchlight Hand"
+        },
+        "xp": 0
       }
     }
   ],

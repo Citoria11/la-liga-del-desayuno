@@ -459,5 +459,44 @@
         }
       }
     ]
+  },
+  "poll": {
+    "id": "mejor-momento-torre-1",
+    "book": "la-torre-que-quiso-celebrar",
+    "question": {
+      "es": "¿El mejor momento de La Torre?",
+      "en": "The best moment of La Torre?"
+    },
+    "options": [
+      {
+        "id": "cocina-groto",
+        "label": {
+          "es": "La cocina de Groto",
+          "en": "Groto's feast"
+        }
+      },
+      {
+        "id": "caza-estrella",
+        "label": {
+          "es": "La caza de la estrella",
+          "en": "The hunt for the star"
+        }
+      },
+      {
+        "id": "sermon-arlet",
+        "label": {
+          "es": "El sermón de Arlet",
+          "en": "Arlet's sermon"
+        }
+      },
+      {
+        "id": "invitacion-quicklings",
+        "label": {
+          "es": "La invitación a los quicklings",
+          "en": "Inviting the quicklings"
+        }
+      }
+    ],
+    "closes": "2027-01-10"
   }
 }

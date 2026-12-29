@@ -163,6 +163,32 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .voicecard .vline{color:var(--muted);font-size:.95rem}
 .voicecard .vwait{color:var(--muted);font-size:.95rem;font-style:italic}
 .voicecard .vbtn{margin-top:auto;padding-top:.55rem}
+.idbar{margin:1.8rem 0 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.8rem 1rem}
+.idq{font-family:Cinzel,serif;color:var(--accent);font-size:.9rem;letter-spacing:.05em;margin-bottom:.5rem}
+.idchips{display:flex;flex-wrap:wrap;gap:.45rem}
+.idchip{border:1px solid var(--border);background:var(--surface2);color:var(--ink);border-radius:999px;padding:.3rem .85rem;font-size:.98rem}
+.idchip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.gb{margin-top:2.4rem}
+.gbentry{border-top:1px solid var(--border);padding:.6rem 0}
+.gbhead{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline}
+.gbname{font-weight:600}
+.gbtime{color:var(--muted);font-size:.88rem;white-space:nowrap}
+.gbmsg{white-space:pre-wrap;overflow-wrap:break-word}
+.gbnote{color:var(--muted);font-style:italic}
+.gbform{display:flex;flex-direction:column;gap:.5rem;margin-top:.9rem}
+.gbform input,.gbform textarea{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.45rem .6rem;width:100%}
+.gbform textarea{resize:vertical}
+.gbform .btn{align-self:flex-start}
+.reactrow{display:flex;align-items:center;gap:.7rem;margin:1.1rem 0 0}
+.reactrow .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.reactlbl{color:var(--muted);font-style:italic;font-size:.95rem}
+.poll{margin-top:2.4rem}
+.pollopt{margin:0 .45rem .45rem 0}
+.pollrow{margin:.6rem 0}
+.polltop{display:flex;justify-content:space-between;gap:.6rem}
+.pollrow.mine .polltop{font-weight:600}
+.pollbar{height:8px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin-top:.2rem}
+.pollbar span{display:block;height:100%;background:var(--accent)}
 footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted);font-size:.92rem;text-align:center}
 </style>
 </head>
@@ -200,6 +226,10 @@ footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted)
 <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
 <audio id="prefetch" preload="auto" crossorigin="anonymous" style="display:none"></audio>
 <audio id="music" preload="metadata"></audio>
+<script src="firebase-config.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
 <script>
 'use strict';
 const STR = {
@@ -215,6 +245,13 @@ const STR = {
       yourChar:'¿Qué personaje es el tuyo?', comment:'Comentario (opcional)', submitGrade:'Enviar y desbloquear',
       gradeDone:'¡Gracias! Tu carta de personaje está desbloqueada aquí abajo.', insightTitle:'Tu personaje en esta campaña',
       readalong:'Leer con audio', voices:'Las voces', voicesSub:'El reparto que da voz al audiolibro.', hearVoice:'Escuchar su voz',
+      whoTitle:'¿Quién eres?', guestName:'Invitado/a',
+      gbTitle:'Libro de visitas', gbSub:'Deja un saludo para la mesa.', gbNamePh:'Tu nombre',
+      gbMsgPh:'Escribe algo bonito…', gbPost:'Firmar el libro',
+      gbOffline:'El libro de visitas necesita conexión para abrirse.', gbEmpty:'Sé la primera firma del libro.',
+      pollNeedConn:'La votación necesita conexión.', pollLoading:'Cargando la votación…',
+      pollYours:'tu voto', pollVotesTxt:'votos', pollClosed:'Votación cerrada.', pollThanks:'¡Gracias por votar!',
+      reactLabel:'Me encanta este capítulo',
       dmAxes:{pacing:'Ritmo', improv:'Improvisación', agency:'Agencia', npcs:'Personajes', desc:'Descripción', mech:'Mecánicas', emo:'Emoción', table:'Mesa'},
       spider:{spotlight:'Protagonismo', combat:'Combate', heart:'Corazón', chaos:'Caos', solving:'Ingenio', mystery:'Misterio'}},
   en:{library:'Campaign library', read:'Read', listen:'Listen', continueListening:'Continue listening',
@@ -229,11 +266,18 @@ const STR = {
       yourChar:'Which character is yours?', comment:'Comment (optional)', submitGrade:'Submit & unlock',
       gradeDone:'Thank you! Your character card is unlocked below.', insightTitle:'Your character in this campaign',
       readalong:'Read along', voices:'The Voices', voicesSub:'The cast behind the audiobook.', hearVoice:'Hear the voice',
+      whoTitle:'Who are you?', guestName:'Guest',
+      gbTitle:'Guestbook', gbSub:'Leave a greeting for the table.', gbNamePh:'Your name',
+      gbMsgPh:'Write something nice…', gbPost:'Sign the book',
+      gbOffline:'The guestbook needs a connection to open.', gbEmpty:'Be the first to sign the book.',
+      pollNeedConn:'Voting needs a connection.', pollLoading:'Loading the poll…',
+      pollYours:'your vote', pollVotesTxt:'votes', pollClosed:'Voting is closed.', pollThanks:'Thanks for voting!',
+      reactLabel:'I love this chapter',
       dmAxes:{pacing:'Pacing', improv:'Improvisation', agency:'Agency', npcs:'NPCs', desc:'Description', mech:'Mechanics', emo:'Emotional', table:'Table'},
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false};
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, identity:null, pts:{}, reacted:{}, pollVote:null};
 try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S, JSON.parse(raw)); }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 const FONTSTEPS=[1.0,1.15,1.3];
@@ -415,6 +459,7 @@ function npcsHTML(){
 
 function renderShelf(){
   view={name:'shelf', bookId:null};
+  FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
   let html='';
   if(CAMP && CAMP.nextSession){
@@ -438,7 +483,7 @@ function renderShelf(){
       +'</div></div></article>';
     }).join('')+'</div>';
   }
-  html+=charsHTML()+questsHTML()+quotesHTML()+npcsHTML();
+  html+=identityHTML()+pollHTML()+charsHTML()+questsHTML()+quotesHTML()+npcsHTML()+guestbookHTML();
   app.innerHTML=html;
   app.querySelectorAll('button[data-act]').forEach(btn=>btn.onclick=()=>{
     const b=LIB.find(x=>x.id===btn.dataset.id); if(!b) return;
@@ -447,6 +492,9 @@ function renderShelf(){
     if(btn.dataset.act==='resume'){ const p=listenPos(b.id); startPlayback(b, p.seg||0, p.time||0); }
   });
   bindTrackButtons(app);
+  bindIdentity();
+  bindPoll();
+  bindGuestbook();
   startCountdown();
   window.scrollTo(0,0);
 }
@@ -469,6 +517,7 @@ function renderReader(bookId, scrollTop){
     +'<button class="btn" id="raToggle" type="button">🎧 '+esc(t().readalong)+'</button>'
     +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
     +'<div class="chapter-body" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'+c.html+'</div>'
+    +'<div class="reactrow hidden" id="reactRow"><button class="btn" id="reactBtn" type="button" aria-label="❤">❤ <span id="reactCount">0</span></button><span class="reactlbl">'+esc(t().reactLabel)+'</span></div>'
     +'<div class="navrow">'+(ch>1? '<button class="btn" id="bkPrev">'+esc(t().prev)+'</button>':'<span></span>')
     +(ch<chaps.length? '<button class="btn" id="bkNext">'+esc(t().next)+'</button>':'<span></span>')+'</div>'
     +ostHTML(b)+voicesHTML(b)+gradeHTML(b)+'<div id="insightSlot"></div>';
@@ -485,10 +534,11 @@ function renderReader(bookId, scrollTop){
   raCur=-1;
   bindTrackButtons(app);
   bindVoiceButtons(app);
+  bindReaction(b, ch);
   bindGradePanel(b);
   if(scrollTop) window.scrollTo(0,0);
 }
-function setChapter(b, ch){ S.read[b.id]=S.read[b.id]||{}; S.read[b.id][S.lang]={ch}; save(); renderReader(b.id, true); }
+function setChapter(b, ch){ S.read[b.id]=S.read[b.id]||{}; S.read[b.id][S.lang]={ch}; S.pts=S.pts||{}; S.pts[b.id]=Date.now(); save(); FB.pushSoon(); renderReader(b.id, true); }
 
 window.addEventListener('scroll', ()=>{
   if(view.name!=='reader'){ return; }
@@ -556,7 +606,9 @@ function saveListenPos(){
   if(!P.book) return;
   S.listen[P.book.id]=S.listen[P.book.id]||{};
   S.listen[P.book.id][S.lang]={seg:P.idx, time:Math.floor(audio.currentTime||0)};
+  S.pts=S.pts||{}; S.pts[P.book.id]=Date.now();
   save();
+  FB.pushSoon();
 }
 document.getElementById('pPlay').onclick=()=>{ if(audio.paused) audio.play().catch(()=>{}); else audio.pause(); };
 document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else loadSegment(P.idx-1, 0, true); };
@@ -674,15 +726,300 @@ function ostHTML(b){
   return '<section class="ost"><h3>'+esc(t().ost)+'</h3>'+rows+'</section>';
 }
 
+/* ---------- Firebase backend layer (Phase 3) ----------
+   One small data layer (FB) over Firestore + anonymous auth. EVERYTHING here
+   is optional sugar: if the SDK is blocked, the device is offline or anything
+   throws, FB.ok stays false and the site behaves exactly as it did before —
+   localStorage remains what the UI reads; the cloud is only a sync copy.
+   No FB failure ever surfaces an error to a player. */
+const FB={
+  ok:false, uid:null, db:null, _booted:false, _readyCbs:[], _pushTimer:null,
+  _reactUnsub:null, _gradeQueue:[], _gbOn:false, _pollOn:false,
+  ready(cb){ if(this.ok){ try{ cb(); }catch(e){} } else this._readyCbs.push(cb); },
+  boot(){
+    if(this._booted) return; this._booted=true;
+    try{
+      if(typeof firebase==='undefined' || !window.FIREBASE_CONFIG) return; // SDK absent → local-only mode
+      if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+      this.db=firebase.firestore();
+      this.startGuestbook();
+      this.startPoll();
+      firebase.auth().onAuthStateChanged(user=>{
+        if(user){ FB.uid=user.uid; FB._onReady(); }
+        else { firebase.auth().signInAnonymously().catch(()=>{}); }
+      });
+    }catch(e){ /* silent: local-only mode */ }
+  },
+  _onReady(){
+    if(this.ok) return; this.ok=true;
+    const cbs=this._readyCbs.splice(0); cbs.forEach(cb=>{ try{ cb(); }catch(e){} });
+    this.syncProgress();
+    this.startGuestbook();
+    this.startPoll();
+    this._gradeQueue.splice(0).forEach(g=>this.postGrade(g.bookId, g.entry));
+    if(view.name==='shelf'){ renderGBList(); renderPoll(); }
+  },
+  /* --- progress sync: progress/{uid}, owner-only per firestore.rules --- */
+  progressDoc(){
+    const books={}, ids={};
+    Object.keys(S.read||{}).forEach(id=>{ ids[id]=1; });
+    Object.keys(S.listen||{}).forEach(id=>{ ids[id]=1; });
+    Object.keys(ids).forEach(id=>{
+      books[id]={ read:(S.read||{})[id]||{}, listen:(S.listen||{})[id]||{}, updatedAt:(S.pts||{})[id]||0 };
+    });
+    return { books, identity:S.identity||null, updatedAt:Date.now() };
+  },
+  syncProgress(){
+    if(!this.db || !this.uid) return;
+    const ref=this.db.collection('progress').doc(this.uid);
+    ref.get().then(snap=>{
+      try{
+        if(snap.exists){
+          const cloud=snap.data()||{};
+          if(cloud.books){
+            Object.keys(cloud.books).forEach(id=>{
+              const cb=cloud.books[id]||{};
+              if((cb.updatedAt||0) > ((S.pts||{})[id]||0)){
+                if(cb.read) S.read[id]=cb.read;
+                if(cb.listen) S.listen[id]=cb.listen;
+                S.pts=S.pts||{}; S.pts[id]=cb.updatedAt||0;
+              }
+            });
+          }
+          if(!S.identity && cloud.identity) S.identity=cloud.identity;
+          save();
+          if(view.name==='shelf') renderShelf();
+        }
+      }catch(e){}
+      this.pushNow();
+    }).catch(()=>{ this.pushNow(); });
+  },
+  pushNow(){
+    if(!this.db || !this.uid) return;
+    try{ this.db.collection('progress').doc(this.uid).set(this.progressDoc()).catch(()=>{}); }catch(e){}
+  },
+  pushSoon(){
+    if(!this.ok) return;
+    if(this._pushTimer) clearTimeout(this._pushTimer);
+    this._pushTimer=setTimeout(()=>{ FB._pushTimer=null; FB.pushNow(); }, 1500);
+  },
+  /* --- grades: create-only in the cloud; the site NEVER reads them back --- */
+  postGrade(bookId, entry){
+    if(!this.ok || !this.db){ this._gradeQueue.push({bookId, entry}); return; }
+    try{
+      this.db.collection('grades').add({
+        bookId, character:entry.character||'', axes:entry.axes||{},
+        comment:entry.comment||'', ts:entry.at||Date.now()
+      }).catch(()=>{});
+    }catch(e){}
+  },
+  /* --- guestbook: public read, signed-in create, no edits --- */
+  startGuestbook(){
+    if(this._gbOn || !this.db) return; this._gbOn=true;
+    try{
+      this.db.collection('guestbook').orderBy('ts','desc').limit(50).onSnapshot(snap=>{
+        const entries=[]; snap.forEach(d=>entries.push(d.data()));
+        GB.entries=entries; renderGBList();
+      }, ()=>{});
+    }catch(e){}
+  },
+  postGuestbook(name, message){
+    if(!this.db) return;
+    if(!this.uid){ try{ firebase.auth().signInAnonymously().catch(()=>{}); }catch(e){} return; }
+    try{ this.db.collection('guestbook').add({name, message, ts:Date.now()}).catch(()=>{}); }catch(e){}
+  },
+  /* --- polls: one pollVotes doc per uid per poll (create-only) --- */
+  startPoll(){
+    if(this._pollOn || !this.db || !CAMP || !CAMP.poll) return; this._pollOn=true;
+    try{
+      this.db.collection('pollVotes').where('poll','==',CAMP.poll.id).onSnapshot(snap=>{
+        const tallies={}; let total=0;
+        snap.forEach(d=>{ const v=d.data()||{}; if(v.option){ tallies[v.option]=(tallies[v.option]||0)+1; total++; } });
+        POLL.tallies=tallies; POLL.total=total; renderPoll();
+      }, ()=>{});
+    }catch(e){}
+  },
+  vote(optionId){
+    if(!this.db || !this.uid || !CAMP || !CAMP.poll) return;
+    try{
+      this.db.collection('pollVotes').doc(CAMP.poll.id+'_'+this.uid)
+        .set({poll:CAMP.poll.id, option:optionId, ts:Date.now()}).catch(()=>{});
+    }catch(e){}
+  },
+  /* --- chapter reactions: one aggregate doc per book+lang+chapter --- */
+  watchReaction(key, cb){
+    const attach=()=>{
+      FB.unwatchReaction();
+      if(!FB.db) return;
+      try{
+        FB._reactUnsub=FB.db.collection('reactions').doc(key).onSnapshot(snap=>{
+          cb(snap.exists? ((snap.data()||{}).count||0) : 0);
+        }, ()=>{});
+      }catch(e){}
+    };
+    if(this.ok) attach(); else this.ready(attach);
+  },
+  unwatchReaction(){
+    if(this._reactUnsub){ try{ this._reactUnsub(); }catch(e){} this._reactUnsub=null; }
+  },
+  react(key){
+    if(!this.ok || !this.db) return;
+    try{
+      this.db.collection('reactions').doc(key)
+        .set({count: firebase.firestore.FieldValue.increment(1)}, {merge:true}).catch(()=>{});
+    }catch(e){}
+  }
+};
+function fbBoot(){ FB.boot(); }
+try{
+  if(document.readyState!=='loading') fbBoot();
+  document.addEventListener('DOMContentLoaded', fbBoot);
+}catch(e){}
+window.addEventListener('load', fbBoot);
+setTimeout(fbBoot, 2500);
+
+/* ---------- Identity: "¿Quién eres?" (display name only, zero friction) ---------- */
+function identityName(){
+  if(S.identity){
+    const c=((CAMP&&CAMP.characters)||[]).find(x=>x.id===S.identity);
+    if(c) return c.name;
+  }
+  return t().guestName;
+}
+function identityHTML(){
+  const chars=(CAMP&&CAMP.characters)||[];
+  let h='<section class="idbar"><div class="idq">'+esc(t().whoTitle)+'</div><div class="idchips">';
+  chars.forEach(c=>{ h+='<button type="button" class="idchip'+(S.identity===c.id?' on':'')+'" data-idchip="'+esc(c.id)+'">'+esc(c.name)+'</button>'; });
+  h+='<button type="button" class="idchip'+(!S.identity||S.identity==='guest'?' on':'')+'" data-idchip="guest">'+esc(t().guestName)+'</button>';
+  return h+'</div></section>';
+}
+function bindIdentity(){
+  document.querySelectorAll('[data-idchip]').forEach(btn=>{
+    btn.onclick=()=>{
+      S.identity=btn.getAttribute('data-idchip'); save(); FB.pushSoon();
+      document.querySelectorAll('[data-idchip]').forEach(b=>b.classList.toggle('on', b===btn));
+      const nm=document.getElementById('gbName'); if(nm) nm.value=identityName();
+    };
+  });
+}
+
+/* ---------- Guestbook ("Libro de visitas") ---------- */
+const GB={entries:null};
+function gbTime(ts){
+  try{
+    const d=new Date(ts||0);
+    return d.toLocaleDateString(S.lang==='es'?'es-MX':'en-US', {day:'numeric', month:'short'})
+      +' · '+d.toLocaleTimeString(S.lang==='es'?'es-MX':'en-US', {hour:'2-digit', minute:'2-digit'});
+  }catch(e){ return ''; }
+}
+function guestbookHTML(){
+  return '<section class="gb"><h2 class="secttl">'+esc(t().gbTitle)+'</h2><p class="secsub">'+esc(t().gbSub)+'</p>'
+    +'<div id="gbList"><p class="gbnote">'+esc(t().gbOffline)+'</p></div>'
+    +'<div class="gbform"><input id="gbName" type="text" maxlength="40" autocomplete="off" placeholder="'+esc(t().gbNamePh)+'">'
+    +'<textarea id="gbMsg" maxlength="280" rows="2" placeholder="'+esc(t().gbMsgPh)+'"></textarea>'
+    +'<button class="btn primary" id="gbPost" type="button">'+esc(t().gbPost)+'</button></div></section>';
+}
+function renderGBList(){
+  const el=document.getElementById('gbList'); if(!el) return;
+  if(!GB.entries){ el.innerHTML='<p class="gbnote">'+esc(t().gbOffline)+'</p>'; return; }
+  if(!GB.entries.length){ el.innerHTML='<p class="gbnote">'+esc(t().gbEmpty)+'</p>'; return; }
+  el.innerHTML=GB.entries.map(e=>'<div class="gbentry"><div class="gbhead"><span class="gbname">'
+    +esc(e.name||'')+'</span><span class="gbtime">'+esc(gbTime(e.ts))+'</span></div>'
+    +'<div class="gbmsg">'+esc(e.message||'')+'</div></div>').join('');
+}
+function bindGuestbook(){
+  renderGBList();
+  const btn=document.getElementById('gbPost'); if(!btn) return;
+  const nm=document.getElementById('gbName');
+  if(nm && !nm.value) nm.value=identityName();
+  btn.onclick=()=>{
+    const name=((nm&&nm.value)||'').trim()||identityName();
+    const msgEl=document.getElementById('gbMsg');
+    const msg=((msgEl&&msgEl.value)||'').trim().slice(0,280);
+    if(!msg) return;
+    FB.postGuestbook(name, msg);
+    if(msgEl) msgEl.value='';
+  };
+}
+
+/* ---------- Poll (data-driven from campaign.json) ---------- */
+const POLL={tallies:null, total:0};
+function pollHTML(){
+  if(!CAMP || !CAMP.poll) return '';
+  return '<section class="poll"><h2 class="secttl">'+esc(CAMP.poll.question[S.lang])+'</h2>'
+    +'<div id="pollBody"><p class="gbnote">'+esc(t().pollLoading)+'</p></div></section>';
+}
+function renderPoll(){
+  const el=document.getElementById('pollBody');
+  if(!el || !CAMP || !CAMP.poll) return;
+  const p=CAMP.poll;
+  const mine=(S.pollVote && S.pollVote.id===p.id)? S.pollVote.option : null;
+  const closed=!!(p.closes && Date.now() > new Date(p.closes+'T23:59:59').getTime());
+  if(!mine && !closed){
+    el.innerHTML=p.options.map(o=>'<button type="button" class="btn pollopt" data-pollopt="'+esc(o.id)+'">'+esc(o.label[S.lang])+'</button>').join('')
+      +(!FB.ok? '<p class="gbnote">'+esc(t().pollNeedConn)+'</p>':'');
+    bindPollButtons(el);
+    return;
+  }
+  const tallies=POLL.tallies||{};
+  let h='';
+  p.options.forEach(o=>{
+    const n=tallies[o.id]||0, pct=POLL.total? Math.round(n*100/POLL.total) : 0;
+    h+='<div class="pollrow'+(mine===o.id?' mine':'')+'"><div class="polltop"><span>'+esc(o.label[S.lang])
+      +(mine===o.id? ' · '+esc(t().pollYours):'')+'</span><span>'
+      +(POLL.tallies? pct+'% · '+n+' '+esc(t().pollVotesTxt) : '—')+'</span></div>'
+      +'<div class="pollbar"><span style="width:'+pct+'%"></span></div></div>';
+  });
+  h+='<p class="gbnote">'+esc(closed? t().pollClosed : t().pollThanks)+'</p>';
+  el.innerHTML=h;
+}
+function bindPollButtons(root){
+  (root||document).querySelectorAll('[data-pollopt]').forEach(btn=>{
+    btn.onclick=()=>{
+      if(!CAMP || !CAMP.poll) return;
+      S.pollVote={id:CAMP.poll.id, option:btn.getAttribute('data-pollopt')};
+      save();
+      FB.vote(S.pollVote.option);
+      renderPoll();
+    };
+  });
+}
+function bindPoll(){ FB.startPoll(); renderPoll(); }
+
+/* ---------- Chapter reactions (❤ with a shared count) ---------- */
+let reactKey=null;
+function bindReaction(b, ch){
+  reactKey=b.id+'_'+S.lang+'_'+ch;
+  const row=document.getElementById('reactRow'); if(!row) return;
+  const btn=document.getElementById('reactBtn');
+  const updBtn=()=>{ btn.classList.toggle('on', !!((S.reacted||{})[reactKey])); };
+  updBtn();
+  btn.onclick=()=>{
+    if((S.reacted||{})[reactKey]) return; // one heart per player per chapter (remembered locally)
+    S.reacted=S.reacted||{}; S.reacted[reactKey]=1; save(); updBtn();
+    const cnt=document.getElementById('reactCount');
+    if(cnt) cnt.textContent=String((parseInt(cnt.textContent,10)||0)+1);
+    FB.react(reactKey);
+  };
+  const key=reactKey;
+  FB.watchReaction(key, count=>{
+    if(key!==reactKey) return;
+    const cnt=document.getElementById('reactCount'); if(cnt) cnt.textContent=String(count);
+    const r=document.getElementById('reactRow'); if(r) r.classList.remove('hidden');
+  });
+}
+
 /* ---------- DM grades (private to Victor; submit-only, never displayed) ---------- */
 const GRADES_KEY='liga-grades-v1';
 const DM_AXES=['pacing','improv','agency','npcs','desc','mech','emo','table'];
 function loadGrades(){ try{ return JSON.parse(localStorage.getItem(GRADES_KEY))||{}; }catch(e){ return {}; } }
-// Single persistence point for DM grades. A future Firebase sync layer replaces
-// ONLY persistGrade(); every caller stays exactly the same.
+// Single persistence point for DM grades: localStorage (drives the insight
+// unlock) + a create-only copy in Firestore via FB (the site never reads
+// grades back; Victor reads them in the Firebase console).
 function persistGrade(bookId, entry){
   const all=loadGrades(); all[bookId]=entry;
   try{ localStorage.setItem(GRADES_KEY, JSON.stringify(all)); }catch(e){}
+  FB.postGrade(bookId, entry);
 }
 function gradeFor(bookId){ return loadGrades()[bookId]||null; }
 
@@ -709,6 +1046,14 @@ function bindGradePanel(b){
     inp.addEventListener('input', ()=>{ document.getElementById('gv-'+k).textContent=inp.value; });
   });
   const existing=gradeFor(b.id);
+  if(!existing && S.identity){
+    const sel=document.getElementById('gChar');
+    if(sel && sel.options){
+      for(let i=0;i<sel.options.length;i++){
+        if(sel.options[i].value===S.identity){ sel.value=S.identity; break; }
+      }
+    }
+  }
   if(existing){
     DM_AXES.forEach(k=>{
       const v=(existing.axes&&existing.axes[k])||8, inp=document.getElementById('g-'+k);

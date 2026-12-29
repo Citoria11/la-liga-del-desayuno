@@ -93,6 +93,8 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .hero-fig{margin:0;flex:1 1 180px;max-width:300px}
 .hero-fig img{width:100%;height:auto;display:block;border:3px solid #170d06;outline:1px solid var(--gold);border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
 .hero-fig figcaption{margin-top:.45rem;font-size:.9rem;font-style:italic;color:var(--wood-muted)}
+.hero-music{margin-top:1.05rem}
+.hero-music-t{margin-top:.35rem;font-size:.92rem;font-style:italic;color:var(--wood-muted)}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.1rem;margin-top:.6rem}
 .card{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
 .card .coverwrap{aspect-ratio:4/3.4;overflow:hidden;background:var(--surface2);border-bottom:2px solid var(--gold)}
@@ -330,6 +332,7 @@ const STR = {
       pollYours:'tu voto', pollVotesTxt:'votos', pollClosed:'Votación cerrada.', pollThanks:'¡Gracias por votar!',
       reactLabel:'Me encanta este capítulo', viewSheet:'Ver su hoja',
       heroTag:'Crónicas, audiolibros y las voces de nuestras sesiones.',
+      homeMusic:'Música de la taberna', ambience:'Ambiente',
       nav:{inicio:'Inicio', partida:'La partida', libro:'El libro', cronica:'Crónica', comunidad:'Comunidad'},
       tilePartidaSub:'La compañía, los hilos abiertos y la gente del pantano.',
       tileLibroSub:'El estante, el lector y el audiolibro.',
@@ -361,6 +364,7 @@ const STR = {
       pollYours:'your vote', pollVotesTxt:'votes', pollClosed:'Voting is closed.', pollThanks:'Thanks for voting!',
       reactLabel:'I love this chapter', viewSheet:'View sheet',
       heroTag:'Chronicles, audiobooks and the voices of our sessions.',
+      homeMusic:'Tavern music', ambience:'Ambience',
       nav:{inicio:'Home', partida:'The Party', libro:'The Book', cronica:'Chronicle', comunidad:'Community'},
       tilePartidaSub:'The company, the open threads and the people of the marsh.',
       tileLibroSub:'The shelf, the reader and the audiobook.',
@@ -425,11 +429,16 @@ function coverArtOf(b){ if(!b || !b.coverUrl) return null; return typeof b.cover
 const music=document.getElementById('music');
 let curTrack=null;    // src of the soundtrack track currently loaded in #music
 let curVoice=null;    // src of the voice clip currently loaded in #music (third source, same element)
+let curAmb=null;      // src of the reading ambience currently loaded in #music (the only looping source)
+const HOME_SRC='music/home.mp3';        // tavern theme, played from the Inicio hero
+const HOME_TITLE="The Tavern's Secret Path";
+const AMB_SRC='music/reading.mp3';      // reading ambience, looped from the reader's chapter bar
+const FANFARE_SRC='music/fanfare.mp3';  // grade-unlock sting
 function toggleTrack(src){
   if(!src) return;
   if(curTrack===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
-  curTrack=src; curVoice=null; music.src=src; music.play().catch(()=>{});
-  refreshVoiceButtons();
+  curTrack=src; curVoice=null; curAmb=null; music.loop=false; music.src=src; music.play().catch(()=>{});
+  refreshVoiceButtons(); refreshAmbienceButton();
 }
 function refreshTrackButtons(){
   document.querySelectorAll('[data-trackbtn]').forEach(btn=>{
@@ -444,16 +453,16 @@ function bindTrackButtons(root){
     btn.onclick=()=>toggleTrack(btn.getAttribute('data-track')||null);
   });
 }
-music.addEventListener('play', ()=>{ if(!audio.paused) audio.pause(); refreshTrackButtons(); refreshVoiceButtons(); });
-music.addEventListener('pause', ()=>{ refreshTrackButtons(); refreshVoiceButtons(); });
-music.addEventListener('ended', ()=>{ refreshTrackButtons(); refreshVoiceButtons(); });
+music.addEventListener('play', ()=>{ if(!audio.paused) audio.pause(); refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
+music.addEventListener('pause', ()=>{ refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
+music.addEventListener('ended', ()=>{ refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
 
 /* ---------- Meet the voices: sample clips ride the same #music element ---------- */
 function toggleVoice(src){
   if(!src) return;
   if(curVoice===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
-  curVoice=src; curTrack=null; music.src=src; music.play().catch(()=>{});
-  refreshTrackButtons();
+  curVoice=src; curTrack=null; curAmb=null; music.loop=false; music.src=src; music.play().catch(()=>{});
+  refreshTrackButtons(); refreshAmbienceButton();
 }
 function refreshVoiceButtons(){
   document.querySelectorAll('[data-voicebtn]').forEach(btn=>{
@@ -466,6 +475,28 @@ function bindVoiceButtons(root){
   (root||document).querySelectorAll('[data-voicebtn]').forEach(btn=>{
     btn.onclick=()=>toggleVoice(btn.getAttribute('data-clip')||null);
   });
+}
+/* ---------- Reading ambience + unlock fanfare: two more #music sources ----------
+   The ambience is the ONLY looping source on #music; every other source
+   (soundtrack track, voice clip, fanfare) resets music.loop to false when
+   it loads. Toggling the ambience off pauses it in place. */
+function toggleAmbience(){
+  if(curAmb===AMB_SRC){ if(music.paused) music.play().catch(()=>{}); else music.pause(); refreshAmbienceButton(); return; }
+  curAmb=AMB_SRC; curTrack=null; curVoice=null; music.loop=true; music.src=AMB_SRC; music.play().catch(()=>{});
+  refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton();
+}
+function refreshAmbienceButton(){
+  const btn=document.getElementById('ambToggle'); if(!btn) return;
+  const on=!!curAmb && !music.paused;
+  btn.classList.toggle('on', on);
+  btn.textContent='♪ '+t().ambience+(on?' ⏸':' ▶');
+}
+/* The grade-unlock sting: played once per grade submission, through #music,
+   under the same mutual-exclusion rules as every other source. */
+function playFanfare(){
+  curTrack=null; curVoice=null; curAmb=null; music.loop=false;
+  music.src=FANFARE_SRC; music.play().catch(()=>{});
+  refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton();
 }
 function voicesHTML(b){
   if(!VOICES || !VOICES.books || !VOICES.books[b.id]) return '';
@@ -592,6 +623,7 @@ function renderInicio(){
     if(btn.getAttribute('data-cont')==='read'){ S.tab='libro'; save(); openReader(b.id); markNav(); }
     else { const p=listenPos(b.id); if(p) startPlayback(b, p.seg||0, p.time||0); }
   });
+  bindTrackButtons(app);
   startCountdown();
   animIn();
 }
@@ -676,7 +708,9 @@ function heroHTML(){
     +'<div class="hero-grid">'
     +'<figure class="hero-fig"><img src="'+esc(coverOf(feat))+'" alt="'+esc(feat.title[S.lang])+'"><figcaption>'+esc(t().heroCoverCap)+' · '+esc(feat.title[S.lang])+'</figcaption></figure>'
     +'<figure class="hero-fig"><img src="icon-512.jpg" alt="La Liga del Desayuno"><figcaption>'+esc(t().heroPosterCap)+'</figcaption></figure>'
-    +'</div></section>';
+    +'</div>'
+    +'<div class="hero-music"><button class="btn primary" type="button" data-trackbtn data-track="'+esc(HOME_SRC)+'" data-label="♪ '+esc(t().homeMusic)+'">♪ '+esc(t().homeMusic)+' ▶</button>'
+    +'<div class="hero-music-t">'+esc(HOME_TITLE)+'</div></div></section>';
 }
 function charsHTML(){
   if(!CAMP || !CAMP.characters || !CAMP.characters.length) return '';
@@ -771,6 +805,7 @@ function renderReader(bookId, scrollTop){
     +(hasSeg? '<div class="listenrow"><button class="btn primary" id="bkListen">▶ '+esc(t().listenChapter)+'</button></div>':'')
     +'<div class="chapbar"><select id="bkChap">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select>'
     +'<button class="btn" id="raToggle" type="button">🎧 '+esc(t().readalong)+'</button>'
+    +'<button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button>'
     +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
     +'<div class="chapter-body" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'+c.html+'</div>'
     +'<div class="reactrow hidden" id="reactRow"><button class="btn" id="reactBtn" type="button" aria-label="❤">❤ <span id="reactCount">0</span></button><span class="reactlbl">'+esc(t().reactLabel)+'</span></div>'
@@ -787,6 +822,9 @@ function renderReader(bookId, scrollTop){
   const raB=document.getElementById('raToggle');
   raB.classList.toggle('on', !!S.readalong);
   raB.onclick=()=>{ S.readalong=!S.readalong; save(); raB.classList.toggle('on', S.readalong); if(S.readalong) raUpdate(true); else raClear(); };
+  const ambB=document.getElementById('ambToggle');
+  ambB.onclick=()=>toggleAmbience();
+  refreshAmbienceButton();
   raCur=-1;
   bindTrackButtons(app);
   bindVoiceButtons(app);
@@ -980,8 +1018,9 @@ function recapHTML(b){
 }
 function charName(id){ const c=(CAMP&&CAMP.characters||[]).find(x=>x.id===id); return c? c.name : id; }
 function ostHTML(b){
-  if(!CAMP || !CAMP.soundtrack) return '';
-  const st=CAMP.soundtrack;
+  const st=(CAMP && CAMP.soundtrack) || null;
+  const bookTracks=(b && b.soundtrack) || [];
+  if(!st && !bookTracks.length) return '';
   const rowFor=(track, owner)=>{
     const src=track&&track.src? track.src:'';
     const title=(track&&track.title&&track.title[S.lang])||'';
@@ -990,8 +1029,14 @@ function ostHTML(b){
                  : '<span class="soon">'+esc(t().soon)+'</span>';
     return '<div class="track"><div class="tt"><div class="n">'+esc(title)+'</div><div class="o">'+esc(owner)+(note? ' · '+esc(note):'')+'</div></div>'+btn+'</div>';
   };
-  let rows=rowFor(st.campaignTheme, (CAMP.nextSession&&CAMP.nextSession.campaign[S.lang])||'');
-  (st.characterThemes||[]).forEach(th=>{ rows+=rowFor(th, charName(th.character)); });
+  let rows='';
+  if(st){
+    rows+=rowFor(st.campaignTheme, (CAMP.nextSession&&CAMP.nextSession.campaign[S.lang])||'');
+    (st.characterThemes||[]).forEach(th=>{ rows+=rowFor(th, charName(th.character)); });
+  }
+  /* The book's own OST (book.soundtrack in its book file): La Torre's feast,
+     star-hunt and tension tracks, credited to the book itself. */
+  bookTracks.forEach(tr=>{ rows+=rowFor(tr, b.title[S.lang]); });
   return '<section class="ost"><h3>'+esc(t().ost)+'</h3>'+rows+'</section>';
 }
 
@@ -1340,6 +1385,7 @@ function bindGradePanel(b){
     persistGrade(b.id, entry);
     document.getElementById('gDone').classList.remove('hidden');
     renderInsight(b, entry.character);
+    playFanfare();
     const slot=document.getElementById('insightSlot');
     if(slot) slot.scrollIntoView({behavior:'smooth', block:'start'});
   };

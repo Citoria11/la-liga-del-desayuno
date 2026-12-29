@@ -733,3 +733,99 @@ is inside the book cover art itself, which is content, not chrome.
 
 None. Text files ready to push via the connector when K ships it:
 `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes docs).
+
+---
+
+# Soundtrack wiring — Victor's Suno tracks (built locally 2026-12-29)
+
+Nothing uploaded. Service worker cache bumped to `liga-biblioteca-v10`.
+The music files are deliberately NOT in the SW precache (media streams
+natively, as before). All 13 tracks were composed by Victor in Suno and
+live in `music/` under clean names; the Suno display titles are kept in
+both languages (song titles are proper names — they are not translated).
+
+## Track map as shipped
+
+| File | Destination | Display title |
+|---|---|---|
+| `music/campaign.mp3` | `campaign.json soundtrack.campaignTheme.src` | The Adventurers' Welcome |
+| `music/home.mp3` | NEW — Inicio hero tavern button (`HOME_SRC` in index.html) | The Tavern's Secret Path |
+| `music/reading.mp3` | NEW — reader ambience toggle (`AMB_SRC`) | Meditative Rain |
+| `music/groto.mp3` | character theme: Groto | Tortle's Simmering Menu |
+| `music/braunduril.mp3` | character theme: Braunduril | Stone-and-Fire Lore |
+| `music/arlet.mp3` | character theme: Arlet | Bell of the Ascending Light |
+| `music/divad.mp3` | character theme: Divad | Duelist's Strut |
+| `music/tlahco.mp3` | character theme: Tlahco | Lagoon Longing |
+| `music/velken.mp3` | character theme: Velken | The Warlock's Prank |
+| `music/feast.mp3` | La Torre book OST (`la-torre.book.json soundtrack[]`, id `feast`) | The Crooked Tower Feast |
+| `music/starhunt.mp3` | La Torre book OST (id `starhunt`) | Fey Footrace |
+| `music/bavlorna.mp3` | La Torre book OST (id `bavlorna`) | Watchful Hag |
+| `music/fanfare.mp3` | NEW — grade-unlock sting (`FANFARE_SRC`) | Victory Roll |
+
+## What changed
+
+- **Existing slots filled (data only):** `campaign.json` soundtrack —
+  campaign theme + all six character themes got `src` + the Suno display
+  title (the campaign theme's note no longer says "coming soon"). The
+  previously disabled "♪ Tema · pronto" card buttons and the OST rows now
+  render as working play buttons automatically (that machinery already
+  keyed off `src`).
+- **Book OST:** `la-torre.book.json` gained a top-level **`soundtrack`**
+  array (`{id, title:{es,en}, src}`, inserted after `segments`, file
+  format unchanged: `json.dumps(..., ensure_ascii=False, indent=1)`).
+  `ostHTML()` appends the book's own tracks after the campaign + character
+  rows, credited to the book. (The book file had no OST section of its
+  own before — the book page's OST listing came entirely from
+  campaign.json; the three La Torre tracks are the first book-level ones.)
+- **Inicio tavern button:** in the hero, a primary plaque button
+  "♪ Música de la taberna / Tavern music" with the track title captioned
+  under it; it is a plain `data-trackbtn` riding the existing machinery
+  (`renderInicio` now calls `bindTrackButtons`).
+- **Reader ambience:** a "♪ Ambiente / Ambience" toggle in the chapter bar
+  (`#ambToggle`). It is the ONLY looping source on `#music`:
+  `toggleAmbience()` sets `music.loop = true`; `toggleTrack`,
+  `toggleVoice` and `playFanfare` all reset `loop = false` and clear the
+  ambience state when they load. Toggling off pauses. The button mirrors
+  state via `refreshAmbienceButton()` (also called from the music
+  play/pause/ended listeners and on every reader render, so switching
+  chapters keeps the button honest while the ambience plays on).
+- **Fanfare:** the grade-submit handler calls `playFanfare()` right after
+  `renderInsight(...)` — the existing unlock moment. It loads
+  `music/fanfare.mp3` into `#music` (pausing the audiobook via the usual
+  listener), with loop reset like any other source.
+- All playback rules unchanged: one `#music` element, mutual exclusion
+  with the audiobook player, no autoplay anywhere.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js`; `campaign.json`
+  and `la-torre.book.json` parse and round-trip in their established
+  formats (the pre-edit round-trip was byte-identical for both).
+- **jsdom harness (real script end-to-end, real data): 352/352 checks
+  passed** (Phase 5's 281, adapted, + the soundtrack checks). Run A (no
+  Firebase): tavern button in the hero plays `music/home.mp3` (no loop);
+  every character card's theme button is enabled with the exact src and
+  Suno title in ES and EN; the reader OST shows all 10 wired buttons
+  (campaign + 6 characters + 3 book tracks) with zero "pronto"
+  placeholders; ambience loads `music/reading.mp3` with `loop === true`,
+  a subsequent character theme resets `loop === false`, re-engaging and
+  toggling off both behave; grade submit unlocks the insight AND loads
+  `music/fanfare.mp3` playing (no loop); voice↔audiobook↔track mutual
+  exclusion, read-along offset proof, player-across-windows, guestbook /
+  poll local paths all still pass. Run B (fake Firebase): progress merge,
+  guestbook, poll doc + tallies, reaction snapshot + exactly-one
+  increment, grade cloud doc — all still pass.
+- All files serve HTTP 200 locally, including all 13 `music/*.mp3`.
+
+## Pending uploads (binaries — parent uploads via the device browser)
+
+- `music/campaign.mp3` (511,247 B), `music/home.mp3` (3,416,394 B),
+  `music/reading.mp3` (5,169,185 B), `music/groto.mp3` (1,469,251 B),
+  `music/braunduril.mp3` (4,497,896 B), `music/arlet.mp3` (3,389,773 B),
+  `music/divad.mp3` (2,162,961 B), `music/tlahco.mp3` (3,749,745 B),
+  `music/velken.mp3` (2,965,142 B), `music/feast.mp3` (3,855,301 B),
+  `music/starhunt.mp3` (2,029,247 B), `music/bavlorna.mp3` (4,338,133 B),
+  `music/fanfare.mp3` (147,253 B).
+- Text files ready to push via the connector: `index.html`, `sw.js`,
+  `campaign.json`, `la-torre.book.json` (BUILD-NOTES.md rides along if K
+  pushes docs).

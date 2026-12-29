@@ -184,6 +184,32 @@
    }
   ]
  },
+ "soundtrack": [
+  {
+   "id": "feast",
+   "title": {
+    "es": "The Crooked Tower Feast",
+    "en": "The Crooked Tower Feast"
+   },
+   "src": "music/feast.mp3"
+  },
+  {
+   "id": "starhunt",
+   "title": {
+    "es": "Fey Footrace",
+    "en": "Fey Footrace"
+   },
+   "src": "music/starhunt.mp3"
+  },
+  {
+   "id": "bavlorna",
+   "title": {
+    "es": "Watchful Hag",
+    "en": "Watchful Hag"
+   },
+   "src": "music/bavlorna.mp3"
+  }
+ ],
  "characterInsights": {
   "arlet": {
    "scores": {

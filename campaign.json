@@ -589,23 +589,23 @@
   "soundtrack": {
     "campaignTheme": {
       "title": {
-        "es": "Tema de la Liga del Desayuno",
-        "en": "Theme of the Breakfast League"
+        "es": "The Adventurers' Welcome",
+        "en": "The Adventurers' Welcome"
       },
-      "src": null,
+      "src": "music/campaign.mp3",
       "note": {
-        "es": "El tema principal de la campaña. Llegará pronto.",
-        "en": "The campaign's main theme. Coming soon."
+        "es": "El tema principal de la campaña.",
+        "en": "The campaign's main theme."
       }
     },
     "characterThemes": [
       {
         "character": "arlet",
         "title": {
-          "es": "Tema de Arlet",
-          "en": "Arlet's Theme"
+          "es": "Bell of the Ascending Light",
+          "en": "Bell of the Ascending Light"
         },
-        "src": null,
+        "src": "music/arlet.mp3",
         "note": {
           "es": "",
           "en": ""
@@ -614,10 +614,10 @@
       {
         "character": "braunduril",
         "title": {
-          "es": "Tema de Braunduril",
-          "en": "Braunduril's Theme"
+          "es": "Stone-and-Fire Lore",
+          "en": "Stone-and-Fire Lore"
         },
-        "src": null,
+        "src": "music/braunduril.mp3",
         "note": {
           "es": "",
           "en": ""
@@ -626,10 +626,10 @@
       {
         "character": "groto",
         "title": {
-          "es": "Tema de Groto",
-          "en": "Groto's Theme"
+          "es": "Tortle's Simmering Menu",
+          "en": "Tortle's Simmering Menu"
         },
-        "src": null,
+        "src": "music/groto.mp3",
         "note": {
           "es": "",
           "en": ""
@@ -638,10 +638,10 @@
       {
         "character": "divad",
         "title": {
-          "es": "Tema de Divad",
-          "en": "Divad's Theme"
+          "es": "Duelist's Strut",
+          "en": "Duelist's Strut"
         },
-        "src": null,
+        "src": "music/divad.mp3",
         "note": {
           "es": "",
           "en": ""
@@ -650,10 +650,10 @@
       {
         "character": "tlahco",
         "title": {
-          "es": "Tema de Tlahco",
-          "en": "Tlahco's Theme"
+          "es": "Lagoon Longing",
+          "en": "Lagoon Longing"
         },
-        "src": null,
+        "src": "music/tlahco.mp3",
         "note": {
           "es": "",
           "en": ""
@@ -662,10 +662,10 @@
       {
         "character": "velken",
         "title": {
-          "es": "Tema de Velken",
-          "en": "Velken's Theme"
+          "es": "The Warlock's Prank",
+          "en": "The Warlock's Prank"
         },
-        "src": null,
+        "src": "music/velken.mp3",
         "note": {
           "es": "",
           "en": ""

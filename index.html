@@ -121,6 +121,7 @@ main img{max-width:100%}
    so a card is about one screen, not a tower. */
 @media (max-width:560px){
   .hearth{flex-direction:column;gap:.75rem}
+  .ghint{margin-left:0}
   .hearth-figs{flex:none}
   .hearth-main,.hearth-side{flex:none;width:100%}
   .hearth-cd .cd-time{white-space:nowrap}
@@ -349,7 +350,7 @@ main img{max-width:100%}
 .track .tt .o{color:var(--muted);font-size:.9rem}
 .track .soon{color:var(--muted);font-style:italic;font-size:.92rem;white-space:nowrap}
 .gradepanel{background:var(--surface);border:1px solid var(--gold-soft);border-radius:12px;padding:1rem 1.1rem;margin:0 0 1.2rem}
-.gradepanel h3{margin:0 0 .3rem;font-size:1.1rem}
+.gradepanel h3{margin:0 0 .3rem;font-size:1.12rem;font-family:Cinzel,serif;letter-spacing:.03em}
 .gradepanel .gsub{color:var(--muted);font-style:italic;font-size:.97rem;margin:0 0 .8rem}
 .grow{display:flex;align-items:center;gap:.7rem;margin:.35rem 0}
 .grow label{flex:0 0 7.4rem;font-size:1rem}
@@ -360,6 +361,21 @@ main img{max-width:100%}
 .gfield{margin:.85rem 0}
 .gfield>label{display:block;margin-bottom:.3rem}
 .gdone{color:var(--accent);font-weight:600;margin:.6rem 0 0}
+/* Phase 13 (Part C): the grading guide — a compact "how it is
+   measured" expander and one small hint line per axis, so players
+   grade the craft accurately without the panel ballooning. */
+.ghow{margin:0 0 .8rem;border:1px dashed var(--gold-soft);border-radius:10px;padding:.3rem .8rem .55rem}
+.ghow summary{cursor:pointer;font-weight:600;font-size:.95rem;min-height:40px;display:flex;align-items:center}
+.gbands{display:flex;flex-direction:column;gap:.3rem;margin:.35rem 0 .2rem}
+.gband{display:flex;gap:.7rem;align-items:baseline;font-size:.92rem}
+.gband-r{flex:0 0 3.4rem;font-weight:700;color:var(--accent)}
+.guscale{font-size:.88rem;color:var(--muted);font-style:italic;margin:.45rem 0 .1rem}
+.ghint{font-size:.82rem;color:var(--muted);font-style:italic;margin:-.1rem 0 .5rem 8.1rem}
+/* Phase 13 (Part A): the discreet line El libro keeps where the
+   grading panel used to live — one tap home to the section. */
+.gradejump{margin:0 0 1.2rem;text-align:center}
+.gradejump-link{background:none;border:none;font:inherit;font-style:italic;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:.55rem .7rem;min-height:44px}
+.gradejump-link:hover{color:var(--accent)}
 .insight{background:var(--surface2);border:1px solid var(--gold-soft);border-radius:12px;padding:1rem 1.1rem;margin:0 0 1.2rem}
 .insight h3{margin:0 0 .4rem;font-size:1.1rem}
 .insight .spiderwrap{display:flex;justify-content:center}
@@ -649,7 +665,11 @@ const STR = {
       npcs:'Gente del pantano', npcsSub:'Amigos, anfitriones y sombras de Hither.', lost:'Perdió', gift:'Su regalo',
       statusL:'Ahora', recap:'La historia hasta aquí', previously:'Antes', ost:'Banda sonora original', theme:'Tema', soon:'pronto',
       nextSession:'Próxima sesión', days:'días', sessionToday:'¡Hoy hay sesión!',
-      gradeTitle:'Califica al DM', gradeSub:'Tu calificación es privada: solo la ve Victor, para su diagnóstico de DM. Al enviarla, desbloqueas la carta de tu personaje en esta campaña.',
+      gradeTitle:'Califica al DM', gradeSub:'Calificas el oficio del DM en la sesión que jugaste. Tus notas son privadas: solo las ve el DM, y al enviarlas desbloqueas la carta de tu personaje en esta campaña. Sé honesto antes que generoso: una nota sincera ayuda más que una alta.',
+      gradeHow:'¿Cómo se califica?', gradeUseScale:'Usa toda la escala: el 10 se guarda para lo inolvidable.',
+      gradeBands:[['1–3','Costó'],['4–6','Cumplió'],['7–8','Brilló'],['9–10','Memorable, de lo mejor que he jugado']],
+      gradeAtHome:'¿Ya calificaste al DM? Está en Inicio',
+      dmHints:{pacing:'¿La sesión avanzó siempre, sin tramos muertos?', improv:'Cuando los planes se rompieron, ¿el mundo se dobló sin romperse?', agency:'¿Tus decisiones cambiaron de verdad lo que pasó?', npcs:'¿La gente se sintió viva y distinta entre sí?', desc:'¿Pudiste ver, oír y oler los lugares?', mech:'¿Las reglas fueron justas, claras y rápidas?', emo:'¿Te hizo sentir algo de verdad?', table:'¿Todos tuvieron su momento y se sintieron bienvenidos?'},
       yourChar:'¿Qué personaje es el tuyo?', comment:'Comentario (opcional)', submitGrade:'Enviar y desbloquear',
       gradeDone:'¡Gracias! Tu carta de personaje está desbloqueada aquí abajo.', insightTitle:'Tu personaje en esta campaña',
       readalong:'Leer con audio', raOff:'Apagado', raSent:'Por frases', raWord:'Palabra por palabra',
@@ -694,7 +714,11 @@ const STR = {
       npcs:'People of the Marsh', npcsSub:'Friends, hosts and shadows of Hither.', lost:'Lost', gift:'The gift',
       statusL:'Now', recap:'The story so far', previously:'Previously', ost:'Original Soundtrack', theme:'Theme', soon:'soon',
       nextSession:'Next session', days:'days', sessionToday:'Session day — today!',
-      gradeTitle:'Grade the DM', gradeSub:'Your grade is private: only Victor sees it, for his DM diagnosis. Submitting unlocks your character card for this campaign.',
+      gradeTitle:'Grade the DM', gradeSub:'You are grading the craft of the DM in the session you played. Your grades are private: only the DM sees them, and submitting unlocks your character card for this campaign. Honest beats generous: a true score helps more than a high one.',
+      gradeHow:'How grading works', gradeUseScale:'Use the whole scale: a 10 is saved for the unforgettable.',
+      gradeBands:[['1–3','It struggled'],['4–6','Solid'],['7–8','Strong'],['9–10','Exceptional — rare']],
+      gradeAtHome:"Already graded the DM? It's on Home",
+      dmHints:{pacing:'Did the session keep moving, with no dead stretches?', improv:'When plans broke, did the world bend without breaking?', agency:'Did your choices actually change what happened?', npcs:'Did the people feel alive and distinct?', desc:'Could you see, hear and smell the places?', mech:'Were the rules fair, clear and quick?', emo:'Did it make you feel something real?', table:'Did everyone get their moment and feel welcome?'},
       yourChar:'Which character is yours?', comment:'Comment (optional)', submitGrade:'Submit & unlock',
       gradeDone:'Thank you! Your character card is unlocked below.', insightTitle:'Your character in this campaign',
       readalong:'Read along', raOff:'Off', raSent:'By sentence', raWord:'Word by word',
@@ -1309,7 +1333,16 @@ function renderApp(){
   else if(tab==='partida') renderPartida();
   else if(tab==='cronica') renderCronica();
   else if(tab==='comunidad') renderComunidad();
-  else if(view.name==='reader' && view.bookId && LIB.some(b=>b.id===view.bookId)) renderReader(view.bookId, false);
+  else if(view.name==='reader' && view.bookId && LIB.some(b=>b.id===view.bookId)){
+    /* Phase 13 (Part B): coming back to El libro with a reader open
+       while the voice has moved to another chapter — land in the
+       playing chapter, at the narrated paragraph. */
+    if(P.book && P.book.id===view.bookId && P.queue.length){
+      const pseg=P.queue[P.idx];
+      if(pseg && pseg.chapter!==view.ch) followTarget={bookId:view.bookId, ch:pseg.chapter, para:raParaFor(P.book, P.idx, audio.currentTime||0)};
+    }
+    renderReader(view.bookId, false);
+  }
   else renderShelf();
   markNav();
   syncChrome();
@@ -1386,7 +1419,7 @@ function hearthHTML(){
     +'<div class="cb">'+esc(feat.title[S.lang])+'</div>'
     +'<div class="cs">'+pr.done+' '+esc(t().ofText)+' '+pr.total+' '+esc(t().chapters)+'</div></div>'
     +'<div class="ca"><button class="btn primary" type="button" data-cont="read" data-id="'+feat.id+'">'
-    +esc(pr.done===0? t().startStory : t().continueRead)+'</button>'
+    +esc((pr.done===0 && !pos)? t().startStory : t().continueRead)+'</button>'
     +(pos? '<button class="btn" type="button" data-cont="listen" data-id="'+feat.id+'">'+esc(t().continueListening)+'</button>':'')
     +'</div></section>'
     +'</div></section>';
@@ -2239,20 +2272,22 @@ function renderInicio(){
   document.getElementById('progress').style.width='0';
   /* Hearth layout (Phase 6) + the tavern stage (Phase 10): hearth
      strip → tavern stage → open-threads board (moved here from La
-     partida — its lines feed the tavern bubbles) → jukebox deck →
+     partida — its lines feed the tavern bubbles) → the DM grading
+     section (Phase 13, moved here from El libro) → jukebox deck →
      panels grid. Navigation lives solely in the chrome menu. */
-  let html=hearthHTML()+tavernHTML()+questsHTML()+deckHTML()
+  let html=hearthHTML()+tavernHTML()+questsHTML()+gradeSectionHTML()+deckHTML()
     +'<div class="panels">'+boardHTML()+gbPeekHTML()+'</div>';
   app.innerHTML=html;
   bindQuoteThumbs(app);
   app.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.getAttribute('data-goto')));
   app.querySelectorAll('[data-cont]').forEach(btn=>btn.onclick=()=>{
     const b=LIB.find(x=>x.id===btn.getAttribute('data-id')); if(!b) return;
-    if(btn.getAttribute('data-cont')==='read'){ S.tab='libro'; save(); openReader(b.id); markNav(); }
+    if(btn.getAttribute('data-cont')==='read'){ continueReading(b); }
     else { const p=listenPos(b.id); if(p) startPlayback(b, p.seg||0, p.time||0); }
   });
   bindTrackButtons(app);
   bindDeck(app);
+  const featB=featuredBook(); if(featB) bindGradePanel(featB);
   startTavern();
   renderGBPeek();
   renderPollTeaser();
@@ -2565,10 +2600,40 @@ function renderShelf(){
 
 function readPos(bookId){ const p=(S.read[bookId]||{})[S.lang]; return p? p.ch : 1; }
 function openReader(bookId){ renderReader(bookId, true); }
+/* Phase 13 (Part B): Continue READING follows the audio. The target
+   is the chapter the audiobook is in right now (its live segment and
+   clock) when this book is loaded in the player; otherwise the
+   saved listen position's chapter and time; otherwise the reader
+   simply opens where it always did (the saved read chapter). The
+   landing paragraph comes from the same timing data the read-along
+   uses (raParaFor). */
+function continueReading(b){
+  let tgt=null;
+  if(P.book && P.book.id===b.id && P.queue.length){
+    const seg=P.queue[P.idx];
+    if(seg) tgt={bookId:b.id, ch:seg.chapter, para:raParaFor(b, P.idx, audio.currentTime||0)};
+  }
+  if(!tgt){
+    const p=listenPos(b.id);
+    if(p){
+      const q=(b.segments[S.lang]||[]).slice().sort((x,y)=> x.chapter-y.chapter || x.index-y.index);
+      const seg=q[p.seg];
+      if(seg) tgt={bookId:b.id, ch:seg.chapter, para:raParaFor(b, p.seg, p.time||0)};
+    }
+  }
+  if(tgt) followTarget=tgt;
+  S.tab='libro'; save(); openReader(b.id); markNav();
+}
 function renderReader(bookId, scrollTop){
   const b=LIB.find(x=>x.id===bookId); if(!b){ renderShelf(); return; }
   const chaps=b.chapters[S.lang]||[];
-  let ch=readPos(bookId); if(ch<1||ch>chaps.length) ch=1;
+  /* Phase 13 (Part B): a pending follow target (Continue reading, or
+     the voice crossing into a new chapter) outranks the saved read
+     chapter — the reader opens where the narration is. Manual
+     chapter navigation (setChapter) never sets one. */
+  let ch=readPos(bookId), landPara=-1;
+  if(followTarget && followTarget.bookId===bookId){ ch=followTarget.ch; landPara=followTarget.para; followTarget=null; }
+  if(ch<1||ch>chaps.length){ ch=1; landPara=-1; }
   view={name:'reader', bookId, ch};
   const c=chaps[ch-1];
   const segs=b.segments[S.lang]||[];
@@ -2582,7 +2647,7 @@ function renderReader(bookId, scrollTop){
     +'<div class="reactrow hidden" id="reactRow"><button class="btn" id="reactBtn" type="button" aria-label="❤">❤ <span id="reactCount">0</span></button><span class="reactlbl">'+esc(t().reactLabel)+'</span></div>'
     +'<div class="navrow">'+(ch>1? '<button class="btn" id="bkPrev">'+esc(t().prev)+'</button>':'<span></span>')
     +(ch<chaps.length? '<button class="btn" id="bkNext">'+esc(t().next)+'</button>':'<span></span>')+'</div>'
-    +ostHTML(b)+voicesHTML(b)+gradeHTML(b)+'<div id="insightSlot"></div>';
+    +ostHTML(b)+voicesHTML(b)+gradeJumpHTML(b);
   document.getElementById('bkBack').onclick=renderShelf;
   const pv=document.getElementById('bkPrev'); if(pv) pv.onclick=()=>setChapter(b, ch-1);
   const nx=document.getElementById('bkNext'); if(nx) nx.onclick=()=>setChapter(b, ch+1);
@@ -2599,10 +2664,14 @@ function renderReader(bookId, scrollTop){
   bindTrackButtons(app);
   bindVoiceButtons(app);
   bindReaction(b, ch);
-  bindGradePanel(b);
+  const gj=document.getElementById('gradeJump'); if(gj) gj.onclick=gotoGrade;
   markNav();
   animIn();
-  if(scrollTop) window.scrollTo(0,0);
+  /* A followed landing goes to the narrated paragraph, not the top —
+     and it lands even if the reader recently scrolled by hand (a
+     chapter change is the one move that always re-seats them). */
+  if(landPara>=0){ raLastLand={bookId, ch, para:landPara}; raLandOnPara(landPara); }
+  else if(scrollTop) window.scrollTo(0,0);
 }
 function setChapter(b, ch){ S.read[b.id]=S.read[b.id]||{}; S.read[b.id][S.lang]={ch}; S.pts=S.pts||{}; S.pts[b.id]=Date.now(); save(); FB.pushSoon(); renderReader(b.id, true); }
 
@@ -2690,6 +2759,17 @@ function loadSegment(i, atTime, autoplay){
      offsetHeight at unhide time can still be settling). */
   requestAnimationFrame(()=>syncChrome());
   const nx=P.queue[i+1]; if(nx){ try{ prefetchEl.src=nx.src; }catch(e){} } else { prefetchEl.removeAttribute('src'); }
+  /* Phase 13 (Part B): the reader follows the voice. When a segment
+     loads whose chapter differs from the one on screen — auto-advance
+     at a chapter boundary, next/previous, a fresh listen started over
+     an open reader — and the reader is the visible Libro window for
+     this very book, the reader turns to the voice's chapter and
+     lands on the narrated paragraph. (Behind another window nothing
+     is churned: renderApp applies the same follow on return.) */
+  if(view.name==='reader' && view.bookId===P.book.id && curTab()==='libro' && seg.chapter!==view.ch){
+    followTarget={bookId:P.book.id, ch:seg.chapter, para:raParaFor(P.book, i, atTime||0)};
+    renderReader(P.book.id, false);
+  }
   if(autoplay && !S.muted) audio.play().catch(()=>{});
 }
 function updatePlayerMeta(){
@@ -2871,6 +2951,8 @@ if('mediaSession' in navigator){
 const READALONG_OFFSET_S=-1.0;  // paragraph-mode calibration only: seconds added to the match time (negative = highlight earlier, locking onto the voice sooner)
 const RA_WORD_OFFSET_S=0;       // word/sentence modes: the aligned times are real, so the offset defaults to 0; kept as the same kind of knob
 let raCur=-1;          // paragraph index currently highlighted, paragraph mode (-1 = none)
+let followTarget=null; // Phase 13 (Part B): {bookId, ch, para} the next renderReader of that book must open at — set by Continue reading, the loadSegment follow and the renderApp return; consumed by renderReader
+let raLastLand=null;   // Phase 13 (Part B): the last followed landing {bookId, ch, para} (also the harness's witness)
 let raHoldUntil=0;     // auto-scroll suspended until this timestamp (the reader scrolled by hand)
 let raSelfScroll=false;
 let raWordCache={};    // "book|lang|ch" -> {state:'loading'|'ok'|'fail', data}
@@ -2886,6 +2968,33 @@ function raSegData(){
   const chData=((RA.books[P.book.id]||{})[S.lang]||{})[String(seg.chapter)];
   if(!chData) return null;
   return chData.segments.find(s=>s.index===seg.index) || null;
+}
+/* Phase 13 (Part B): the narrated paragraph for an arbitrary
+   (segment, time) of a book — the paragraph-mode rule over
+   readalong.json's timings (the same data raUpdate lights from).
+   Without timing data for that segment, fall back to the progress
+   fraction within the chapter: elapsed chapter seconds over the
+   chapter's total, mapped onto its paragraph count. */
+function raParaFor(book, segIdx, time){
+  if(!book) return 0;
+  const q=(book.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
+  const seg=q[segIdx]; if(!seg) return 0;
+  const chData=RA && RA.books && ((RA.books[book.id]||{})[S.lang]||{})[String(seg.chapter)];
+  const sd=chData? chData.segments.find(s=>s.index===seg.index) : null;
+  if(sd && sd.paras && sd.paras.length){
+    const tNow=(time||0)-READALONG_OFFSET_S;
+    let target=0;
+    for(const pr of sd.paras){ if(pr.start<=tNow) target=pr.p; else break; }
+    return target;
+  }
+  let before=0, total=0;
+  q.forEach((s,j)=>{ if(s.chapter===seg.chapter){ total+=s.duration||0; if(j<segIdx) before+=s.duration||0; } });
+  const chaps=book.chapters[S.lang]||[];
+  const chtml=(chaps[seg.chapter-1] && chaps[seg.chapter-1].html) || '';
+  const count=(chtml.match(/<p[\s>]/g)||[]).length;
+  if(!total || !count) return 0;
+  const frac=Math.min(1, Math.max(0, (before+(time||0))/total));
+  return Math.min(count-1, Math.floor(frac*count));
 }
 function raViewKey(){ return view.bookId+'|'+S.lang+'|'+view.ch; }
 /* Lazy word-file loading: one fetch per book/language/chapter, ever
@@ -3087,6 +3196,18 @@ function raSafeBottom(){
    between the chrome, nothing scrolls at all; only when it falls
    outside does the page glide so it lands just below the brand bar.
    A reader's own scroll suspends this for 10 s (raHoldUntil). */
+/* Phase 13 (Part B): a followed LANDING scrolls to the narrated
+   paragraph even inside the manual-scroll hold — within a chapter
+   the reader's own scrolling is never fought (raMaybeScroll keeps
+   honouring the hold), but a chapter change re-seats them on the
+   voice's paragraph. The hold is restored untouched afterwards. */
+function raLandOnPara(pIdx){
+  const ps=document.querySelectorAll('.chapter-body p');
+  const el=ps[pIdx]; if(!el) return;
+  const hold=raHoldUntil; raHoldUntil=0;
+  raMaybeScroll(el);
+  raHoldUntil=hold;
+}
 function raMaybeScroll(el){
   if(!el || Date.now()<raHoldUntil) return;
   const r=el.getBoundingClientRect(), vh=window.innerHeight||0;
@@ -3169,7 +3290,8 @@ audio.addEventListener('ended', ()=>{ if(raTicker){ clearInterval(raTicker); raT
    the same way it reaches the tavern's room state. Not used by the
    page itself. */
 window.__raTest={ split:raSplitSentences, eff:raEffMode, setMode:setRaMode, setup:raSetup,
-  words:()=>raWordList, sents:()=>raSentList, cache:()=>raWordCache, key:raViewKey };
+  words:()=>raWordList, sents:()=>raSentList, cache:()=>raWordCache, key:raViewKey,
+  land:()=>raLastLand, paraFor:raParaFor };
 window.addEventListener('scroll', ()=>{ if(!raSelfScroll && S.readalong) raHoldUntil=Date.now()+10000; }, {passive:true});
 window.addEventListener('wheel', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});
 window.addEventListener('touchmove', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});
@@ -3520,11 +3642,19 @@ function gradeFor(bookId){ return loadGrades()[bookId]||null; }
 function gradeHTML(b){
   if(!b.characterInsights) return '';
   const chars=Object.keys(b.characterInsights);
-  let h='<section class="gradepanel"><h3>'+esc(t().gradeTitle)+'</h3><p class="gsub">'+esc(t().gradeSub)+'</p>';
+  let h='<section class="gradepanel" id="gradeSection"><h3>'+esc(t().gradeTitle)+'</h3><p class="gsub">'+esc(t().gradeSub)+'</p>';
+  /* Phase 13 (Part C): how the grading is measured — the scale bands
+     in one compact expander, open on a first visit (no grade stored
+     for this book yet) and collapsed once the player has graded, so
+     the panel teaches once and then stays out of the way. */
+  h+='<details class="ghow"'+(gradeFor(b.id)? '' : ' open')+'><summary>'+esc(t().gradeHow)+'</summary><div class="gbands">'
+    +(t().gradeBands||[]).map(bd=>'<div class="gband"><span class="gband-r">'+esc(bd[0])+'</span><span>'+esc(bd[1])+'</span></div>').join('')
+    +'</div><p class="guscale">'+esc(t().gradeUseScale)+'</p></details>';
   DM_AXES.forEach(k=>{
     h+='<div class="grow"><label for="g-'+k+'">'+esc(t().dmAxes[k])+'</label>'
       +'<input type="range" id="g-'+k+'" data-axis="'+k+'" min="1" max="10" step="1" value="8">'
-      +'<span class="gv" id="gv-'+k+'">8</span></div>';
+      +'<span class="gv" id="gv-'+k+'">8</span></div>'
+      +((t().dmHints && t().dmHints[k])? '<p class="ghint">'+esc(t().dmHints[k])+'</p>' : '');
   });
   h+='<div class="gfield"><label for="gChar">'+esc(t().yourChar)+'</label><select id="gChar">'
     +chars.map(id=>'<option value="'+esc(id)+'">'+esc(charName(id))+'</option>').join('')+'</select></div>'
@@ -3569,6 +3699,29 @@ function bindGradePanel(b){
     const slot=document.getElementById('insightSlot');
     if(slot) slot.scrollIntoView({behavior:'smooth', block:'start'});
   };
+}
+
+/* Phase 13 (Part A): the grading panel lives on INICIO now — bound
+   to the featured book, directly under the open-threads board. The
+   section is the panel itself plus the insight slot its submit
+   unlocks into. */
+function gradeSectionHTML(){
+  const b=featuredBook(); if(!b) return '';
+  const g=gradeHTML(b); if(!g) return '';
+  return g+'<div id="insightSlot"></div>';
+}
+/* What El libro keeps in the panel's place: ONE discreet line on the
+   book's reader page, jumping home to the grading section. */
+function gradeJumpHTML(b){
+  if(!b.characterInsights) return '';
+  return '<p class="gradejump"><button type="button" class="gradejump-link" id="gradeJump">'+esc(t().gradeAtHome)+'</button></p>';
+}
+function gotoGrade(){
+  goTab('inicio');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const el=document.getElementById('gradeSection');
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }));
 }
 
 /* ---------- Character insight (unlocked by grading) ---------- */

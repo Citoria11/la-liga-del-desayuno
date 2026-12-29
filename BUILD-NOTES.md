@@ -2119,3 +2119,154 @@ Cache bumped to `liga-biblioteca-v19`. CORE unchanged.
 Text (push via the connector): `index.html`, `sw.js`,
 `BUILD-NOTES.md`. No data files, no binaries, nothing else.
 Nothing has been pushed from this phase yet.
+
+# Phase 13 — Grade the DM moves home, learns to explain itself, and Continue reading follows the voice (built locally 2026-12-29)
+
+Three of Victor's directions in one phase: (A) the grading panel
+moves from El libro to Inicio; (B) the home continue card splits
+into listening vs reading, and reading follows the audio across
+chapters; (C) the grading section explains what the grades mean and
+how they are measured, so players grade the craft accurately.
+
+## Part A — "Califica al DM" lives on Inicio
+
+- The panel is GONE from the reader (`renderReader` no longer emits
+  `gradeHTML(b)` + `#insightSlot`, and no longer binds the panel).
+  In its place the book's reader page keeps ONE discreet line —
+  `gradeJumpHTML(b)`, only for books with `characterInsights` — an
+  italic underlined button: "¿Ya calificaste al DM? Está en Inicio /
+  Already graded the DM? It's on Home". Tapping it runs `gotoGrade()`:
+  `goTab('inicio')` plus a double-rAF `scrollIntoView` on the section.
+- On Inicio the section renders directly BELOW the open-threads
+  board (`questsHTML()`) and above the jukebox deck:
+  `gradeSectionHTML()` = `gradeHTML(featuredBook())` + the
+  `#insightSlot` div, bound by the same `bindGradePanel(featuredBook())`
+  call in `renderInicio`. The panel section now carries
+  `id="gradeSection"` (the jump's anchor) and its `h3` wears the
+  plaque treatment (Cinzel, letterspaced).
+- Every mechanic is unchanged, because the same functions moved:
+  bound to the featured book (La Torre), the character picker, the
+  8 axis sliders (1–10) + optional comment, submit through
+  `persistGrade()` (localStorage `liga-grades-v1` + the create-only
+  cloud `grades` write), the fanfare on submit (through #music, so
+  the master mute already governs it), and the unlock reveal of the
+  chosen character's role spider + insight lines — now revealed on
+  Inicio. Grades remain submit-only: never displayed, never
+  aggregated, in either home.
+
+## Part C — The grading guide (on the new Inicio section)
+
+Victor: the screen never told players what the grading means or how
+it is measured. Now it teaches, once, lightly:
+
+- **Intro** (`gradeSub`, rewritten in both languages, 3 lines): you
+  are grading the DM's craft in the session you played; the grades
+  are private — only the DM sees them — and submitting unlocks your
+  character card; honest beats generous, a true score helps more
+  than a high one.
+- **"¿Cómo se califica? / How grading works"** — a compact
+  `<details class="ghow">` at the top of the panel carrying the
+  scale bands: 1–3 "Costó / It struggled", 4–6 "Cumplió / Solid",
+  7–8 "Brilló / Strong", 9–10 "Memorable, de lo mejor que he jugado /
+  Exceptional — rare", plus "Usa toda la escala: el 10 se guarda
+  para lo inolvidable / Use the whole scale: a 10 is saved for the
+  unforgettable." It renders `open` when no grade is stored for the
+  book yet (a first visit) and collapsed once the player has graded.
+- **Per-axis hints** (`STR.dmHints`, both languages): one small
+  italic line under each slider, from the diagnosis rubric's
+  meanings — Ritmo: did it keep moving, no dead stretches;
+  Improvisación: when plans broke, did the world bend without
+  breaking; Agencia: did your choices actually change what happened;
+  Personajes: did the people feel alive and distinct; Descripción:
+  could you see, hear and smell the places; Mecánicas: were the
+  rules fair, clear and quick; Emoción: did it make you feel
+  something real; Mesa: did everyone get their moment and feel
+  welcome. Axis names/order are the site's own (`t().dmAxes`).
+  Small type, one line each — the panel grows by hints and a
+  collapsible, not by walls of text.
+
+## Part B — Continue reading follows the audio
+
+The hearth continue card already offered both actions; the labels
+are verified exact — "Seguir escuchando / Continue listening" and
+"Seguir leyendo / Continue reading" — and the read button now says
+"Seguir leyendo" whenever there is listen progress too (previously
+a listening-only player was offered "Empieza la historia"). What
+changed is where reading lands and how it keeps up:
+
+- **One mechanism**: `followTarget = {bookId, ch, para}`.
+  `renderReader` consumes it (outranking the saved read chapter) and
+  lands via `raLandOnPara(para)` instead of scrolling to the top;
+  the landing is recorded in `raLastLand`. `setChapter` (manual
+  prev/next/chapter-pick) never sets one, so hand navigation is
+  untouched.
+- **Continue reading** (`continueReading(b)`, the `[data-cont="read"]`
+  handler): if this book is loaded in the player, the target is the
+  LIVE segment's chapter at the live clock; else the saved listen
+  position's segment/time; else no target (the reader opens as it
+  always did).
+- **The narrated paragraph** (`raParaFor(book, segIdx, time)`): the
+  paragraph-mode rule over readalong.json's timings for that segment
+  (the same data the highlight uses, same −1 s calibration). With no
+  timing data for the segment it falls back to the progress fraction
+  within the chapter — elapsed chapter seconds over the chapter's
+  total duration, mapped onto its paragraph count.
+- **Live follow**: `loadSegment` is the single choke point for every
+  segment change (auto-advance on 'ended', next/previous, media
+  session, a fresh listen). When the loaded segment's chapter differs
+  from the open reader's, and the reader is the visible Libro window
+  for that book, the reader re-renders at the voice's chapter,
+  landing on the narrated paragraph — it never lags a chapter
+  behind the voice. Behind another window nothing is churned:
+  `renderApp`'s Libro branch applies the same follow when the
+  player returns to the open reader (Part B req. 3's second half).
+- **Hands off a reader who is reading**: within a chapter, the
+  follow-scroll keeps honouring the existing manual-scroll hold
+  (`raHoldUntil`, 10 s) — the highlight moves, the page doesn't.
+  A landing is the one exception: `raLandOnPara` lifts the hold for
+  its own scroll only, so a chapter change always re-seats the
+  reader on the narrated paragraph, then restores the hold untouched.
+
+## Service worker
+
+Cache bumped to `liga-biblioteca-v20`. CORE unchanged.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js`; all files
+  serve HTTP 200 locally (`index.html` 211,737 B).
+- **jsdom harness: 728/728 checks passed, 0 failed** — the 685-check
+  Phase 12 base adapted where the panel moved (Run A now asserts the
+  reader carries NO panel and NO insight slot, drives the jump line
+  to Inicio, and grades there; Run B reaches the cloud grade through
+  the same jump), plus two new suites:
+  - **Run GR** (23 checks): the section renders on Inicio below the
+    threads board (document order), plaque heading, the ES intro,
+    the guide open on first visit with its four bands and the
+    whole-scale line, all 8 axis hints; the full guidance re-rendered
+    in English (intro, bands, hints, summary); the grading flow from
+    Inicio (fanfare, Divad's unlock, local persistence, done note);
+    on return the guide is collapsed and the insight still unlocked.
+  - **Run CF** (14 checks): both continue actions with the exact
+    ES/EN label split; continue-listening then continue-reading
+    lands in the playing chapter (2) on the narrated paragraph
+    (witnessed via `__raTest.land()` and the paragraph light itself);
+    a segment advance carries the reader into chapter 3, landing on
+    its first paragraph; within a chapter a hand scroll is honoured
+    (highlight moves, zero scrolls) while the next chapter change
+    overrides the hold and lands chapter 4; with nothing playing,
+    the saved position rules the landing.
+- One harness adaptation worth noting: Run Q's "hearth stacks"
+  ordering assertion keys on the LAST `@media (max-width:560px)` in
+  the stylesheet, so the `.ghint` phone override was folded into the
+  existing phone media block instead of opening a new one.
+- Harness kept at `/tmp/p10test/harness.js` (ephemeral). NOT verified
+  visually (no headless browser on this VM): the guide's footprint in
+  the panel and the followed landing's feel on a real phone —
+  Victor's phone is the test, as ever.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`BUILD-NOTES.md`. No data files, no binaries, nothing else.
+Nothing has been pushed from this phase yet.

@@ -1,4 +1,4 @@
-const CACHE = 'liga-biblioteca-v7';
+const CACHE = 'liga-biblioteca-v8';
 const CORE = ['./', 'index.html', 'library.json', 'campaign.json', 'readalong.json', 'voices.json', 'manifest.webmanifest', 'bienvenida.book.json', 'firebase-config.js'];
 
 self.addEventListener('install', (e) => {

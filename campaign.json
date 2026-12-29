@@ -59,7 +59,9 @@
       "handicap": {
         "es": "Estornuda cuando le mienten",
         "en": "She sneezes when she is lied to."
-      }
+      },
+      "art": "img/art-arlet.jpg",
+      "ddbUrl": "https://www.dndbeyond.com/characters/167708996"
     },
     {
       "gift": {
@@ -119,7 +121,9 @@
       "handicap": {
         "es": "Los saberes antiguos se le escapan",
         "en": "Ancient lore slips away from him."
-      }
+      },
+      "art": "img/art-braunduril.jpg",
+      "ddbUrl": "https://www.dndbeyond.com/characters/170807221"
     },
     {
       "gift": {
@@ -178,7 +182,9 @@
       "handicap": {
         "es": "La sangre de las hadas lo llama",
         "en": "The blood of the fey calls to him."
-      }
+      },
+      "art": "img/art-groto.jpg",
+      "ddbUrl": "https://www.dndbeyond.com/characters/171064978"
     },
     {
       "gift": {
@@ -237,7 +243,9 @@
       "handicap": {
         "es": "El terror le cala hondo",
         "en": "Fright takes a deep hold on him."
-      }
+      },
+      "art": "img/art-divad.jpg",
+      "ddbUrl": "https://www.dndbeyond.com/characters/171370574"
     },
     {
       "gift": {
@@ -293,7 +301,9 @@
           "en": "Farmer"
         }
       },
-      "handicap": null
+      "handicap": null,
+      "art": "img/art-tlahco.jpg",
+      "ddbUrl": "https://www.dndbeyond.com/characters/171066596"
     },
     {
       "gift": null,
@@ -344,7 +354,9 @@
           "en": "Witchlight Hand"
         },
         "xp": 0
-      }
+      },
+      "art": "img/art-velken.jpg",
+      "ddbUrl": "https://www.dndbeyond.com/characters/172208526"
     }
   ],
   "nextSession": {

@@ -459,6 +459,7 @@ async function load(){
     }
   }catch(e){}
   setLang(S.lang);
+  maybeAutoHome();
 }
 
 function listenPos(bookId){ const p=(S.listen[bookId]||{})[S.lang]; return p && (p.seg>0 || p.time>5) ? p : null; }
@@ -478,6 +479,7 @@ const FANFARE_SRC='music/fanfare.mp3';  // grade-unlock sting
 const FANFARE_TITLE='Victory Roll';
 function toggleTrack(src){
   if(!src) return;
+  settleAutoHome();
   if(curTrack===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
   curTrack=src; curVoice=null; curAmb=null; music.loop=false; music.src=src; music.play().catch(()=>{});
   refreshVoiceButtons(); refreshAmbienceButton();
@@ -496,12 +498,13 @@ function bindTrackButtons(root){
   });
 }
 music.addEventListener('play', ()=>{ if(!audio.paused) audio.pause(); refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
-music.addEventListener('pause', ()=>{ refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
-music.addEventListener('ended', ()=>{ refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
+music.addEventListener('pause', ()=>{ cancelFade(true); refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
+music.addEventListener('ended', ()=>{ cancelFade(true); refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
 
 /* ---------- Meet the voices: sample clips ride the same #music element ---------- */
 function toggleVoice(src){
   if(!src) return;
+  settleAutoHome();
   if(curVoice===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
   curVoice=src; curTrack=null; curAmb=null; music.loop=false; music.src=src; music.play().catch(()=>{});
   refreshTrackButtons(); refreshAmbienceButton();
@@ -523,6 +526,7 @@ function bindVoiceButtons(root){
    (soundtrack track, voice clip, fanfare) resets music.loop to false when
    it loads. Toggling the ambience off pauses it in place. */
 function toggleAmbience(){
+  settleAutoHome();
   if(curAmb===AMB_SRC){ if(music.paused) music.play().catch(()=>{}); else music.pause(); refreshAmbienceButton(); return; }
   curAmb=AMB_SRC; curTrack=null; curVoice=null; music.loop=true; music.src=AMB_SRC; music.play().catch(()=>{});
   refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton();
@@ -550,9 +554,96 @@ function bindAmbienceButtons(root){
 /* The grade-unlock sting: played once per grade submission, through #music,
    under the same mutual-exclusion rules as every other source. */
 function playFanfare(){
+  settleAutoHome();
   curTrack=null; curVoice=null; curAmb=null; music.loop=false;
   music.src=FANFARE_SRC; music.play().catch(()=>{});
   refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton();
+}
+/* ---------- Tavern welcome: the home theme fades in on arrival ----------
+   A fresh page load that lands on Inicio starts the tavern theme
+   (music/home.mp3) through #music and fades it in: volume 0 → 1 over
+   ~3 s (30 × 100 ms steps). Browsers usually block play() with sound
+   before any user interaction, so a rejected attempt arms a one-time
+   first-touch starter (pointerdown / keydown, capture phase) that runs
+   the same fade-in the moment the visitor first touches anything, then
+   disarms. The whole thing is once per page load and session-scoped —
+   plain JS state, nothing persisted: landing on another window skips
+   it, switching back to Inicio never re-triggers it, and ANY playback
+   the visitor starts themselves (track, voice, ambience, fanfare,
+   audiobook) settles it via settleAutoHome() — a pending attempt is
+   cancelled and a running fade is cleared with the volume restored to
+   1, so manual playback behaves exactly as it always did. The hero
+   tavern button and the jukebox plaques reflect the auto-started track
+   through the ordinary data-trackbtn sync (curTrack + play/pause
+   events); there is no separate state for it. */
+let fadeTimer=null;         // the running volume ramp, if any
+let autoHomePending=false;  // a blocked attempt is waiting for the first touch
+let autoHomeSpent=false;    // this page load has used (or retired) its one attempt
+const FADE_MS=3000;
+function cancelFade(restore){
+  if(fadeTimer){ clearInterval(fadeTimer); fadeTimer=null; }
+  if(restore) music.volume=1;
+}
+function disarmAutoHome(){
+  autoHomePending=false;
+  window.removeEventListener('pointerdown', autoHomeTouch, true);
+  window.removeEventListener('keydown', autoHomeTouch, true);
+}
+function settleAutoHome(){
+  autoHomeSpent=true;
+  disarmAutoHome();
+  cancelFade(true);
+}
+function startHomeFade(){
+  curTrack=HOME_SRC; curVoice=null; curAmb=null; music.loop=false;
+  music.src=HOME_SRC;
+  cancelFade(false);
+  music.volume=0;
+  const steps=Math.max(1, Math.round(FADE_MS/100)); let n=0;
+  fadeTimer=setInterval(()=>{
+    n++;
+    music.volume=Math.min(1, n/steps);
+    if(n>=steps){ clearInterval(fadeTimer); fadeTimer=null; }
+  }, 100);
+  refreshVoiceButtons(); refreshAmbienceButton();
+  const p=music.play();
+  if(p && typeof p.then==='function'){
+    p.then(()=>{
+      autoHomeSpent=true; disarmAutoHome(); refreshTrackButtons();
+    }, ()=>{
+      /* Blocked (autoplay policy) or interrupted: if another playback
+         already settled the welcome, stay retired; otherwise arm the
+         first-touch starter and wait quietly. Never throws. */
+      cancelFade(true);
+      if(!autoHomeSpent){
+        autoHomePending=true;
+        window.addEventListener('pointerdown', autoHomeTouch, true);
+        window.addEventListener('keydown', autoHomeTouch, true);
+      }
+      refreshTrackButtons();
+    });
+  } else {
+    /* play() without a promise (very old engines): treat as started. */
+    autoHomeSpent=true; disarmAutoHome(); refreshTrackButtons();
+  }
+}
+function autoHomeTouch(e){
+  if(autoHomeSpent || !autoHomePending) return;
+  /* A first touch ON a playback control is that control's own gesture:
+     its click handler runs the playback itself (settling the welcome on
+     the way), so the starter must not race it — e.g. toggling the
+     just-started home theme straight back off, or hijacking a voice
+     clip the visitor explicitly chose. */
+  if(e && e.target && e.target.closest && e.target.closest('[data-trackbtn],[data-voicebtn],[data-ambbtn],#ambToggle,#player')) return;
+  disarmAutoHome();
+  startHomeFade();
+}
+/* Called once, at the end of load(): only a landing on Inicio earns the
+   attempt. Any other landing window retires it for this page load. */
+function maybeAutoHome(){
+  if(autoHomeSpent || autoHomePending) return;
+  if(curTab()!=='inicio'){ autoHomeSpent=true; return; }
+  startHomeFade();
 }
 function voicesHTML(b){
   if(!VOICES || !VOICES.books || !VOICES.books[b.id]) return '';
@@ -1618,8 +1709,9 @@ function renderInsight(b, charId){
     +'<ul>'+(ins.lines[S.lang]||[]).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></section>';
 }
 
-/* Audiobook and soundtrack never play at once: starting one pauses the other. */
-audio.addEventListener('play', ()=>{ if(!music.paused) music.pause(); });
+/* Audiobook and soundtrack never play at once: starting one pauses the other.
+   Starting the book also retires a pending tavern-welcome auto-start. */
+audio.addEventListener('play', ()=>{ settleAutoHome(); if(!music.paused) music.pause(); });
 
 /* Main-menu wiring (Phase 5): the nav lives in the static chrome, outside #app. */
 document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.getAttribute('data-navtab')); });

@@ -943,3 +943,77 @@ no new storage keys** (everything reuses `liga-biblio-v1`).
 
 None — code only. Text files ready to push via the connector when K ships
 it: `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes docs).
+
+# Tavern welcome — home theme auto-start with fade-in (built locally 2026-12-29)
+
+Victor asked for the tavern music to start playing and fade in as soon
+as the site opens on the home page. Implemented in `index.html` (the
+"Tavern welcome" block after `playFanfare`), session-scoped JS state
+only — nothing is written to `liga-biblio-v1` or any other storage, so
+every fresh visit that lands on Inicio gets the attempt.
+
+## How it works
+
+- **Trigger**: `maybeAutoHome()` runs once, at the end of `load()`. If
+  the persisted landing window (`S.tab`) is not `inicio`, the attempt is
+  retired for this page load; switching back to Inicio later never
+  re-triggers it.
+- **Fade-in**: `startHomeFade()` loads `music/home.mp3` into `#music` as
+  the ordinary soundtrack source (`curTrack = HOME_SRC`, `loop = false`)
+  and ramps `music.volume` 0 → 1 over ~3 s (30 × 100 ms interval steps).
+  The hero tavern button and jukebox plaques reflect it through the
+  existing `data-trackbtn` sync (play/pause events +
+  `refreshTrackButtons()`) — no duplicate state machinery.
+- **Autoplay fallback**: if `play()` rejects (autoplay policy — the
+  normal case before any interaction), the rejection is swallowed, the
+  ramp is cleared with the volume restored, and a one-time starter is
+  armed on `pointerdown` / `keydown` (capture phase on `window`). The
+  first touch anywhere runs the same fade-in, then disarms. A touch that
+  lands ON a playback control (`[data-trackbtn]`, `[data-voicebtn]`,
+  `[data-ambbtn]`, `#ambToggle`, `#player`) is left to that control's
+  own click handler — the starter never races it (no toggling the
+  just-started home theme back off, no hijacking a chosen voice clip).
+  Nothing ever throws and no error is shown.
+- **Cancellation rules**: every visitor-started playback path settles
+  the welcome via `settleAutoHome()` — `toggleTrack`, `toggleVoice`,
+  `toggleAmbience`, `playFanfare`, and the audiobook's `play` event.
+  Settling retires a pending attempt (disarm + spent) and cancels a
+  running fade, restoring `music.volume` to 1, so non-fade plays behave
+  exactly as before this feature. Pausing `#music` (or a track ending)
+  also clears the ramp and restores volume 1 via `cancelFade(true)` in
+  the `pause` / `ended` listeners. If the visitor pauses the tavern
+  music, nothing ever restarts it automatically.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js` (cache bumped
+  to `liga-biblioteca-v12`).
+- **jsdom harness (real script end-to-end, real data): 418/418 checks
+  passed** — the 398-check tavern-bundle base, with the media fake made
+  gesture-aware (play() rejects with `NotAllowedError` until the first
+  pointerdown / keydown / click, registered ahead of the page script,
+  and counts `play()` calls), plus a new Run D for this feature:
+  (a) landing on Inicio with play() allowed → home theme playing, fade
+  mid-ramp at boot, hero button shows the pause glyph, volume reaches
+  exactly 1 after ~3.6 s; (b) play() blocked → theme loaded but paused,
+  no crash; first pointerdown starts it and restarts the ramp from a
+  low volume, fade completes at 1, and later pointerdown/keydown cause
+  no further `play()` calls; (c) landing on Partida (seeded tab) → zero
+  `play()` calls, no home src; (d) with the attempt pending, starting
+  Groto's character theme plays it at volume 1 with `loop === false`,
+  and a later pointerdown does not revive the auto-start; (e) after a
+  successful auto-start, switching to Partida and back to Inicio makes
+  no new `play()` calls and leaves the theme playing at volume 1;
+  (f) pausing mid-fade restores volume 1 immediately and the ramp stays
+  cleared. All base runs (palette, A: no Firebase, B: fake Firebase,
+  C: seeded progress) pass unchanged under the gesture-aware fake.
+- All files serve HTTP 200 locally. NOT verified (no headless browser
+  on this VM): the audible fade itself in a real browser — logic and
+  volume ramp verified via the harness's media fake + DOM, same as
+  previous phases.
+
+## Pending uploads
+
+None — code only. Text files ready to push via the connector when K
+ships it: `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes
+docs).

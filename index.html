@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Liga del Desayuno · Biblioteca</title>
+<meta name="description" content="Las novelas y audiolibros de nuestras sesiones, en español e inglés. / The novels and audiobooks of our sessions, in Spanish and English.">
+<meta name="theme-color" content="#2b2118">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="https://drive.google.com/thumbnail?id=1ze7cnDi-BDITnVrUsf1PIau_y3w78sg8&sz=w192">
+<link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1ze7cnDi-BDITnVrUsf1PIau_y3w78sg8&sz=w192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3ead8; --surface:#fbf6ea; --surface2:#efe4cd; --ink:#2b2118; --muted:#7a6a55;
+  --accent:#8a3324; --accent-ink:#fbf6ea; --border:#ddd0b8; --shadow:0 10px 30px rgba(43,33,24,.18);
+  --fs:1.06rem;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171310; --surface:#221b15; --surface2:#2a211a; --ink:#ece1cd; --muted:#a08e72;
+    --accent:#d98a6a; --accent-ink:#221610; --border:#3a2f23; --shadow:0 10px 30px rgba(0,0,0,.5); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.6}
+h1,h2,h3,.display{font-family:Cinzel,serif;letter-spacing:.02em}
+button{font-family:inherit;cursor:pointer}
+header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+header.site .bar{max-width:760px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:.6rem}
+header.site .brand{font-family:Cinzel,serif;font-weight:700;font-size:1.02rem;line-height:1.15;flex:1}
+header.site .brand small{display:block;font-family:"EB Garamond",serif;font-weight:400;color:var(--muted);font-size:.82rem;letter-spacing:.04em}
+.langtoggle{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.langtoggle button{border:0;background:transparent;color:var(--muted);padding:.28rem .7rem;font-size:.95rem}
+.langtoggle button.on{background:var(--accent);color:var(--accent-ink)}
+main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:60;transition:width .1s linear}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.1rem;margin-top:.6rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.card .coverwrap{aspect-ratio:4/3.4;overflow:hidden;background:var(--surface2)}
+.card img.cover{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.card .nocover{height:100%;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:2.6rem;color:var(--accent);padding:1rem;text-align:center}
+.card .info{padding:.9rem 1rem 1.05rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.card h2{margin:0;font-size:1.22rem;line-height:1.25}
+.card .sub{color:var(--muted);font-style:italic;font-size:1rem}
+.card .meta{color:var(--muted);font-size:.92rem}
+.card .actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.55rem}
+.btn{border:1px solid var(--border);background:var(--surface2);color:var(--ink);border-radius:999px;padding:.42rem 1rem;font-size:1rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:active{transform:scale(.98)}
+.readerhead{margin:.4rem 0 0}
+.readerhead .back{margin-bottom:.6rem}
+.readerhead h2{font-size:1.7rem;margin:.2rem 0 .1rem;line-height:1.2}
+.readerhead .sub{color:var(--muted);font-style:italic;margin-bottom:.8rem}
+.chapbar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.7rem 0 1.1rem}
+.chapbar select{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.4rem .6rem;max-width:100%}
+.fontctl{display:flex;gap:.3rem;margin-left:auto}
+.fontctl button{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:.25rem .6rem;font-size:.95rem}
+.chapter-body{font-size:var(--fs);line-height:1.78}
+.chapter-body p{margin:0 0 1.05em}
+.chapter-body > p:first-of-type::first-letter{font-family:Cinzel,serif;font-size:3.1em;float:left;line-height:.85;padding:.06em .12em 0 0;color:var(--accent)}
+.chapter-body h3{font-size:1.25em;margin:1.5em 0 .6em}
+.chapter-body hr.scene{border:0;text-align:center;margin:1.6em 0}
+.chapter-body hr.scene::after{content:"✦ ✦ ✦";color:var(--accent);letter-spacing:.6em;font-size:.8em}
+.navrow{display:flex;justify-content:space-between;gap:.6rem;margin-top:2rem}
+.listenrow{margin:0 0 1.2rem}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -8px 24px rgba(0,0,0,.16);padding:.55rem .8rem calc(.55rem + env(safe-area-inset-bottom))}
+#player .inner{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:.35rem}
+#player .row{display:flex;align-items:center;gap:.6rem}
+#player img.pcov{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--border)}
+#player .ptitle{flex:1;min-width:0}
+#player .ptitle .t{font-weight:600;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .ptitle .b{color:var(--muted);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbtn{border:1px solid var(--border);background:var(--surface2);color:var(--ink);width:40px;height:40px;border-radius:50%;font-size:1.05rem;display:flex;align-items:center;justify-content:center;flex:none}
+.pbtn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);width:48px;height:48px;font-size:1.25rem}
+#player .seekrow{display:flex;align-items:center;gap:.55rem;font-size:.85rem;color:var(--muted)}
+#player input[type=range]{flex:1;accent-color:var(--accent)}
+.hidden{display:none !important}
+.empty{color:var(--muted);font-style:italic;margin-top:2rem;text-align:center}
+footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted);font-size:.92rem;text-align:center}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="site">
+  <div class="bar">
+    <div class="brand">La Liga del Desayuno<small id="brandSub">Biblioteca de campaña</small></div>
+    <div class="langtoggle" role="group" aria-label="Language">
+      <button id="langEs" type="button">ES</button>
+      <button id="langEn" type="button">EN</button>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<footer class="site" id="footNote">Nadie come solo.</footer>
+
+<div id="player" class="hidden">
+  <div class="inner">
+    <div class="row">
+      <img class="pcov" id="pCover" alt="">
+      <div class="ptitle"><div class="t" id="pTitle">—</div><div class="b" id="pBook">—</div></div>
+      <button class="pbtn" id="pPrev" type="button" aria-label="Previous">⏮</button>
+      <button class="pbtn main" id="pPlay" type="button" aria-label="Play/Pause">▶</button>
+      <button class="pbtn" id="pNext" type="button" aria-label="Next">⏭</button>
+      <button class="pbtn" id="pClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="seekrow">
+      <span id="pCur">0:00</span>
+      <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0">
+      <span id="pDur">0:00</span>
+    </div>
+  </div>
+</div>
+<audio id="audio" preload="metadata"></audio>
+<audio id="prefetch" preload="auto" style="display:none"></audio>
+<script>
+'use strict';
+const STR = {
+  es:{library:'Biblioteca de campaña', read:'Leer', listen:'Escuchar', continueListening:'Seguir escuchando',
+      chapters:'capítulos', back:'← Estante', chapter:'Capítulo', listenChapter:'Escuchar este capítulo',
+      prev:'← Anterior', next:'Siguiente →', empty:'Todavía no hay libros en el estante.', foot:'Nadie come solo.'},
+  en:{library:'Campaign library', read:'Read', listen:'Listen', continueListening:'Continue listening',
+      chapters:'chapters', back:'← Shelf', chapter:'Chapter', listenChapter:'Listen to this chapter',
+      prev:'← Previous', next:'Next →', empty:'No books on the shelf yet.', foot:'Nobody eats alone.'}
+};
+const KEY='liga-biblio-v1';
+let S = {lang:'es', font:1, read:{}, listen:{}};
+try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S, JSON.parse(raw)); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const FONTSTEPS=[1.0,1.15,1.3];
+const app=document.getElementById('app');
+const audio=document.getElementById('audio');
+const prefetchEl=document.getElementById('prefetch');
+let LIB=[];           // loaded book objects
+let view={name:'shelf', bookId:null};
+let P={book:null, queue:[], idx:0};  // player state
+const t=()=>STR[S.lang];
+const esc=s=>s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>{ s=Math.max(0,Math.floor(s||0)); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+  return (h>0? h+':':'') + String(m).padStart(h>0?2:1,'0') + ':' + String(ss).padStart(2,'0'); };
+
+function setLang(l){ S.lang=l; save(); document.documentElement.lang=l;
+  document.getElementById('langEs').classList.toggle('on', l==='es');
+  document.getElementById('langEn').classList.toggle('on', l==='en');
+  document.getElementById('brandSub').textContent=t().library;
+  document.getElementById('footNote').textContent=t().foot;
+  if(view.name==='shelf') renderShelf(); else if(view.name==='reader') renderReader(view.bookId, false);
+  if(P.book) updatePlayerMeta();
+}
+document.getElementById('langEs').onclick=()=>setLang('es');
+document.getElementById('langEn').onclick=()=>setLang('en');
+
+async function load(){
+  try{
+    const lib=await (await fetch('library.json')).json();
+    for(const entry of lib.books){
+      try{ const b=await (await fetch(entry.data)).json(); LIB.push(b); }catch(e){ /* a book whose file is not there yet stays off the shelf */ }
+    }
+  }catch(e){}
+  setLang(S.lang);
+}
+
+function listenPos(bookId){ const p=(S.listen[bookId]||{})[S.lang]; return p && (p.seg>0 || p.time>5) ? p : null; }
+
+function renderShelf(){
+  view={name:'shelf', bookId:null};
+  document.getElementById('progress').style.width='0';
+  if(!LIB.length){ app.innerHTML='<p class="empty">'+esc(t().empty)+'</p>'; return; }
+  app.innerHTML='<div class="shelf">'+LIB.map(b=>{
+    const segs=(b.segments[S.lang]||[]).length;
+    const pos=listenPos(b.id);
+    return '<article class="card">'
+      +'<div class="coverwrap">'+(b.cover? '<img class="cover" src="'+b.cover+'" alt="">' : '<div class="nocover">'+esc(b.title[S.lang])+'</div>')+'</div>'
+      +'<div class="info"><h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div>'
+      +'<div class="meta">'+(b.chapters[S.lang]||[]).length+' '+esc(t().chapters)+(segs? ' · ♪':'')+'</div>'
+      +'<div class="actions"><button class="btn primary" data-act="read" data-id="'+b.id+'">'+esc(t().read)+'</button>'
+      +(segs? '<button class="btn" data-act="listen" data-id="'+b.id+'">'+esc(t().listen)+'</button>':'')
+      +(pos? '<button class="btn" data-act="resume" data-id="'+b.id+'">'+esc(t().continueListening)+'</button>':'')
+      +'</div></div></article>';
+  }).join('')+'</div>';
+  app.querySelectorAll('button[data-act]').forEach(btn=>btn.onclick=()=>{
+    const b=LIB.find(x=>x.id===btn.dataset.id); if(!b) return;
+    if(btn.dataset.act==='read') openReader(b.id);
+    if(btn.dataset.act==='listen') startPlayback(b, 0, 0);
+    if(btn.dataset.act==='resume'){ const p=listenPos(b.id); startPlayback(b, p.seg||0, p.time||0); }
+  });
+  window.scrollTo(0,0);
+}
+
+function readPos(bookId){ const p=(S.read[bookId]||{})[S.lang]; return p? p.ch : 1; }
+function openReader(bookId){ renderReader(bookId, true); }
+function renderReader(bookId, scrollTop){
+  const b=LIB.find(x=>x.id===bookId); if(!b){ renderShelf(); return; }
+  view={name:'reader', bookId};
+  const chaps=b.chapters[S.lang]||[];
+  let ch=readPos(bookId); if(ch<1||ch>chaps.length) ch=1;
+  const c=chaps[ch-1];
+  const segs=b.segments[S.lang]||[];
+  const hasSeg=segs.some(s=>s.chapter===ch);
+  app.innerHTML='<div class="readerhead"><button class="btn back" id="bkBack">'+esc(t().back)+'</button>'
+    +'<h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div></div>'
+    +(hasSeg? '<div class="listenrow"><button class="btn primary" id="bkListen">▶ '+esc(t().listenChapter)+'</button></div>':'')
+    +'<div class="chapbar"><select id="bkChap">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select>'
+    +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
+    +'<div class="chapter-body" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'+c.html+'</div>'
+    +'<div class="navrow">'+(ch>1? '<button class="btn" id="bkPrev">'+esc(t().prev)+'</button>':'<span></span>')
+    +(ch<chaps.length? '<button class="btn" id="bkNext">'+esc(t().next)+'</button>':'<span></span>')+'</div>';
+  document.getElementById('bkBack').onclick=renderShelf;
+  document.getElementById('bkChap').onchange=e=>{ setChapter(b, parseInt(e.target.value,10)); };
+  document.getElementById('fDown').onclick=()=>{ S.font=Math.max(0,S.font-1); save(); renderReader(bookId,false); };
+  document.getElementById('fUp').onclick=()=>{ S.font=Math.min(FONTSTEPS.length-1,S.font+1); save(); renderReader(bookId,false); };
+  const pv=document.getElementById('bkPrev'); if(pv) pv.onclick=()=>setChapter(b, ch-1);
+  const nx=document.getElementById('bkNext'); if(nx) nx.onclick=()=>setChapter(b, ch+1);
+  const ls=document.getElementById('bkListen'); if(ls) ls.onclick=()=>{ const i=segs.findIndex(s=>s.chapter===ch); if(i>=0) startPlayback(b, i, 0); };
+  if(scrollTop) window.scrollTo(0,0);
+}
+function setChapter(b, ch){ S.read[b.id]=S.read[b.id]||{}; S.read[b.id][S.lang]={ch}; save(); renderReader(b.id, true); }
+
+window.addEventListener('scroll', ()=>{
+  if(view.name!=='reader'){ return; }
+  const d=document.documentElement; const max=d.scrollHeight-window.innerHeight;
+  document.getElementById('progress').style.width=(max>0? (window.scrollY/max)*100 : 0)+'%';
+}, {passive:true});
+
+/* ---------- Player ---------- */
+const playerEl=document.getElementById('player');
+function startPlayback(book, segIdx, atTime){
+  P.book=book;
+  P.queue=(book.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
+  if(!P.queue.length) return;
+  loadSegment(Math.min(segIdx, P.queue.length-1), atTime, true);
+}
+function loadSegment(i, atTime, autoplay){
+  if(!P.book || i<0 || i>=P.queue.length) return;
+  P.idx=i;
+  const seg=P.queue[i];
+  audio.src=seg.src;
+  audio.dataset.segKey=P.book.id+':'+S.lang+':'+i;
+  const seek=()=>{ if(atTime && atTime>0){ try{ audio.currentTime=atTime; }catch(e){} } audio.removeEventListener('loadedmetadata', seek); };
+  audio.addEventListener('loadedmetadata', seek);
+  updatePlayerMeta();
+  playerEl.classList.remove('hidden');
+  const nx=P.queue[i+1]; if(nx){ try{ prefetchEl.src=nx.src; }catch(e){} } else { prefetchEl.removeAttribute('src'); }
+  if(autoplay) audio.play().catch(()=>{});
+}
+function updatePlayerMeta(){
+  if(!P.book) return;
+  const seg=P.queue[P.idx]; if(!seg) return;
+  document.getElementById('pTitle').textContent=seg.title;
+  document.getElementById('pBook').textContent=P.book.title[S.lang];
+  const cov=document.getElementById('pCover');
+  if(P.book.cover){ cov.src=P.book.cover; cov.style.display=''; } else cov.style.display='none';
+  if('mediaSession' in navigator){
+    try{
+      navigator.mediaSession.metadata=new MediaMetadata({
+        title:seg.title, artist:P.book.title[S.lang], album:'La Liga del Desayuno',
+        artwork: P.book.coverUrl? [{src:P.book.coverUrl, sizes:'512x512', type:'image/jpeg'}] : []
+      });
+    }catch(e){}
+  }
+}
+function saveListenPos(){
+  if(!P.book) return;
+  S.listen[P.book.id]=S.listen[P.book.id]||{};
+  S.listen[P.book.id][S.lang]={seg:P.idx, time:Math.floor(audio.currentTime||0)};
+  save();
+}
+document.getElementById('pPlay').onclick=()=>{ if(audio.paused) audio.play().catch(()=>{}); else audio.pause(); };
+document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else loadSegment(P.idx-1, 0, true); };
+document.getElementById('pNext').onclick=()=>loadSegment(P.idx+1, 0, true);
+document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); };
+const seekEl=document.getElementById('pSeek');
+seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
+audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; });
+audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textContent='▶'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); });
+let lastSave=0;
+audio.addEventListener('timeupdate', ()=>{
+  const d=audio.duration||0, c=audio.currentTime||0;
+  document.getElementById('pCur').textContent=fmt(c);
+  document.getElementById('pDur').textContent=fmt(d);
+  if(d>0) seekEl.value=(c/d)*100;
+  if('mediaSession' in navigator && d>0 && isFinite(d)){
+    try{ navigator.mediaSession.setPositionState({duration:d, playbackRate:audio.playbackRate||1, position:Math.min(c,d)}); }catch(e){}
+  }
+  const now=Date.now(); if(now-lastSave>5000){ lastSave=now; saveListenPos(); }
+});
+audio.addEventListener('ended', ()=>{
+  if(P.idx < P.queue.length-1){ loadSegment(P.idx+1, 0, true); }
+  else { if(P.book){ S.listen[P.book.id]=S.listen[P.book.id]||{}; S.listen[P.book.id][S.lang]={seg:0,time:0}; save(); } }
+});
+if('mediaSession' in navigator){
+  const ms=navigator.mediaSession;
+  const set=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(e){} };
+  set('play', ()=>audio.play().catch(()=>{}));
+  set('pause', ()=>audio.pause());
+  set('previoustrack', ()=>{ if(audio.currentTime>8) audio.currentTime=0; else loadSegment(P.idx-1,0,true); });
+  set('nexttrack', ()=>loadSegment(P.idx+1,0,true));
+  set('seekbackward', d=>{ audio.currentTime=Math.max(0, audio.currentTime-((d&&d.seekOffset)||15)); });
+  set('seekforward', d=>{ audio.currentTime=Math.min(audio.duration||0, audio.currentTime+((d&&d.seekOffset)||30)); });
+  set('seekto', d=>{ if(d.seekTime!=null) audio.currentTime=d.seekTime; });
+}
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+load();
+</script>
+</body>
+</html>

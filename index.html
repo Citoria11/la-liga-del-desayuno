@@ -323,6 +323,8 @@ async function load(){
 }
 
 function listenPos(bookId){ const p=(S.listen[bookId]||{})[S.lang]; return p && (p.seg>0 || p.time>5) ? p : null; }
+function coverOf(b){ if(!b || !b.cover) return null; return typeof b.cover==='string' ? b.cover : (b.cover[S.lang] || b.cover.es || null); }
+function coverArtOf(b){ if(!b || !b.coverUrl) return null; return typeof b.coverUrl==='string' ? b.coverUrl : (b.coverUrl[S.lang] || b.coverUrl.es || null); }
 
 /* ---------- Soundtrack (independent from the audiobook player) ---------- */
 const music=document.getElementById('music');
@@ -485,7 +487,7 @@ function renderShelf(){
     const segs=(b.segments[S.lang]||[]).length;
     const pos=listenPos(b.id);
     return '<article class="card">'
-      +'<div class="coverwrap">'+(b.cover? '<img class="cover" src="'+b.cover+'" alt="">' : '<div class="nocover">'+esc(b.title[S.lang])+'</div>')+'</div>'
+      +'<div class="coverwrap">'+(coverOf(b)? '<img class="cover" src="'+coverOf(b)+'" alt="">' : '<div class="nocover">'+esc(b.title[S.lang])+'</div>')+'</div>'
       +'<div class="info"><h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div>'
       +'<div class="meta">'+(b.chapters[S.lang]||[]).length+' '+esc(t().chapters)+(segs? ' · ♪':'')+'</div>'
       +'<div class="actions"><button class="btn primary" data-act="read" data-id="'+b.id+'">'+esc(t().read)+'</button>'
@@ -603,12 +605,12 @@ function updatePlayerMeta(){
   document.getElementById('pTitle').textContent=seg.title;
   document.getElementById('pBook').textContent=P.book.title[S.lang];
   const cov=document.getElementById('pCover');
-  if(P.book.cover){ cov.src=P.book.cover; cov.style.display=''; } else cov.style.display='none';
+  if(coverOf(P.book)){ cov.src=coverOf(P.book); cov.style.display=''; } else cov.style.display='none';
   if('mediaSession' in navigator){
     try{
       navigator.mediaSession.metadata=new MediaMetadata({
         title:seg.title, artist:P.book.title[S.lang], album:'La Liga del Desayuno',
-        artwork: P.book.coverUrl? [{src:P.book.coverUrl, sizes:'512x512', type:'image/jpeg'}] : []
+        artwork: coverArtOf(P.book)? [{src:coverArtOf(P.book), sizes:'512x512', type:'image/jpeg'}] : []
       });
     }catch(e){}
   }

@@ -257,6 +257,38 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .pollrow.mine .polltop{font-weight:600}
 .pollbar{height:8px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin-top:.2rem}
 .pollbar span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-hi))}
+/* ---------- Tavern bundle (Inicio): jukebox, El tablón, guestbook peek, progress ring ---------- */
+.jukebox{margin-top:0}
+.ringcard{margin-top:1.1rem;background:var(--surface);border:1px solid var(--gold);border-radius:12px;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);padding:.85rem 1.05rem;display:flex;gap:.95rem;align-items:center;flex-wrap:wrap}
+.ringcard .ct{flex:1;min-width:160px}
+.ringcard .ck{font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.ringcard .cb{font-size:1.08rem;font-weight:600;line-height:1.25}
+.ringcard .cs{color:var(--muted);font-size:.93rem;font-style:italic}
+.ring{flex:none;display:block}
+.ring circle{fill:none;stroke-width:7}
+.ring .ring-bg{stroke:var(--border)}
+.ring .ring-fg{stroke:var(--gold-hi);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+.ring text{font-family:Cinzel,serif;font-size:15px;font-weight:700;fill:var(--ink);text-anchor:middle}
+.board{margin-top:2.4rem;background:radial-gradient(520px 200px at 50% 120%, rgba(201,106,36,.25), transparent 62%),linear-gradient(180deg,var(--wood-hi),var(--wood2));border:1px solid var(--gold);border-radius:14px;box-shadow:var(--shadow);padding:1.05rem}
+.board-ttl{font-family:Cinzel,serif;color:#f2cf7e;font-size:1.25rem;margin:0 0 .8rem;letter-spacing:.03em}
+.board-ttl::before{content:"◆";color:var(--gold-hi);font-size:.6em;margin-right:.45em;vertical-align:.22em}
+.board-note{background:linear-gradient(180deg,var(--page),var(--page2));color:var(--page-ink);border-radius:8px;padding:1.15rem 1.2rem 1rem;box-shadow:0 8px 18px rgba(0,0,0,.4);position:relative}
+.board-pin{position:absolute;top:.45rem;left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold) 70%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.board-k{font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);text-align:center;margin-bottom:.4rem}
+.board-note blockquote{margin:0;font-size:1.22rem;font-style:italic;line-height:1.45;text-align:center}
+.board-note blockquote::before{content:"« ";color:var(--gold)}
+.board-note blockquote::after{content:" »";color:var(--gold)}
+.board-attr{text-align:center;color:#7d6448;font-size:.92rem;margin-top:.5rem}
+.teaser{margin-top:.95rem;color:var(--wood-ink)}
+.board-note + .teaser{margin-top:.95rem}
+.board > .teaser:first-child{margin-top:0}
+.teaser-q{font-family:Cinzel,serif;color:#f2cf7e;font-size:1.02rem;margin-bottom:.45rem}
+.teaser .pollbar{background:rgba(0,0,0,.38);border-color:var(--gold-soft)}
+.teaser .polltop{font-size:.95rem}
+.teaser .btn{margin-top:.55rem}
+.gbpeek-card{background:var(--surface);border:1px solid var(--gold-soft);border-radius:12px;padding:.35rem 1rem .8rem;box-shadow:var(--shadow)}
+.gbpeek-card .gbentry:first-of-type{border-top:0}
+.gbpeek .btn{margin-top:.7rem}
 footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted);font-size:.92rem;text-align:center}
 </style>
 </head>
@@ -333,6 +365,10 @@ const STR = {
       reactLabel:'Me encanta este capítulo', viewSheet:'Ver su hoja',
       heroTag:'Crónicas, audiolibros y las voces de nuestras sesiones.',
       homeMusic:'Música de la taberna', ambience:'Ambiente',
+      jukebox:'La rockola de la taberna', jukeboxSub:'Todas las melodías de la casa: pon una y quédate junto al fuego.',
+      board:'El tablón', quoteDay:'La frase del día', vote:'Votar', seeResults:'Ver resultados',
+      gbPeek:'Últimas firmas', progressKicker:'Tu avance', ofText:'de', startStory:'Empieza la historia',
+      tavern:'La taberna', forReading:'Para leer', fanfareOwner:'Al desbloquear una carta',
       nav:{inicio:'Inicio', partida:'La partida', libro:'El libro', cronica:'Crónica', comunidad:'Comunidad'},
       tilePartidaSub:'La compañía, los hilos abiertos y la gente del pantano.',
       tileLibroSub:'El estante, el lector y el audiolibro.',
@@ -365,6 +401,10 @@ const STR = {
       reactLabel:'I love this chapter', viewSheet:'View sheet',
       heroTag:'Chronicles, audiobooks and the voices of our sessions.',
       homeMusic:'Tavern music', ambience:'Ambience',
+      jukebox:'Tavern jukebox', jukeboxSub:'Every tune in the house: put one on and stay by the fire.',
+      board:'The notice board', quoteDay:'Line of the day', vote:'Vote', seeResults:'See results',
+      gbPeek:'Latest signatures', progressKicker:'Your progress', ofText:'of', startStory:'Start the story',
+      tavern:'The tavern', forReading:'For reading', fanfareOwner:'On unlocking a card',
       nav:{inicio:'Home', partida:'The Party', libro:'The Book', cronica:'Chronicle', comunidad:'Community'},
       tilePartidaSub:'The company, the open threads and the people of the marsh.',
       tileLibroSub:'The shelf, the reader and the audiobook.',
@@ -433,7 +473,9 @@ let curAmb=null;      // src of the reading ambience currently loaded in #music 
 const HOME_SRC='music/home.mp3';        // tavern theme, played from the Inicio hero
 const HOME_TITLE="The Tavern's Secret Path";
 const AMB_SRC='music/reading.mp3';      // reading ambience, looped from the reader's chapter bar
+const AMB_TITLE='Meditative Rain';
 const FANFARE_SRC='music/fanfare.mp3';  // grade-unlock sting
+const FANFARE_TITLE='Victory Roll';
 function toggleTrack(src){
   if(!src) return;
   if(curTrack===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
@@ -486,10 +528,24 @@ function toggleAmbience(){
   refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton();
 }
 function refreshAmbienceButton(){
-  const btn=document.getElementById('ambToggle'); if(!btn) return;
   const on=!!curAmb && !music.paused;
-  btn.classList.toggle('on', on);
-  btn.textContent='♪ '+t().ambience+(on?' ⏸':' ▶');
+  const btn=document.getElementById('ambToggle');
+  if(btn){
+    btn.classList.toggle('on', on);
+    btn.textContent='♪ '+t().ambience+(on?' ⏸':' ▶');
+  }
+  /* The jukebox's ambience plaque mirrors the same state. */
+  document.querySelectorAll('[data-ambbtn]').forEach(b=>{
+    b.classList.toggle('on', on);
+    b.textContent=(b.getAttribute('data-label')||'')+(on?' ⏸':' ▶');
+  });
+}
+/* Jukebox plaques that toggle the (looping) reading ambience instead of a
+   one-shot soundtrack track. */
+function bindAmbienceButtons(root){
+  (root||document).querySelectorAll('[data-ambbtn]').forEach(btn=>{
+    btn.onclick=()=>toggleAmbience();
+  });
 }
 /* The grade-unlock sting: played once per grade submission, through #music,
    under the same mutual-exclusion rules as every other source. */
@@ -605,6 +661,138 @@ function continueHTML(){
   }
   return '';
 }
+/* ---------- Tavern bundle (Inicio): jukebox, El tablón, guestbook peek, progress ring ----------
+   All four are additive Inicio sections riding existing machinery: the jukebox
+   uses data-trackbtn / data-ambbtn on #music, the board's poll teaser reads the
+   same POLL tallies as Crónica (renderPoll keeps it in sync — no second voting
+   path), the guestbook peek renders from the same GB.entries the Comunidad
+   listener fills (renderGBList keeps it in sync), and the progress ring reads
+   the same S.read / S.listen state as the continue card. No new storage. */
+function featuredBook(){ return LIB.find(b=>coverOf(b)) || LIB[0] || null; }
+/* Chapters completed in the language being read: the read cursor counts the
+   chapters before the current one; a stored listen position counts every
+   chapter whose audio the position has passed (position seconds vs the
+   cumulative chapter durations of the sorted segment queue). */
+function bookProgress(b){
+  const total=(b.chapters[S.lang]||[]).length;
+  if(!total) return {done:0, total:0, pct:0};
+  let done=0;
+  const rp=readPos(b.id);
+  if(rp>1) done=Math.max(done, Math.min(rp-1, total));
+  const pos=listenPos(b.id);
+  if(pos){
+    const q=(b.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
+    let posSec=0;
+    for(let i=0;i<q.length && i<pos.seg;i++) posSec+=q[i].duration||0;
+    posSec+=pos.time||0;
+    let acc=0;
+    for(const s of q){
+      acc+=s.duration||0;
+      if(posSec>=acc-0.5 && s.chapter>done) done=s.chapter;
+    }
+  }
+  done=Math.min(done, total);
+  return {done, total, pct:Math.round(done*100/total)};
+}
+function ringHTML(){
+  const b=featuredBook(); if(!b) return '';
+  const pr=bookProgress(b);
+  const R=34, C=2*Math.PI*R, off=(C*(1-pr.pct/100)).toFixed(1);
+  return '<section class="ringcard">'
+    +'<svg class="ring" viewBox="0 0 84 84" width="84" height="84" role="img" aria-label="'+pr.pct+'%">'
+    +'<circle class="ring-bg" cx="42" cy="42" r="'+R+'"></circle>'
+    +'<circle class="ring-fg" cx="42" cy="42" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off+'"></circle>'
+    +'<text x="42" y="47">'+pr.pct+'%</text></svg>'
+    +'<div class="ct"><div class="ck">'+esc(t().progressKicker)+'</div>'
+    +'<div class="cb">'+esc(b.title[S.lang])+'</div>'
+    +'<div class="cs">'+pr.done+' '+esc(t().ofText)+' '+pr.total+' '+esc(t().chapters)+'</div></div>'
+    +'<div class="ca"><button class="btn primary" type="button" data-cont="read" data-id="'+b.id+'">'
+    +esc(pr.done===0? t().startStory : t().continueRead)+'</button></div></section>';
+}
+function jukeboxHTML(){
+  if(!CAMP) return '';
+  const st=CAMP.soundtrack||null;
+  const campName=(CAMP.nextSession&&CAMP.nextSession.campaign[S.lang])||'';
+  const rows=[];
+  if(st && st.campaignTheme) rows.push({src:st.campaignTheme.src, title:st.campaignTheme.title[S.lang], owner:campName, amb:false});
+  rows.push({src:HOME_SRC, title:HOME_TITLE, owner:t().tavern, amb:false});
+  if(st) (st.characterThemes||[]).forEach(th=>rows.push({src:th.src, title:th.title[S.lang], owner:charName(th.character), amb:false}));
+  const feat=featuredBook();
+  if(feat && feat.soundtrack) feat.soundtrack.forEach(tr=>rows.push({src:tr.src, title:tr.title[S.lang], owner:feat.title[S.lang], amb:false}));
+  rows.push({src:AMB_SRC, title:AMB_TITLE, owner:t().forReading, amb:true});
+  rows.push({src:FANFARE_SRC, title:FANFARE_TITLE, owner:t().fanfareOwner, amb:false});
+  if(!rows.some(r=>r.src)) return '';
+  let h=secHead(t().jukebox, t().jukeboxSub)+'<section class="ost jukebox">';
+  rows.forEach(r=>{
+    const label='♪ '+r.title;
+    let btn;
+    if(!r.src) btn='<span class="soon">'+esc(t().soon)+'</span>';
+    else if(r.amb) btn='<button class="btn" type="button" data-ambbtn data-label="'+esc(label)+'">'+esc(label)+' ▶</button>';
+    else btn='<button class="btn" type="button" data-trackbtn data-track="'+esc(r.src)+'" data-label="'+esc(label)+'">'+esc(label)+' ▶</button>';
+    h+='<div class="track"><div class="tt"><div class="n">'+esc(r.title)+'</div><div class="o">'+esc(r.owner)+'</div></div>'+btn+'</div>';
+  });
+  return h+'</section>';
+}
+/* One quote per day, deterministic: day-of-year picks the index, so every
+   visitor sees the same line all day, in their own language (the quote's
+   own es/en fields — the same verified strings as the Crónica wall). */
+function quoteOfDay(){
+  const qs=(CAMP&&CAMP.quotes)||[];
+  if(!qs.length) return null;
+  const now=new Date();
+  const doy=Math.floor((now - new Date(now.getFullYear(),0,0))/86400000);
+  return qs[doy % qs.length];
+}
+function boardHTML(){
+  if(!CAMP) return '';
+  const q=quoteOfDay();
+  const hasP=!!CAMP.poll;
+  if(!q && !hasP) return '';
+  let h='<section class="board"><h2 class="board-ttl">'+esc(t().board)+'</h2>';
+  if(q){
+    const sp=typeof q.speaker==='string'? q.speaker : q.speaker[S.lang];
+    h+='<div class="board-note"><div class="board-pin"></div><div class="board-k">'+esc(t().quoteDay)+'</div>'
+      +'<blockquote>'+esc(q[S.lang])+'</blockquote>'
+      +'<div class="board-attr">— '+esc(sp)+' · '+esc(t().chapter)+' '+q.chapter+'</div></div>';
+  }
+  if(hasP) h+='<div class="teaser" id="pollTeaser"></div>';
+  return h+'</section>';
+}
+/* Compact poll teaser for the board: same POLL tallies and local vote as the
+   Crónica poll (renderPoll calls this, so both stay in sync). It never votes —
+   its button only switches windows. */
+function renderPollTeaser(){
+  const el=document.getElementById('pollTeaser');
+  if(!el || !CAMP || !CAMP.poll) return;
+  const p=CAMP.poll;
+  const closed=!!(p.closes && Date.now() > new Date(p.closes+'T23:59:59').getTime());
+  let h='<div class="teaser-q">'+esc(p.question[S.lang])+'</div>';
+  if(POLL.tallies){
+    p.options.forEach(o=>{
+      const n=POLL.tallies[o.id]||0, pct=POLL.total? Math.round(n*100/POLL.total) : 0;
+      h+='<div class="pollrow"><div class="polltop"><span>'+esc(o.label[S.lang])+'</span><span>'+pct+'%</span></div>'
+        +'<div class="pollbar"><span style="width:'+pct+'%"></span></div></div>';
+    });
+  }
+  h+='<button type="button" class="btn" data-goto="cronica">'+esc(closed? t().seeResults : t().vote)+'</button>';
+  el.innerHTML=h;
+  el.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.getAttribute('data-goto')));
+}
+function gbPeekHTML(){
+  return '<section class="gbpeek">'+secHead(t().gbPeek, null)
+    +'<div class="gbpeek-card"><div id="gbPeekList"></div></div>'
+    +'<button type="button" class="btn" data-goto="comunidad">'+esc(t().gbTitle)+' →</button></section>';
+}
+/* Latest three signatures, from the same GB.entries the Comunidad guestbook
+   renders (renderGBList calls this on every snapshot). Offline → the same
+   quiet note the guestbook itself shows. */
+function renderGBPeek(){
+  const el=document.getElementById('gbPeekList'); if(!el) return;
+  if(!GB.entries){ el.innerHTML='<p class="gbnote">'+esc(t().gbOffline)+'</p>'; return; }
+  if(!GB.entries.length){ el.innerHTML='<p class="gbnote">'+esc(t().gbEmpty)+'</p>'; return; }
+  el.innerHTML=GB.entries.slice(0,3).map(gbEntryHTML).join('');
+}
+
 function renderInicio(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
@@ -615,7 +803,7 @@ function renderInicio(){
       +'<div class="cd-time" id="cdTime">—</div>'
       +'<div class="cd-note">'+esc(CAMP.nextSession.note[S.lang])+'</div></section>';
   }
-  html+=continueHTML()+tilesHTML();
+  html+=continueHTML()+ringHTML()+jukeboxHTML()+boardHTML()+gbPeekHTML()+tilesHTML();
   app.innerHTML=html;
   app.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.getAttribute('data-goto')));
   app.querySelectorAll('[data-cont]').forEach(btn=>btn.onclick=()=>{
@@ -624,6 +812,9 @@ function renderInicio(){
     else { const p=listenPos(b.id); if(p) startPlayback(b, p.seg||0, p.time||0); }
   });
   bindTrackButtons(app);
+  bindAmbienceButtons(app);
+  renderGBPeek();
+  renderPollTeaser();
   startCountdown();
   animIn();
 }
@@ -1233,13 +1424,19 @@ function guestbookHTML(){
     +'<textarea id="gbMsg" maxlength="280" rows="2" placeholder="'+esc(t().gbMsgPh)+'"></textarea>'
     +'<button class="btn primary" id="gbPost" type="button">'+esc(t().gbPost)+'</button></div></section>';
 }
+/* One guestbook entry's markup — shared by the Comunidad list and the
+   Inicio peek, so escaping is identical in both places. */
+function gbEntryHTML(e){
+  return '<div class="gbentry"><div class="gbhead"><span class="gbname">'
+    +esc(e.name||'')+'</span><span class="gbtime">'+esc(gbTime(e.ts))+'</span></div>'
+    +'<div class="gbmsg">'+esc(e.message||'')+'</div></div>';
+}
 function renderGBList(){
+  renderGBPeek(); /* the Inicio peek reads the same entries */
   const el=document.getElementById('gbList'); if(!el) return;
   if(!GB.entries){ el.innerHTML='<p class="gbnote">'+esc(t().gbOffline)+'</p>'; return; }
   if(!GB.entries.length){ el.innerHTML='<p class="gbnote">'+esc(t().gbEmpty)+'</p>'; return; }
-  el.innerHTML=GB.entries.map(e=>'<div class="gbentry"><div class="gbhead"><span class="gbname">'
-    +esc(e.name||'')+'</span><span class="gbtime">'+esc(gbTime(e.ts))+'</span></div>'
-    +'<div class="gbmsg">'+esc(e.message||'')+'</div></div>').join('');
+  el.innerHTML=GB.entries.map(gbEntryHTML).join('');
 }
 function bindGuestbook(){
   renderGBList();
@@ -1264,6 +1461,7 @@ function pollHTML(){
     +'<div id="pollBody"><p class="gbnote">'+esc(t().pollLoading)+'</p></div></section>';
 }
 function renderPoll(){
+  renderPollTeaser(); /* the Inicio board teaser reads the same tallies */
   const el=document.getElementById('pollBody');
   if(!el || !CAMP || !CAMP.poll) return;
   const p=CAMP.poll;

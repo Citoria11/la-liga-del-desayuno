@@ -829,3 +829,117 @@ both languages (song titles are proper names — they are not translated).
 - Text files ready to push via the connector: `index.html`, `sw.js`,
   `campaign.json`, `la-torre.book.json` (BUILD-NOTES.md rides along if K
   pushes docs).
+
+---
+
+# Tavern bundle — Inicio enrichment (built locally 2026-12-29)
+
+Nothing uploaded. Service worker cache bumped to `liga-biblioteca-v11`.
+Victor picked this bundle from the menu K offered: **jukebox, quote board
+("El tablón"), guestbook peek, progress ring** — all on the Inicio window,
+all in the Phase 5 fireplace palette (walnut / parchment / gold, no blue).
+Code-only: `index.html` + `sw.js` changed; **no data files, no new images,
+no new storage keys** (everything reuses `liga-biblio-v1`).
+
+## What was built
+
+### 1. Tavern jukebox ("La rockola de la taberna")
+
+- An OST-styled section on Inicio listing **all 13 wired tracks** as play
+  plaques: campaign theme, tavern/home theme, the six character themes
+  (character name + Suno title), La Torre's three book OST tracks, the
+  reading ambience, and the unlock fanfare ("Victory Roll").
+- Twelve ride the existing `data-trackbtn` machinery on `#music`; the
+  ambience plaque is a new **`data-ambbtn`** bound to `toggleAmbience()`,
+  so it keeps the reader toggle's exact loop semantics (`loop=true` while
+  it plays; any other track/voice/fanfare resets `loop=false`).
+  `refreshAmbienceButton()` now also mirrors state onto every
+  `[data-ambbtn]` plaque.
+- **Dedupe decision:** the hero's tavern button is KEPT (it is the hero's
+  primary CTA — the tavern's theme song up front), and the home track also
+  appears in the jukebox as part of the complete shelf. Both buttons carry
+  the same `data-track`, so `refreshTrackButtons()` keeps their ▶/⏸ state
+  in sync; there is exactly one playback path.
+
+### 2. El tablón — quote board + poll teaser
+
+- A wood-framed board on Inicio. Pinned to it (gold pin, lit-parchment
+  note): **the quote of the day** — `quoteOfDay()` picks
+  `CAMP.quotes[dayOfYear % quotes.length]`, so the pick is deterministic:
+  same quote all day for everyone, rendered from the quote's own es/en
+  field with the same speaker + chapter attribution as the Crónica wall.
+  These are the already machine-verified verbatim strings; nothing new was
+  written.
+- Below the note, a **compact poll teaser**: the active poll's question
+  plus per-option bars read from the SAME `POLL.tallies / POLL.total` the
+  Crónica poll renders (`renderPoll()` now also calls
+  `renderPollTeaser()`, so a cloud snapshot updates both windows). The
+  teaser **never votes** — its button ("Votar / Vote", or "Ver resultados /
+  See results" once the poll closes) only switches to the Crónica window.
+  Offline (no tallies yet) it shows the question + button with no bars,
+  mirroring what Crónica itself can show. No poll in `campaign.json` →
+  the board shows the quote alone.
+
+### 3. Guestbook peek ("Últimas firmas")
+
+- On Inicio: the **3 most recent** guestbook entries (name, time, message),
+  rendered by the new shared `gbEntryHTML()` — the Comunidad list was
+  refactored onto the same helper, so escaping is byte-identical in both
+  places. `renderGBList()` now also calls `renderGBPeek()` on every
+  Firestore snapshot: **no second subscription**, the peek reads the same
+  `GB.entries` array.
+- Degradation matches the guestbook itself: Firebase unreachable →
+  `GB.entries` stays null and the peek shows the same quiet "needs a
+  connection" note; loaded-but-empty → the "be the first signature" note.
+  A link button switches to the Comunidad window.
+
+### 4. Progress ring ("Tu avance")
+
+- A card on Inicio for the featured book (La Torre — the same
+  `featuredBook()` = first book with a cover, as the hero) with an SVG
+  ring: gold arc + center % and "X de N capítulos / X of N chapters".
+- `bookProgress(b)` derives chapters-done from the EXISTING progress
+  model, per current language: the read cursor counts the chapters before
+  it (`readPos - 1`); a stored listen position counts every chapter whose
+  audio it has passed (position seconds — full durations of the segments
+  before it plus its `time` — against the cumulative chapter durations of
+  the sorted segment queue, 0.5 s epsilon). The two are maxed, clamped to
+  the chapter total. It reads only `S.read` / `S.listen` — the same state
+  the continue card and the cloud sync already use.
+- Zero progress → the arc is empty and the button reads "Empieza la
+  historia / Start the story"; with progress it reads "Seguir leyendo /
+  Continue reading". Either way the button reuses the continue card's
+  `data-cont="read"` path (switch to El libro, open the reader at the
+  stored chapter).
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js`.
+- **jsdom harness (real script end-to-end, real data): 398/398 checks
+  passed** — the 352-check Phase 5 + soundtrack base, adapted, plus 46 new
+  bundle checks. Run A (no Firebase): ring zero state (0%, "0 de 6
+  capítulos", start invitation); jukebox lists exactly the 13 wired srcs,
+  campaign plaque plays through `#music` without looping, ambience plaque
+  loads `music/reading.mp3` with `loop === true` and shows its on-state, a
+  following character track resets `loop === false`; the board quote
+  matches the day-of-year pick verbatim in ES with speaker + chapter
+  attribution; the teaser shows the question with no bars offline, its
+  button switches to Crónica and casts NO vote (localStorage `pollVote`
+  untouched); the peek shows the offline note. Run B (fake Firebase): the
+  ring reflects the merged cloud progress (read ch. 3 → 33%, "2 de 6
+  capítulos"); the peek renders the seeded signature + the live post,
+  newest first; after voting in Crónica the Inicio teaser shows the same
+  100% tally and bar width. Run C (seeded localStorage): ES progress
+  (read ch. 3 + listen 100 s into ch. 4) → ring 50%, "3 de 6 capítulos",
+  arc dashoffset ≈ half the circumference, button opens the reader at
+  chapter 3; EN progress is computed per language (read ch. 2 + listen in
+  ch. 2) → 17%, "1 of 6 chapters", and the board shows the SAME quote of
+  the day in its English field, verbatim.
+- All files serve HTTP 200 locally. NOT verified (no headless browser on
+  this VM): the visual result itself — layout checked by code review +
+  DOM render only, same as previous phases.
+
+## Pending uploads
+
+None — code only. Text files ready to push via the connector when K ships
+it: `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes docs).

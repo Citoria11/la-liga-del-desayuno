@@ -1017,3 +1017,120 @@ every fresh visit that lands on Inicio gets the attempt.
 None — code only. Text files ready to push via the connector when K
 ships it: `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes
 docs).
+
+---
+
+# Phase 6 — Hearth layout for Inicio (built locally 2026-12-29)
+
+Nothing uploaded. Service worker cache bumped to `liga-biblioteca-v13`.
+Victor's verdict on the tavern bundle: the jukebox "looks weird, doesn't
+read right" (a 13-row list) and Inicio STILL scrolled too much. This pass
+is layout + the jukebox component structure only (`index.html`, `sw.js`);
+no data files, no new images, no new storage keys. Everything else —
+windows, both players, autoplay fade-in, read-along offset −1.0, Firebase,
+grades/poll/reactions — is untouched and regression-proven below.
+
+## Inicio: before → after
+
+Before (top to bottom): hero panel (two large framed figures) → countdown
+panel → continue card → progress-ring card → jukebox (13 stacked plaques)
+→ El tablón → guestbook peek → four menu tiles.
+
+After — three blocks only:
+1. **Hearth strip** (`.hearth`): hero + countdown + ring + continue merged
+   into one compact wood band. Small framed thumbs (cover 64×88, poster
+   48×88 — the poster stays, just small), kicker + title + tagline, the
+   countdown (same `#cdTime`, same ticker), and a side column with the
+   progress-ring card (`.ringcard`, same SVG geometry) whose button IS the
+   continue action (`data-cont="read"`, "Empieza la historia" at zero
+   progress) plus the listen-resume button (`data-cont="listen"`, only
+   when a listen position exists), and the hero tavern-music button under
+   it (unchanged `data-trackbtn` on `music/home.mp3`). On narrow phones
+   the side column wraps to its own row under the cover+countdown row.
+   With no covered book the strip degrades to the old countdown panel.
+   `heroHTML` / `continueHTML` / `ringHTML` are gone; `hearthHTML()`
+   builds the strip from the same `featuredBook()` / `bookProgress()` /
+   `listenPos()` state.
+2. **Jukebox deck** (below).
+3. **Panels grid** (`.panels`): El tablón and Últimas firmas as two
+   framed panels — 2 columns ≥720 px, 1 column on phones, top margins
+   reset inside the grid. Same builders (`boardHTML`, `gbPeekHTML`), same
+   sync paths (`renderPoll` → teaser, `renderGBList` → peek).
+The **menu tiles are removed** (`tilesHTML` + its CSS deleted) —
+navigation lives solely in the chrome menu/tab bar, as Phase 5 intended.
+
+## The jukebox deck
+
+- One featured "now playing" plaque: owner kicker (`.deck-k`), track
+  title (`.deck-t`), position counter (`.deck-n`, "n / 13"), a big round
+  play/pause button, and prev/next arrows. Below it, ONE slim horizontal
+  chip row (`.deck-chips`, scrollable): a 46 px round chip per track —
+  character chips carry their poster crop (`img/<id>.jpg`), scene tracks
+  a gold glyph on wood (✦ campaign, ⌂ tavern, ❦ feast, ★ star-hunt,
+  ☾ Bavlorna, ∿ ambience, ⚑ fanfare). Each chip's accessible name is
+  "Owner — Title" (also in a visually-hidden span, so the full list is
+  readable by assistive tech and text search).
+- **Order is the shipped order**: campaign, home, the six character
+  themes (campaign.json order), feast, starhunt, bavlorna, ambience,
+  fanfare. Chips toggle like the old plaques (tap the playing track's
+  chip → pause). Prev/next STEP: they move the selection and start the
+  track they land on, wrap around, and skip src-less entries.
+- **One source of truth**: the featured track is derived, never stored —
+  `deckIndex()` reads `curAmb` first, then `curTrack`, falling back to
+  `deckSel` (selection memory for when a voice clip owns `#music`).
+  `refreshDeck()` is called from `refreshTrackButtons()` and
+  `refreshAmbienceButton()`, so EVERY playback path — hero tavern button,
+  character-card theme buttons, reader ambience toggle, voice clips,
+  the grade fanfare, and the autoplay fade-in — moves the deck's
+  featured plaque and chip highlight with no parallel state.
+- The ambience chip is `data-ambchip` (NOT `data-ambbtn`, so
+  `refreshAmbienceButton`'s text rewrite never touches chip content);
+  selecting it runs `toggleAmbience()` — loop on; selecting anything
+  else resets `loop=false`, exactly as before. Its lit state comes from
+  `refreshDeck()`.
+- Prev/next/play aria labels are bilingual in both languages
+  ("Anterior / Previous", "Reproducir / Play", … — new STR keys
+  `deckPrev/deckNext/deckPlay/deckPause`).
+
+## Height (CSS box-math estimate — no layout engine on this VM)
+
+The managed chromium on this VM refuses headless startup ("Hatch WebGL
+domain policy is required"), so — as in every phase — the layout was
+verified by code review + DOM render, and the heights below are summed
+from the shipped CSS boxes at a 390 px phone width (content ≈ 358 px,
+usable viewport ≈ 700 px):
+
+- Before ≈ **2,750 px ≈ 3.9 phone screens** (hero ~530 + countdown ~165
+  + ring ~130 + jukebox ~905 + tiles ~255 + board ~435 + peek ~330).
+- After ≈ **1,500 px ≈ 2.1 phone screens** (hearth strip ~485 + deck
+  ~250 + stacked panels ~765). The jukebox alone shrank ~905 → ~250 px;
+  hero+countdown+ring+continue ~825 → ~485; tiles ~255 → 0.
+- On desktop the panels sit side by side and the strip is one row:
+  ≈ 940 px total vs ≈ 2,600 before.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js`.
+- **jsdom harness (real script end-to-end, real data): 444/444 checks
+  passed** — the 418-check tavern-welcome base adapted (boot waits for
+  `.hearth`; hero checks re-pointed at the strip; the tile checks became
+  "no tiles + Inicio order hearth→deck→panels + board/peek inside the
+  grid"; the continue-card check became the hearth listen-resume button)
+  plus the deck suite: 13 chips in the exact shipped order with the exact
+  srcs; six character chips using the poster crops; featured starts on
+  the tavern theme (the autoplay-loaded track, "2 / 13"); chip clicks
+  play through `#music` and the featured plaque follows (title, owner,
+  counter, pause glyph, lit chip); the featured play button pauses and
+  resumes; the ambience chip loops and lights, a following track resets
+  `loop=false`; next/prev step Groto→Divad→Groto, and wrap
+  campaign→fanfare→campaign. Run D gained a check that the deck featured
+  plaque reflects the autoplay auto-start. All base runs (palette,
+  A: no Firebase, B: fake Firebase, C: seeded progress ring — the ring
+  checks run against the strip's `.ringcard` unchanged) pass.
+- All files serve HTTP 200 locally. NOT verified: the visual result
+  itself (no headless browser on this VM), same as previous phases.
+
+## Pending uploads
+
+None — code only. Text files ready to push via the connector when K ships
+it: `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes docs).

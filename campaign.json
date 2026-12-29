@@ -1,0 +1,463 @@
+{
+  "characters": [
+    {
+      "gift": {
+        "en": "A little box that keeps silent for her: it stores a truth whispered in her own voice and speaks it aloud, in her voice, to whoever opens it. She must guard it well.",
+        "es": "Una cajita que calla por ella: guarda una verdad susurrada con su propia voz y la dice en voz alta, en su voz, ante quien la abra. Hay que guardarla bien."
+      },
+      "id": "arlet",
+      "lost": {
+        "en": "Her ability to keep silent",
+        "es": "La capacidad de callarse"
+      },
+      "name": "Arlet Cardinal",
+      "portrait": "img/arlet.jpg",
+      "role": {
+        "en": "Human · Light Cleric",
+        "es": "Humana · Clériga de la Luz"
+      },
+      "status": {
+        "en": "Accepted, and awake since the star was lit.",
+        "es": "Aceptada y despierta desde que la estrella se encendió."
+      },
+      "tagline": {
+        "en": "The cleric who cannot keep silent: her body sneezes at every lie.",
+        "es": "La clériga que no puede callarse: su cuerpo estornuda ante cada mentira."
+      }
+    },
+    {
+      "gift": {
+        "en": "A broad leaf that gives back the words of others: it returns them when they are spoken aloud.",
+        "es": "Una hoja que devuelve las palabras de los otros: las regresa cuando se dicen en voz alta."
+      },
+      "id": "braunduril",
+      "lost": {
+        "en": "The words of others",
+        "es": "Las palabras de los otros"
+      },
+      "name": "Braunduril Stonecaller",
+      "portrait": "img/braunduril.jpg",
+      "role": {
+        "en": "Dwarf · Bard and sage",
+        "es": "Enano · Bardo y sabio"
+      },
+      "status": {
+        "en": "Open price: Tinsel named it only as 'something true'; the night never said what.",
+        "es": "Precio abierto: Tinsel solo lo nombró «algo verdadero»; la noche no dijo qué."
+      },
+      "tagline": {
+        "en": "The company's chronicler: everything is written down in his notebook.",
+        "es": "El cronista de la compañía: todo queda apuntado en su libreta."
+      }
+    },
+    {
+      "gift": {
+        "en": "A little glass jar: three mouthfuls, only three, and each one costs a true memory.",
+        "es": "Un frasquito de cristal: tres bocados, solo tres, y cada uno cuesta un recuerdo verdadero."
+      },
+      "id": "groto",
+      "lost": {
+        "en": "His sense of taste — which came back, for one night, in the hag's hut",
+        "es": "El sentido del gusto — que volvió, por una noche, en la choza de la hag"
+      },
+      "name": "Groto",
+      "portrait": "img/groto.jpg",
+      "role": {
+        "en": "Tortle · Warlock and cook",
+        "es": "Tortle · Brujo y cocinero"
+      },
+      "status": {
+        "en": "Awake under the star. All three mouthfuls still unused.",
+        "es": "Despierto bajo la estrella. Los tres bocados siguen intactos."
+      },
+      "tagline": {
+        "en": "The cook who seasons from memory and from hope.",
+        "es": "El cocinero que sazona de memoria y de esperanza."
+      }
+    },
+    {
+      "gift": {
+        "en": "The collar, returned as a memento of the one he lost gambling — his grandmother's. He took it… but refused to put it on.",
+        "es": "El collar, devuelto como recuerdo del que perdió apostando — el de su abuela. Lo tomó… pero se negó a ponérselo."
+      },
+      "id": "divad",
+      "lost": {
+        "en": "His grandmother's collar",
+        "es": "El collar de su abuela"
+      },
+      "name": "Divad",
+      "portrait": "img/divad.jpg",
+      "role": {
+        "en": "Human · Swashbuckler",
+        "es": "Humano · Espadachín"
+      },
+      "status": {
+        "en": "In his keeping, unworn and unpaid for. Tinsel accepted it so — and wrote it down in his little notebook.",
+        "es": "En su poder, sin usar y sin pagar. Tinsel lo aceptó así — y lo anotó en su cuadernito."
+      },
+      "tagline": {
+        "en": "The duelist who always steps up front when there is an offense to answer.",
+        "es": "El duelista que siempre va al frente cuando hay una ofensa de por medio."
+      }
+    },
+    {
+      "gift": {
+        "en": "No gift waited for him at the table: only his chair, with his name carved into its back, keeping his place.",
+        "es": "Ningún regalo lo esperaba a la mesa: solo su silla, con su nombre tallado en el respaldo, guardándole el sitio."
+      },
+      "id": "tlahco",
+      "lost": {
+        "en": "What he lost in Prismeer: this night never names it",
+        "es": "Lo que perdió en Prismeer: esta noche no lo nombra"
+      },
+      "name": "Tlahco Atl",
+      "portrait": "img/tlahco.jpg",
+      "role": {
+        "en": "Orc · Druid",
+        "es": "Orco · Druida"
+      },
+      "status": {
+        "en": "Absent: he slept through the whole feast, ill, while his empty chair kept his place.",
+        "es": "Ausente: durmió la fiesta entera, enfermo, mientras su silla vacía le guardaba el sitio."
+      },
+      "tagline": {
+        "en": "The one who missed the feast: he slept through his fever while the night went on without him.",
+        "es": "El que faltó a la fiesta: durmió su fiebre mientras la noche pasaba sin él."
+      }
+    },
+    {
+      "gift": null,
+      "guest": true,
+      "id": "velken",
+      "lost": null,
+      "name": "Velken",
+      "portrait": "img/velken.jpg",
+      "role": {
+        "en": "Winged faerie · Guest of the League",
+        "es": "Hada alada · Invitado de la Liga"
+      },
+      "status": {
+        "en": "Guest",
+        "es": "Invitado"
+      },
+      "tagline": {
+        "en": "The tiny faerie who rides on Braunduril's shoulder in the company portrait. His story is told at another table.",
+        "es": "El hada diminuta que viaja sobre el hombro de Braunduril en el retrato de la compañía. Su historia se cuenta en otra mesa."
+      }
+    }
+  ],
+  "nextSession": {
+    "campaign": {
+      "en": "Wild Beyond the Witchlight",
+      "es": "Wild Beyond the Witchlight"
+    },
+    "date": "2027-01-03T18:00:00-06:00",
+    "note": {
+      "en": "The company returns to Prismeer.",
+      "es": "La compañía vuelve a Prismeer."
+    }
+  },
+  "npcs": [
+    {
+      "desc": {
+        "en": "A little sprite who studied the customs of humanoids in other planes and prepared Christmas like an exam: three rules, handmade gifts, and a table set for five and a half. Arlet looked at him with her inner eyes and saw him honest to the marrow, without a shadow of malice. He carries a little notebook where he writes down what he learns.",
+        "es": "Un pequeño duendecillo que estudió las costumbres de los humanoides en otros planos y preparó la Navidad como quien prepara un examen: tres reglas, regalos hechos a mano y una mesa puesta para cinco y medio. Arlet lo miró con los ojos de adentro y lo vio honesto hasta la médula, sin una sombra de malicia. Lleva un cuadernito donde anota lo que aprende."
+      },
+      "id": "tinsel",
+      "name": "Tinsel",
+      "portrait": "img/tinsel.jpg",
+      "role": {
+        "en": "Host of the feast",
+        "es": "Anfitrión de la fiesta"
+      }
+    },
+    {
+      "desc": {
+        "en": "The dark green hag who rules this corner of the marsh. She has eyes all over Hither: she sent the quicklings to spy on the feast and watched it herself through Tlahco's eyes. An invisible hand shuts the mouth of anyone who tries to tell what she has done to them.",
+        "es": "La hag verde y oscura que gobierna este rincón del pantano. Tiene ojos en todo Hither: envió a los quicklings a espiar la fiesta y ella misma la miró por los ojos de Tlahco. Una mano invisible cierra la boca de quien intenta contar lo que les ha hecho."
+      },
+      "id": "bavlorna",
+      "locked": true,
+      "name": "Bavlorna Blightstraw",
+      "portrait": null,
+      "role": {
+        "en": "The hag of Hither — known of, not yet met",
+        "es": "La bruja de Hither — conocida, aún no encontrada"
+      }
+    },
+    {
+      "desc": {
+        "en": "The marsh keeps its creatures. This chair is still empty.",
+        "es": "El pantano guarda a sus criaturas. Esta silla sigue vacía."
+      },
+      "id": "desconocido-1",
+      "locked": true,
+      "name": "???",
+      "portrait": null,
+      "role": {
+        "en": "Not yet in the story",
+        "es": "Aún no aparece en el relato"
+      }
+    },
+    {
+      "desc": {
+        "en": "The marsh keeps its creatures. This chair is still empty.",
+        "es": "El pantano guarda a sus criaturas. Esta silla sigue vacía."
+      },
+      "id": "desconocido-2",
+      "locked": true,
+      "name": "???",
+      "portrait": null,
+      "role": {
+        "en": "Not yet in the story",
+        "es": "Aún no aparece en el relato"
+      }
+    }
+  ],
+  "quests": [
+    {
+      "body": {
+        "en": "Tinsel said it plainly: every gift is paid for with something true. Braunduril asked the price of his leaf — the one that gives back the words of others when they are spoken aloud — and the answer was only that: something true. The night never said what; the price is still open.",
+        "es": "Tinsel lo dijo claro: todo regalo se paga con algo verdadero. Braunduril preguntó el precio de su hoja — la que devuelve las palabras de los otros cuando se dicen en voz alta — y la respuesta fue solo eso: algo verdadero. La noche nunca dijo qué; el precio sigue abierto."
+      },
+      "id": "historia-braunduril",
+      "status": {
+        "en": "Open price",
+        "es": "Precio abierto"
+      },
+      "title": {
+        "en": "The price of the leaf",
+        "es": "El precio de la hoja"
+      }
+    },
+    {
+      "body": {
+        "en": "Tlahco slept through the whole feast, ill, wrapped in his fever, apart from the table. But his chair — the fifth, with his name carved into its back — stayed set all night, keeping his place.",
+        "es": "Tlahco durmió la fiesta entera, enfermo, envuelto en su fiebre, ajeno a la mesa. Pero su silla — la quinta, con su nombre tallado en el respaldo — quedó puesta toda la noche, guardándole el sitio."
+      },
+      "id": "venda-tlahco",
+      "status": {
+        "en": "Waiting",
+        "es": "Esperando"
+      },
+      "title": {
+        "en": "Tlahco's chair",
+        "es": "La silla de Tlahco"
+      }
+    },
+    {
+      "body": {
+        "en": "Without chair, plate or invitation, Bavlorna watched and listened through Tlahco's sick eyes, learned at last what Christmas is, and carried all the feast's secrets back with her.",
+        "es": "Sin silla, sin plato y sin invitación, Bavlorna miró y escuchó por los ojos enfermos de Tlahco, aprendió por fin qué es la Navidad, y se llevó de regreso todos los secretos de la fiesta."
+      },
+      "id": "bavlorna-miro",
+      "status": {
+        "en": "She knows",
+        "es": "Ella lo sabe"
+      },
+      "title": {
+        "en": "Bavlorna was at the table",
+        "es": "Bavlorna estuvo en la mesa"
+      }
+    },
+    {
+      "body": {
+        "en": "Divad took the collar, but refused to wear it and had nothing to give in return. Tinsel did not argue: he took out his little notebook and began to write.",
+        "es": "Divad tomó el collar, pero se negó a ponérselo y no tenía nada que dar a cambio. Tinsel no discutió: sacó su cuadernito y empezó a anotar."
+      },
+      "id": "cuaderno-tinsel",
+      "status": {
+        "en": "Noted down",
+        "es": "Anotado"
+      },
+      "title": {
+        "en": "Tinsel's little notebook",
+        "es": "El cuadernito de Tinsel"
+      }
+    },
+    {
+      "body": {
+        "en": "The quicklings and their faerie dragons accepted the invitation, shared their fairy dust, and one of them placed the star. But they are still Bavlorna's — and they are afraid of her.",
+        "es": "Los quicklings y sus dragones feéricos aceptaron la invitación, compartieron su polvo de hadas, y uno de ellos colocó la estrella. Pero siguen siendo de Bavlorna — y tienen miedo de ella."
+      },
+      "id": "quicklings-invitados",
+      "status": {
+        "en": "Guests… for now",
+        "es": "Invitados… por ahora"
+      },
+      "title": {
+        "en": "The thieves who arrived late",
+        "es": "Los ladrones que llegaron tarde"
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "book": "la-torre-que-quiso-celebrar",
+      "chapter": 4,
+      "en": "The second rule of Christmas is that nobody eats alone.",
+      "es": "La segunda regla de la Navidad es que nadie come solo.",
+      "speaker": "Tinsel"
+    },
+    {
+      "book": "la-torre-que-quiso-celebrar",
+      "chapter": 2,
+      "en": "At last I was able to taste something.",
+      "es": "Por fin pude saborear algo.",
+      "speaker": "Groto"
+    },
+    {
+      "book": "la-torre-que-quiso-celebrar",
+      "chapter": 2,
+      "en": "Nothing a good meal cannot improve.",
+      "es": "Nada que una buena comida no pueda mejorar.",
+      "speaker": "Groto"
+    },
+    {
+      "book": "la-torre-que-quiso-celebrar",
+      "chapter": 2,
+      "en": "It tastes of the warmth of the forge in the morning.",
+      "es": "Sabe al calor de la forja por la mañana.",
+      "speaker": "Braunduril"
+    },
+    {
+      "book": "la-torre-que-quiso-celebrar",
+      "chapter": 4,
+      "en": "We little ones like you and I, Braunduril, should know better than anything that height does not make the magic.",
+      "es": "Los pequeños como tú y yo, Braunduril, deberíamos saber más que nada que la altura no hace la magia.",
+      "speaker": "Tinsel"
+    },
+    {
+      "book": "la-torre-que-quiso-celebrar",
+      "chapter": 4,
+      "en": "Nobody ever invites us!",
+      "es": "¡A nosotros nunca nos invitan!",
+      "speaker": {
+        "en": "The quicklings",
+        "es": "Los quicklings"
+      }
+    },
+    {
+      "book": "la-torre-que-quiso-celebrar",
+      "chapter": 5,
+      "en": "Only keep this in mind: nobody can take Christmas away.",
+      "es": "Solo ten en cuenta esto: nadie se puede llevar la Navidad.",
+      "speaker": "Arlet"
+    },
+    {
+      "book": "la-torre-que-quiso-celebrar",
+      "chapter": 5,
+      "en": "Why don't you celebrate with us?",
+      "es": "¿Por qué no festejan con nosotros?",
+      "speaker": "Braunduril"
+    },
+    {
+      "book": "la-torre-que-quiso-celebrar",
+      "chapter": 6,
+      "en": "You remind me of my grandmother.",
+      "es": "Me recuerdas a mi abuelita.",
+      "speaker": "Divad"
+    },
+    {
+      "book": "la-torre-que-quiso-celebrar",
+      "chapter": 6,
+      "en": "Bavlorna can taste this too, if she wants.",
+      "es": "Bavlorna también puede probar esto, si quiere.",
+      "speaker": "Groto"
+    }
+  ],
+  "recaps": {
+    "la-torre-que-quiso-celebrar": {
+      "en": "On Christmas night, beside the Crooked Tower, the company accepted the invitation of Tinsel, a little sprite who had studied human customs and prepared a feast with three rules: every gift is paid for with something true, nobody eats alone, and whoever is named good must prove it. Each companion received a memento of what they had lost in Prismeer — Arlet's little box, Braunduril's leaf, Groto's little jar, Divad's collar — and the chair of Tlahco, ill and absent, kept his place for him. When the quicklings and their faerie dragons stole the star from the tree, the chase ended not in battle, but in an invitation: the thieves only wanted to take part. And with the star lit and the gifts awake, the table opened to everyone — while Bavlorna, without chair or invitation, watched it all through Tlahco's closed eyes and carried the secrets of Christmas away with her.",
+      "es": "En la noche de Navidad, junto a la Torre Chueca, la compañía aceptó la invitación de Tinsel, un duendecillo que había estudiado las costumbres humanas y preparó un festín con tres reglas: todo regalo se paga con algo verdadero, nadie come solo, y quien sea nombrado bueno debe probarlo. Cada compañero recibió un recuerdo de lo que perdió en Prismeer — la cajita de Arlet, la hoja de Braunduril, el frasquito de Groto, el collar de Divad — y la silla de Tlahco, enfermo y ausente, quedó guardándole el sitio. Cuando los quicklings y sus dragones feéricos robaron la estrella del árbol, la caza terminó no en batalla, sino en invitación: los ladrones solo querían participar. Y con la estrella encendida y los regalos despiertos, la mesa se abrió para todos — mientras Bavlorna, sin silla ni invitación, lo observaba todo por los ojos cerrados de Tlahco y se llevaba consigo los secretos de la Navidad."
+    }
+  },
+  "version": 1,
+  "soundtrack": {
+    "campaignTheme": {
+      "title": {
+        "es": "Tema de la Liga del Desayuno",
+        "en": "Theme of the Breakfast League"
+      },
+      "src": null,
+      "note": {
+        "es": "El tema principal de la campaña. Llegará pronto.",
+        "en": "The campaign's main theme. Coming soon."
+      }
+    },
+    "characterThemes": [
+      {
+        "character": "arlet",
+        "title": {
+          "es": "Tema de Arlet",
+          "en": "Arlet's Theme"
+        },
+        "src": null,
+        "note": {
+          "es": "",
+          "en": ""
+        }
+      },
+      {
+        "character": "braunduril",
+        "title": {
+          "es": "Tema de Braunduril",
+          "en": "Braunduril's Theme"
+        },
+        "src": null,
+        "note": {
+          "es": "",
+          "en": ""
+        }
+      },
+      {
+        "character": "groto",
+        "title": {
+          "es": "Tema de Groto",
+          "en": "Groto's Theme"
+        },
+        "src": null,
+        "note": {
+          "es": "",
+          "en": ""
+        }
+      },
+      {
+        "character": "divad",
+        "title": {
+          "es": "Tema de Divad",
+          "en": "Divad's Theme"
+        },
+        "src": null,
+        "note": {
+          "es": "",
+          "en": ""
+        }
+      },
+      {
+        "character": "tlahco",
+        "title": {
+          "es": "Tema de Tlahco",
+          "en": "Tlahco's Theme"
+        },
+        "src": null,
+        "note": {
+          "es": "",
+          "en": ""
+        }
+      },
+      {
+        "character": "velken",
+        "title": {
+          "es": "Tema de Velken",
+          "en": "Velken's Theme"
+        },
+        "src": null,
+        "note": {
+          "es": "",
+          "en": ""
+        }
+      }
+    ]
+  }
+}

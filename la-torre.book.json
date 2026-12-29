@@ -177,5 +177,117 @@
     "alt": "https://drive.usercontent.google.com/download?id=1JYdvhYgd2Akpzl9coh9-OOZOgj5GTOio&export=download"
    }
   ]
+ },
+ "characterInsights": {
+  "arlet": {
+   "scores": {
+    "spotlight": 8,
+    "combat": 5,
+    "heart": 8,
+    "chaos": 4,
+    "solving": 7,
+    "mystery": 8
+   },
+   "lines": {
+    "es": [
+     "Detecta lo que otros no ven: la presencia en el oeste, la verdad dentro de Tinsel, las mentiras que le hacen estornudar.",
+     "Su sermón bajo la estrella encendida es el corazón teológico de la noche: la luz que viene a liberar.",
+     "Contuvo la caza antes de que empezara: tomó a Tinsel de los hombros y lo calmó — nadie se puede llevar la Navidad."
+    ],
+    "en": [
+     "She senses what others miss: the presence to the west, the truth inside Tinsel, the lies that make her sneeze.",
+     "Her sermon beneath the lit star is the theological heart of the night: the light that comes to set people free.",
+     "She steadied the chase before it began: she took Tinsel by the shoulders and calmed him — nobody can take Christmas away."
+    ]
+   }
+  },
+  "braunduril": {
+   "scores": {
+    "spotlight": 8,
+    "combat": 3,
+    "heart": 8,
+    "chaos": 5,
+    "solving": 9,
+    "mystery": 8
+   },
+   "lines": {
+    "es": [
+     "Resolvió la caza sin violencia: leyó la mente del quickling, entendió que solo querían ser invitados, y los invitó.",
+     "Es el cronista: su versión de los hechos es la que quedará guardada en la libreta — y en la memoria de la compañía.",
+     "Su estrella de mentira, hecha de una ramita y una ilusión, brilló más que la verdadera: trajo a los ladrones de vuelta."
+    ],
+    "en": [
+     "He solved the chase without violence: he read the quickling's mind, understood they only wanted to be invited, and invited them.",
+     "He is the chronicler: his version of events is the one that will stay in the notebook — and in the company's memory.",
+     "His false star, made from a twig and an illusion, shone brighter than the real one: it brought the thieves back."
+    ]
+   }
+  },
+  "groto": {
+   "scores": {
+    "spotlight": 9,
+    "combat": 5,
+    "heart": 9,
+    "chaos": 7,
+    "solving": 8,
+    "mystery": 3
+   },
+   "lines": {
+    "es": [
+     "El arco de la noche es suyo: el cocinero que no podía probar volvió a saborear, y su pay de manzana crepuscular levantó los ánimos de todos.",
+     "Cocina como otros pelean: cuando el festín de Tinsel quedó roto, el anfitrión lo llevó a su cocina — y Groto lo reparó.",
+     "Su caos es inocente y enorme: se comió un hada sin saberlo y se lanzó del cielo hecho bolita para detener la huida."
+    ],
+    "en": [
+     "The night's arc is his: the cook who could not taste tasted again, and his twilight apple pie lifted everyone's spirits.",
+     "He cooks the way others fight: when Tinsel's feast lay broken, the host led him to his kitchen — and Groto repaired it.",
+     "His chaos is innocent and enormous: he ate a fairy without knowing it and dropped out of the sky curled into his shell to stop the escape."
+    ]
+   }
+  },
+  "divad": {
+   "scores": {
+    "spotlight": 7,
+    "combat": 8,
+    "heart": 6,
+    "chaos": 6,
+    "solving": 5,
+    "mystery": 3
+   },
+   "lines": {
+    "es": [
+     "Su negativa es un momento definitorio: tomó el collar de su abuela, pero no se lo puso — y Tinsel lo anotó todo.",
+     "El primero en la caza y el último en rendirse: perdió una bota en el lodo, hirió al dragón con su estoque y aguantó el aliento de risa sin reírse.",
+     "Debajo del orgullo hay un corazón blando: le dijo a Groto que le recordaba a su abuelita — y le perdonó todas sus barbaridades."
+    ],
+    "en": [
+     "His refusal is a defining moment: he took his grandmother's collar, but would not put it on — and Tinsel wrote it all down.",
+     "First into the chase and the last to give up: he lost a boot in the mud, wounded the dragon with his rapier, and held back the laughing breath without laughing.",
+     "Beneath the pride there is a soft heart: he told Groto he reminded him of his grandmother — and forgave him all his barbarities."
+    ]
+   }
+  },
+  "tlahco": {
+   "scores": {
+    "spotlight": 2,
+    "combat": 1,
+    "heart": 3,
+    "chaos": 2,
+    "solving": 1,
+    "mystery": 10
+   },
+   "lines": {
+    "es": [
+     "Su papel en este libro es la silla vacía: el amigo ausente cuyo sitio la mesa guardó toda la noche.",
+     "Fue la ventana de la bruja: por sus ojos cerrados, Bavlorna miró la fiesta entera y se llevó sus secretos.",
+     "Su arco no es de acción, es de misterio: la luz verde bajo sus párpados es la sombra que la noche no pudo ahuyentar."
+    ],
+    "en": [
+     "His role in this book is the empty chair: the absent friend whose place the table kept all night.",
+     "He was the witch's window: through his closed eyes, Bavlorna watched the whole feast and carried its secrets away.",
+     "His arc is not action, it is mystery: the green light beneath his eyelids is the shadow the night could not chase away."
+    ]
+   }
+  }
  }
 }

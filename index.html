@@ -102,6 +102,12 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
 .deck{min-width:0}
 .deck-chips{max-width:100%}
 .board-note blockquote{overflow-wrap:break-word}
+/* Phase 10 (welcome off-centre audit): every Inicio block is also
+   width-capped at its own box, so no single component — hearth, deck,
+   panels, board, or any image — can stretch the page past the
+   viewport and drag the fixed welcome sheet off-centre with it. */
+.hearth,.deck,.panels,.board,.gbpeek{max-width:100%}
+main img{max-width:100%}
 /* Phase 9 phone layout: the hearth stops squeezing into two columns —
    on a phone it stacks (thumbs row on top, text full width below, the
    countdown in one clean line) — and La partida's portraits are capped
@@ -113,13 +119,39 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
   .hearth-cd .cd-time{white-space:nowrap}
   .charcard .pwrap,.npc .pwrap{max-height:340px}
   .charcard img.portrait,.npc img.portrait{object-position:top center}
-  .chapbar select{flex:1 1 100%}
 }
-/* Tavern diorama (Phase 8): a living pixel-tavern strip inside the hearth.
-   Decorative canvas, drawn + animated in code (see the diorama block in
-   the script); ~81 px tall on a phone, capped at 150 px on desktop. */
-.tavern{flex:1 1 100%;margin-top:.15rem;border:1px solid var(--gold-soft);border-radius:10px;overflow:hidden;background:#170d06;line-height:0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
-.tavern canvas{display:block;width:100%;max-width:600px;height:auto;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges}
+/* Tavern stage (Phase 10): the diorama graduates from a strip inside
+   the hearth to its OWN framed stage under it — a plaque header, the
+   living room itself (canvas 512×240, drawn + animated in code; see
+   the diorama block in the script), and a hint line. On phones the
+   frame goes full-bleed (main's side padding is exactly 1rem) so the
+   room is as wide — and tall — as the screen allows; on desktop it is
+   capped at 660 px and centred. The canvas can never stretch the
+   page: width 100% AND max-width 100%, display block. */
+.tavernstage{margin-top:1.15rem}
+.tavern-head{display:flex;align-items:center;gap:.6rem;margin:0 .1rem .5rem}
+.tavern-plaque{font-family:Cinzel,serif;font-size:.95rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);
+  background:linear-gradient(180deg,var(--wood-hi),var(--wood));border:1px solid var(--gold);border-radius:8px;
+  padding:.32rem .8rem;box-shadow:inset 0 1px 0 rgba(240,223,186,.16), 0 2px 6px rgba(20,10,4,.35)}
+.tavern-head::after{content:"";flex:1;border-top:2px solid transparent;border-image:linear-gradient(90deg,var(--gold),transparent 85%) 1}
+.tavern{position:relative;border:1px solid var(--gold);border-radius:12px;overflow:hidden;background:#170d06;line-height:0;
+  box-shadow:var(--shadow), inset 0 0 0 3px rgba(0,0,0,.30), inset 0 0 0 4px var(--gold-soft);max-width:660px;margin:0 auto}
+.tavern canvas{display:block;width:100%;max-width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
+@media (max-width:719px){ .tavern{margin-left:-1rem;margin-right:-1rem;border-radius:0;border-left:0;border-right:0;max-width:none} }
+.tav-bubble{position:absolute;left:50%;top:0;transform:translate(-50%,calc(-100% - 7px));z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,#f8eed4,#efdfba);color:#2e2013;border:1px solid var(--gold);border-radius:10px;
+  padding:.32rem .55rem;font-size:.82rem;line-height:1.3;font-style:italic;text-align:center;max-width:210px;min-width:2.2rem;
+  box-shadow:0 6px 16px rgba(20,10,4,.4);opacity:0;transition:opacity .3s ease}
+.tav-bubble.show{opacity:1}
+.tav-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--gold);border-bottom:0}
+/* Quote bubbles wear the site's « » styling (gold, on an inner span —
+   the bubble text itself stays the verbatim line). Thread bubbles are
+   status thoughts: no marks, set in roman, with a small gold ◆. */
+.tav-bubble .bq::before{content:"« ";color:var(--gold)}
+.tav-bubble .bq::after{content:" »";color:var(--gold)}
+.tav-bubble.th{font-style:normal}
+.tav-bubble.th::before{content:"◆ ";color:var(--gold);font-size:.72em;vertical-align:.18em}
+.tavern-hint{text-align:center;color:var(--muted);font-style:italic;font-size:.94rem;margin:.5rem 0 0}
 @media (max-width:719px){
   /* Pre-JS estimate of the fixed tab bar's height; syncChrome() replaces
      it with the measured value as an inline property on :root. */
@@ -159,16 +191,34 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
 .readerhead .back{margin-bottom:.6rem}
 .readerhead h2{font-size:1.7rem;margin:.2rem 0 .1rem;line-height:1.2}
 .readerhead .sub{color:var(--muted);font-style:italic;margin-bottom:.8rem}
-/* Phase 9: the chapter bar is STICKY — it rides just under the sticky
-   brand bar (--top-h, measured by syncChrome) while reading, on its own
-   parchment plaque so the controls stay legible over the page. */
-.chapbar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.7rem 0 1.1rem;
-  position:sticky;top:calc(var(--top-h, 104px) + .35rem);z-index:20;
-  background:var(--surface);border:1px solid var(--border);border-radius:12px;
-  padding:.5rem .6rem;box-shadow:0 6px 14px rgba(46,26,12,.16)}
-.chapbar select{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.4rem .6rem;max-width:100%}
-.fontctl{display:flex;gap:.3rem;margin-left:auto}
-.fontctl button{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:.25rem .6rem;font-size:.95rem}
+/* Phase 10: the sticky chapter bar is GONE from the reading flow (it
+   still occupied the page and distracted). The reader's controls now
+   live behind ONE floating gold orb at the lower-right, above the
+   combined chrome (--chrome-h, kept current by syncChrome), visible
+   only while the reader is open. The parchment panel opens upward
+   from the orb with every control in tidy rows and auto-collapses on
+   scroll / outside tap / Esc / ~6 s idle. Collapsed is the default. */
+#readerCtl{position:fixed;right:14px;bottom:calc(var(--chrome-h, 0px) + 14px);z-index:26}
+#readerCtl .orb{width:48px;height:48px;border-radius:50%;border:1px solid var(--gold-hi);
+  background:radial-gradient(circle at 35% 30%, #f2cf7e, var(--gold-hi) 55%, #b97f26);
+  color:#2a1607;font-size:1.3rem;line-height:1;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 18px rgba(20,10,4,.45), 0 0 14px rgba(217,164,65,.45);cursor:pointer}
+#readerCtl .orb:active{transform:scale(.96)}
+.ctlpanel{position:absolute;right:0;bottom:60px;width:min(324px,calc(100vw - 28px));
+  background:linear-gradient(180deg,var(--surface),var(--surface2));color:var(--ink);
+  border:1px solid var(--gold);border-radius:12px;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);
+  padding:.7rem .75rem;display:flex;flex-direction:column;gap:.55rem}
+.ctlpanel[hidden]{display:none}
+.ctlrow{display:flex;gap:.45rem;align-items:center}
+.ctlrow .btn{flex:1 1 0;min-width:0}
+.ctlpanel select{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.45rem .6rem;width:100%;max-width:100%}
+.ctlpanel .ambvol{flex:1}
+.ctlpanel .ambvol input[type=range]{flex:1;width:auto}
+.ctlpanel .pvol{display:inline-flex;align-items:center;gap:.45rem;flex:1;font-size:.9rem;color:var(--muted)}
+.ctlpanel .pvol label{font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.05em;color:var(--accent)}
+.ctlpanel .pvol input[type=range]{flex:1;accent-color:var(--gold)}
+.fontctl{display:flex;gap:.3rem}
+.fontctl button{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:.25rem .6rem;font-size:.95rem;min-width:44px}
 .chapter-body{font-size:var(--fs);line-height:1.82;background:linear-gradient(180deg,var(--page),var(--page2));color:var(--page-ink);border:1px solid var(--gold-soft);border-radius:12px;padding:1.5rem 1.35rem;box-shadow:var(--shadow), inset 0 0 46px rgba(160,110,40,.16)}
 .chapter-body p{margin:0 0 1.05em}
 .chapter-body > p:first-of-type::first-letter{font-family:Cinzel,serif;font-size:3.1em;float:left;line-height:.85;padding:.06em .12em 0 0;color:var(--accent)}
@@ -176,8 +226,14 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
 .chapter-body hr.scene{border:0;text-align:center;margin:1.6em 0}
 .chapter-body hr.scene::after{content:"✦ ✦ ✦";color:var(--gold);letter-spacing:.6em;font-size:.8em}
 .navrow{display:flex;justify-content:space-between;gap:.6rem;margin-top:2rem}
-.listenrow{margin:0 0 1.2rem}
-#player{position:fixed;left:0;right:0;bottom:0;z-index:50;background:linear-gradient(180deg,var(--wood-hi),var(--wood2));border-top:2px solid var(--gold);box-shadow:0 -8px 24px rgba(0,0,0,.35);padding:.55rem .8rem calc(.55rem + env(safe-area-inset-bottom));color:var(--wood-ink)}
+/* Phase 10 (Priority 0): the player sits BELOW the tab bar's stacking
+   layer. The nav lives inside .topwrap (position:sticky + z-index:30,
+   a stacking context), so a z-50 player painted over the whole topwrap
+   subtree — fixed nav included — whenever their boxes overlapped, and
+   the bottom navigation "disappeared" under the player. Player z-25
+   keeps it above page content and below the nav layer at all times;
+   syncChrome() additionally docks the nav on top of the player box. */
+#player{position:fixed;left:0;right:0;bottom:0;z-index:25;background:linear-gradient(180deg,var(--wood-hi),var(--wood2));border-top:2px solid var(--gold);box-shadow:0 -8px 24px rgba(0,0,0,.35);padding:.55rem .8rem calc(.55rem + env(safe-area-inset-bottom));color:var(--wood-ink)}
 #player .inner{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:.35rem}
 #player .row{display:flex;align-items:center;gap:.6rem}
 #player img.pcov{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--gold)}
@@ -407,6 +463,13 @@ footer.site{max-width:760px;margin:0 auto;padding:0 1rem calc(var(--chrome-h, 0p
   opacity:0;transition:opacity .45s ease}
 #welcome.win{opacity:1}
 #welcome.bye{opacity:0}
+/* Phase 10: while the welcome is open, the page may not stretch
+   sideways underneath it (a stretched page is what dragged the sheet
+   off-centre on Inicio). overflow-x:clip is preferred — unlike
+   hidden, it creates no scroll container, so the sticky topwrap is
+   untouched; hidden remains as the fallback line for older engines. */
+html.wel-open, body.wel-open{overflow-x:hidden}
+html.wel-open, body.wel-open{overflow-x:clip}
 .wcard{position:relative;width:min(94vw, 430px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center;color:var(--wood-ink);
   background:radial-gradient(420px 200px at 50% 118%, rgba(201,106,36,.32), transparent 62%),linear-gradient(180deg,var(--wood-hi),var(--wood2));
   border:1px solid var(--gold);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);
@@ -436,9 +499,8 @@ footer.site{max-width:760px;margin:0 auto;padding:0 1rem calc(var(--chrome-h, 0p
 .ambvol.on{opacity:1}
 .ambvol label{font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.05em;color:var(--accent)}
 .ambvol input[type=range]{width:96px;accent-color:var(--gold)}
-#player .pvol{display:inline-flex;align-items:center;gap:.4rem;flex:none;margin-left:.35rem}
-#player .pvol label{font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.05em;color:var(--wood-muted)}
-#player .pvol input[type=range]{width:74px;flex:none;accent-color:var(--gold-hi)}
+/* Phase 10: the narration volume slider moved OUT of the player bar
+   into the reader-controls panel (see .ctlpanel .pvol above). */
 </style>
 </head>
 <body>
@@ -480,9 +542,21 @@ footer.site{max-width:760px;margin:0 auto;padding:0 1rem calc(var(--chrome-h, 0p
       <span id="pCur">0:00</span>
       <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0">
       <span id="pDur">0:00</span>
-      <span class="pvol"><label id="pVolLbl" for="pVol">Volumen</label><input type="range" id="pVol" min="0" max="100" step="1" value="100" aria-label="Volumen / Volume"></span>
     </div>
   </div>
+</div>
+<!-- Reader controls (Phase 10): the old sticky chapter bar is gone from
+     the reading flow. While the reader is open, ONE gold orb floats at
+     the lower-right, above the combined chrome; tapping it opens the
+     parchment panel with every reader control (renderReader fills it —
+     chapter select, listen, read-along, ambience + its slider, the
+     narration volume — moved here from the player bar — and A−/A+).
+     The panel auto-collapses on scroll, outside tap, Esc, or ~6 s idle.
+     The shell lives outside #app, like the player, so view fades and
+     re-renders never disturb its fixed geometry. -->
+<div id="readerCtl" class="hidden">
+  <div id="ctlPanel" class="ctlpanel" hidden></div>
+  <button id="ctlOrb" class="orb" type="button" aria-label="Controles de lectura / Reading controls" aria-expanded="false">♪</button>
 </div>
 <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
 <audio id="prefetch" preload="auto" crossorigin="anonymous" style="display:none"></audio>
@@ -519,12 +593,12 @@ const STR = {
       welcomeTitle:'Bienvenido a la taberna', welcomeSub:'Entra y siéntate junto al fuego: las crónicas y la música de la casa ya están servidas.',
       welcomeBack:'Qué bueno verte', welcomeBackSub:'La mesa te estaba esperando.',
       welcomeEnter:'Entrar', welcomeSwitch:'Cambiar', welcomeSkip:'Solo vengo de visita',
-      ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen',
+      ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', ctlLabel:'Controles de lectura',
       jukebox:'La rockola de la taberna', jukeboxSub:'Todas las melodías de la casa: pon una y quédate junto al fuego.',
       board:'El tablón', quoteDay:'La frase del día', vote:'Votar', seeResults:'Ver resultados',
       gbPeek:'Últimas firmas', progressKicker:'Tu avance', ofText:'de', startStory:'Empieza la historia',
       roadmap:'En camino', roadmapSoon:'Próximamente', roadmapProgress:'En curso', roadmapAlways:'Siempre',
-      tavern:'La taberna', forReading:'Para leer', fanfareOwner:'Al desbloquear una carta',
+      tavern:'La taberna', tavernHint:'Toca a un personaje para oírle', forReading:'Para leer', fanfareOwner:'Al desbloquear una carta',
       deckPrev:'Anterior / Previous', deckNext:'Siguiente / Next', deckPlay:'Reproducir / Play', deckPause:'Pausar / Pause',
       nav:{inicio:'Inicio', partida:'La partida', libro:'El libro', cronica:'Crónica', comunidad:'Comunidad'},
       tilePartidaSub:'La compañía, los hilos abiertos y la gente del pantano.',
@@ -561,12 +635,12 @@ const STR = {
       welcomeTitle:'Welcome to the tavern', welcomeSub:'Come in and sit by the fire: the chronicles and the house music are already served.',
       welcomeBack:'Good to see you', welcomeBackSub:'The table was waiting for you.',
       welcomeEnter:'Come in', welcomeSwitch:'Switch', welcomeSkip:'Just visiting',
-      ambVolLabel:'Ambience volume', volumeLabel:'Volume',
+      ambVolLabel:'Ambience volume', volumeLabel:'Volume', ctlLabel:'Reading controls',
       jukebox:'Tavern jukebox', jukeboxSub:'Every tune in the house: put one on and stay by the fire.',
       board:'The notice board', quoteDay:'Line of the day', vote:'Vote', seeResults:'See results',
       gbPeek:'Latest signatures', progressKicker:'Your progress', ofText:'of', startStory:'Start the story',
       roadmap:'On the way', roadmapSoon:'Coming soon', roadmapProgress:'In progress', roadmapAlways:'Always',
-      tavern:'The tavern', forReading:'For reading', fanfareOwner:'On unlocking a card',
+      tavern:'The tavern', tavernHint:'Tap a character to hear them', forReading:'For reading', fanfareOwner:'On unlocking a card',
       deckPrev:'Anterior / Previous', deckNext:'Siguiente / Next', deckPlay:'Reproducir / Play', deckPause:'Pausar / Pause',
       nav:{inicio:'Home', partida:'The Party', libro:'The Book', cronica:'Chronicle', comunidad:'Community'},
       tilePartidaSub:'The company, the open threads and the people of the marsh.',
@@ -581,11 +655,24 @@ const STR = {
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.7, bookVol:1};
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.6, bookVol:1};
 try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S, JSON.parse(raw)); }catch(e){}
-if(typeof S.ambVol!=='number' || !(S.ambVol>=0 && S.ambVol<=1)) S.ambVol=0.7;
-if(typeof S.bookVol!=='number' || !(S.bookVol>=0 && S.bookVol<=1)) S.bookVol=1;
+/* Phase 10 volume migration: S.bookVol used to be the narration's
+   ELEMENT volume (0..1, default 1). It now stores the WebAudio GAIN
+   (0..1.6, default 1.35) so the narration can sit above unity, clear
+   of the ambience bed. A legacy value migrates ONCE — gain = legacy ×
+   1.35 — flagged by volV:2 so it never re-migrates; a stored gain is
+   then range-checked as a gain. S.ambVol's fresh default drops to 0.6
+   (a quieter bed under a louder narration); stored values stand. */
+if(S.volV!==2){
+  const legacy=(typeof S.bookVol==='number' && S.bookVol>=0 && S.bookVol<=1)? S.bookVol : 1;
+  S.bookVol=legacy*1.35;
+  S.volV=2;
+}
+if(typeof S.bookVol!=='number' || !(S.bookVol>=0 && S.bookVol<=1.6)) S.bookVol=1.35;
+if(typeof S.ambVol!=='number' || !(S.ambVol>=0 && S.ambVol<=1)) S.ambVol=0.6;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+save(); /* persist the migration (and the fresh defaults) exactly once settled */
 const FONTSTEPS=[1.0,1.15,1.3];
 const app=document.getElementById('app');
 const audio=document.getElementById('audio');
@@ -699,13 +786,15 @@ function bindVoiceButtons(root){
    in the #music ↔ audiobook mutual exclusion, and #music sources no
    longer stop it. Mixing: the listener's ambience volume is S.ambVol
    (persisted); the effective #amb.volume is ambVol × duckFactor, where
-   duckFactor is DUCK (0.3) while a foreground source is playing (the
+   duckFactor is DUCK (0.25 since Phase 10 — a deeper tuck under the
+   now-louder narration) while a foreground source is playing (the
    audiobook #audio OR any #music track/voice/fanfare) and 1.0 otherwise.
    applyAmbVolume() recomputes on every play/pause/ended of #audio and
    #music, on toggle, and on slider input, easing the change over
    ~150 ms so the bed tucks in and swells back without a pop. The
-   narration's own volume is S.bookVol, applied to #audio.volume. */
-const DUCK=0.3;
+   narration's own level is S.bookVol — since Phase 10 a WebAudio GAIN
+   (see the loudness block at the player), not the element volume. */
+const DUCK=0.25;
 function duckFactor(){
   const fg=(!audio.paused) || (!music.paused);
   return fg? DUCK : 1;
@@ -918,13 +1007,27 @@ function renderWelcome(personal){
 /* Phase 9: keep the overlay glued to the VISIBLE viewport. CSS 100dvh
    does most of this, but while the card is open a visualViewport
    listener also mirrors the visible height/top inline, so the card
-   stays centred as the mobile URL bar collapses or expands. */
+   stays centred as the mobile URL bar collapses or expands.
+   Phase 10 (Victor, live): on Inicio — and only there — the card still
+   landed off-centre. A fixed inset:0 sheet is centred against the
+   LAYOUT viewport; if anything on the landing window stretches the
+   page even a few px wider than the screen, the layout viewport (and
+   with it the sheet's centre) shifts, while the other windows, which
+   don't stretch, centre fine. So the overlay no longer trusts inset:0
+   at all: welcomeViewport() pins it to the visualViewport's OWN rect
+   (offsetLeft/offsetTop/width/height — the rect the visitor actually
+   sees), re-applied on show, on visualViewport resize AND scroll, and
+   on window resize/orientationchange. And while the card is open,
+   html/body clip horizontal overflow (the .wel-open rules), restored
+   on dismissal, so a stretched page cannot drag the sheet sideways. */
 function welcomeViewport(){
   if(!welcomeEl || !window.visualViewport) return;
   try{
     const vv=window.visualViewport;
-    welcomeEl.style.height=vv.height+'px';
-    welcomeEl.style.top=vv.offsetTop+'px';
+    if(typeof vv.height==='number') welcomeEl.style.height=vv.height+'px';
+    if(typeof vv.width==='number') welcomeEl.style.width=vv.width+'px';
+    if(typeof vv.offsetTop==='number') welcomeEl.style.top=vv.offsetTop+'px';
+    if(typeof vv.offsetLeft==='number') welcomeEl.style.left=vv.offsetLeft+'px';
   }catch(e){}
 }
 /* Reveal only once the page has fully loaded AND a frame has been
@@ -944,6 +1047,8 @@ function showWelcome(){
   welcomeEl.innerHTML='<div class="wcard"><button class="wx" id="wClose" type="button" aria-label="✕">✕</button><div class="wbody"></div></div>';
   document.body.appendChild(welcomeEl);
   welcomeOpen=true;
+  document.documentElement.classList.add('wel-open');
+  document.body.classList.add('wel-open');
   renderWelcome(!!S.identity);
   document.getElementById('wClose').onclick=()=>dismissWelcome();
   welcomeEl.addEventListener('click', e=>{ if(e.target===welcomeEl) dismissWelcome(); });
@@ -952,7 +1057,9 @@ function showWelcome(){
   welcomeEl.addEventListener('wheel', welcomeWheel, {passive:true});
   welcomeEl.addEventListener('touchmove', welcomeTouchMove, {passive:true});
   welcomeViewport();
-  if(window.visualViewport){ try{ window.visualViewport.addEventListener('resize', welcomeViewport); }catch(e){} }
+  if(window.visualViewport){ try{ window.visualViewport.addEventListener('resize', welcomeViewport); window.visualViewport.addEventListener('scroll', welcomeViewport); }catch(e){} }
+  window.addEventListener('resize', welcomeViewport);
+  window.addEventListener('orientationchange', welcomeViewport);
   if(document.readyState==='complete') revealWelcome();
   else window.addEventListener('load', revealWelcome, {once:true});
 }
@@ -981,9 +1088,13 @@ function welcomeKeyCheck(e){
 function dismissWelcome(){
   if(!welcomeOpen) return;
   welcomeOpen=false;
+  document.documentElement.classList.remove('wel-open');
+  if(document.body) document.body.classList.remove('wel-open');
   window.removeEventListener('scroll', welcomeScrollCheck);
   window.removeEventListener('keydown', welcomeKeyCheck);
-  if(window.visualViewport){ try{ window.visualViewport.removeEventListener('resize', welcomeViewport); }catch(e){} }
+  window.removeEventListener('resize', welcomeViewport);
+  window.removeEventListener('orientationchange', welcomeViewport);
+  if(window.visualViewport){ try{ window.visualViewport.removeEventListener('resize', welcomeViewport); window.visualViewport.removeEventListener('scroll', welcomeViewport); }catch(e){} }
   if(welcomeEl){
     welcomeEl.classList.add('bye');
     welcomeEl.style.pointerEvents='none';
@@ -1063,7 +1174,12 @@ function startCountdown(){
 const TABS=['inicio','partida','libro','cronica','comunidad'];
 const tabScroll={};
 function curTab(){ return TABS.includes(S.tab)? S.tab : 'inicio'; }
-function activeTab(){ return view.name==='reader'? 'libro' : curTab(); }
+/* The nav highlight follows the VISIBLE window (Phase 10, Priority 0 —
+   reverting the Phase 7 workaround): the reader lives INSIDE the libro
+   window, so the highlight is simply the current tab. While reading,
+   curTab() IS 'libro'; on any other window that window lights, even
+   though a reader is still open behind the scenes. */
+function activeTab(){ return curTab(); }
 function markNav(){
   const at=activeTab();
   document.querySelectorAll('[data-navtab]').forEach(b=>b.classList.toggle('on', b.getAttribute('data-navtab')===at));
@@ -1073,16 +1189,21 @@ function goTab(tab){
   if(!TABS.includes(tab)) return;
   tabScroll[curTab()]=window.scrollY;
   S.tab=tab; save();
-  /* Leaving the reader through the menu ends the reader view (only the
-     Libro tab restores it); otherwise view.name stays 'reader' forever
-     and the nav highlight sticks on Libro. */
-  if(tab!=='libro' && view.name==='reader') view={name:'tab', bookId:null};
+  /* Phase 10 (Priority 0): leaving the reader via ANY tab keeps the
+     reader alive — book, chapter, scroll and read-along state intact
+     (the Phase 7 teardown here destroyed the reading session and left
+     Victor stranded on the shelf). renderApp() re-renders the open
+     reader when the libro window comes back; the highlight question
+     is solved in activeTab(), not by killing the view. */
   renderApp();
   const y=tabScroll[tab]||0;
   requestAnimationFrame(()=>window.scrollTo(0,y));
 }
 function renderApp(){
   const tab=curTab();
+  /* The reader-controls orb exists only while the reader is open. */
+  const readerNext = tab==='libro' && view.name==='reader' && view.bookId && LIB.some(b=>b.id===view.bookId);
+  if(!readerNext) ctlHide();
   if(tab==='inicio') renderInicio();
   else if(tab==='partida') renderPartida();
   else if(tab==='cronica') renderCronica();
@@ -1167,7 +1288,6 @@ function hearthHTML(){
     +esc(pr.done===0? t().startStory : t().continueRead)+'</button>'
     +(pos? '<button class="btn" type="button" data-cont="listen" data-id="'+feat.id+'">'+esc(t().continueListening)+'</button>':'')
     +'</div></section>'
-    +'<div class="tavern" aria-hidden="true"><canvas id="tavernCv" width="384" height="96"></canvas></div>'
     +'</div></section>';
   return h;
 }
@@ -1286,31 +1406,42 @@ function bindDeck(root){
   });
   refreshDeck();
 }
-/* ---------- Tavern diorama (Phase 8): the company, at home in the tavern ----------
-   A living pixel-tavern strip inside the Inicio hearth. One <canvas>
-   (384×96 internal, CSS-scaled, image-rendering:pixelated), drawn and
-   animated entirely in code — palette-map sprites in the approved Groto
-   prototype's style, no image assets. Groto stirs his pot behind the
-   counter (steam rising), Braunduril reads by the fireplace (a page
-   turns now and then), Arlet sits at the table by candlelight, Divad
-   leans in the doorway flipping a coin, Tlahco stands still by the
-   window, and Velken flies a slow loop overhead trailing sparkles.
-   Each sprite keeps its zone — idle bob + ONE signature loop, no
-   pathfinding. The loop runs only while the canvas is on screen:
-   it stops itself when Inicio is left, when the canvas is re-rendered
-   away, or while the tab is hidden (visibilitychange restarts it).
-   prefers-reduced-motion → a single static frame. Decorative only:
-   aria-hidden, no interaction, no layout effect on other blocks. */
-const tav={raf:0, run:0, ctx:null, tick:0, last:0, trail:[]};
+/* ---------- Tavern diorama v2 (Phase 10): the tavern, bigger and alive ----------
+   The Phase 8 strip grew up: the tavern is now its own stage on
+   Inicio (512×240 internal, drawn + animated entirely in code — the
+   same palette-map sprites at ×2, no image assets) and the company
+   actually LIVES in it. Each character keeps two posts and a tiny
+   state machine: idle at a post (with their signature loop), then —
+   on a staggered timer, never more than two walking at once — stroll
+   to the other post (2-frame leg shuffle via a hand-edited walk map
+   where the sprite has legs, a faster bob where it doesn't, sprite
+   flipped by direction) and settle there. Groto carries a bowl from
+   the counter to the table and sets it down; Braunduril reads by the
+   fire and fetches nothing but pages at the shelf; Arlet mostly sits
+   by candlelight; Divad leans in the doorway flipping his coin, or
+   warms himself by the fire; Tlahco stands at the window in his
+   stillness and crosses the whole room, slowly, at long intervals;
+   Velken flies his loops and sometimes lands on the counter to rest.
+   Every ~9–15 s someone speaks: a parchment bubble with one of THEIR
+   OWN verbatim lines from campaign.json's quote wall (speaker-filtered,
+   current language, short enough for two lines — the wording is never
+   altered). Tlahco, who wasn't there that night, rarely says "…";
+   Velken, who wasn't either, a rare "✦". Tapping the canvas makes the
+   nearest sprite speak. The loop runs only while the stage is on
+   screen (self-terminates off-Inicio / hidden / re-rendered away;
+   visibilitychange restarts it, room state intact); prefers-reduced-
+   motion gets one static frame and no bubbles. */
+const TVW=512, TVH=240, TVFLOOR=200, TVCTOP=150, TVSC=2;
+const tav={raf:0, run:0, ctx:null, cvEl:null, tick:0, last:0, trail:[], chars:[], velk:null, bubble:null, nextBubble:0};
 function tavReduced(){ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
 function tvR(x,y,w,h,c){ const C=tav.ctx; C.fillStyle=c; C.fillRect(x,y,w,h); }
-function tvSpr(map, pal, x, y){
+function tvSpr(map, pal, x, y, sc, flip){
   const C=tav.ctx;
   for(let r=0;r<map.length;r++){
     const row=map[r];
     for(let c=0;c<row.length;c++){
       const col=pal[row[c]]; if(!col) continue;
-      C.fillStyle=col; C.fillRect(x+c, y+r, 1, 1);
+      C.fillStyle=col; C.fillRect(x+((flip? row.length-1-c : c)*sc), y+r*sc, sc, sc);
     }
   }
 }
@@ -1378,6 +1509,31 @@ const TV_BRAUN=[
 '....TTT..TTT....',
 '....BBB..BBB....',
 '....BBB..BBB....'];
+const TV_BRAUN_W=[
+'.....RRRRRR.....',
+'....RRRRRRRR....',
+'....RFFFFFFR....',
+'....RFEEFEER....',
+'....RRFFFFRR....',
+'.....RRRRRR.....',
+'....RRRRRRRR....',
+'...TTRRRRRRTT...',
+'...TTTTTTTTTT...',
+'...TTTTTTTTTT...',
+'..TTTTTTTTTTTT..',
+'..TFTTTTTTTTFT..',
+'...TTTTTTTTTT...',
+'...TTTBBBBTTT...',
+'...TTTTTTTTTT...',
+'...TTT....TTT...',
+'...TTT....TTT...',
+'...TTT....TTT...',
+'...TTT....TTT...',
+'..TTT......TTT..',
+'..TTT......TTT..',
+'..TTT......TTT..',
+'..BBB......BBB..',
+'..BBB......BBB..'];
 const TV_BRAUN_PAL={R:'#b4502a', F:'#e0aa7e', E:'#2e2013', T:'#5a4632', B:'#3a2a18'};
 const TV_ARLET=[
 '......HHHHHH......',
@@ -1427,6 +1583,34 @@ const TV_DIVAD=[
 '...CCC..CCC...',
 '...BBB..BBB...',
 '...BBB..BBB...'];
+const TV_DIVAD_W=[
+'....HHHHHH....',
+'...HHHHHHHH...',
+'...HFFFFFFH...',
+'...HFEFFEFH...',
+'...HFFFFFFH...',
+'....FFMFFF....',
+'....CCCCCC....',
+'..CCCCCCCCCCC.',
+'..CCWWCCCCCCF.',
+'..CCWWCCCCCC..',
+'..CCCGGCCCCC..',
+'..CCCCCCCCCC..',
+'..FCCCCCCCCC..',
+'...CCCCCCCC...',
+'..CCC....CCC..',
+'..CCC....CCC..',
+'..CCC....CCC..',
+'..CCC....CCC..',
+'..CCC....CCC..',
+'.CCC......CCC.',
+'.CCC......CCC.',
+'.CCC......CCC.',
+'.CCC......CCC.',
+'.CCC......CCC.',
+'.CCC......CCC.',
+'.BBB......BBB.',
+'.BBB......BBB.'];
 const TV_DIVAD_PAL={H:'#241a12', F:'#e0aa7e', E:'#2e2013', M:'#8a5a2e', C:'#3a3230', W:'#f3ead2', G:'#d9a441', B:'#241a12'};
 const TV_TLAH=[
 '.....HHHHHH.....',
@@ -1456,6 +1640,34 @@ const TV_TLAH=[
 '....ttt..ttt....',
 '....KKK..KKK....',
 '....KKK..KKK....'];
+const TV_TLAH_W=[
+'.....HHHHHH.....',
+'....HHHHHHHH....',
+'...HHKKKKKKHH...',
+'...HHKEKKEKHH...',
+'...HHKKKKKKHH...',
+'....HKKKKKKH....',
+'....HHKKKKHH....',
+'......KKKK......',
+'....KWWKKWWK....',
+'...TTTTTTTTTT...',
+'..HTTTTTTTTTH..',
+'..HTTTTTTTTTH..',
+'..KTTTTTTTTTK..',
+'..KTTTTTTTTTK..',
+'...TTTTTTTTTT...',
+'...tttttttttt...',
+'...ttt....ttt...',
+'...ttt....ttt...',
+'...ttt....ttt...',
+'...ttt....ttt...',
+'..ttt......ttt..',
+'..ttt......ttt..',
+'..ttt......ttt..',
+'..ttt......ttt..',
+'..ttt......ttt..',
+'..KKK......KKK..',
+'..KKK......KKK..'];
 const TV_TLAH_PAL={H:'#241a12', K:'#8a5a34', E:'#2e2013', W:'#e8dcc0', T:'#6e5626', t:'#54401d'};
 const TV_VELK_A=[
 '.W......W.',
@@ -1472,117 +1684,343 @@ const TV_VELK_B=[
 '.W.PPPP...',
 '....PP....'];
 const TV_VELK_PAL={W:'#e8dcc0', F:'#e8b48c', E:'#2e2013', P:'#6b4a7a'};
+/* Posts: {x (sprite left), base (feet line), layer, face, idle range in
+   ticks}. 'back' sprites draw BEFORE the table/counter fronts (behind
+   the furniture), 'front' sprites after. Groto's counter post needs a
+   waypoint around the counter's end (via x) so he steps out from
+   behind it instead of walking through it. */
+const TV_CHARS=[
+ {id:'groto', map:TV_GROTO, pal:TV_GROTO_PAL, w:22, h:18, speed:1.7, via:344,
+  posts:[{x:398,base:TVCTOP,layer:'back',face:1,idle:[220,380]},
+         {x:284,base:TVFLOOR,layer:'front',face:-1,idle:[200,340]}]},
+ {id:'braunduril', map:TV_BRAUN, walk:TV_BRAUN_W, pal:TV_BRAUN_PAL, w:16, h:24, speed:1.5,
+  posts:[{x:150,base:TVFLOOR,layer:'front',face:-1,idle:[260,440]},
+         {x:334,base:TVFLOOR,layer:'front',face:-1,idle:[220,380]}]},
+ {id:'arlet', map:TV_ARLET, pal:TV_ARLET_PAL, w:18, h:18, speed:1.3,
+  posts:[{x:226,base:182,layer:'back',face:1,idle:[480,760]},
+         {x:188,base:TVFLOOR,layer:'front',face:1,idle:[240,400]}]},
+ {id:'divad', map:TV_DIVAD, walk:TV_DIVAD_W, pal:TV_DIVAD_PAL, w:14, h:27, speed:1.9,
+  posts:[{x:484,base:TVFLOOR,layer:'front',face:-1,idle:[220,400]},
+         {x:116,base:TVFLOOR,layer:'front',face:-1,idle:[220,400]}]},
+ {id:'tlahco', map:TV_TLAH, walk:TV_TLAH_W, pal:TV_TLAH_PAL, w:16, h:27, speed:0.85,
+  posts:[{x:408,base:TVFLOOR,layer:'front',face:-1,idle:[1000,1600]},
+         {x:66,base:TVFLOOR,layer:'front',face:-1,idle:[500,800]}]}
+];
+function tvInitRoom(){
+  tav.tick=0; tav.trail=[]; tav.bubble=null; tav.nextBubble=150;
+  tav.chars=TV_CHARS.map((d,i)=>{
+    const p=d.posts[0];
+    return {def:d, post:0, x:p.x, base:p.base, layer:p.layer, face:p.face,
+      state:'idle', timer:50+i*45+Math.floor(Math.random()*50), legs:[], destPost:0,
+      hasBowl:false, bowlRest:0, ph:Math.random()*6.28, dx:p.x, dy:p.base-d.h*TVSC, cx:p.x+d.w, topY:p.base-d.h*TVSC};
+  });
+  tav.velk={isVelk:true, mode:'fly', va:0.6, t:300+Math.floor(Math.random()*160),
+    x:256+Math.cos(0.6)*196, y:30+Math.sin(0.6)*10, tx:0, ty:0, dx:0, dy:0, cx:0, topY:0};
+  tav.velk.cx=tav.velk.x+10; tav.velk.topY=tav.velk.y; tav.velk.dx=tav.velk.x; tav.velk.dy=tav.velk.y;
+  const el=document.getElementById('tavBubble'); if(el) el.classList.remove('show');
+}
+function tvWalkers(){ return tav.chars.filter(c=>c.state==='walk').length; }
+function tvStartWalk(c){
+  const d=c.def, ni=1-c.post, dest=d.posts[ni], legs=[];
+  if(d.via!=null){
+    legs.push({x:d.via, base:c.base, layer:c.layer});
+    legs.push({x:dest.x, base:dest.base, layer:dest.layer});
+  } else legs.push({x:dest.x, base:dest.base, layer:dest.layer});
+  c.legs=legs; c.destPost=ni; c.state='walk';
+  c.hasBowl=(d.id==='groto' && ni===1);
+}
+function tvStepChar(c){
+  if(c.state==='idle'){
+    if(--c.timer<=0){
+      if(tvWalkers()>=2) c.timer=40+Math.floor(Math.random()*40);
+      else tvStartWalk(c);
+    }
+    return;
+  }
+  const leg=c.legs[0];
+  if(!leg){ c.state='idle'; return; }
+  const dx=leg.x-c.x;
+  c.x+=Math.sign(dx)*Math.min(Math.abs(dx), c.def.speed);
+  if(dx<0) c.face=-1; else if(dx>0) c.face=1;
+  const db=leg.base-c.base;
+  if(Math.abs(db)>0.1) c.base+=Math.sign(db)*Math.min(Math.abs(db), 3.2);
+  if(Math.abs(leg.x-c.x)<0.6 && Math.abs(leg.base-c.base)<4){
+    c.x=leg.x; c.base=leg.base; c.layer=leg.layer;
+    c.legs.shift();
+    if(!c.legs.length){
+      c.post=c.destPost; c.state='idle';
+      const p=c.def.posts[c.post];
+      c.face=p.face||c.face;
+      c.timer=p.idle[0]+Math.floor(Math.random()*(p.idle[1]-p.idle[0]));
+      if(c.def.id==='groto' && c.post===1) c.bowlRest=70;
+    }
+  }
+}
+function tvStepVelk(){
+  const v=tav.velk; if(!v) return;
+  if(v.mode==='fly'){
+    v.va+=0.02;
+    v.x=256+Math.cos(v.va)*196;
+    v.y=30+Math.sin(v.va)*10;
+    if(--v.t<=0){ v.mode='go'; v.tx=368; v.ty=138; }
+  } else if(v.mode==='go'){
+    const dx=v.tx-v.x, dy=v.ty-v.y, dd=Math.sqrt(dx*dx+dy*dy);
+    if(dd<3){
+      if(v.ty>=100){ v.mode='rest'; v.t=100+Math.floor(Math.random()*70); }
+      else { v.mode='fly'; v.t=260+Math.floor(Math.random()*160); }
+    } else { v.x+=dx/dd*2.4; v.y+=dy/dd*2.4; }
+  } else { /* rest */
+    if(--v.t<=0){
+      v.mode='go';
+      v.tx=256+Math.cos(v.va)*196; v.ty=30+Math.sin(v.va)*10;
+    }
+  }
+  v.dx=v.x; v.dy=v.y; v.cx=v.x+10; v.topY=v.y;
+}
+/* ---------- Speech: their own words, and their open threads ----------
+   Two sources, both straight from campaign.json, nothing invented.
+   (a) QUOTES: the character's own verbatim lines from the quote wall
+   (speaker-filtered, current language, short enough for the bubble —
+   ≤64 chars always fits two lines at the bubble size; longer ones are
+   skipped, never trimmed). (b) THREADS: status-board entries that
+   concern the character — an entry is theirs when their name appears
+   in its title or body (either language) — rendered as a status
+   thought: the entry's headline + status, exactly as written, with
+   NO «» marks (quote bubbles wear the site's « » styling on an inner
+   span, so the text itself stays verbatim). Quotes outweigh threads
+   ~70/30. Tlahco has no quotes: his bubble is "…", alternating
+   rarely with one of his thread lines. Velken has neither: a rare
+   "✦". */
+const TV_SPEAKERS={groto:'Groto', braunduril:'Braunduril', arlet:'Arlet', divad:'Divad'};
+function tvSpeakerName(q){ return typeof q.speaker==='string'? q.speaker : (q.speaker? q.speaker[S.lang] : null); }
+function tvQuotesFor(id){
+  const name=TV_SPEAKERS[id]; if(!name || !CAMP || !CAMP.quotes) return [];
+  return CAMP.quotes.filter(q=>tvSpeakerName(q)===name)
+    .map(q=>q[S.lang]).filter(s=>s && s.length<=64);
+}
+function tvThreadsFor(id){
+  const chars=(CAMP&&CAMP.characters)||[];
+  const me=chars.find(x=>x.id===id);
+  if(!me || !CAMP || !CAMP.quests) return [];
+  /* The board's texts use given names ("Braunduril", "Tlahco") while
+     the character records carry full names ("Braunduril Stonecaller")
+     — the tie is the given name, exactly as written in the entries. */
+  const given=me.name.split(' ')[0];
+  return CAMP.quests.filter(q=>['title','body'].some(f=>['es','en'].some(l=> q[f] && q[f][l] && q[f][l].indexOf(given)>=0)))
+    .map(q=>({title:q.title[S.lang], status:q.status[S.lang]})).filter(x=>x.title);
+}
+function tvThreadText(th){ return th.title+' · '+th.status; }
+function tvPickLine(who){
+  if(!who) return null;
+  if(who.isVelk) return {text:'✦', kind:'spark'};
+  const id=who.def.id;
+  if(id==='tlahco'){
+    const ths=tvThreadsFor('tlahco');
+    if(ths.length && Math.random()<0.4) return {text:tvThreadText(ths[Math.floor(Math.random()*ths.length)]), kind:'thread'};
+    return {text:'…', kind:'dot'};
+  }
+  const qs=tvQuotesFor(id), ths=tvThreadsFor(id);
+  if(qs.length && ths.length){
+    if(Math.random()<0.7) return {text:qs[Math.floor(Math.random()*qs.length)], kind:'quote'};
+    return {text:tvThreadText(ths[Math.floor(Math.random()*ths.length)]), kind:'thread'};
+  }
+  if(qs.length) return {text:qs[Math.floor(Math.random()*qs.length)], kind:'quote'};
+  if(ths.length) return {text:tvThreadText(ths[Math.floor(Math.random()*ths.length)]), kind:'thread'};
+  return null;
+}
+function tvSpeak(who){
+  if(tavReduced()) return false;
+  const line=tvPickLine(who); if(!line) return false;
+  tav.bubble={who, kind:line.kind, until:tav.tick+84};
+  const el=document.getElementById('tavBubble');
+  if(el){
+    el.innerHTML= line.kind==='quote'? '<span class="bq">'+esc(line.text)+'</span>' : esc(line.text);
+    el.classList.toggle('th', line.kind==='thread');
+    el.classList.add('show');
+  }
+  return true;
+}
+tav.speak=tvSpeak; tav.pickLine=tvPickLine; tav.quotesFor=tvQuotesFor; tav.threadsFor=tvThreadsFor;
+function tvBubbleStep(){
+  if(tavReduced()) return;
+  if(!tav.bubble && tav.tick>=tav.nextBubble){
+    const pool=[];
+    tav.chars.forEach(c=>{ if(tvQuotesFor(c.def.id).length || tvThreadsFor(c.def.id).length) pool.push(c,c,c); });
+    const tl=tav.chars.find(c=>c.def.id==='tlahco'); if(tl) pool.push(tl);
+    if(tav.velk) pool.push(tav.velk);
+    if(pool.length) tvSpeak(pool[Math.floor(Math.random()*pool.length)]);
+    tav.nextBubble=tav.tick+180+Math.floor(Math.random()*120);
+  }
+}
+function tvUpdate(){
+  tav.chars.forEach(tvStepChar);
+  tvStepVelk();
+  tav.chars.forEach(c=>{ if(c.bowlRest>0) c.bowlRest--; });
+  tvBubbleStep();
+}
+function tavTap(e){
+  if(tavReduced()) return;
+  const cv=tav.cvEl; if(!cv) return;
+  const r=cv.getBoundingClientRect(); if(!r || !r.width || !r.height) return;
+  const ix=(e.clientX-r.left)*(TVW/r.width), iy=(e.clientY-r.top)*(TVH/r.height);
+  let best=null, bd=1e9;
+  tav.chars.concat(tav.velk? [tav.velk] : []).forEach(c=>{
+    const dx=c.cx-ix, dy=(c.topY+(c.isVelk? 6 : 22))-iy, dd=dx*dx+dy*dy;
+    if(dd<bd){ bd=dd; best=c; }
+  });
+  if(best && bd<=48*48 && tvSpeak(best)) tav.nextBubble=tav.tick+180+Math.floor(Math.random()*120);
+}
+function tvBowlAt(bx, by){
+  tvR(bx+1, by, 9, 2, '#d9c9a3');
+  tvR(bx, by+2, 11, 4, '#8a5a2e');
+}
+function tvDrawChar(c){
+  const d=c.def, tk=tav.tick, walking=c.state==='walk';
+  let bob=0;
+  if(d.id==='tlahco' && !walking) bob=0; /* his stillness */
+  else if(walking) bob=((tk>>1)%2)? -1 : 0;
+  else bob=(Math.sin(tk*0.07+c.ph)>0.2)? 1 : 0;
+  let map=d.map;
+  if(walking && d.walk) map=((tk>>2)%2)? d.walk : d.map;
+  const x=Math.round(c.x), y=Math.round(c.base-d.h*TVSC+bob);
+  c.dx=x; c.dy=y; c.cx=x+d.w; c.topY=y;
+  tvSpr(map, d.pal, x, y, TVSC, c.face<0);
+  if(d.id==='braunduril' && (walking || c.post===0)){
+    const bx= c.face<0? x-4 : x+24;
+    tvR(bx, y+24, 12, 9, '#7a3a2e');
+    tvR(bx+1, y+25, 10, 7, '#d9c9a3');
+    tvR(bx+5, y+25, 1, 7, '#b39b72');
+    if(!walking && (tk%300)>284) tvR(bx+6, y+24, 5, 7, '#f8f4e6'); /* a page turns */
+  }
+  if(d.id==='groto' && walking && c.hasBowl){
+    tvBowlAt(c.face<0? x-9 : x+d.w*TVSC-2, y+26); /* carried out to the table */
+  }
+  if(d.id==='divad' && !walking && c.post===0){
+    const arc=Math.abs(Math.sin(tk*0.11))*9;
+    const cxp= c.face<0? x+1 : x+d.w*TVSC-5;
+    tvR(cxp, Math.round(y+14-arc), ((tk>>2)%2)? 4 : 2, 3, '#d9a441');
+    tvR(cxp+1, Math.round(y+14-arc), 1, 1, '#f7d774');
+  }
+}
 function drawTavern(){
   const C=tav.ctx; if(!C) return;
   const tk=tav.tick;
-  const bob=ph=> Math.sin(tk*0.07+ph)>0.2? 1:0;
-  /* Wall + floor */
-  tvR(0,0,384,78,'#2a1a12');
-  [13,25,37,49,61,73].forEach(y=>tvR(0,y,384,1,'#211209'));
-  tvR(0,78,384,18,'#1c110a');
-  tvR(0,78,384,1,'#4a2e1c');
-  for(let x=31;x<384;x+=32) tvR(x,79,1,17,'#120a05');
-  /* Window with a crescent moon (Tlahco's post) */
-  tvR(304,10,42,44,'#4a2e1c');
-  tvR(307,13,36,38,'#26303a');
-  tvR(323,13,2,38,'#4a2e1c'); tvR(307,30,36,2,'#4a2e1c');
-  tvR(330,17,6,6,'#e8dcc0'); tvR(333,15,5,5,'#26303a');
-  [[311,18],[318,24],[338,40],[313,42],[336,22]].forEach(p=>tvR(p[0],p[1],1,1,'#c8ab7d'));
-  tvR(302,52,46,3,'#5a3a1e');
-  /* Wall dressing: framed star picture, shelf with jars, a hanging pan, herbs */
-  tvR(148,8,22,15,'#b97f26'); tvR(150,10,18,11,'#3a2415');
-  tvR(158,12,2,4,'#d9a441'); tvR(156,13,6,2,'#d9a441');
-  tvR(78,30,38,3,'#5a3a1e');
-  tvR(82,24,5,6,'#8a4a3a'); tvR(91,22,6,8,'#59616e'); tvR(101,25,5,5,'#b97f26');
-  tvR(126,12,2,9,'#3a3f4a'); tvR(119,21,16,11,'#4a5058'); tvR(121,23,12,7,'#59616e');
-  tvR(226,4,1,7,'#6e5626'); tvR(223,11,7,4,'#4d7038'); tvR(224,15,5,3,'#3d5c2c');
-  /* Fireplace: stones, mantel, logs, living flame */
-  tvR(6,36,48,42,'#4c4238');
-  tvR(6,48,48,1,'#382e26'); tvR(6,60,48,1,'#382e26'); tvR(24,36,1,12,'#382e26'); tvR(40,48,1,12,'#382e26');
-  tvR(12,44,36,34,'#170d06');
-  tvR(4,33,52,4,'#5a3a1e');
-  tvR(16,29,2,4,'#e8dcc0'); tvR(36,28,10,2,'#7a3a2e'); tvR(37,30,8,2,'#59616e');
-  tvR(18,73,24,3,'#5a3a1e'); tvR(21,70,17,3,'#6e4a26');
-  tvR(24,72,1,1,'#c96a24'); tvR(33,71,1,1,'#c96a24');
-  tvFlame(24, 73, 11+Math.round(3*Math.sin(tk*0.33)), 5);
-  tvFlame(31, 73, 14+Math.round(3*Math.sin(tk*0.41+2)), 6);
-  tvFlame(38, 73, 10+Math.round(2*Math.sin(tk*0.29+4)), 5);
-  /* Tlahco, still by the window */
-  tvSpr(TV_TLAH, TV_TLAH_PAL, 288, 51);
-  /* Doorway + Divad, flipping his coin */
-  tvR(350,16,32,64,'#4a2e1c');
-  tvR(353,19,26,61,'#120a05');
-  tvSpr(TV_DIVAD, TV_DIVAD_PAL, 357, 51);
-  const coinY=57-Math.round(Math.abs(Math.sin(tk*0.11))*6);
-  const coinW=(Math.floor(tk/4)%2)? 2:1;
-  tvR(369-(coinW===2?1:0), coinY, coinW, 2, '#d9a441');
-  tvR(369, coinY, 1, 1, '#f7d774');
-  /* Braunduril by the fire, reading (a page turns every ~15 s) */
-  tvSpr(TV_BRAUN, TV_BRAUN_PAL, 58, 54+bob(2));
-  tvR(60,64,12,9,'#7a3a2e'); tvR(61,65,10,7,'#d9c9a3'); tvR(65,65,1,7,'#b39b72');
-  if(tk%300>284){ tvR(66,65,5,7,'#f8f4e6'); tvR(72,64,1,8,'#f8f4e6'); }
-  /* Groto behind the counter, stirring the pot */
-  tvSpr(TV_GROTO, TV_GROTO_PAL, 146, 38+bob(0));
-  tvR(110,56,100,4,'#6e4a26'); tvR(110,56,100,1,'#8a5a2e');
-  tvR(110,60,100,18,'#4a2e1c');
-  [134,158,182].forEach(x=>tvR(x,60,1,18,'#38220f'));
-  tvR(120,52,5,4,'#8a4a3a');
-  tvR(176,48,18,9,'#3a3f4a'); tvR(174,46,22,3,'#59616e'); tvR(178,50,2,5,'#59616e');
-  const sph=Math.floor(tk/6)%2;
-  tvR(167,47+sph,3,3,'#7fae4c');
-  for(let i=0;i<8;i++) tvR(170+i, 48+sph+Math.round(i*0.6), 1, 1, '#7a4a21');
-  tvR(176,51+sph,3,2,'#8a5a2e');
-  for(let i=0;i<3;i++){
-    const ph=(tk*0.5 + i*6) % 15;
-    C.fillStyle='rgba(240,223,186,'+(0.55*(1-ph/15)).toFixed(2)+')';
-    C.fillRect(182 + i*5 + Math.round(Math.sin(tk*0.18 + i*2.1)*1.5), 44-ph, 2, 2);
+  /* --- the room --- */
+  tvR(0, 0, TVW, 196, '#2a1a12');
+  [16,38,60,82,104,126,148,170,192].forEach(y=>tvR(0, y, TVW, 1, '#211209'));
+  tvR(0, 196, TVW, 44, '#1c110a');
+  tvR(0, 196, TVW, 2, '#4a2e1c');
+  for(let fx=20; fx<TVW; fx+=42) tvR(fx, 198, 1, 42, '#120a05');
+  tvR(106, 197, 124, 11, '#6e3a2e'); tvR(106, 197, 124, 1, '#8a5a2e'); /* fireside rug */
+  /* moonlit window */
+  tvR(382, 12, 70, 78, '#4a2e1c'); tvR(386, 16, 62, 70, '#26303a');
+  tvR(415, 16, 3, 70, '#4a2e1c'); tvR(386, 49, 62, 3, '#4a2e1c');
+  tvR(428, 22, 9, 9, '#e8dcc0'); tvR(433, 19, 8, 8, '#26303a');
+  tvR(394, 26, 2, 2, '#e8dcc0'); tvR(404, 66, 2, 2, '#e8dcc0'); tvR(438, 62, 2, 2, '#e8dcc0');
+  tvR(380, 88, 74, 4, '#5a3a1e');
+  /* fireplace */
+  tvR(6, 96, 98, 104, '#4c4238');
+  tvR(6, 122, 98, 1, '#382e26'); tvR(6, 148, 98, 1, '#382e26'); tvR(6, 174, 98, 1, '#382e26');
+  tvR(36, 96, 1, 26, '#382e26'); tvR(68, 122, 1, 26, '#382e26'); tvR(36, 148, 1, 26, '#382e26'); tvR(68, 174, 1, 26, '#382e26');
+  tvR(18, 116, 74, 84, '#170d06');
+  tvR(2, 90, 106, 7, '#5a3a1e');
+  tvR(16, 84, 3, 6, '#e8dcc0'); tvFlame(17, 84, 3+((tk>>3)%2), 2);
+  tvR(52, 84, 16, 3, '#7a3a2e'); tvR(54, 80, 13, 4, '#59616e');
+  tvR(30, 190, 50, 5, '#5a3a1e'); tvR(36, 184, 38, 5, '#6e4a26');
+  tvFlame(38, 190, 15+((tk>>2)%3), 6); tvFlame(55, 190, 19+((tk>>2)%4), 8); tvFlame(70, 190, 14+((tk>>3)%3), 6);
+  /* shelf with jars */
+  tvR(304, 56, 76, 4, '#5a3a1e');
+  tvR(310, 44, 8, 12, '#8a4a3a'); tvR(324, 40, 10, 16, '#59616e'); tvR(342, 46, 8, 10, '#b97f26'); tvR(356, 42, 10, 14, '#6e3a2e');
+  tvR(312, 60, 4, 8, '#3a2415'); tvR(366, 60, 4, 8, '#3a2415');
+  /* the star, framed */
+  tvR(212, 24, 34, 30, '#b97f26'); tvR(215, 27, 28, 24, '#3a2415');
+  tvR(227, 32, 4, 10, '#d9a441'); tvR(223, 36, 12, 3, '#d9a441');
+  /* hanging pan + herb bundle */
+  tvR(478, 26, 3, 10, '#3a3f4a'); tvR(466, 36, 28, 16, '#4a5058'); tvR(469, 39, 22, 10, '#59616e');
+  tvR(144, 2, 2, 10, '#6e5626'); tvR(139, 12, 12, 6, '#4d7038'); tvR(141, 18, 8, 5, '#3d5c2c');
+  /* doorway */
+  tvR(476, 62, 36, 138, '#4a2e1c'); tvR(480, 66, 32, 134, '#120a05'); tvR(476, 196, 36, 4, '#5a3a1e');
+  /* --- back layer: behind the furniture fronts --- */
+  tav.chars.filter(c=>c.layer==='back').forEach(tvDrawChar);
+  /* table + candles (fronts) */
+  tvR(198, 168, 88, 5, '#6e4a26'); tvR(198, 168, 88, 1, '#8a5a2e');
+  tvR(206, 173, 5, 27, '#4a2e1c'); tvR(272, 173, 5, 27, '#4a2e1c');
+  tvR(246, 162, 6, 3, '#b97f26'); tvR(247, 156, 4, 6, '#e8dcc0'); tvFlame(249, 156, 4+((tk>>3)%2), 2);
+  tvR(262, 160, 8, 8, '#59616e');
+  tvR(222, 164, 16, 3, '#d9c9a3');
+  const groto=tav.chars.find(c=>c.def.id==='groto');
+  if(groto && groto.bowlRest>0) tvBowlAt(252, 162); /* the bowl he set down */
+  /* counter + Groto's kitchen corner (fronts) */
+  tvR(346, 146, 126, 5, '#6e4a26'); tvR(346, 146, 126, 1, '#8a5a2e');
+  tvR(346, 151, 126, 49, '#4a2e1c');
+  tvR(346, 168, 126, 1, '#38220f'); tvR(346, 185, 126, 1, '#38220f');
+  tvR(352, 134, 9, 12, '#8a4a3a');
+  tvR(436, 136, 28, 14, '#3a3f4a'); tvR(433, 132, 34, 5, '#59616e'); tvR(439, 138, 22, 3, '#59616e');
+  if(groto && groto.state==='idle' && groto.post===0){
+    const sph=(tk>>3)%2;
+    tvR(431, 126+sph, 5, 5, '#7fae4c');
+    for(let i=0;i<=8;i++) tvR(434+i, 128+sph+Math.round(i*1.15), 2, 2, '#7a4a21');
+    tvR(444, 139+sph, 5, 3, '#8a5a2e');
   }
-  /* Arlet at the table, by candlelight */
-  tvR(211,42,4,28,'#5a3a1e'); tvR(210,40,6,3,'#5a3a1e');
-  tvSpr(TV_ARLET, TV_ARLET_PAL, 216, 44+bob(4));
-  tvR(232,62,64,4,'#6e4a26'); tvR(232,62,64,1,'#8a5a2e');
-  tvR(238,66,4,12,'#4a2e1c'); tvR(284,66,4,12,'#4a2e1c');
-  tvR(268,58,5,4,'#59616e');
-  tvR(251,60,4,2,'#b97f26'); tvR(252,56,2,4,'#e8dcc0');
-  tvFlame(253, 55, 3+((tk>>3)%2), 1);
-  /* Velken overhead: a slow loop with a sparkle trail */
-  const va=tk*0.02;
-  const vx=Math.round(192+Math.cos(va)*146), vy=Math.round(14+Math.sin(va)*6);
-  tav.trail.push({x:vx, y:vy});
-  if(tav.trail.length>12) tav.trail.shift();
-  tav.trail.forEach((p,i)=>{
-    C.fillStyle='rgba(217,164,65,'+((i/tav.trail.length)*0.6).toFixed(2)+')';
-    C.fillRect(p.x+3+(i%3), p.y+7, 1, 1);
-  });
-  tvSpr((Math.floor(tk/3)%2)? TV_VELK_B : TV_VELK_A, TV_VELK_PAL, vx-5, vy-3);
-  /* Firelight + candlelight glow over it all */
-  tvGlow(31, 64, 46, .20);
-  tvGlow(253, 56, 20, .15);
+  for(let s=0;s<3;s++){
+    const ph=(tk*0.5+s*7)%18;
+    C.fillStyle='rgba(240,223,186,'+(0.5*(1-ph/18)).toFixed(3)+')';
+    C.fillRect(442+s*7+Math.round(Math.sin(tk*0.18+s*2.1)*2), 128-ph, 3, 3);
+  }
+  /* --- front layer --- */
+  tav.chars.filter(c=>c.layer!=='back').forEach(tvDrawChar);
+  /* Velken, overhead or at rest on the counter */
+  const v=tav.velk;
+  if(v){
+    if(v.mode!=='rest'){
+      tav.trail.push({x:v.x+10, y:v.y+6});
+      if(tav.trail.length>14) tav.trail.shift();
+      tav.trail.forEach((p,i)=>{ C.fillStyle='rgba(217,164,65,'+(0.10+0.30*(i/tav.trail.length)).toFixed(3)+')'; C.fillRect(p.x-1, p.y-1, 2, 2); });
+    } else tav.trail.length=0;
+    const flap= v.mode==='rest'? ((tk%53)<7) : (((tk>>2)%2)===0);
+    tvSpr(flap? TV_VELK_A : TV_VELK_B, TV_VELK_PAL, Math.round(v.x), Math.round(v.y), TVSC, false);
+  }
+  /* firelight, candlelight, moonlight */
+  tvGlow(55, 168, 74, 0.20); tvGlow(249, 156, 26, 0.15); tvGlow(417, 50, 46, 0.08);
+  /* the speech bubble tracks its speaker, walking or not */
+  if(tav.bubble){
+    if(tk>tav.bubble.until){
+      tav.bubble=null;
+      const el=document.getElementById('tavBubble'); if(el) el.classList.remove('show');
+    } else {
+      const el=document.getElementById('tavBubble');
+      if(el){
+        const w=tav.bubble.who;
+        el.style.left=Math.max(13, Math.min(87, (w.cx/TVW)*100))+'%';
+        el.style.top=(w.topY/TVH*100)+'%';
+      }
+    }
+  }
 }
-function stopTavern(){
-  tav.run++;
-  if(tav.raf) cancelAnimationFrame(tav.raf);
-  tav.raf=0;
-}
+function stopTavern(){ tav.run++; if(tav.raf){ cancelAnimationFrame(tav.raf); tav.raf=0; } }
 function startTavern(){
   stopTavern();
   const cv=document.getElementById('tavernCv'); if(!cv) return;
-  let ctx=null;
-  try{ ctx=cv.getContext('2d'); }catch(e){}
+  let ctx=null; try{ ctx=cv.getContext('2d'); }catch(e){}
   if(!ctx) return;
-  tav.ctx=ctx; tav.tick=0; tav.last=0; tav.trail=[];
-  drawTavern(); /* first frame always paints (also the reduced-motion frame) */
-  if(tavReduced()) return;
+  tav.ctx=ctx;
+  if(tav.cvEl!==cv){ tav.cvEl=cv; tvInitRoom(); }
+  cv.__tav=tav;
+  if(!cv.__tapBound){ cv.__tapBound=true; cv.addEventListener('click', tavTap); }
+  drawTavern();
+  if(tavReduced()) return; /* one still frame, no bubbles, no loop */
   const run=tav.run;
   const step=now=>{
     if(run!==tav.run) return;
-    if(!document.body.contains(cv) || document.hidden || curTab()!=='inicio'){ tav.raf=0; return; }
-    if(now-tav.last>=50){ tav.last=now; tav.tick++; drawTavern(); }
+    if(document.hidden || !document.body.contains(cv) || curTab()!=='inicio'){ tav.raf=0; return; }
+    if(now-tav.last>=50){ tav.last=now; tav.tick++; tvUpdate(); drawTavern(); }
     tav.raf=requestAnimationFrame(step);
   };
   tav.raf=requestAnimationFrame(step);
 }
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !tav.raf) startTavern(); });
+
+
 /* One quote per day, deterministic: day-of-year picks the index, so every
    visitor sees the same line all day, in their own language (the quote's
    own es/en fields — the same verified strings as the Crónica wall). */
@@ -1647,12 +2085,24 @@ function renderGBPeek(){
   el.innerHTML=GB.entries.slice(0,3).map(gbEntryHTML).join('');
 }
 
+/* The tavern stage (Phase 10): its own section directly under the
+   hearth strip — plaque header, the framed living room, and the tap
+   hint. The canvas + bubble are decorative (aria-hidden on the frame;
+   every bubble line also lives on the Crónica wall). */
+function tavernHTML(){
+  return '<section class="tavernstage">'
+    +'<div class="tavern-head"><span class="tavern-plaque">'+esc(t().tavern)+'</span></div>'
+    +'<div class="tavern" aria-hidden="true"><canvas id="tavernCv" width="512" height="240"></canvas><div class="tav-bubble" id="tavBubble"></div></div>'
+    +'<p class="tavern-hint">'+esc(t().tavernHint)+'</p></section>';
+}
 function renderInicio(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  /* Hearth layout (Phase 6): hearth strip → jukebox deck → panels grid.
-     Navigation lives solely in the chrome menu — no more menu tiles. */
-  let html=hearthHTML()+deckHTML()
+  /* Hearth layout (Phase 6) + the tavern stage (Phase 10): hearth
+     strip → tavern stage → open-threads board (moved here from La
+     partida — its lines feed the tavern bubbles) → jukebox deck →
+     panels grid. Navigation lives solely in the chrome menu. */
+  let html=hearthHTML()+tavernHTML()+questsHTML()+deckHTML()
     +'<div class="panels">'+boardHTML()+gbPeekHTML()+'</div>';
   app.innerHTML=html;
   app.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.getAttribute('data-goto')));
@@ -1672,7 +2122,10 @@ function renderInicio(){
 function renderPartida(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  app.innerHTML=charsHTML()+questsHTML()+npcsHTML();
+  /* Phase 10: the open-threads board moved to Inicio, under the
+     tavern stage (its lines now also feed the tavern's bubbles);
+     La partida keeps the company and the NPC gallery. */
+  app.innerHTML=charsHTML()+npcsHTML();
   bindTrackButtons(app);
   bindVoiceButtons(app);
   animIn();
@@ -1790,8 +2243,92 @@ function npcsHTML(){
   }).join('')+'</div>';
 }
 
+/* ---------- Reader controls: the gold orb + panel (Phase 10) ----------
+   The Phase 9 sticky chapter bar still occupied the reading view, so
+   the controls moved behind ONE floating gold orb (#readerCtl, a
+   static shell beside the player, pinned lower-right above the
+   combined chrome via --chrome-h) that exists only while the reader
+   is open. Its parchment panel carries EVERY reader control — chapter
+   select, Escuchar, read-along, ambience + ambience volume, the
+   narration volume (moved here from the player bar) and A−/A+ — with
+   the same ids and behaviour as the old bar; only the container
+   changed. Collapsed is the default on every chapter open; the panel
+   auto-collapses when the reader scrolls the text (read-along's own
+   scrolls are exempt via raSelfScroll, and fresh panel interactions
+   get a short grace), taps outside it, presses Esc, or leaves it
+   alone for ~6 s. */
+const ctlEl=document.getElementById('readerCtl');
+const ctlOrb=document.getElementById('ctlOrb');
+const ctlPanel=document.getElementById('ctlPanel');
+let ctlOpen=false, ctlTimer=0, ctlGraceUntil=0;
+function ctlShow(){
+  if(!ctlEl) return;
+  ctlEl.classList.remove('hidden');
+  ctlCollapse();
+}
+function ctlHide(){
+  if(!ctlEl) return;
+  ctlCollapse();
+  ctlEl.classList.add('hidden');
+}
+function ctlExpand(){
+  if(!ctlPanel) return;
+  ctlOpen=true;
+  ctlPanel.hidden=false;
+  if(ctlOrb){ ctlOrb.textContent='✕'; ctlOrb.setAttribute('aria-expanded','true'); }
+  ctlBump();
+}
+function ctlCollapse(){
+  ctlOpen=false;
+  if(ctlTimer){ clearTimeout(ctlTimer); ctlTimer=0; }
+  if(ctlPanel) ctlPanel.hidden=true;
+  if(ctlOrb){ ctlOrb.textContent='♪'; ctlOrb.setAttribute('aria-expanded','false'); }
+}
+function ctlBump(){
+  if(ctlTimer) clearTimeout(ctlTimer);
+  if(ctlOpen) ctlTimer=setTimeout(ctlCollapse, 6000);
+}
+if(ctlOrb) ctlOrb.onclick=()=>{ if(ctlOpen) ctlCollapse(); else ctlExpand(); };
+if(ctlPanel) ['pointerdown','input','click'].forEach(ev=>ctlPanel.addEventListener(ev, ()=>{ ctlGraceUntil=Date.now()+600; ctlBump(); }, {passive:true}));
+window.addEventListener('scroll', ()=>{ if(ctlOpen && !raSelfScroll && Date.now()>ctlGraceUntil) ctlCollapse(); }, {passive:true});
+document.addEventListener('pointerdown', e=>{ if(ctlOpen && ctlEl && !ctlEl.contains(e.target)) ctlCollapse(); }, {passive:true});
+document.addEventListener('keydown', e=>{ if(ctlOpen && (e.key==='Escape' || e.key==='Esc')) ctlCollapse(); });
+/* Fill the panel for the chapter being opened and bind its controls.
+   Called by renderReader on every chapter render; the panel starts
+   collapsed (ctlShow), so a chapter open never begins with the panel
+   in the reader's face. */
+function ctlFill(b, ch){
+  if(!ctlPanel) return;
+  const chaps=b.chapters[S.lang]||[];
+  const segs=b.segments[S.lang]||[];
+  const hasSeg=segs.some(s=>s.chapter===ch);
+  ctlPanel.innerHTML=
+    '<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>'
+    +(hasSeg? '<div class="ctlrow"><button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button></div>':'')
+    +'<div class="ctlrow"><button class="btn" id="raToggle" type="button">🎧 '+esc(t().readalong)+'</button>'
+    +'<button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button></div>'
+    +'<div class="ctlrow"><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
+    +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="160" step="1" value="'+Math.round(S.bookVol*100)+'" aria-label="'+esc(t().volumeLabel)+'"></span>'
+    +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>';
+  document.getElementById('bkChap').onchange=e=>{ setChapter(b, parseInt(e.target.value,10)); };
+  document.getElementById('fDown').onclick=()=>{ S.font=Math.max(0,S.font-1); save(); renderReader(b.id,false); };
+  document.getElementById('fUp').onclick=()=>{ S.font=Math.min(FONTSTEPS.length-1,S.font+1); save(); renderReader(b.id,false); };
+  const ls=document.getElementById('bkListen'); if(ls) ls.onclick=()=>{ const i=segs.findIndex(s=>s.chapter===ch); if(i>=0) startPlayback(b, i, 0); };
+  const raB=document.getElementById('raToggle');
+  raB.classList.toggle('on', !!S.readalong);
+  raB.onclick=()=>{ S.readalong=!S.readalong; save(); raB.classList.toggle('on', S.readalong); if(S.readalong) raUpdate(true); else raClear(); };
+  const ambB=document.getElementById('ambToggle');
+  ambB.onclick=()=>toggleAmbience();
+  const ambV=document.getElementById('ambVol');
+  if(ambV) ambV.addEventListener('input', ()=>{ S.ambVol=(parseInt(ambV.value,10)||0)/100; save(); applyAmbVolume(); });
+  const pV=document.getElementById('pVol');
+  if(pV) pV.addEventListener('input', ()=>{ S.bookVol=(parseInt(pV.value,10)||0)/100; ensureGain(); applyBookVolume(); save(); });
+  refreshAmbienceButton();
+}
+
 function renderShelf(){
   view={name:'shelf', bookId:null};
+  ctlHide();
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
   let html='';
@@ -1835,12 +2372,6 @@ function renderReader(bookId, scrollTop){
   const hasSeg=segs.some(s=>s.chapter===ch);
   app.innerHTML='<div class="readerhead"><button class="btn back" id="bkBack">'+esc(t().back)+'</button>'
     +'<h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div></div>'
-    +(hasSeg? '<div class="listenrow"><button class="btn primary" id="bkListen">▶ '+esc(t().listenChapter)+'</button></div>':'')
-    +'<div class="chapbar"><select id="bkChap">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select>'
-    +'<button class="btn" id="raToggle" type="button">🎧 '+esc(t().readalong)+'</button>'
-    +'<button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button>'
-    +'<span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span>'
-    +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
     +'<div class="chapter-body" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'
     +((b.previously && b.previously[String(ch)] && b.previously[String(ch)][S.lang])
        ? '<div class="epigraph">'+esc(t().previously)+': '+esc(b.previously[String(ch)][S.lang])+'</div>' : '')
@@ -1850,20 +2381,12 @@ function renderReader(bookId, scrollTop){
     +(ch<chaps.length? '<button class="btn" id="bkNext">'+esc(t().next)+'</button>':'<span></span>')+'</div>'
     +ostHTML(b)+voicesHTML(b)+gradeHTML(b)+'<div id="insightSlot"></div>';
   document.getElementById('bkBack').onclick=renderShelf;
-  document.getElementById('bkChap').onchange=e=>{ setChapter(b, parseInt(e.target.value,10)); };
-  document.getElementById('fDown').onclick=()=>{ S.font=Math.max(0,S.font-1); save(); renderReader(bookId,false); };
-  document.getElementById('fUp').onclick=()=>{ S.font=Math.min(FONTSTEPS.length-1,S.font+1); save(); renderReader(bookId,false); };
   const pv=document.getElementById('bkPrev'); if(pv) pv.onclick=()=>setChapter(b, ch-1);
   const nx=document.getElementById('bkNext'); if(nx) nx.onclick=()=>setChapter(b, ch+1);
-  const ls=document.getElementById('bkListen'); if(ls) ls.onclick=()=>{ const i=segs.findIndex(s=>s.chapter===ch); if(i>=0) startPlayback(b, i, 0); };
-  const raB=document.getElementById('raToggle');
-  raB.classList.toggle('on', !!S.readalong);
-  raB.onclick=()=>{ S.readalong=!S.readalong; save(); raB.classList.toggle('on', S.readalong); if(S.readalong) raUpdate(true); else raClear(); };
-  const ambB=document.getElementById('ambToggle');
-  ambB.onclick=()=>toggleAmbience();
-  const ambV=document.getElementById('ambVol');
-  if(ambV) ambV.addEventListener('input', ()=>{ S.ambVol=(parseInt(ambV.value,10)||0)/100; save(); applyAmbVolume(); });
-  refreshAmbienceButton();
+  /* Every reader control now lives in the orb's panel (Phase 10):
+     fill it for this chapter and show the orb — collapsed. */
+  ctlFill(b, ch);
+  ctlShow();
   raCur=-1;
   bindTrackButtons(app);
   bindVoiceButtons(app);
@@ -1909,6 +2432,16 @@ function syncChrome(){
   document.documentElement.style.setProperty('--chrome-h', chrome+'px');
 }
 window.addEventListener('resize', syncChrome);
+/* Phase 10 (Priority 0): the nav's dock is only as good as the LAST
+   measurement of the player, and the player's height is not final when
+   it first unhides — webfonts swap in, the seek row settles, the cover
+   paints. Three nets keep the dock honest: a rAF re-measure after the
+   player shows (in loadSegment), a re-measure when playback actually
+   starts (an audio 'play' hook with the player listeners below), and
+   this ResizeObserver on the player itself, so ANY later height
+   change (wrap-driven, font-driven) re-docks the nav immediately.
+   The observer cannot loop: syncChrome never resizes the player. */
+if(window.ResizeObserver){ try{ new ResizeObserver(()=>syncChrome()).observe(playerEl); }catch(e){} }
 function startPlayback(book, segIdx, atTime){
   P.book=book;
   P.queue=(book.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
@@ -1945,6 +2478,9 @@ function loadSegment(i, atTime, autoplay){
   updatePlayerMeta();
   playerEl.classList.remove('hidden');
   syncChrome();
+  /* Re-measure once the shown player has actually laid out (its
+     offsetHeight at unhide time can still be settling). */
+  requestAnimationFrame(()=>syncChrome());
   const nx=P.queue[i+1]; if(nx){ try{ prefetchEl.src=nx.src; }catch(e){} } else { prefetchEl.removeAttribute('src'); }
   if(autoplay) audio.play().catch(()=>{});
 }
@@ -1978,15 +2514,47 @@ document.getElementById('pNext').onclick=()=>loadSegment(P.idx+1, 0, true);
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
-/* Narration volume (persisted as S.bookVol): applied to the audiobook
-   element; the ambience bed ducks under it via applyAmbVolume(). */
-const pVolEl=document.getElementById('pVol');
-audio.volume=S.bookVol;
-if(pVolEl){
-  pVolEl.value=Math.round(S.bookVol*100);
-  pVolEl.addEventListener('input', ()=>{ S.bookVol=(parseInt(pVolEl.value,10)||0)/100; audio.volume=S.bookVol; save(); });
+/* ---------- Narration loudness (Phase 10) ----------
+   Victor: "make the audiobook louder by default so it stands out
+   cleanly from the ambience." An element's volume caps at 1.0, so
+   #audio routes through a WebAudio gain stage — element →
+   createMediaElementSource → GainNode → destination — and S.bookVol
+   now stores the GAIN (0..1.6, default 1.35; the reader-panel slider
+   maps 0..160 → gain). The AudioContext is created LAZILY on the
+   first play (or the first slider touch): a play attempt follows a
+   user gesture, which autoplay policies require, and the context is
+   resumed on every play in case the browser parked it. If WebAudio
+   is unavailable (or the source hookup throws — it can only ever be
+   created once per element), the fallback is the plain element
+   volume carrying what it can: min(gain, 1.0) — at the default gain
+   that is exactly 1.0, and the slider still works below unity.
+   Caveat: a MediaElementSource needs CORS-clean audio; the book
+   segments' primary sources are same-origin files, and the player's
+   existing source-fallback chain still applies on load errors. */
+let AC=null, bookGain=null, gainTried=false;
+function ensureGain(){
+  if(bookGain) return true;
+  if(gainTried) return false;
+  gainTried=true;
+  try{
+    const Ctor=window.AudioContext||window.webkitAudioContext;
+    if(!Ctor) return false;
+    AC=new Ctor();
+    const srcNode=AC.createMediaElementSource(audio);
+    bookGain=AC.createGain();
+    bookGain.gain.value=S.bookVol;
+    srcNode.connect(bookGain);
+    bookGain.connect(AC.destination);
+    audio.volume=1; /* the gain stage owns the level from here on */
+    return true;
+  }catch(e){ AC=null; bookGain=null; return false; }
 }
-audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); });
+function applyBookVolume(){
+  if(bookGain) bookGain.gain.value=S.bookVol;
+  else audio.volume=Math.max(0, Math.min(1, S.bookVol));
+}
+applyBookVolume();
+audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); });
 audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textContent='▶'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); });
 let lastSave=0;
 audio.addEventListener('timeupdate', ()=>{
@@ -2048,15 +2616,17 @@ function raClear(){
   }
 }
 /* Phase 9: the read-along never JUMPS the page. If the narrated
-   paragraph is already visible in the free band between the sticky
-   chrome (top: brand bar + sticky chapter bar; bottom: tab bar +
-   player), nothing scrolls at all — enabling the toggle included.
-   Only when it sits outside that band does the page glide so the
-   paragraph lands just below the sticky chapter bar. */
+   paragraph is already visible in the free band between the chrome
+   (top: the sticky brand bar; bottom: tab bar + player), nothing
+   scrolls at all — enabling the toggle included. Only when it sits
+   outside that band does the page glide so the paragraph lands just
+   below the brand bar. Phase 10: the band's top edge no longer
+   includes a chapter bar — the reader controls collapsed into the
+   orb, whose footprint is zero while it floats at the lower-right,
+   so the safe top is the topwrap alone. */
 function raSafeTop(){
   const tw=document.querySelector('.topwrap');
-  const cb=document.querySelector('.chapbar');
-  return (tw? tw.offsetHeight:0) + (cb? cb.offsetHeight:0) + 12;
+  return (tw? tw.offsetHeight:0) + 12;
 }
 function raSafeBottom(){
   let h=0;

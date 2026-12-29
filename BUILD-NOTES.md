@@ -1631,3 +1631,226 @@ edits only.
 None — text/data only. Files ready to push via the connector when K
 ships it: `index.html`, `sw.js`, `campaign.json`,
 `la-torre.book.json` (BUILD-NOTES.md rides along if K pushes docs).
+
+# Phase 10 — Priority 0 nav fix, welcome bulletproofing, reader-controls collapse, tavern v2, narration loudness (built locally 2026-12-29)
+
+## ⚠️ PRIORITY 0 (Victor hit this live): the bottom navigation disappeared under the audiobook player
+
+Diagnosis, two independent causes:
+
+1. **Stacking trap.** `nav.menu#mainMenu` lives inside `.topwrap`
+   (`position:sticky; z-index:30` — a stacking context), while
+   `#player` was a body-level sibling at **z-index 50**. The player
+   therefore painted above the ENTIRE topwrap subtree, fixed mobile
+   nav included, whenever their boxes overlapped; the nav's own
+   z-index was meaningless outside its stacking context. The nav only
+   survived while `syncChrome()`'s bottom offset happened to be exact.
+2. **Stale dock measurements.** `syncChrome()` re-ran on resize /
+   render / player close — but not when playback started, and nothing
+   re-measured when the player's height settled after unhiding
+   (webfont swap, seek-row wrap at narrow widths), so the nav could
+   be left docked at a stale offset, hidden behind the player.
+3. **The "cannot get back" half.** Phase 7's `goTab()` change tore
+   down the reader view when leaving via a non-Libro tab
+   (`view={name:'tab',…}`), destroying the reading session; it was
+   itself a workaround for a highlight bug that actually lived in
+   `activeTab()` (it returned 'libro' whenever a reader existed).
+
+Fixes:
+
+- `#player` z-index 50 → **25**: below the topwrap layer (30), above
+  page content, below the progress bar (60) and welcome (70). The
+  player can never cover the nav again, whatever the offsets do.
+- The dock now re-measures on every signal that can change the
+  player's height: a **rAF-deferred `syncChrome()`** after the player
+  unhides in `loadSegment()`, a **`syncChrome()` call in the audio
+  'play' listener**, and a **ResizeObserver on the player** (guarded;
+  loop-safe — syncChrome never resizes the player). Mobile keeps the
+  rule "nav bottom = player's actual height while open, cleared when
+  closed" (that part of Phase 9 was already right).
+- **Reader teardown REVERTED**: `goTab()` no longer touches `view`;
+  leaving the reader via any tab keeps book, chapter, scroll and
+  read-along state alive, and returning to El libro re-renders the
+  same reader (`renderApp()` already had that branch). The highlight
+  is fixed at its source: `activeTab()` returns `curTab()` — the
+  visible window lights; while reading, the current tab IS 'libro'.
+
+## Welcome off-centre on Inicio only (Victor, live)
+
+The overlay was `position:fixed; inset:0` — centred against the
+LAYOUT viewport. On Inicio (and only there) something in the landing
+window can stretch the page a few px past the screen, shifting the
+layout viewport and dragging the "centred" card with it; other
+windows don't stretch, so they centred fine. Hardened three ways:
+
+- `welcomeViewport()` now pins the overlay to the **visualViewport's
+  own rect** — `offsetLeft / offsetTop / width / height`, each applied
+  only when numeric — re-applied on show, on visualViewport **resize
+  AND scroll**, and on window resize / orientationchange (all removed
+  on dismissal).
+- While the card is open, `html.wel-open, body.wel-open` clip
+  horizontal overflow (`overflow-x:clip`, with `hidden` as the
+  fallback line — clip creates no scroll container, so the sticky
+  topwrap is untouched); restored on dismissal.
+- Component audit at 360–430 px: every Inicio block is width-capped
+  at its own box (`.hearth,.deck,.panels,.board,.gbpeek{max-width:
+  100%}`, `main img{max-width:100%}` added to the Phase 8/9 guards),
+  and the tavern canvas (the top suspect — it sat inside the hearth
+  flex at the time) now carries `width:100%; max-width:100%;
+  display:block` and lives in its own stage (below). No headless
+  browser exists on this VM, so the specific offender couldn't be
+  measured in a real layout engine; the fix removes the whole class.
+
+## Reader controls collapse
+
+The Phase 9 sticky chapbar still occupied the reading view. Gone —
+no `.chapbar` anywhere. In its place, a static shell `#readerCtl`
+(beside the player, outside `#app` so view fades can't disturb its
+geometry) holds ONE **48 px gold orb** (♪ / ✕) pinned lower-right at
+`bottom: calc(var(--chrome-h) + 14px)`, z-index 26, visible only
+while the reader is open. Its parchment panel carries **every**
+control with the old ids and behaviour — chapter select, Escuchar,
+read-along toggle, ambience toggle + ambience slider, A−/A+, and the
+**narration volume slider, moved here from the player bar** (the
+player keeps transport + seek). Collapsed is the default on every
+chapter open (`renderReader` → `ctlFill()` + `ctlShow()`); the panel
+auto-collapses on text scroll (read-along's own scrolls exempt via
+`raSelfScroll`; fresh panel interactions get a 600 ms grace), on an
+outside tap, on Esc, or after ~6 s idle. `renderApp()`/`renderShelf()`
+hide the orb whenever the target isn't the reader. Read-along
+geometry follows: `raSafeTop()` is now topwrap height + 12 only —
+the collapsed footprint.
+
+## Part B — narration loudness
+
+- `#audio` routes through WebAudio: `createMediaElementSource →
+  GainNode → destination`. `S.bookVol` now stores the **gain**
+  (0–1.6, default **1.35**); the panel slider maps 0–160 → gain.
+- **Migration**: pre-Phase-10 state has no `volV`; a legacy element
+  volume migrates ONCE as `gain = legacy × 1.35` (fresh installs:
+  default 1 → 1.35), flagged `volV:2` and persisted immediately;
+  stored gains are never re-migrated. (The flag deliberately does
+  NOT ship in the defaults literal — that was caught by the harness.)
+- The context is created **lazily** on first play / first slider
+  touch and resumed on play; `ensureGain()` is one-shot. Fallback
+  with no WebAudio: element volume `min(gain, 1)` — at the default
+  that is exactly 1.0; the slider still works below unity.
+- Mix rebalance: duck **0.3 → 0.25**, `ambVol` fresh default
+  **0.7 → 0.6** (stored values respected).
+- Caveat: a MediaElementSource needs CORS-clean audio. Segment
+  primaries are same-origin repo files; if a Drive alt source ever
+  feeds the element, WebAudio output could go silent for that
+  segment — the existing source-fallback chain still applies.
+
+## Part A — the tavern, bigger and alive
+
+- The diorama graduates from the hearth strip to **its own stage**
+  directly under the hearth: plaque header "La taberna / The tavern",
+  framed canvas **512×240** (full-bleed on phones via −1rem margins,
+  ≤660 px centred on desktop, ~183 px tall at 390 px wide), and a
+  bilingual tap hint. Same walnut/gold world, richer set: fireplace,
+  counter + Groto's kitchen corner (pot, spoon, steam), candle table,
+  shelf, moonlit window, doorway.
+- **Waypoint movement**: each sprite has two posts and a tiny state
+  machine — idle (signature loop) → walk (hand-edited leg-spread walk
+  maps for Braunduril/Divad/Tlahco, faster bob for Groto/Arlet,
+  horizontal flip by direction) → idle. Groto counter ↔ table via a
+  counter-end waypoint (he steps out from behind it), carrying a bowl
+  out and setting it down; Braunduril fireside ↔ shelf (book in
+  hand); Arlet table seat ↔ standing; Divad doorway (coin flip) ↔
+  fireside; Tlahco window post, almost always still (idle 1000–1600
+  ticks), crossing slowly; Velken flies his ellipse, lands on the
+  counter, rests, takes off. Timers stagger; **never more than two
+  walking**. Room state survives tab-hidden restarts (re-init only
+  when the canvas element itself is new).
+- **Speech bubbles** (HTML element over the canvas, tracking the
+  sprite per frame): every ~9–15 s a random speaker talks; tapping
+  the canvas makes the nearest sprite speak. Two data sources, both
+  verbatim from campaign.json, nothing invented:
+  - **Quotes** — the character's own lines from the quote wall,
+    speaker-filtered, current language, ≤64 chars (always fits two
+    lines; longer ones are skipped, never trimmed). Rendered with
+    the site's « » styling on an inner span, so the text node itself
+    stays the verbatim line.
+  - **Threads** — status-board entries that concern the character:
+    an entry is theirs when their **given name** (first token of the
+    character record's name — the board's texts use given names)
+    appears in its title or body, either language. Rendered as a
+    status thought — `title · status` exactly as written, NO quote
+    marks, roman type with a small gold ◆. Weighted ~70/30
+    quotes/threads. Actual ties in the data: Braunduril ← "El precio
+    de la hoja"; Divad ← "El cuadernito de Tinsel"; Tlahco ← "La
+    silla de Tlahco" + "Bavlorna estuvo en la mesa"; Groto/Arlet have
+    no threads (quotes only); the quicklings entry ties to nobody.
+  - Tlahco (no quotes): mostly "…", alternating ~40% with one of his
+    thread lines. Velken (neither): a rare "✦".
+- Etiquette kept: ~20 fps cap, self-terminating loop off-Inicio /
+  hidden, `prefers-reduced-motion` = one static frame + speak()
+  refused (no bubbles). No new assets.
+
+## Open-threads board moved to Inicio (Victor's direction)
+
+`questsHTML()` now renders in `renderInicio()` **directly below the
+tavern stage** (it is the bubbles' second source, so it sits with the
+tavern); `renderPartida()` keeps character cards + NPC gallery only.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js` (cache
+  `liga-biblioteca-v17`); all files serve HTTP 200 locally
+  (`index.html` 172,619 B). No data files changed this phase.
+- **jsdom harness: 614/614 checks passed, 0 failed** — the 531-check
+  Phase 9 base adapted (M1/M2 mix numbers to ambVol 0.6 / duck 0.25;
+  M3's re-boot slider check moved behind the reader open, since the
+  slider now lives in the panel; P8's two diorama checks rewritten
+  for the stage; Q's sticky-chapbar check inverted — the bar must be
+  GONE; Run A's [voces] step now backs out to the shelf first,
+  because the reader persists) plus new suites:
+  - **Run Z (Priority 0)**: at a stubbed 390 px with the player
+    stubbed 90 px tall, the nav docks at `bottom:90px` and
+    `--chrome-h` = 152 px; growing the player stub to 130 px and
+    firing 'play' re-docks the nav at 130 px with no resize event;
+    ResizeObserver + rAF wiring present in source; reader round trip
+    Inicio → El libro returns to the SAME chapter 3 with read-along
+    still on, and the nav highlight follows the visible window both
+    ways.
+  - **Run C2 (collapse)**: orb shown only in the reader, panel
+    collapsed by default, expand reveals all eight controls, A+
+    works from the panel, chapter re-render re-collapses, scroll /
+    Esc / outside tap / ~6 s idle each collapse it, orb hides on
+    leaving the reader.
+  - **Run L (loudness)**: fresh defaults (gain 1.35, volV 2, ambVol
+    0.6); fallback path caps the element at 1.0 and maps the slider
+    below unity; with a stubbed AudioContext — zero contexts before
+    first play, exactly one context + one gain node at 1.35 after,
+    slider drives the gain, later plays reuse it; legacy bookVol 0.5
+    migrates to 0.675 exactly once.
+  - **Run V (tavern v2)**: stage + plaque + hint; a walker departs
+    for its other post, arrives and settles (arrival assisted by
+    teleporting to leg targets), ≤2 walking; per-character
+    `pickLine` sampling (300 draws each) yields ONLY that character's
+    own quotes/threads — both kinds for Braunduril and Divad, quotes
+    only for Groto/Arlet, "…" + his two thread lines for Tlahco,
+    "✦" only for Velken; deterministic-random speaks render a quote
+    bubble verbatim with the «» span and a thread bubble verbatim
+    with the ◆ styling and no marks; the bubble follows a moved
+    sprite; a canvas tap at Groto's anchor makes Groto speak;
+    reduced-motion speak() is refused.
+  - **Run W2 (welcome)**: with a stubbed visualViewport at offset
+    (12, 24) sized 390×700, the overlay's inline rect matches it
+    exactly; a vv scroll to offsetTop 40 re-pins it; `wel-open`
+    clipping is present while open and removed on dismissal.
+  - All base runs (palette, A tour, B fake Firebase, C ring, D
+    autoplay, W welcome, M mix, P polish, T diorama lifecycle,
+    Q Phase 9) pass with behaviour preserved.
+- NOT verified (no headless browser on this VM): the visual result
+  itself — the Priority 0 stacking/dock behaviour and the welcome
+  centring rest on the CSS/z-index/Rect mechanisms plus the DOM
+  assertions above, same caveat as previous phases. Victor's phone
+  is the real test for both live bugs.
+
+## Pending uploads
+
+None — text only. Files ready to push via the connector when K ships
+it: `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes
+docs). No binaries, no data changes.

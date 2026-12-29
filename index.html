@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Liga del Desayuno · Biblioteca</title>
 <meta name="description" content="Las novelas y audiolibros de nuestras sesiones, en español e inglés. / The novels and audiobooks of our sessions, in Spanish and English.">
-<meta name="theme-color" content="#121e38">
+<meta name="theme-color" content="#241610">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="https://drive.google.com/thumbnail?id=1ze7cnDi-BDITnVrUsf1PIau_y3w78sg8&sz=w192">
 <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1ze7cnDi-BDITnVrUsf1PIau_y3w78sg8&sz=w192">
@@ -14,43 +14,85 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#eadfc6; --surface:#faf3e1; --surface2:#efe2c6; --ink:#2b2118; --muted:#77664e;
-  --accent:#8a3324; --accent-ink:#fbf6ea; --border:#d8c8a6;
-  --gold:#a8842a; --gold-hi:#d4af37; --gold-soft:rgba(168,132,42,.45);
-  --night:#16233f; --night2:#0e1730; --night-ink:#ece1cd; --night-muted:#b3a888;
-  --shadow:0 10px 30px rgba(43,33,24,.20);
+  /* Phase 5 palette — fireplace tavern: walnut browns, warm parchment, candlelight gold.
+     Chrome (header / menu / player) is always dark wood in BOTH schemes;
+     --wood-ink / --wood-muted are the light warm text colors that sit on it. */
+  --bg:#e9d8b4; --surface:#f8eed4; --surface2:#efdfba; --ink:#33241a; --muted:#7d6448;
+  --accent:#9a4416; --accent-ink:#fdf3df; --border:#d3ba8a;
+  --gold:#a87c22; --gold-hi:#d9a441; --gold-soft:rgba(168,124,34,.45);
+  --ember:#c96a24;
+  --wood:#2a1a12; --wood2:#1c110a; --wood-hi:#4a2e1c; --wood-ink:#f0dfba; --wood-muted:#c8ab7d;
+  --page:#f8eed3; --page2:#f3e3bd; --page-ink:#2e2013;
+  --shadow:0 10px 30px rgba(46,26,12,.28);
   --fs:1.06rem;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#0c1120; --surface:#16213a; --surface2:#1d2a47; --ink:#ece1cd; --muted:#a79b7f;
-    --accent:#d4af37; --accent-ink:#221a05; --border:#33436b;
-    --gold:#c9a227; --gold-hi:#e8c766; --gold-soft:rgba(201,162,39,.5);
-    --shadow:0 10px 30px rgba(0,0,0,.55); }
+  :root{ --bg:#170d07; --surface:#2e1c10; --surface2:#3a2415; --ink:#f2e3c2; --muted:#c2a87e;
+    --accent:#e08b3a; --accent-ink:#2a1607; --border:#5a3d22;
+    --gold:#c9973a; --gold-hi:#e5b95c; --gold-soft:rgba(201,151,58,.5);
+    --ember:#e08b3a;
+    --wood:#241610; --wood2:#150b06; --wood-hi:#3d2517; --wood-ink:#f0dfba; --wood-muted:#c8ab7d;
+    --shadow:0 10px 30px rgba(0,0,0,.6); }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.6;
-  background:radial-gradient(1200px 520px at 50% -140px, rgba(212,175,55,.16), transparent 60%), var(--bg)}
+  background:radial-gradient(1200px 520px at 50% -140px, rgba(217,164,65,.20), transparent 60%), var(--bg)}
 h1,h2,h3,.display{font-family:Cinzel,serif;letter-spacing:.02em}
 button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-header.site{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#1c2c50,#121e38);border-bottom:2px solid var(--gold);box-shadow:0 4px 18px rgba(10,16,32,.35)}
+.topwrap{position:sticky;top:0;z-index:30}
+header.site{background:linear-gradient(180deg,var(--wood-hi),var(--wood));border-bottom:2px solid var(--gold);box-shadow:0 4px 18px rgba(20,10,4,.45)}
 header.site .bar{max-width:760px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:.6rem}
 header.site .brand{font-family:Cinzel,serif;font-weight:700;font-size:1.02rem;line-height:1.15;flex:1;color:#ecd27a}
-header.site .brand small{display:block;font-family:"EB Garamond",serif;font-weight:400;color:var(--night-muted);font-size:.82rem;letter-spacing:.04em}
+header.site .brand small{display:block;font-family:"EB Garamond",serif;font-weight:400;color:var(--wood-muted);font-size:.82rem;letter-spacing:.04em}
 .langtoggle{display:flex;border:1px solid var(--gold);border-radius:999px;overflow:hidden}
-.langtoggle button{border:0;background:transparent;color:var(--night-muted);padding:.28rem .7rem;font-size:.95rem}
-.langtoggle button.on{background:var(--gold);color:#221a05}
+.langtoggle button{border:0;background:transparent;color:var(--wood-muted);padding:.28rem .7rem;font-size:.95rem}
+.langtoggle button.on{background:var(--gold);color:#2a1607}
+/* ---------- Main menu: tavern sign / game menu (Phase 5) ---------- */
+nav.menu{background:linear-gradient(180deg,var(--wood),var(--wood2));border-bottom:1px solid var(--gold);box-shadow:0 6px 16px rgba(20,10,4,.35)}
+nav.menu .menu-inner{max-width:760px;margin:0 auto;padding:.45rem 1rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.mnav{flex:1 1 auto;border:1px solid var(--gold-soft);border-radius:8px;padding:.42rem .6rem;
+  background:linear-gradient(180deg,rgba(217,164,65,.10),rgba(0,0,0,.18)),linear-gradient(180deg,var(--wood-hi),var(--wood));
+  color:var(--wood-muted);font-family:Cinzel,serif;font-size:.86rem;letter-spacing:.05em;
+  box-shadow:inset 0 1px 0 rgba(240,223,186,.14), 0 2px 5px rgba(0,0,0,.35);white-space:nowrap}
+.mnav.on{background:linear-gradient(180deg,var(--gold-hi),#b97f26);color:#2a1607;border-color:var(--gold-hi);
+  box-shadow:0 0 14px rgba(217,164,65,.55), inset 0 1px 0 rgba(255,244,214,.65)}
 main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
+#app.vin{animation:vin .28s ease both}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Inicio menu tiles: the game main menu */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.9rem;margin-top:1.1rem}
+.tile{border:1px solid var(--gold);border-radius:10px;padding:1rem .95rem;text-align:left;cursor:pointer;
+  background:linear-gradient(180deg,rgba(217,164,65,.08),rgba(0,0,0,.10)),linear-gradient(180deg,var(--wood-hi),var(--wood));
+  color:var(--wood-ink);box-shadow:var(--shadow), inset 0 0 0 3px rgba(0,0,0,.20), inset 0 0 0 4px var(--gold-soft)}
+.tile .tt{display:block;font-family:Cinzel,serif;font-size:1.12rem;color:#f2cf7e;letter-spacing:.03em}
+.tile .ts{display:block;margin-top:.25rem;font-size:.95rem;font-style:italic;color:var(--wood-muted);line-height:1.35}
+.tile:active{transform:scale(.98)}
+.continue{margin-top:1.1rem;background:var(--surface);border:1px solid var(--gold);border-radius:12px;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);padding:.95rem 1.05rem;display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}
+.continue img{width:52px;height:70px;object-fit:cover;border-radius:6px;border:1px solid var(--gold)}
+.continue .ct{flex:1;min-width:180px}
+.continue .ct .ck{font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.continue .ct .cb{font-size:1.08rem;font-weight:600;line-height:1.25}
+.continue .ct .cs{color:var(--muted);font-size:.93rem;font-style:italic}
+.continue .ca{display:flex;gap:.5rem;flex-wrap:wrap}
+@media (max-width:719px){
+  nav.menu{position:fixed;left:0;right:0;bottom:0;z-index:40;border-bottom:0;border-top:2px solid var(--gold);
+    padding-bottom:env(safe-area-inset-bottom)}
+  nav.menu .menu-inner{padding:.4rem .5rem;flex-wrap:nowrap;gap:.35rem}
+  .mnav{flex:1 1 0;font-size:.74rem;padding:.5rem .15rem;text-align:center;letter-spacing:.02em}
+  main{padding-bottom:11.5rem}
+  footer.site{padding-bottom:4.5rem}
+}
 #progress{position:fixed;top:0;left:0;height:3px;background:var(--gold-hi);width:0;z-index:60;transition:width .1s linear}
-.hero{margin-top:.4rem;background:radial-gradient(620px 260px at 50% -60px, rgba(212,175,55,.22), transparent 65%),linear-gradient(180deg,var(--night),var(--night2));border:1px solid var(--gold);border-radius:14px;box-shadow:var(--shadow), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);padding:1.25rem 1.1rem 1.1rem;text-align:center;color:var(--night-ink)}
+.hero{margin-top:.4rem;background:radial-gradient(620px 300px at 50% 118%, rgba(201,106,36,.34), transparent 62%),radial-gradient(620px 260px at 50% -60px, rgba(217,164,65,.22), transparent 65%),linear-gradient(180deg,var(--wood-hi),var(--wood2));border:1px solid var(--gold);border-radius:14px;box-shadow:var(--shadow), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);padding:1.25rem 1.1rem 1.1rem;text-align:center;color:var(--wood-ink)}
 .hero-kicker{font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-hi)}
-.hero-title{margin:.35rem 0 .1rem;font-size:2rem;line-height:1.15;color:#f0d47c;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-.hero-tag{margin:0 0 1rem;font-style:italic;color:var(--night-muted)}
+.hero-title{margin:.35rem 0 .1rem;font-size:2rem;line-height:1.15;color:#f2cf7e;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.hero-tag{margin:0 0 1rem;font-style:italic;color:var(--wood-muted)}
 .hero-grid{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
 .hero-fig{margin:0;flex:1 1 180px;max-width:300px}
-.hero-fig img{width:100%;height:auto;display:block;border:3px solid #0a1122;outline:1px solid var(--gold);border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
-.hero-fig figcaption{margin-top:.45rem;font-size:.9rem;font-style:italic;color:var(--night-muted)}
+.hero-fig img{width:100%;height:auto;display:block;border:3px solid #170d06;outline:1px solid var(--gold);border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.hero-fig figcaption{margin-top:.45rem;font-size:.9rem;font-style:italic;color:var(--wood-muted)}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.1rem;margin-top:.6rem}
 .card{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
 .card .coverwrap{aspect-ratio:4/3.4;overflow:hidden;background:var(--surface2);border-bottom:2px solid var(--gold)}
@@ -61,8 +103,8 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .card .sub{color:var(--muted);font-style:italic;font-size:1rem}
 .card .meta{color:var(--muted);font-size:.92rem}
 .card .actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.55rem}
-.btn{display:inline-block;text-align:center;text-decoration:none;border:1px solid var(--border);background:var(--surface2);color:var(--ink);border-radius:8px;padding:.48rem .95rem;font-family:Cinzel,serif;font-size:.88rem;letter-spacing:.04em}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn{display:inline-block;text-align:center;text-decoration:none;border:1px solid var(--gold);background:linear-gradient(180deg,var(--surface),var(--surface2));color:var(--ink);border-radius:8px;padding:.48rem .95rem;font-family:Cinzel,serif;font-size:.88rem;letter-spacing:.04em;box-shadow:inset 0 1px 0 rgba(255,246,220,.55), 0 2px 5px rgba(46,26,12,.22)}
+.btn.primary{background:linear-gradient(180deg,var(--wood-hi),var(--wood));border-color:var(--gold);color:#f2cf7e;box-shadow:inset 0 1px 0 rgba(240,223,186,.18), 0 2px 6px rgba(20,10,4,.4)}
 .btn:active{transform:scale(.98)}
 .btn[disabled]{opacity:.45;cursor:default}
 .readerhead{margin:.4rem 0 0}
@@ -73,7 +115,7 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .chapbar select{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.4rem .6rem;max-width:100%}
 .fontctl{display:flex;gap:.3rem;margin-left:auto}
 .fontctl button{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:.25rem .6rem;font-size:.95rem}
-.chapter-body{font-size:var(--fs);line-height:1.78}
+.chapter-body{font-size:var(--fs);line-height:1.82;background:linear-gradient(180deg,var(--page),var(--page2));color:var(--page-ink);border:1px solid var(--gold-soft);border-radius:12px;padding:1.5rem 1.35rem;box-shadow:var(--shadow), inset 0 0 46px rgba(160,110,40,.16)}
 .chapter-body p{margin:0 0 1.05em}
 .chapter-body > p:first-of-type::first-letter{font-family:Cinzel,serif;font-size:3.1em;float:left;line-height:.85;padding:.06em .12em 0 0;color:var(--accent)}
 .chapter-body h3{font-size:1.25em;margin:1.5em 0 .6em}
@@ -81,27 +123,27 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .chapter-body hr.scene::after{content:"✦ ✦ ✦";color:var(--gold);letter-spacing:.6em;font-size:.8em}
 .navrow{display:flex;justify-content:space-between;gap:.6rem;margin-top:2rem}
 .listenrow{margin:0 0 1.2rem}
-#player{position:fixed;left:0;right:0;bottom:0;z-index:50;background:linear-gradient(180deg,#1c2c50,#101b31);border-top:2px solid var(--gold);box-shadow:0 -8px 24px rgba(0,0,0,.35);padding:.55rem .8rem calc(.55rem + env(safe-area-inset-bottom));color:var(--night-ink)}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:50;background:linear-gradient(180deg,var(--wood-hi),var(--wood2));border-top:2px solid var(--gold);box-shadow:0 -8px 24px rgba(0,0,0,.35);padding:.55rem .8rem calc(.55rem + env(safe-area-inset-bottom));color:var(--wood-ink)}
 #player .inner{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:.35rem}
 #player .row{display:flex;align-items:center;gap:.6rem}
 #player img.pcov{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--gold)}
 #player .ptitle{flex:1;min-width:0}
 #player .ptitle .t{font-weight:600;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#player .ptitle .b{color:var(--night-muted);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pbtn{border:1px solid #41598a;background:#24365e;color:var(--night-ink);width:40px;height:40px;border-radius:50%;font-size:1.05rem;display:flex;align-items:center;justify-content:center;flex:none}
-.pbtn.main{background:var(--gold-hi);border-color:var(--gold-hi);color:#221a05;width:48px;height:48px;font-size:1.25rem}
-#player .seekrow{display:flex;align-items:center;gap:.55rem;font-size:.85rem;color:var(--night-muted)}
+#player .ptitle .b{color:var(--wood-muted);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbtn{border:1px solid #6e4c28;background:#43301c;color:var(--wood-ink);width:40px;height:40px;border-radius:50%;font-size:1.05rem;display:flex;align-items:center;justify-content:center;flex:none}
+.pbtn.main{background:var(--gold-hi);border-color:var(--gold-hi);color:#2a1607;width:48px;height:48px;font-size:1.25rem;box-shadow:0 0 12px rgba(217,164,65,.45)}
+#player .seekrow{display:flex;align-items:center;gap:.55rem;font-size:.85rem;color:var(--wood-muted)}
 #player input[type=range]{flex:1;accent-color:var(--gold-hi)}
 .hidden{display:none !important}
 .empty{color:var(--muted);font-style:italic;margin-top:2rem;text-align:center}
 .secttl{font-size:1.45rem;margin:2.4rem 0 .2rem;padding-bottom:.4rem;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--gold),transparent 78%) 1}
 .secttl::before{content:"◆";color:var(--gold);font-size:.6em;margin-right:.45em;vertical-align:.22em}
 .secsub{color:var(--muted);font-style:italic;margin:0 0 1rem}
-.countdown{background:linear-gradient(180deg,var(--night),var(--night2));border:1px solid var(--gold);border-radius:14px;box-shadow:var(--shadow);padding:1rem 1.1rem;margin-top:1rem;text-align:center;color:var(--night-ink)}
+.countdown{background:radial-gradient(520px 200px at 50% 120%, rgba(201,106,36,.30), transparent 62%),linear-gradient(180deg,var(--wood-hi),var(--wood2));border:1px solid var(--gold);border-radius:14px;box-shadow:var(--shadow);padding:1rem 1.1rem;margin-top:1rem;text-align:center;color:var(--wood-ink)}
 .countdown .cd-label{font-family:Cinzel,serif;font-size:.95rem;letter-spacing:.06em;color:var(--gold-hi)}
-.countdown .cd-camp{font-style:italic;color:var(--night-muted);font-size:.95rem}
-.countdown .cd-time{font-family:Cinzel,serif;font-size:1.85rem;font-weight:700;margin:.25rem 0;color:#f0d47c}
-.countdown .cd-note{color:var(--night-muted);font-size:.95rem}
+.countdown .cd-camp{font-style:italic;color:var(--wood-muted);font-size:.95rem}
+.countdown .cd-time{font-family:Cinzel,serif;font-size:1.85rem;font-weight:700;margin:.25rem 0;color:#f2cf7e}
+.countdown .cd-note{color:var(--wood-muted);font-size:.95rem}
 .chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1.1rem}
 .charcard{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
 .charcard .pwrap{aspect-ratio:4/5;overflow:hidden;background:var(--surface2);position:relative;border-bottom:2px solid var(--gold)}
@@ -140,7 +182,7 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .npc{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
 .npc .pwrap{aspect-ratio:4/5;overflow:hidden;background:var(--surface2);border-bottom:2px solid var(--gold)}
 .npc img.portrait{width:100%;height:100%;object-fit:cover;display:block}
-.npc .silhouette{height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%, #2c3e63 0%, #101a30 72%);color:rgba(236,225,205,.22);font-family:Cinzel,serif;font-size:5rem}
+.npc .silhouette{height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%, #4a2f1a 0%, #20130a 72%);color:rgba(240,223,186,.25);font-family:Cinzel,serif;font-size:5rem}
 .npc .cinfo{padding:.8rem .95rem 1rem;display:flex;flex-direction:column;gap:.3rem}
 .npc h3{margin:0;font-size:1.12rem}
 .npc .role{color:var(--accent);font-size:.9rem;font-family:Cinzel,serif;letter-spacing:.03em}
@@ -180,7 +222,7 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .voicecard{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
 .voicecard .pwrap{aspect-ratio:4/5;overflow:hidden;background:var(--surface2);border-bottom:2px solid var(--gold)}
 .voicecard img.portrait{width:100%;height:100%;object-fit:cover;display:block}
-.voicecard .initial{height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%, #2c3e63 0%, #101a30 72%);color:rgba(236,225,205,.85);font-family:Cinzel,serif;font-size:5rem}
+.voicecard .initial{height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%, #4a2f1a 0%, #20130a 72%);color:rgba(240,223,186,.85);font-family:Cinzel,serif;font-size:5rem}
 .voicecard .cinfo{padding:.8rem .95rem 1rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
 .voicecard h3{margin:0;font-size:1.12rem}
 .voicecard .vname{color:var(--accent);font-size:.92rem;font-style:italic}
@@ -218,6 +260,7 @@ footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted)
 </head>
 <body>
 <div id="progress"></div>
+<div class="topwrap">
 <header class="site">
   <div class="bar">
     <div class="brand">La Liga del Desayuno<small id="brandSub">Biblioteca de campaña</small></div>
@@ -227,6 +270,16 @@ footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted)
     </div>
   </div>
 </header>
+<nav class="menu" id="mainMenu" aria-label="Menu">
+  <div class="menu-inner">
+    <button type="button" class="mnav" data-navtab="inicio"><span data-nl="inicio">Inicio</span></button>
+    <button type="button" class="mnav" data-navtab="partida"><span data-nl="partida">La partida</span></button>
+    <button type="button" class="mnav" data-navtab="libro"><span data-nl="libro">El libro</span></button>
+    <button type="button" class="mnav" data-navtab="cronica"><span data-nl="cronica">Crónica</span></button>
+    <button type="button" class="mnav" data-navtab="comunidad"><span data-nl="comunidad">Comunidad</span></button>
+  </div>
+</nav>
+</div>
 <main id="app"></main>
 <footer class="site" id="footNote">Nadie come solo.</footer>
 
@@ -277,6 +330,12 @@ const STR = {
       pollYours:'tu voto', pollVotesTxt:'votos', pollClosed:'Votación cerrada.', pollThanks:'¡Gracias por votar!',
       reactLabel:'Me encanta este capítulo', viewSheet:'Ver su hoja',
       heroTag:'Crónicas, audiolibros y las voces de nuestras sesiones.',
+      nav:{inicio:'Inicio', partida:'La partida', libro:'El libro', cronica:'Crónica', comunidad:'Comunidad'},
+      tilePartidaSub:'La compañía, los hilos abiertos y la gente del pantano.',
+      tileLibroSub:'El estante, el lector y el audiolibro.',
+      tileCronicaSub:'Frases de la noche y la votación de la mesa.',
+      tileComunidadSub:'¿Quién eres? y el libro de visitas.',
+      continueKicker:'Donde ibas', continueRead:'Seguir leyendo',
       heroCoverCap:'La portada del libro', heroPosterCap:'El póster de la compañía',
       voiceOther:'Su voz suena en otra mesa.',
       sheetLvl:'Nv.', sheetHp:'PV', sheetAc:'CA',
@@ -302,6 +361,12 @@ const STR = {
       pollYours:'your vote', pollVotesTxt:'votes', pollClosed:'Voting is closed.', pollThanks:'Thanks for voting!',
       reactLabel:'I love this chapter', viewSheet:'View sheet',
       heroTag:'Chronicles, audiobooks and the voices of our sessions.',
+      nav:{inicio:'Home', partida:'The Party', libro:'The Book', cronica:'Chronicle', comunidad:'Community'},
+      tilePartidaSub:'The company, the open threads and the people of the marsh.',
+      tileLibroSub:'The shelf, the reader and the audiobook.',
+      tileCronicaSub:'Lines of the night and the table vote.',
+      tileComunidadSub:'Who are you? and the guestbook.',
+      continueKicker:'Where you left off', continueRead:'Continue reading',
       heroCoverCap:'The book cover', heroPosterCap:'The company poster',
       voiceOther:'His voice is heard at another table.',
       sheetLvl:'Lv.', sheetHp:'HP', sheetAc:'AC',
@@ -309,7 +374,7 @@ const STR = {
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, identity:null, pts:{}, reacted:{}, pollVote:null};
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio'};
 try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S, JSON.parse(raw)); }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 const FONTSTEPS=[1.0,1.15,1.3];
@@ -332,7 +397,8 @@ function setLang(l){ S.lang=l; save(); document.documentElement.lang=l;
   document.getElementById('langEn').classList.toggle('on', l==='en');
   document.getElementById('brandSub').textContent=t().library;
   document.getElementById('footNote').textContent=t().foot;
-  if(view.name==='shelf') renderShelf(); else if(view.name==='reader') renderReader(view.bookId, false);
+  document.querySelectorAll('[data-nl]').forEach(el=>{ const k=el.getAttribute('data-nl'); if(t().nav[k]) el.textContent=t().nav[k]; });
+  renderApp();
   if(P.book) updatePlayerMeta();
 }
 document.getElementById('langEs').onclick=()=>setLang('es');
@@ -448,6 +514,121 @@ function startCountdown(){
   tick(); cdTimer=setInterval(tick, 1000);
 }
 
+/* ---------- Phase 5 navigation: game-like views (windows), one at a time ----------
+   The top-level window lives in S.tab (persisted in liga-biblio-v1). The old
+   `view` object still tracks shelf-vs-reader INSIDE the "libro" window.
+   The audio player is a fixed element outside #app, so it never unloads
+   when windows switch. */
+const TABS=['inicio','partida','libro','cronica','comunidad'];
+const tabScroll={};
+function curTab(){ return TABS.includes(S.tab)? S.tab : 'inicio'; }
+function activeTab(){ return view.name==='reader'? 'libro' : curTab(); }
+function markNav(){
+  const at=activeTab();
+  document.querySelectorAll('[data-navtab]').forEach(b=>b.classList.toggle('on', b.getAttribute('data-navtab')===at));
+}
+function animIn(){ app.classList.remove('vin'); void app.offsetWidth; app.classList.add('vin'); }
+function goTab(tab){
+  if(!TABS.includes(tab)) return;
+  tabScroll[curTab()]=window.scrollY;
+  S.tab=tab; save();
+  renderApp();
+  const y=tabScroll[tab]||0;
+  requestAnimationFrame(()=>window.scrollTo(0,y));
+}
+function renderApp(){
+  const tab=curTab();
+  if(tab==='inicio') renderInicio();
+  else if(tab==='partida') renderPartida();
+  else if(tab==='cronica') renderCronica();
+  else if(tab==='comunidad') renderComunidad();
+  else if(view.name==='reader' && view.bookId && LIB.some(b=>b.id===view.bookId)) renderReader(view.bookId, false);
+  else renderShelf();
+  markNav();
+}
+function tilesHTML(){
+  const tiles=[
+    {tab:'partida', label:t().nav.partida, sub:t().tilePartidaSub},
+    {tab:'libro', label:t().nav.libro, sub:t().tileLibroSub},
+    {tab:'cronica', label:t().nav.cronica, sub:t().tileCronicaSub},
+    {tab:'comunidad', label:t().nav.comunidad, sub:t().tileComunidadSub}
+  ];
+  return '<div class="tiles">'+tiles.map(x=>'<button type="button" class="tile" data-goto="'+x.tab+'"><span class="tt">'+esc(x.label)+'</span><span class="ts">'+esc(x.sub)+'</span></button>').join('')+'</div>';
+}
+function continueHTML(){
+  for(const b of LIB){
+    const pos=listenPos(b.id);
+    const ch=readPos(b.id);
+    if(!pos && !(ch>1)) continue;
+    const queue=(b.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
+    const posCh=pos? ((queue[pos.seg]||{}).chapter||ch) : ch;
+    const chapTitle=((b.chapters[S.lang]||[])[posCh-1]||{}).title||'';
+    return '<section class="continue">'
+      +(coverOf(b)? '<img src="'+esc(coverOf(b))+'" alt="">':'')
+      +'<div class="ct"><div class="ck">'+esc(t().continueKicker)+'</div>'
+      +'<div class="cb">'+esc(b.title[S.lang])+'</div>'
+      +(chapTitle? '<div class="cs">'+esc(chapTitle)+'</div>':'')+'</div>'
+      +'<div class="ca"><button class="btn" type="button" data-cont="read" data-id="'+b.id+'">'+esc(t().continueRead)+'</button>'
+      +(pos? '<button class="btn primary" type="button" data-cont="listen" data-id="'+b.id+'">'+esc(t().continueListening)+'</button>':'')
+      +'</div></section>';
+  }
+  return '';
+}
+function renderInicio(){
+  FB.unwatchReaction();
+  document.getElementById('progress').style.width='0';
+  let html=heroHTML();
+  if(CAMP && CAMP.nextSession){
+    html+='<section class="countdown"><div class="cd-label">'+esc(t().nextSession)+'</div>'
+      +'<div class="cd-camp">'+esc(CAMP.nextSession.campaign[S.lang])+'</div>'
+      +'<div class="cd-time" id="cdTime">—</div>'
+      +'<div class="cd-note">'+esc(CAMP.nextSession.note[S.lang])+'</div></section>';
+  }
+  html+=continueHTML()+tilesHTML();
+  app.innerHTML=html;
+  app.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.getAttribute('data-goto')));
+  app.querySelectorAll('[data-cont]').forEach(btn=>btn.onclick=()=>{
+    const b=LIB.find(x=>x.id===btn.getAttribute('data-id')); if(!b) return;
+    if(btn.getAttribute('data-cont')==='read'){ S.tab='libro'; save(); openReader(b.id); markNav(); }
+    else { const p=listenPos(b.id); if(p) startPlayback(b, p.seg||0, p.time||0); }
+  });
+  startCountdown();
+  animIn();
+}
+function renderPartida(){
+  FB.unwatchReaction();
+  document.getElementById('progress').style.width='0';
+  app.innerHTML=charsHTML()+questsHTML()+npcsHTML();
+  bindTrackButtons(app);
+  bindVoiceButtons(app);
+  bindPinsets(app);
+  animIn();
+}
+function renderCronica(){
+  FB.unwatchReaction();
+  document.getElementById('progress').style.width='0';
+  app.innerHTML=quotesHTML()+pollHTML();
+  bindPoll();
+  animIn();
+}
+function renderComunidad(){
+  FB.unwatchReaction();
+  document.getElementById('progress').style.width='0';
+  app.innerHTML=identityHTML()+guestbookHTML();
+  bindIdentity();
+  bindGuestbook();
+  animIn();
+}
+function bindPinsets(root){
+  (root||document).querySelectorAll('[data-pinset]').forEach(im=>{
+    im.onclick=()=>{
+      const wrap=im.closest('.pwrap'); const main=wrap? wrap.querySelector('img.portrait') : null;
+      if(!main) return;
+      const cur=main.getAttribute('src'); main.src=im.getAttribute('src'); im.src=cur;
+    };
+  });
+}
+
 /* ---------- Home sections (all driven by campaign.json) ---------- */
 function secHead(title, sub){
   return '<h2 class="secttl">'+esc(title)+'</h2>'+(sub? '<p class="secsub">'+esc(sub)+'</p>':'');
@@ -546,13 +727,7 @@ function renderShelf(){
   view={name:'shelf', bookId:null};
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  let html=heroHTML();
-  if(CAMP && CAMP.nextSession){
-    html+='<section class="countdown"><div class="cd-label">'+esc(t().nextSession)+'</div>'
-      +'<div class="cd-camp">'+esc(CAMP.nextSession.campaign[S.lang])+'</div>'
-      +'<div class="cd-time" id="cdTime">—</div>'
-      +'<div class="cd-note">'+esc(CAMP.nextSession.note[S.lang])+'</div></section>';
-  }
+  let html='';
   if(!LIB.length){ html+='<p class="empty">'+esc(t().empty)+'</p>'; }
   else{
     html+='<div class="shelf">'+LIB.map(b=>{
@@ -568,7 +743,6 @@ function renderShelf(){
       +'</div></div></article>';
     }).join('')+'</div>';
   }
-  html+=identityHTML()+pollHTML()+charsHTML()+questsHTML()+quotesHTML()+npcsHTML()+guestbookHTML();
   app.innerHTML=html;
   app.querySelectorAll('button[data-act]').forEach(btn=>btn.onclick=()=>{
     const b=LIB.find(x=>x.id===btn.dataset.id); if(!b) return;
@@ -576,19 +750,8 @@ function renderShelf(){
     if(btn.dataset.act==='listen') startPlayback(b, 0, 0);
     if(btn.dataset.act==='resume'){ const p=listenPos(b.id); startPlayback(b, p.seg||0, p.time||0); }
   });
-  bindTrackButtons(app);
-  bindVoiceButtons(app);
-  app.querySelectorAll('[data-pinset]').forEach(im=>{
-    im.onclick=()=>{
-      const wrap=im.closest('.pwrap'); const main=wrap? wrap.querySelector('img.portrait') : null;
-      if(!main) return;
-      const cur=main.getAttribute('src'); main.src=im.getAttribute('src'); im.src=cur;
-    };
-  });
-  bindIdentity();
-  bindPoll();
-  bindGuestbook();
-  startCountdown();
+  markNav();
+  animIn();
   window.scrollTo(0,0);
 }
 
@@ -629,6 +792,8 @@ function renderReader(bookId, scrollTop){
   bindVoiceButtons(app);
   bindReaction(b, ch);
   bindGradePanel(b);
+  markNav();
+  animIn();
   if(scrollTop) window.scrollTo(0,0);
 }
 function setChapter(b, ch){ S.read[b.id]=S.read[b.id]||{}; S.read[b.id][S.lang]={ch}; S.pts=S.pts||{}; S.pts[b.id]=Date.now(); save(); FB.pushSoon(); renderReader(b.id, true); }
@@ -641,6 +806,15 @@ window.addEventListener('scroll', ()=>{
 
 /* ---------- Player ---------- */
 const playerEl=document.getElementById('player');
+/* On mobile the menu is a fixed bottom tab bar; when the player is open the
+   tab bar rides on top of it instead of hiding behind it. */
+function syncChrome(){
+  const mb=document.getElementById('mainMenu'); if(!mb) return;
+  if(window.innerWidth<720 && !playerEl.classList.contains('hidden')){
+    mb.style.bottom=playerEl.offsetHeight+'px';
+  } else { mb.style.bottom=''; }
+}
+window.addEventListener('resize', syncChrome);
 function startPlayback(book, segIdx, atTime){
   P.book=book;
   P.queue=(book.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
@@ -676,6 +850,7 @@ function loadSegment(i, atTime, autoplay){
   audio.addEventListener('loadedmetadata', seek);
   updatePlayerMeta();
   playerEl.classList.remove('hidden');
+  syncChrome();
   const nx=P.queue[i+1]; if(nx){ try{ prefetchEl.src=nx.src; }catch(e){} } else { prefetchEl.removeAttribute('src'); }
   if(autoplay) audio.play().catch(()=>{});
 }
@@ -706,7 +881,7 @@ function saveListenPos(){
 document.getElementById('pPlay').onclick=()=>{ if(audio.paused) audio.play().catch(()=>{}); else audio.pause(); };
 document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else loadSegment(P.idx-1, 0, true); };
 document.getElementById('pNext').onclick=()=>loadSegment(P.idx+1, 0, true);
-document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); };
+document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
 audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); });
@@ -851,7 +1026,7 @@ const FB={
     this.startGuestbook();
     this.startPoll();
     this._gradeQueue.splice(0).forEach(g=>this.postGrade(g.bookId, g.entry));
-    if(view.name==='shelf'){ renderGBList(); renderPoll(); }
+    renderGBList(); renderPoll(); /* both no-op when their window is not on screen */
   },
   /* --- progress sync: progress/{uid}, owner-only per firestore.rules --- */
   progressDoc(){
@@ -882,7 +1057,7 @@ const FB={
           }
           if(!S.identity && cloud.identity) S.identity=cloud.identity;
           save();
-          if(view.name==='shelf') renderShelf();
+          if(curTab()==='inicio' || (curTab()==='libro' && view.name==='shelf')) renderApp();
         }
       }catch(e){}
       this.pushNow();
@@ -1201,6 +1376,9 @@ function renderInsight(b, charId){
 
 /* Audiobook and soundtrack never play at once: starting one pauses the other. */
 audio.addEventListener('play', ()=>{ if(!music.paused) music.pause(); });
+
+/* Main-menu wiring (Phase 5): the nav lives in the static chrome, outside #app. */
+document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.getAttribute('data-navtab')); });
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });

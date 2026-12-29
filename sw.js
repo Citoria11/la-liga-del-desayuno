@@ -1,4 +1,9 @@
-const CACHE = 'liga-biblioteca-v17';
+const CACHE = 'liga-biblioteca-v18';
+/* Phase 11: the word-level read-along files (readalong-words/*.json) and
+   the quote illustrations (img/quotes/*.jpg) are deliberately NOT in
+   CORE — they are runtime-fetched and kept by the cache-first handler
+   below, exactly like the book JSONs: precaching them would bloat every
+   install for data only readers of one book ever ask for. */
 const CORE = ['./', 'index.html', 'library.json', 'campaign.json', 'readalong.json', 'voices.json', 'manifest.webmanifest', 'bienvenida.book.json', 'firebase-config.js'];
 
 self.addEventListener('install', (e) => {

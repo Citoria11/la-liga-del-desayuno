@@ -1854,3 +1854,140 @@ tavern); `renderPartida()` keeps character cards + NPC gallery only.
 None — text only. Files ready to push via the connector when K ships
 it: `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes
 docs). No binaries, no data changes.
+
+# Phase 11 — Read-along, two real modes + the quote gallery (built locally 2026-12-29)
+
+## Part A — Read-along on real timings
+
+The paragraph estimation is no longer the best the reader can do.
+The word-level timings produced by forced alignment (Whisper word
+timestamps aligned to the reader's exact word stream; 12 files in
+`readalong-words/`, 95.8–97.8% of words matched directly, the rest
+interpolated — see `readalong-words/REPORT.md`) now drive two real
+modes, chosen in the orb panel's new three-way control
+(**Apagado / Por frases / Palabra por palabra** — Off / By sentence /
+Word by word), persisted as `S.raMode` in `liga-biblio-v1`
+(`'off' | 'sent' | 'word'`). The old `S.readalong` boolean stays as
+the synced mirror (`raMode !== 'off'`) for everything that read it.
+
+- **Migration**: a stored state with no `raMode` of its own defaults
+  from the old boolean — was on → `'sent'`, off → `'off'`. (The
+  defaults literal's `'off'` is explicitly not mistaken for a stored
+  value; the migration reads the parsed stored object.) A stored
+  `raMode` is honoured verbatim.
+- **Word mode**: opening a chapter with a real mode on fetches
+  `readalong-words/<book>-<lang>-<chapter>.json` lazily (one fetch
+  per book/language/chapter, cached in `raWordCache` for the
+  session). The chapter's words are wrapped in `.rw` spans —
+  paragraph by paragraph, text node by text node, so inline `<em>`
+  keeps its shape — and verified against the file's stream (count +
+  lowercase surface per paragraph). Playback highlights the current
+  word (`.ra-w`, strong gold) by binary search over the aligned
+  times; its paragraph carries the soft `.ra-ctx` light. The
+  calibration constant for the real modes is `RA_WORD_OFFSET_S = 0`
+  (the times are real; the knob exists like the paragraph one).
+- **Sentence mode**: the smaller chunks are derived from the SAME
+  word file — never from length estimation. Sentences are split over
+  each paragraph's plain text (`raSplitSentences`: terminator runs +
+  closing quotes/brackets, boundaries only before a sentence-start
+  character; a lone '.' is protected after abbreviations, single
+  letters/initials, and between digits). A sentence's start time is
+  its first word's aligned timestamp; the light (`.ra-s`) is applied
+  to exactly that sentence's word spans — no DOM restructuring, so
+  nested markup is safe. Book-wide the splitter yields 1,937
+  sentences over 30,844 words, and every paragraph's sentence word
+  counts sum exactly to its file word count (asserted for all 12
+  files in the harness).
+- **Graceful degradation**: while a word file loads — and permanently
+  if it fails, or if its stream fails verification (the entry is
+  marked `'fail'` and the DOM restored from the stashed original
+  HTML) — the effective mode (`raEffMode()`) is the old paragraph
+  estimation over `readalong.json`, offset knob and all. Word mode
+  also requires the playing book to be the open book. Playback never
+  breaks; the light just gets coarser.
+- **Two traps worth remembering**: (1) JS `\w` is ASCII-only — the
+  word pattern is `/[\p{L}\p{N}\p{M}]+/gu`, the Unicode twin of the
+  Python `[^\W_]+` that produced the files; with the ASCII pattern,
+  "pequeña" tokenizes as two words and every Spanish stream
+  mismatches. (2) The epigraph is a `<div>`, never a `<p>`, so
+  wrapping never touches it (asserted).
+- A 120 ms ticker supplements `timeupdate` while the audiobook plays
+  (word light wants a finer clock); the Phase 9 follow-scroll is
+  shared by all modes via `raMaybeScroll()` — in the real modes it
+  tracks the lit word/sentence itself, in paragraph mode the
+  paragraph, with the same in-band/no-jump rule and 10 s manual
+  suspension.
+
+## Part B — Quote gallery
+
+- `campaign.json` quotes gained an `img` field each
+  (`img/quotes/q01.jpg` … `q10.jpg`, quote-wall order; the file's
+  indent=2 round-trip format preserved).
+- Each Crónica card shows its painting as a small framed thumbnail
+  (76×56, 64×48 on phones) beside the line; the tablón's quote of
+  the day — the same quote object — shows the same thumbnail
+  (96×64), bound to the same lightbox.
+- The **lightbox** is a static shell beside the player: walnut
+  backdrop and gold-framed card in the welcome's family, centred on
+  the dynamic viewport, z-index 80. It shows the large painting
+  (≤62dvh), the verbatim quote and its attribution beneath. Dismissal:
+  the ✕, a backdrop tap, Esc, or a downward swipe (>70 px). While
+  open, `.lb-open` scroll-locks html/body; the lock is released on
+  close and the shell re-hides after its fade.
+
+## Service worker
+
+Cache bumped to `liga-biblioteca-v18`. The word JSONs and quote
+JPGs are NOT precached — the existing cache-first handler keeps them
+at runtime, exactly like the book JSONs; CORE is unchanged.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js`; all files
+  serve HTTP 200 locally (`index.html` 194,491 B).
+- **jsdom harness: 647/647 checks passed, 0 failed** — the 614-check
+  Phase 10 base adapted (the C2 control list swaps `#raToggle` for
+  the 3-button mode choice; Runs A/Q/Z drive the mode choice instead
+  of the old toggle, and Runs A + Q's reader block boot with
+  `failWords` so their paragraph-estimation assertions exercise the
+  Phase 11 fallback deterministically) plus **Run RA** (33 checks):
+  - Data level, all 12 word files: paragraph/word streams identical
+    to the reader's (DOM text tokenized with the Unicode pattern),
+    sentence word counts sum exactly per paragraph; book-wide
+    totals 30,844 words / 1,937 sentences.
+  - Word mode: the lazy fetch requests exactly
+    `readalong-words/la-torre-que-quiso-celebrar-es-1.json`; wrapped
+    span count == file word count (2,269 for ES-1); at a stubbed
+    clock the lit `.ra-w` span's text is the file word bracketing
+    that time, and its paragraph carries `.ra-ctx` only; `raMode`
+    persists with the boolean synced; the word button is lit.
+  - Sentence mode: a known sentence's start in ES-1 ch. 1 equals its
+    first word's real timestamp from the file (exact float), and at
+    that time exactly that sentence's words carry `.ra-s`.
+  - Epigraph: chapter 2 in word mode — no `.rw` inside the
+    epigraph, text intact; per-paragraph span counts match ES-2's
+    file paragraph by paragraph.
+  - Fallback: with word fetches failing, choosing word mode leaves
+    the effective mode at `'para'` and the estimated paragraph still
+    lights; legacy `readalong:true/false` seeds default to
+    `'sent'`/`'off'`; a stored `raMode:'word'` survives a reboot.
+  - Gallery: data carries q01–q10 in order; the wall renders one
+    thumbnail per quote pointing at its painting; the lightbox
+    opens with the right image + verbatim line + attribution,
+    scroll-locks the page, and closes via Esc (unlocking), backdrop
+    tap, and the ✕; the tablón's quote-of-the-day thumbnail opens
+    the same lightbox on the same quote.
+- Harness kept at `/tmp/p10test/harness.js` (ephemeral; this section
+  documents the adaptations). NOT verified visually (no headless
+  browser on this VM): the karaoke feel of the word light against
+  real playback and the lightbox's look — Victor's phone is the
+  test, as ever.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`campaign.json`, `BUILD-NOTES.md`.
+Text-data (also connector-pushable): the 12 word files in
+`readalong-words/` (`la-torre-que-quiso-celebrar-<es|en>-<1..6>.json`).
+Binary (browser upload): `img/quotes/q01.jpg` … `q10.jpg` (10 files).
+Nothing has been pushed from this phase yet.

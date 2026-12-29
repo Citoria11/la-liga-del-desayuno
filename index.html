@@ -119,6 +119,8 @@ main img{max-width:100%}
   .hearth-cd .cd-time{white-space:nowrap}
   .charcard .pwrap,.npc .pwrap{max-height:340px}
   .charcard img.portrait,.npc img.portrait{object-position:top center}
+  .qthumb{width:64px;height:48px}
+  .board-note .qthumb{width:88px;height:60px}
 }
 /* Tavern stage (Phase 10): the diorama graduates from a strip inside
    the hearth to its OWN framed stage under it — a plaque header, the
@@ -217,6 +219,14 @@ main img{max-width:100%}
 .ctlpanel .pvol{display:inline-flex;align-items:center;gap:.45rem;flex:1;font-size:.9rem;color:var(--muted)}
 .ctlpanel .pvol label{font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.05em;color:var(--accent)}
 .ctlpanel .pvol input[type=range]{flex:1;accent-color:var(--gold)}
+/* Phase 11: the read-along control is a three-way segmented choice
+   (Off / Por frases / Palabra por palabra) in the orb's panel. */
+.ctlrow.raset{flex-wrap:wrap}
+.ralabel{font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.04em;color:var(--accent)}
+.raseg{display:inline-flex;flex:1 1 auto;border:1px solid var(--gold-soft);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.06)}
+.raseg button{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--ink);font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.02em;padding:.42rem .3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.raseg button.on{background:var(--gold);color:#2a1607}
+.raseg button + button{border-left:1px solid var(--gold-soft)}
 .fontctl{display:flex;gap:.3rem}
 .fontctl button{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:.25rem .6rem;font-size:.95rem;min-width:44px}
 .chapter-body{font-size:var(--fs);line-height:1.82;background:linear-gradient(180deg,var(--page),var(--page2));color:var(--page-ink);border:1px solid var(--gold-soft);border-radius:12px;padding:1.5rem 1.35rem;box-shadow:var(--shadow), inset 0 0 46px rgba(160,110,40,.16)}
@@ -288,6 +298,15 @@ main img{max-width:100%}
 .quote blockquote::before{content:"« ";color:var(--gold)}
 .quote blockquote::after{content:" »";color:var(--gold)}
 .quote figcaption{color:var(--muted);font-size:.92rem;margin-top:auto}
+/* Phase 11 quote gallery: every quote carries its illustration as a
+   small framed thumbnail beside the line (Crónica wall + the tablón's
+   quote of the day); tapping it opens the lightbox. */
+.qmain{display:flex;gap:.8rem;align-items:flex-start}
+.qmain blockquote{flex:1;min-width:0}
+.qthumb{flex:none;width:76px;height:56px;padding:0;border:2px solid var(--gold-soft);border-radius:8px;overflow:hidden;background:var(--wood2);cursor:pointer;box-shadow:0 3px 8px rgba(46,26,12,.3)}
+.qthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.qthumb:active{transform:scale(.97)}
+.board-note .qthumb{display:block;margin:0 auto .65rem;width:96px;height:64px}
 .npcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1.1rem}
 .npc{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
 .npc .pwrap{aspect-ratio:4/5;overflow:hidden;background:radial-gradient(ellipse at 50% 35%, #4a2f1a 0%, #20130a 78%);border-bottom:2px solid var(--gold)}
@@ -341,6 +360,17 @@ main img{max-width:100%}
 .insight li{margin:.25rem 0}
 .chapter-body p{transition:background-color .35s ease, box-shadow .35s ease}
 .chapter-body p.ra-hl{background:rgba(212,175,55,.32);box-shadow:0 0 0 .38em rgba(212,175,55,.32);border-radius:4px}
+/* Phase 11 read-along: in word/sentence modes the narrated paragraph
+   is only softly lit (.ra-ctx — context, quieter than the paragraph
+   mode's full .ra-hl); the light itself lives on the word spans. Each
+   word is a .rw span; a whole sentence's words share .ra-s (the glow
+   bleeds over the spaces via box-shadow, so the sentence reads as one
+   lit run), and the single word being spoken carries .ra-w, a
+   stronger gold. */
+.chapter-body p.ra-ctx{background:rgba(212,175,55,.13);box-shadow:0 0 0 .38em rgba(212,175,55,.13);border-radius:4px}
+.chapter-body .rw{border-radius:2px;transition:background-color .18s ease, box-shadow .18s ease}
+.chapter-body .rw.ra-s{background:rgba(212,175,55,.40);box-shadow:0 0 0 .17em rgba(212,175,55,.40)}
+.chapter-body .rw.ra-w{background:rgba(236,183,62,.95);box-shadow:0 0 0 .15em rgba(236,183,62,.95)}
 .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1.1rem;margin:0 0 1.2rem}
 .voicecard{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
@@ -494,6 +524,27 @@ html.wel-open, body.wel-open{overflow-x:clip}
 .wenter{display:block;margin:.2rem auto .55rem;min-width:11rem}
 .wskip{display:block;margin:.35rem auto 0;background:none;border:0;color:var(--wood-muted);font-family:Cinzel,serif;font-size:.84rem;letter-spacing:.05em;text-decoration:underline;text-underline-offset:3px}
 .wskip:hover{color:var(--wood-ink)}
+/* ---------- Quote lightbox (Phase 11) ----------
+   The quote wall's paintings, full-screen: same visual family as the
+   welcome (walnut backdrop, gold-framed card, grid-centred on the
+   dynamic viewport), above every other layer. While it is open the
+   page behind is scroll-locked (.lb-open), so the fixed chrome and
+   the reader never shift under it. */
+#lightbox, #lightbox *{box-sizing:border-box}
+#lightbox{position:fixed;inset:0;z-index:80;display:grid;place-items:center;height:100vh;height:100dvh;padding:16px;
+  background:radial-gradient(720px 420px at 50% 108%, rgba(201,106,36,.30), transparent 62%),rgba(20,10,4,.80);
+  opacity:0;transition:opacity .3s ease}
+#lightbox.win{opacity:1}
+html.lb-open, body.lb-open{overflow:hidden}
+.lbcard{position:relative;width:min(94vw, 860px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center;color:var(--wood-ink);
+  background:radial-gradient(420px 200px at 50% 118%, rgba(201,106,36,.32), transparent 62%),linear-gradient(180deg,var(--wood-hi),var(--wood2));
+  border:1px solid var(--gold);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);
+  padding:1.1rem 1.1rem 1.2rem}
+.lbcard img{max-width:100%;max-height:62vh;max-height:62dvh;width:auto;height:auto;border:2px solid var(--gold-soft);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.5);display:block;margin:0 auto}
+.lbcard blockquote{margin:.95rem auto 0;font-size:1.28rem;font-style:italic;line-height:1.45;max-width:34em}
+.lbcard blockquote::before{content:"« ";color:var(--gold)}
+.lbcard blockquote::after{content:" »";color:var(--gold)}
+.lbcard figcaption{color:var(--wood-muted);font-size:.98rem;margin-top:.5rem}
 /* ---------- Ambience mix: volume sliders (reader chapter bar + player bar) ---------- */
 .ambvol{display:inline-flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--muted);opacity:.45}
 .ambvol.on{opacity:1}
@@ -558,6 +609,19 @@ html.wel-open, body.wel-open{overflow-x:clip}
   <div id="ctlPanel" class="ctlpanel" hidden></div>
   <button id="ctlOrb" class="orb" type="button" aria-label="Controles de lectura / Reading controls" aria-expanded="false">♪</button>
 </div>
+<!-- Quote lightbox (Phase 11): the Crónica wall's illustrations at full
+     size — walnut overlay in the welcome's family, the painting large,
+     the verbatim line and its attribution beneath. Dismissal: the ✕,
+     a tap on the backdrop, Esc, or a downward swipe. The page behind
+     is scroll-locked while it is open. -->
+<div id="lightbox" class="hidden" role="dialog" aria-modal="true">
+  <figure class="lbcard">
+    <button class="wx" id="lbClose" type="button" aria-label="Cerrar / Close">✕</button>
+    <img id="lbImg" alt="">
+    <blockquote id="lbQuote"></blockquote>
+    <figcaption id="lbAttr"></figcaption>
+  </figure>
+</div>
 <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
 <audio id="prefetch" preload="auto" crossorigin="anonymous" style="display:none"></audio>
 <audio id="music" preload="metadata"></audio>
@@ -580,7 +644,9 @@ const STR = {
       gradeTitle:'Califica al DM', gradeSub:'Tu calificación es privada: solo la ve Victor, para su diagnóstico de DM. Al enviarla, desbloqueas la carta de tu personaje en esta campaña.',
       yourChar:'¿Qué personaje es el tuyo?', comment:'Comentario (opcional)', submitGrade:'Enviar y desbloquear',
       gradeDone:'¡Gracias! Tu carta de personaje está desbloqueada aquí abajo.', insightTitle:'Tu personaje en esta campaña',
-      readalong:'Leer con audio', voices:'Las voces', voicesSub:'El reparto que da voz al audiolibro.', hearVoice:'Escuchar su voz',
+      readalong:'Leer con audio', raOff:'Apagado', raSent:'Por frases', raWord:'Palabra por palabra',
+      viewImage:'Ver ilustración', closeLbl:'Cerrar',
+      voices:'Las voces', voicesSub:'El reparto que da voz al audiolibro.', hearVoice:'Escuchar su voz',
       whoTitle:'¿Quién eres?', guestName:'Invitado/a',
       gbTitle:'Libro de visitas', gbSub:'Deja un saludo para la mesa.', gbNamePh:'Tu nombre',
       gbMsgPh:'Escribe algo bonito…', gbPost:'Firmar el libro',
@@ -622,7 +688,9 @@ const STR = {
       gradeTitle:'Grade the DM', gradeSub:'Your grade is private: only Victor sees it, for his DM diagnosis. Submitting unlocks your character card for this campaign.',
       yourChar:'Which character is yours?', comment:'Comment (optional)', submitGrade:'Submit & unlock',
       gradeDone:'Thank you! Your character card is unlocked below.', insightTitle:'Your character in this campaign',
-      readalong:'Read along', voices:'The Voices', voicesSub:'The cast behind the audiobook.', hearVoice:'Hear their voice',
+      readalong:'Read along', raOff:'Off', raSent:'By sentence', raWord:'Word by word',
+      viewImage:'View illustration', closeLbl:'Close',
+      voices:'The Voices', voicesSub:'The cast behind the audiobook.', hearVoice:'Hear their voice',
       whoTitle:'Who are you?', guestName:'Guest',
       gbTitle:'Guestbook', gbSub:'Leave a greeting for the table.', gbNamePh:'Your name',
       gbMsgPh:'Write something nice…', gbPost:'Sign the book',
@@ -655,8 +723,19 @@ const STR = {
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.6, bookVol:1};
-try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S, JSON.parse(raw)); }catch(e){}
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, raMode:'off', identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.6, bookVol:1};
+let storedRaMode=null;
+try{ const raw=localStorage.getItem(KEY); if(raw){ const parsed=JSON.parse(raw); storedRaMode=parsed.raMode; S=Object.assign(S, parsed); } }catch(e){}
+/* Phase 11: the read-along toggle became a three-way mode —
+   S.raMode: 'off' | 'sent' (Por frases) | 'word' (Palabra por
+   palabra). A state saved by an earlier phase has no raMode of its
+   own (the defaults literal's 'off' must not be mistaken for one):
+   the old boolean decides — read-along was on → 'sent' (the gentler
+   of the two real modes), off → 'off'. A stored raMode is honoured
+   verbatim. S.readalong stays as the synced boolean (raMode !==
+   'off') for the older checks that read it. */
+S.raMode = (storedRaMode==='off' || storedRaMode==='sent' || storedRaMode==='word') ? storedRaMode : (S.readalong ? 'sent' : 'off');
+S.readalong = (S.raMode!=='off');
 /* Phase 10 volume migration: S.bookVol used to be the narration's
    ELEMENT volume (0..1, default 1). It now stores the WebAudio GAIN
    (0..1.6, default 1.35) so the narration can sit above unity, clear
@@ -2040,6 +2119,7 @@ function boardHTML(){
   if(q){
     const sp=typeof q.speaker==='string'? q.speaker : q.speaker[S.lang];
     h+='<div class="board-note"><div class="board-pin"></div><div class="board-k">'+esc(t().quoteDay)+'</div>'
+      +quoteThumbHTML(q, (CAMP.quotes||[]).indexOf(q))
       +'<blockquote>'+esc(q[S.lang])+'</blockquote>'
       +'<div class="board-attr">— '+esc(sp)+' · '+esc(t().chapter)+' '+q.chapter+'</div></div>';
   }
@@ -2105,6 +2185,7 @@ function renderInicio(){
   let html=hearthHTML()+tavernHTML()+questsHTML()+deckHTML()
     +'<div class="panels">'+boardHTML()+gbPeekHTML()+'</div>';
   app.innerHTML=html;
+  bindQuoteThumbs(app);
   app.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.getAttribute('data-goto')));
   app.querySelectorAll('[data-cont]').forEach(btn=>btn.onclick=()=>{
     const b=LIB.find(x=>x.id===btn.getAttribute('data-id')); if(!b) return;
@@ -2134,6 +2215,7 @@ function renderCronica(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
   app.innerHTML=quotesHTML()+pollHTML();
+  bindQuoteThumbs(app);
   bindPoll();
   animIn();
 }
@@ -2224,13 +2306,69 @@ function questsHTML(){
       +'<p>'+esc(q.body[S.lang])+'</p></article>';
   }).join('')+'</div>';
 }
+/* Phase 11 quote gallery: each quote's illustration (campaign.json's
+   per-quote `img`, in quote-wall order) rides its card as a small
+   framed thumbnail; tapping it opens the lightbox below. The tablón's
+   quote of the day is the same quote object, so it gets the same
+   thumbnail (and the same lightbox) there. */
+function quoteThumbHTML(q, qi){
+  if(!q || !q.img) return '';
+  return '<button type="button" class="qthumb" data-qimg="'+qi+'" aria-label="'+esc(t().viewImage)+'"><img src="'+esc(q.img)+'" alt="" loading="lazy"></button>';
+}
+function bindQuoteThumbs(root){
+  (root||document).querySelectorAll('[data-qimg]').forEach(b=>{
+    b.onclick=()=>openLightbox(parseInt(b.getAttribute('data-qimg'),10));
+  });
+}
 function quotesHTML(){
   if(!CAMP || !CAMP.quotes || !CAMP.quotes.length) return '';
-  return secHead(t().quotes, t().quotesSub)+'<div class="quotes">'+CAMP.quotes.map(q=>{
+  return secHead(t().quotes, t().quotesSub)+'<div class="quotes">'+CAMP.quotes.map((q,qi)=>{
     const sp=typeof q.speaker==='string'? q.speaker : q.speaker[S.lang];
-    return '<figure class="quote"><blockquote>'+esc(q[S.lang])+'</blockquote>'
+    return '<figure class="quote"><div class="qmain">'+quoteThumbHTML(q, qi)+'<blockquote>'+esc(q[S.lang])+'</blockquote></div>'
       +'<figcaption>— '+esc(sp)+' · '+esc(t().chapter)+' '+q.chapter+'</figcaption></figure>';
   }).join('')+'</div>';
+}
+
+/* ---------- Quote lightbox ----------
+   One painting at a time, full-screen over a walnut backdrop; the
+   verbatim line and its attribution sit beneath the frame. Open from
+   any [data-qimg] thumbnail (Crónica wall, tablón). Dismissal: the
+   ✕, a tap on the backdrop itself, Esc, or a downward swipe. While
+   open, .lb-open scroll-locks the page behind it. */
+const lbEl=document.getElementById('lightbox');
+let lbIsOpen=false, lbTouchY=null;
+function openLightbox(qi){
+  const q=(CAMP&&CAMP.quotes||[])[qi]; if(!q || !q.img || !lbEl) return;
+  const sp=typeof q.speaker==='string'? q.speaker : q.speaker[S.lang];
+  document.getElementById('lbImg').src=q.img;
+  document.getElementById('lbQuote').textContent=q[S.lang];
+  document.getElementById('lbAttr').textContent='— '+sp+' · '+t().chapter+' '+q.chapter;
+  document.getElementById('lbClose').setAttribute('aria-label', t().closeLbl+' / Close');
+  lbIsOpen=true;
+  lbEl.classList.remove('hidden');
+  requestAnimationFrame(()=>lbEl.classList.add('win'));
+  document.documentElement.classList.add('lb-open');
+  document.body.classList.add('lb-open');
+}
+function closeLightbox(){
+  if(!lbIsOpen || !lbEl) return;
+  lbIsOpen=false;
+  lbEl.classList.remove('win');
+  document.documentElement.classList.remove('lb-open');
+  document.body.classList.remove('lb-open');
+  setTimeout(()=>{ if(!lbIsOpen) lbEl.classList.add('hidden'); }, 320);
+}
+if(lbEl){
+  document.getElementById('lbClose').onclick=closeLightbox;
+  lbEl.addEventListener('click', e=>{ if(e.target===lbEl) closeLightbox(); });
+  document.addEventListener('keydown', e=>{ if(lbIsOpen && (e.key==='Escape' || e.key==='Esc')) closeLightbox(); });
+  lbEl.addEventListener('touchstart', e=>{ lbTouchY=(e.touches&&e.touches[0])? e.touches[0].clientY : null; }, {passive:true});
+  lbEl.addEventListener('touchend', e=>{
+    if(lbTouchY==null) return;
+    const y=(e.changedTouches&&e.changedTouches[0])? e.changedTouches[0].clientY : null;
+    if(y!=null && y-lbTouchY>70) closeLightbox();
+    lbTouchY=null;
+  }, {passive:true});
 }
 function npcsHTML(){
   if(!CAMP || !CAMP.npcs || !CAMP.npcs.length) return '';
@@ -2305,8 +2443,11 @@ function ctlFill(b, ch){
   ctlPanel.innerHTML=
     '<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>'
     +(hasSeg? '<div class="ctlrow"><button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button></div>':'')
-    +'<div class="ctlrow"><button class="btn" id="raToggle" type="button">🎧 '+esc(t().readalong)+'</button>'
-    +'<button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button></div>'
+    +'<div class="ctlrow raset"><span class="ralabel">🎧 '+esc(t().readalong)+'</span><div class="raseg" role="group" aria-label="'+esc(t().readalong)+'">'
+    +'<button type="button" data-ramode="off">'+esc(t().raOff)+'</button>'
+    +'<button type="button" data-ramode="sent">'+esc(t().raSent)+'</button>'
+    +'<button type="button" data-ramode="word">'+esc(t().raWord)+'</button></div></div>'
+    +'<div class="ctlrow"><button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button></div>'
     +'<div class="ctlrow"><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
     +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="160" step="1" value="'+Math.round(S.bookVol*100)+'" aria-label="'+esc(t().volumeLabel)+'"></span>'
     +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>';
@@ -2314,9 +2455,12 @@ function ctlFill(b, ch){
   document.getElementById('fDown').onclick=()=>{ S.font=Math.max(0,S.font-1); save(); renderReader(b.id,false); };
   document.getElementById('fUp').onclick=()=>{ S.font=Math.min(FONTSTEPS.length-1,S.font+1); save(); renderReader(b.id,false); };
   const ls=document.getElementById('bkListen'); if(ls) ls.onclick=()=>{ const i=segs.findIndex(s=>s.chapter===ch); if(i>=0) startPlayback(b, i, 0); };
-  const raB=document.getElementById('raToggle');
-  raB.classList.toggle('on', !!S.readalong);
-  raB.onclick=()=>{ S.readalong=!S.readalong; save(); raB.classList.toggle('on', S.readalong); if(S.readalong) raUpdate(true); else raClear(); };
+  /* Phase 11: the read-along control is the three-way mode choice;
+     the lit button is the persisted S.raMode. */
+  ctlPanel.querySelectorAll('[data-ramode]').forEach(rb=>{
+    rb.classList.toggle('on', S.raMode===rb.getAttribute('data-ramode'));
+    rb.onclick=()=>setRaMode(rb.getAttribute('data-ramode'));
+  });
   const ambB=document.getElementById('ambToggle');
   ambB.onclick=()=>toggleAmbience();
   const ambV=document.getElementById('ambVol');
@@ -2388,6 +2532,11 @@ function renderReader(bookId, scrollTop){
   ctlFill(b, ch);
   ctlShow();
   raCur=-1;
+  /* Phase 11: (re)build the read-along for this chapter — kicks the
+     lazy word-file fetch when a real mode is on, wraps the words when
+     the timings are already cached, and leaves the DOM pristine when
+     the mode is off. */
+  raSetup();
   bindTrackButtons(app);
   bindVoiceButtons(app);
   bindReaction(b, ch);
@@ -2593,14 +2742,34 @@ if('mediaSession' in navigator){
   set('seekto', d=>{ if(d.seekTime!=null) audio.currentTime=d.seekTime; });
 }
 
-/* ---------- Read-along: highlight the paragraph being narrated ----------
-   Timings come from readalong.json (character-length proportion estimates
-   generated by gen_readalong.py from the audiobook scripts). Highlighting only
-   ever touches the reader view; with the toggle off, nothing here runs. */
-const READALONG_OFFSET_S=-1.0;  // calibration knob: seconds added to the match time (negative = highlight earlier, locking onto the voice sooner)
-let raCur=-1;          // paragraph index currently highlighted (-1 = none)
+/* ---------- Read-along: follow the narration in the text ----------
+   Three modes now (S.raMode, chosen in the orb's panel):
+   · 'word' — Palabra por palabra: the current word lights gold.
+   · 'sent' — Por frases: the current sentence's words light together.
+   Both real modes run on the WORD-LEVEL timings in readalong-words/
+   (forced alignment of the chapter audio against the reader's exact
+   word stream — see readalong-words/REPORT.md): a sentence's start is
+   its first word's real timestamp, a word's start is its own. The
+   files are fetched lazily per book/language/chapter and cached.
+   · Fallback — while a word file is still loading, and permanently if
+   it fails to load (or its stream fails verification), the reader
+   degrades to the original paragraph mode: readalong.json's
+   character-length proportion estimates (gen_readalong.py). Playback
+   never breaks; the light just gets coarser.
+   Highlighting only ever touches the reader view; with the mode off,
+   nothing here runs. */
+const READALONG_OFFSET_S=-1.0;  // paragraph-mode calibration only: seconds added to the match time (negative = highlight earlier, locking onto the voice sooner)
+const RA_WORD_OFFSET_S=0;       // word/sentence modes: the aligned times are real, so the offset defaults to 0; kept as the same kind of knob
+let raCur=-1;          // paragraph index currently highlighted, paragraph mode (-1 = none)
 let raHoldUntil=0;     // auto-scroll suspended until this timestamp (the reader scrolled by hand)
 let raSelfScroll=false;
+let raWordCache={};    // "book|lang|ch" -> {state:'loading'|'ok'|'fail', data}
+let raBuiltKey=null;   // the key the DOM word-wrapping was built for (null = DOM pristine)
+let raWordList=[];     // word mode: [{el,t,p}] across the open chapter, in order
+let raSentList=[];     // sentence mode: [{t,p,w0,w1}] — word-index ranges into raWordList
+let raCurW=-1;         // word index currently lit (-1 = none)
+let raCurS=-1;         // sentence index currently lit (-1 = none)
+let raCtxP=-1;         // paragraph carrying the soft .ra-ctx light (-1 = none)
 function raSegData(){
   if(!RA || !RA.books || !P.book) return null;
   const seg=P.queue[P.idx]; if(!seg) return null;
@@ -2608,12 +2777,181 @@ function raSegData(){
   if(!chData) return null;
   return chData.segments.find(s=>s.index===seg.index) || null;
 }
+function raViewKey(){ return view.bookId+'|'+S.lang+'|'+view.ch; }
+/* Lazy word-file loading: one fetch per book/language/chapter, ever
+   (the cache outlives chapter hops). A resolved file re-runs raSetup
+   if the reader is still on that chapter; a failure marks the entry
+   'fail' and the chapter simply stays in paragraph mode. */
+function raEnsureWords(){
+  if(view.name!=='reader' || !view.bookId) return null;
+  const key=raViewKey();
+  let e=raWordCache[key];
+  if(e) return e;
+  e=raWordCache[key]={state:'loading', data:null};
+  const url='readalong-words/'+view.bookId+'-'+S.lang+'-'+view.ch+'.json';
+  fetch(url).then(r=>{ if(r && r.ok===false) throw new Error('word file http '+r.status); return r.json(); })
+    .then(d=>{ e.state='ok'; e.data=d; if(view.name==='reader' && raViewKey()===key && S.raMode!=='off') raSetup(); })
+    .catch(()=>{ e.state='fail'; if(view.name==='reader' && raViewKey()===key) raUpdate(true); });
+  return e;
+}
+/* Sentence splitting over a paragraph's plain text: returns [start,
+   end) character ranges, one per sentence, contiguous. A boundary is
+   a terminator run (. ! ? …) plus any closing quotes/brackets, but
+   only when what follows is the end of the text or whitespace and a
+   sentence-start character (capital, digit, « " ' ¡ ¿ — (). A lone
+   '.' is NOT a boundary after a known abbreviation, after a single
+   letter (initials, "e.g."), or between digits (decimals). */
+const RA_ABBR=new Set(['sr','sra','srta','dr','dra','etc','pág','pag','núm','num','cap','art','vol','ed','ej','aprox','gral','ud','uds','av','mr','mrs','ms','st','vs','jr','fig','no','dept','est','inc','ltd','jan','feb','mar','apr','jun','jul','aug','sep','sept','oct','nov','dec']);
+function raSplitSentences(text){
+  const n=text.length, bounds=[];
+  const isTerm=c=>c==='.'||c==='!'||c==='?'||c==='…';
+  const closers='"\'»”’)]';
+  let i=0;
+  while(i<n){
+    const c=text[i];
+    if(!isTerm(c)){ i++; continue; }
+    let j=i;
+    while(j<n && isTerm(text[j])) j++;
+    if(j===i+1 && c==='.'){
+      let k=i-1, w='';
+      while(k>=0 && /[\p{L}\p{N}\p{M}]/u.test(text[k])){ w=text[k]+w; k--; }
+      if(RA_ABBR.has(w.toLowerCase()) || w.length===1){ i=j; continue; }
+      if(i>0 && j<n && /\d/.test(text[i-1]) && /\d/.test(text[j])){ i=j; continue; }
+    }
+    let m=j;
+    while(m<n && closers.indexOf(text[m])>=0) m++;
+    let p=m;
+    while(p<n && /\s/.test(text[p])) p++;
+    if(p>=n){ bounds.push(n); i=n; break; }
+    if(p>m && /[A-ZÁÉÍÓÚÜÑ0-9«"“‘¡¿—(]/.test(text[p])){ bounds.push(m); i=m; continue; }
+    i=j;
+  }
+  if(!bounds.length || bounds[bounds.length-1]!==n) bounds.push(n);
+  const ranges=[]; let s=0;
+  for(const e of bounds){ if(e>s) ranges.push([s,e]); s=e; }
+  return ranges;
+}
+/* JS's \w is ASCII-only, so the word pattern uses Unicode classes —
+   the same stream Python's [^\W_]+ produced for the word files:
+   letters, numbers and combining marks (ñ, á, ü are single words). */
+const RA_WORD_RE=/[\p{L}\p{N}\p{M}]+/gu;
+/* Wrap every word of the open chapter in a .rw span, aligned to the
+   word file's stream: paragraph by paragraph, text node by text node
+   (so inline markup like <em> keeps its shape, and the chapter's
+   epigraph — a <div>, never a <p> — is never touched). The original
+   innerHTML of each paragraph is stashed for a clean unwrap. Any
+   mismatch between the DOM stream and the file's (count or word)
+   aborts the whole wrap: the caller restores the DOM and marks the
+   file 'fail', degrading the chapter to paragraph mode. Sentence
+   ranges are computed over the same pass — a sentence's start time
+   is its first word's real timestamp. */
+function raWrapChapter(data){
+  const ps=document.querySelectorAll('.chapter-body p');
+  if(!data || !data.paragraphs || ps.length!==data.paragraphs.length) return false;
+  const wordsFlat=[], sentsFlat=[];
+  let ok=true;
+  ps.forEach((pEl, pIdx)=>{
+    if(!ok) return;
+    const fileParas=data.paragraphs[pIdx];
+    if(pEl.__raOrig==null){ pEl.__raOrig=pEl.innerHTML; pEl.__raText=pEl.textContent; }
+    const ranges=raSplitSentences(pEl.__raText);
+    const sentCounts=ranges.map(r=>(pEl.__raText.slice(r[0],r[1]).match(RA_WORD_RE)||[]).length);
+    if(sentCounts.reduce((a,b)=>a+b,0)!==fileParas.length){ ok=false; return; }
+    const walker=document.createTreeWalker(pEl, NodeFilter.SHOW_TEXT);
+    const nodes=[]; let nd;
+    while((nd=walker.nextNode())) nodes.push(nd);
+    const spans=[];
+    nodes.forEach(node=>{
+      const txt=node.data;
+      if(!txt || !node.parentNode) return;
+      let last=0, m, any=false;
+      const frag=document.createDocumentFragment();
+      RA_WORD_RE.lastIndex=0;
+      while((m=RA_WORD_RE.exec(txt))){
+        any=true;
+        if(m.index>last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        const sp=document.createElement('span');
+        sp.className='rw'; sp.textContent=m[0];
+        frag.appendChild(sp); spans.push(sp);
+        last=m.index+m[0].length;
+      }
+      if(!any) return;
+      if(last<txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    if(spans.length!==fileParas.length){ ok=false; return; }
+    for(let k=0;k<spans.length;k++){
+      if(spans[k].textContent.toLowerCase()!==String(fileParas[k].w).toLowerCase()){ ok=false; return; }
+    }
+    const base=wordsFlat.length;
+    spans.forEach((sp,k)=>wordsFlat.push({el:sp, t:fileParas[k].t, p:pIdx}));
+    let acc=base;
+    ranges.forEach((r,si)=>{
+      const cnt=sentCounts[si];
+      if(cnt>0) sentsFlat.push({t:fileParas[acc-base].t, p:pIdx, w0:acc, w1:acc+cnt});
+      acc+=cnt;
+    });
+  });
+  if(!ok) return false;
+  raWordList=wordsFlat; raSentList=sentsFlat;
+  return true;
+}
+function raUnwrapAll(){
+  document.querySelectorAll('.chapter-body p').forEach(pEl=>{
+    if(pEl.__raOrig!=null) pEl.innerHTML=pEl.__raOrig;
+    pEl.classList.remove('ra-hl'); pEl.classList.remove('ra-ctx');
+  });
+  raWordList=[]; raSentList=[]; raCurW=-1; raCurS=-1; raCtxP=-1; raBuiltKey=null;
+}
+/* (Re)build the read-along for the open chapter: called by
+   renderReader on every chapter render and by setRaMode. Off → the
+   DOM stays pristine. A real mode → ensure the word file; wrap when
+   it is already cached, and let the fetch's resolution re-run this
+   when it lands. While loading (or on failure) raUpdate falls back
+   to paragraph mode on its own. */
+function raSetup(){
+  if(view.name!=='reader' || !view.bookId) return;
+  if(S.raMode==='off'){ if(raBuiltKey) raUnwrapAll(); return; }
+  const entry=raEnsureWords();
+  if(!entry || entry.state!=='ok'){ if(raBuiltKey && raBuiltKey!==raViewKey()) raUnwrapAll(); return; }
+  if(raBuiltKey===raViewKey()){ raUpdate(true); return; }
+  raUnwrapAll();
+  if(raWrapChapter(entry.data)) raBuiltKey=raViewKey();
+  else entry.state='fail';   // stream mismatch: degrade this chapter to paragraph mode
+  raUpdate(true);
+}
+/* The mode that actually drives the light right now: the chosen real
+   mode only when its word file is loaded, verified and wrapped for
+   the very chapter on screen and the very book playing; otherwise
+   the paragraph estimation. */
+function raEffMode(){
+  if(S.raMode==='off') return 'off';
+  if(!P.book || P.book.id!==view.bookId) return 'para';
+  const e=raWordCache[raViewKey()];
+  return (e && e.state==='ok' && raBuiltKey===raViewKey()) ? S.raMode : 'para';
+}
+function setRaMode(m){
+  if(m!=='off' && m!=='sent' && m!=='word') m='off';
+  S.raMode=m; S.readalong=(m!=='off'); save();
+  if(ctlPanel) ctlPanel.querySelectorAll('[data-ramode]').forEach(x=>x.classList.toggle('on', x.getAttribute('data-ramode')===m));
+  if(m==='off'){ raClear(); if(raBuiltKey) raUnwrapAll(); return; }
+  raSetup();
+  raUpdate(true);
+}
 function raClear(){
   if(raCur>=0){
     const ps=document.querySelectorAll('.chapter-body p');
     if(ps[raCur]) ps[raCur].classList.remove('ra-hl');
     raCur=-1;
   }
+  document.querySelectorAll('.chapter-body .rw.ra-w').forEach(el=>el.classList.remove('ra-w'));
+  document.querySelectorAll('.chapter-body .rw.ra-s').forEach(el=>el.classList.remove('ra-s'));
+  if(raCtxP>=0){
+    const ps=document.querySelectorAll('.chapter-body p');
+    if(ps[raCtxP]) ps[raCtxP].classList.remove('ra-ctx');
+    raCtxP=-1;
+  }
+  raCurW=-1; raCurS=-1;
 }
 /* Phase 9: the read-along never JUMPS the page. If the narrated
    paragraph is already visible in the free band between the chrome
@@ -2634,10 +2972,70 @@ function raSafeBottom(){
   if(!playerEl.classList.contains('hidden')) h+=playerEl.offsetHeight||0;
   return h;
 }
+/* The gentle follow-scroll, shared by all three modes (Phase 9's
+   rule, unchanged): if the lit element already sits in the free band
+   between the chrome, nothing scrolls at all; only when it falls
+   outside does the page glide so it lands just below the brand bar.
+   A reader's own scroll suspends this for 10 s (raHoldUntil). */
+function raMaybeScroll(el){
+  if(!el || Date.now()<raHoldUntil) return;
+  const r=el.getBoundingClientRect(), vh=window.innerHeight||0;
+  const safeTop=raSafeTop(), safeBot=raSafeBottom();
+  const inView=r.bottom>safeTop && r.top<vh-safeBot;
+  if(!inView){
+    raSelfScroll=true;
+    const y=Math.max(0, (window.scrollY||0) + r.top - safeTop);
+    window.scrollTo({top:y, behavior:'smooth'});
+    setTimeout(()=>{ raSelfScroll=false; }, 900);
+  }
+}
+function raBisect(list, tNow){
+  let lo=0, hi=list.length-1, ans=-1;
+  while(lo<=hi){ const mid=(lo+hi)>>1; if(list[mid].t<=tNow){ ans=mid; lo=mid+1; } else hi=mid-1; }
+  return ans;
+}
+function raSetCtx(pIdx){
+  if(pIdx===raCtxP) return;
+  const ps=document.querySelectorAll('.chapter-body p');
+  if(raCtxP>=0 && ps[raCtxP]) ps[raCtxP].classList.remove('ra-ctx');
+  raCtxP=pIdx;
+  if(pIdx>=0 && ps[pIdx]) ps[pIdx].classList.add('ra-ctx');
+}
+/* Word/sentence modes: binary-search the aligned times against the
+   audio clock. The lit word (or the sentence's words) carries the
+   light; its paragraph carries the soft context; the follow-scroll
+   tracks the lit element itself. Before the first word's time
+   (the spoken chapter announcement) nothing is lit. */
+function raUpdateTimed(mode, force){
+  const tNow=(audio.currentTime||0)-RA_WORD_OFFSET_S;
+  if(mode==='word'){
+    const i=raBisect(raWordList, tNow);
+    if(i!==raCurW){
+      if(raCurW>=0 && raWordList[raCurW]) raWordList[raCurW].el.classList.remove('ra-w');
+      raCurW=i;
+      if(i>=0 && raWordList[i]) raWordList[i].el.classList.add('ra-w');
+    }
+    if(i>=0 && raWordList[i]){ raSetCtx(raWordList[i].p); raMaybeScroll(raWordList[i].el); }
+    else raSetCtx(-1);
+    return;
+  }
+  const i=raBisect(raSentList, tNow);
+  if(i===raCurS && !force) return;
+  if(raCurS>=0 && raSentList[raCurS]){ const s0=raSentList[raCurS]; for(let k=s0.w0;k<s0.w1;k++) raWordList[k].el.classList.remove('ra-s'); }
+  raCurS=i;
+  if(i>=0 && raSentList[i]){
+    const s=raSentList[i];
+    for(let k=s.w0;k<s.w1;k++) raWordList[k].el.classList.add('ra-s');
+    raSetCtx(s.p);
+    raMaybeScroll(raWordList[s.w0].el);
+  } else raSetCtx(-1);
+}
 function raUpdate(force){
-  if(!S.readalong || view.name!=='reader' || !P.book){ return; }
+  if(S.raMode==='off' || view.name!=='reader' || !P.book){ return; }
   const seg=P.queue[P.idx];
   if(!seg || seg.chapter!==view.ch){ raClear(); return; }
+  const eff=raEffMode();
+  if(eff==='word' || eff==='sent'){ raUpdateTimed(eff, force); return; }
   const data=raSegData(); if(!data){ raClear(); return; }
   const tNow=(audio.currentTime||0)-READALONG_OFFSET_S;
   let target=-1;
@@ -2647,21 +3045,21 @@ function raUpdate(force){
   if(raCur>=0 && ps[raCur]) ps[raCur].classList.remove('ra-hl');
   raCur=target;
   if(target>=0 && ps[target]){
-    const el=ps[target];
-    el.classList.add('ra-hl');
-    if(Date.now()>=raHoldUntil){
-      const r=el.getBoundingClientRect(), vh=window.innerHeight||0;
-      const safeTop=raSafeTop(), safeBot=raSafeBottom();
-      const inView=r.bottom>safeTop && r.top<vh-safeBot;
-      if(!inView){
-        raSelfScroll=true;
-        const y=Math.max(0, (window.scrollY||0) + r.top - safeTop);
-        window.scrollTo({top:y, behavior:'smooth'});
-        setTimeout(()=>{ raSelfScroll=false; }, 900);
-      }
-    }
+    ps[target].classList.add('ra-hl');
+    raMaybeScroll(ps[target]);
   }
 }
+/* Word-level light wants a finer clock than timeupdate's ~4 Hz: a
+   light ticker runs only while the audiobook is actually playing. */
+let raTicker=0;
+audio.addEventListener('play', ()=>{ if(!raTicker) raTicker=setInterval(()=>raUpdate(false), 120); });
+audio.addEventListener('pause', ()=>{ if(raTicker){ clearInterval(raTicker); raTicker=0; } });
+audio.addEventListener('ended', ()=>{ if(raTicker){ clearInterval(raTicker); raTicker=0; } });
+/* Test hooks: the jsdom harness reaches the read-along's internals
+   the same way it reaches the tavern's room state. Not used by the
+   page itself. */
+window.__raTest={ split:raSplitSentences, eff:raEffMode, setMode:setRaMode, setup:raSetup,
+  words:()=>raWordList, sents:()=>raSentList, cache:()=>raWordCache, key:raViewKey };
 window.addEventListener('scroll', ()=>{ if(!raSelfScroll && S.readalong) raHoldUntil=Date.now()+10000; }, {passive:true});
 window.addEventListener('wheel', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});
 window.addEventListener('touchmove', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});

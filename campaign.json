@@ -510,35 +510,40 @@
       "chapter": 4,
       "en": "The second rule of Christmas is that nobody eats alone.",
       "es": "La segunda regla de la Navidad es que nadie come solo.",
-      "speaker": "Tinsel"
+      "speaker": "Tinsel",
+      "img": "img/quotes/q01.jpg"
     },
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 2,
       "en": "At last I was able to taste something.",
       "es": "Por fin pude saborear algo.",
-      "speaker": "Groto"
+      "speaker": "Groto",
+      "img": "img/quotes/q02.jpg"
     },
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 2,
       "en": "Nothing a good meal cannot improve.",
       "es": "Nada que una buena comida no pueda mejorar.",
-      "speaker": "Groto"
+      "speaker": "Groto",
+      "img": "img/quotes/q03.jpg"
     },
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 2,
       "en": "It tastes of the warmth of the forge in the morning.",
       "es": "Sabe al calor de la forja por la mañana.",
-      "speaker": "Braunduril"
+      "speaker": "Braunduril",
+      "img": "img/quotes/q04.jpg"
     },
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 4,
       "en": "We little ones like you and I, Braunduril, should know better than anything that height does not make the magic.",
       "es": "Los pequeños como tú y yo, Braunduril, deberíamos saber más que nada que la altura no hace la magia.",
-      "speaker": "Tinsel"
+      "speaker": "Tinsel",
+      "img": "img/quotes/q05.jpg"
     },
     {
       "book": "la-torre-que-quiso-celebrar",
@@ -548,35 +553,40 @@
       "speaker": {
         "en": "The quicklings",
         "es": "Los quicklings"
-      }
+      },
+      "img": "img/quotes/q06.jpg"
     },
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 5,
       "en": "Only keep this in mind: nobody can take Christmas away.",
       "es": "Solo ten en cuenta esto: nadie se puede llevar la Navidad.",
-      "speaker": "Arlet"
+      "speaker": "Arlet",
+      "img": "img/quotes/q07.jpg"
     },
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 5,
       "en": "Why don't you celebrate with us?",
       "es": "¿Por qué no festejan con nosotros?",
-      "speaker": "Braunduril"
+      "speaker": "Braunduril",
+      "img": "img/quotes/q08.jpg"
     },
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 6,
       "en": "You remind me of my grandmother.",
       "es": "Me recuerdas a mi abuelita.",
-      "speaker": "Divad"
+      "speaker": "Divad",
+      "img": "img/quotes/q09.jpg"
     },
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 6,
       "en": "Bavlorna can taste this too, if she wants.",
       "es": "Bavlorna también puede probar esto, si quiere.",
-      "speaker": "Groto"
+      "speaker": "Groto",
+      "img": "img/quotes/q10.jpg"
     }
   ],
   "recaps": {

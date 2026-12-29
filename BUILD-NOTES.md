@@ -1134,3 +1134,140 @@ usable viewport ≈ 700 px):
 
 None — code only. Text files ready to push via the connector when K ships
 it: `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes docs).
+
+---
+
+# Phase 7 — Welcome window + ambience mix (built locally 2026-12-29)
+
+Nothing uploaded. Service worker cache bumped to `liga-biblioteca-v14`.
+Two features Victor asked for after Phase 6: (1) the tavern music still
+didn't start for him on open — scrolling isn't a browser gesture, so the
+invisible autoplay's first-touch starter never fired; the welcome window
+turns the first interaction into a deliberate, friendly gesture. (2) The
+reading ambience should be able to live UNDER the audiobook narration,
+mixed, with volume control. Code only: `index.html`, `sw.js`.
+
+## The welcome window
+
+- On every fresh page load (`showWelcome()` at the end of `load()`), a
+  tavern greeting card fades in over the site — on ANY landing window,
+  not just Inicio. Overlay `#welcome` (z-index 70, above the player and
+  the progress bar), wood-plaque card, gold kicker "La Liga del
+  Desayuno", title "Bienvenido a la taberna / Welcome to the tavern".
+- Picker variant (no identity yet): "¿Quién eres? / Who are you?" with
+  the six identities + guest as round-portrait chips (`[data-wchip]`,
+  mini portraits from `campaign.json`), plus a "Solo vengo de visita /
+  Just visiting" skip link and a ✕ close button.
+- Personal variant (identity already set): "Qué bueno verte, <name> /
+  Good to see you, <name>", one primary "Entrar / Come in" button, and a
+  "Cambiar / Switch" link that expands the picker in place.
+- NOT a hurdle: it never locks scroll (no body overflow changes).
+  Dismissal paths — identity pick, ✕, skip, backdrop click, Esc, or
+  scrolling the page behind it past ~200 px (window scroll, wheel and
+  touchmove accumulation all feed the same counter) — all funnel into
+  `dismissWelcome()`.
+- Every dismissal is the welcome gesture (`welcomeGesture()`, guarded to
+  run once): if the load-time autoplay attempt is still pending, it
+  disarms the invisible starter and calls `startHomeFade()` itself; if
+  the home theme is already playing/fading from the load attempt, it does
+  nothing (no double start); if the visitor already started other
+  playback, it stands down via the existing `settleAutoHome()` rules; if
+  the attempt was spent without playing (e.g. the scroll dismissal's own
+  fade was blocked — scroll is not a gesture), it revives the attempt so
+  the first real touch starts the music. The load-time attempt remains
+  as a silent bonus.
+- Picking an identity goes through the shared `setIdentity(id)` — the
+  Comunidad picker was refactored onto the same function (persist +
+  `FB.pushSoon()` + guestbook name prefill), no duplicated logic.
+- Shown once per page load; no persistence flags beyond the existing
+  identity state. All strings bilingual (STR: welcomeTitle, welcomeSub,
+  welcomeBack, welcomeBackSub, welcomeEnter, welcomeSwitch, welcomeSkip).
+
+## The ambience mix
+
+- The ambience has its OWN element now: `<audio id="amb">`,
+  `src = music/reading.mp3`, `loop = true`, fully independent of
+  `#music`. `toggleAmbience()` and every ambience control (reader
+  chapter-bar toggle, jukebox deck ambience chip) drive `#amb`.
+  `#music` tracks, voices and the fanfare no longer stop it, and it no
+  longer participates in `#music`'s mutual exclusion. The audiobook
+  still pauses `#music` and vice versa (unchanged).
+- Mixing: the visitor's ambience volume is `ambVol` (default 0.7). The
+  effective bed level is `ambVol × duckFactor`, where **duckFactor =
+  0.3 while a foreground source is playing** (the audiobook `#audio` OR
+  any `#music` track) and 1.0 otherwise. `applyAmbVolume()` recomputes
+  on every play/pause/ended of both foreground elements and ramps the
+  change in 6 steps × 25 ms (~150 ms), so the bed tucks under narration
+  and swells back smoothly. Narration volume is `bookVol` (default 1.0),
+  applied directly to `#audio.volume`.
+- Persistence: `ambVol` and `bookVol` live in the existing
+  `liga-biblio-v1` state object (defaults merged on load, range-guarded).
+  No new storage keys, no new cloud fields.
+- Controls: an ambience volume slider in the reader chapter bar next to
+  the ambience toggle ("Volumen del ambiente / Ambience volume" —
+  visible/enabled only while the ambience is on, synced by
+  `refreshAmbienceButton()`), and a narration volume slider in the
+  audiobook player bar ("Volumen / Volume"). Both update live and
+  persist on input.
+- Deck follow-up: with the bed independent, `deckIndex()` now prefers
+  the foreground track (`curTrack`) over the ambience when both exist —
+  the featured plaque follows what you'd actually call "playing", and
+  the ambience chip keeps its own on/playing classes in `refreshDeck()`.
+  Ambience alone still features its own row, and the deck play button
+  still toggles it when it's the featured row.
+- Small fix riding along: `goTab()` now ends the reader view when
+  leaving via a non-Libro tab (previously `view.name` stayed 'reader'
+  and the nav highlight stuck on Libro after exiting the reader through
+  the menu; the Libro tab still restores the open reader as designed).
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js` (cache
+  `liga-biblioteca-v14`).
+- **jsdom harness: 446/446 checks passed, 0 failed.** Note: /tmp had
+  been wiped between sessions, so the harness was rebuilt from scratch
+  against the real shipped markup (selectors and data shapes verified
+  against index.html/campaign.json/readalong.json directly) — the
+  444-check Phase 6 base, adapted (ambience checks now target `#amb`;
+  the deck suite reflects the foreground-priority featured plaque), plus
+  new suites:
+  - **W1** welcome shows on a non-Inicio landing; identity pick sets +
+    persists identity, closes, starts the home fade.
+  - **W2** ✕ / skip / backdrop / Esc each close the welcome and start
+    the music exactly once (play-call delta = 1 over the blocked load
+    attempt).
+  - **W3** a 120 px scroll does not dismiss; past 200 px it dismisses,
+    loads the home theme still-blocked, and the first real touch starts
+    it (wheel path exercised; window-scroll and touchmove feed the same
+    counter in code).
+  - **W4/W4b** returning identity renders the personal greeting by name;
+    Switch expands the full picker and a pick updates identity + starts
+    music; Enter closes + starts music.
+  - **W5** with the load attempt already playing, dismissal adds zero
+    play calls (no double start).
+  - **M1** ambience on + audiobook play → `#amb` keeps playing at
+    ambVol×0.3 (0.21); narration pause → back to 0.7.
+  - **M2** ambience on + a `#music` track → ducked; track pause/end →
+    restored.
+  - **M3** both sliders drive their elements live and persist across a
+    re-boot (ambVol 0.4, bookVol 0.6 round-trip through localStorage).
+  - **M4** ambience off → audiobook play leaves `#amb` untouched
+    (paused, zero play calls).
+  - **M5** the deck ambience chip drives `#amb` (never loads the rain
+    into `#music`) and toggles it off again.
+  - Base runs all green: palette, Run A full tour (no Firebase), Run B
+    fake-Firebase end-to-end, Run C seeded progress ring, Run D
+    autoplay (a)–(f) unchanged in behavior.
+- Harness lives at `/tmp/p10test/harness.js` (jsdom installed alongside
+  it); /tmp is ephemeral — if it's gone again, rebuild from this chapter
+  (the stub gates `play()` behind a `window.__gesture` flag set by
+  capture-phase pointerdown/keydown/click listeners registered before
+  the page script, and dispatches 'play' on every `play()` call).
+- NOT verified: the visual result itself (no headless browser on this
+  VM), same as previous phases.
+
+## Pending uploads
+
+None — code only. Text files ready to push via the connector when K
+ships it: `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes
+docs).

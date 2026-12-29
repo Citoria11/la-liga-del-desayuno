@@ -302,6 +302,42 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 7.5rem}
 .gbpeek-card .gbentry:first-of-type{border-top:0}
 .gbpeek .btn{margin-top:.7rem}
 footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted);font-size:.92rem;text-align:center}
+/* ---------- Welcome window (fades in over the tavern on every fresh load) ---------- */
+#welcome{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:1rem;
+  background:radial-gradient(720px 420px at 50% 108%, rgba(201,106,36,.30), transparent 62%),rgba(20,10,4,.62);
+  animation:wvin .45s ease both;transition:opacity .4s ease}
+#welcome.bye{opacity:0}
+@keyframes wvin{from{opacity:0}to{opacity:1}}
+.wcard{position:relative;width:100%;max-width:430px;max-height:calc(100vh - 2rem);overflow-y:auto;text-align:center;color:var(--wood-ink);
+  background:radial-gradient(420px 200px at 50% 118%, rgba(201,106,36,.32), transparent 62%),linear-gradient(180deg,var(--wood-hi),var(--wood2));
+  border:1px solid var(--gold);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);
+  padding:1.4rem 1.3rem 1.15rem;animation:wcard .5s ease both}
+@keyframes wcard{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.wx{position:absolute;top:.45rem;right:.55rem;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);
+  background:rgba(0,0,0,.25);color:var(--wood-muted);font-size:.95rem;line-height:1;display:flex;align-items:center;justify-content:center}
+.wx:hover{color:var(--wood-ink);border-color:var(--gold-hi)}
+.wkick{font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-hi)}
+.wtitle{font-family:Cinzel,serif;font-size:1.45rem;line-height:1.2;margin:.45rem 0 .3rem;color:#f2cf7e;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.wsub{margin:0 0 .9rem;font-style:italic;color:var(--wood-muted);font-size:1rem}
+.wq{font-family:Cinzel,serif;font-size:.92rem;letter-spacing:.05em;margin-bottom:.6rem;color:#e5b95c}
+.wchips{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center;margin-bottom:.95rem}
+.wchip{display:flex;flex-direction:column;align-items:center;gap:.32rem;width:76px;padding:.5rem .2rem .45rem;border:1px solid var(--gold-soft);
+  border-radius:10px;background:linear-gradient(180deg,rgba(217,164,65,.10),rgba(0,0,0,.20)),linear-gradient(180deg,var(--wood-hi),var(--wood));
+  color:var(--wood-ink);font-size:.86rem;line-height:1.15;box-shadow:inset 0 1px 0 rgba(240,223,186,.14)}
+.wchip img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid var(--gold);display:block}
+.wchip .wglyph{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold-hi);font-size:1.15rem;background:rgba(0,0,0,.25)}
+.wchip:active{transform:scale(.97)}
+.wenter{display:block;margin:.2rem auto .55rem;min-width:11rem}
+.wskip{display:block;margin:.35rem auto 0;background:none;border:0;color:var(--wood-muted);font-family:Cinzel,serif;font-size:.84rem;letter-spacing:.05em;text-decoration:underline;text-underline-offset:3px}
+.wskip:hover{color:var(--wood-ink)}
+/* ---------- Ambience mix: volume sliders (reader chapter bar + player bar) ---------- */
+.ambvol{display:inline-flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--muted);opacity:.45}
+.ambvol.on{opacity:1}
+.ambvol label{font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.05em;color:var(--accent)}
+.ambvol input[type=range]{width:96px;accent-color:var(--gold)}
+#player .pvol{display:inline-flex;align-items:center;gap:.4rem;flex:none;margin-left:.35rem}
+#player .pvol label{font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.05em;color:var(--wood-muted)}
+#player .pvol input[type=range]{width:74px;flex:none;accent-color:var(--gold-hi)}
 </style>
 </head>
 <body>
@@ -343,12 +379,14 @@ footer.site{max-width:760px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted)
       <span id="pCur">0:00</span>
       <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0">
       <span id="pDur">0:00</span>
+      <span class="pvol"><label id="pVolLbl" for="pVol">Volumen</label><input type="range" id="pVol" min="0" max="100" step="1" value="100" aria-label="Volumen / Volume"></span>
     </div>
   </div>
 </div>
 <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
 <audio id="prefetch" preload="auto" crossorigin="anonymous" style="display:none"></audio>
 <audio id="music" preload="metadata"></audio>
+<audio id="amb" preload="metadata" loop></audio>
 <script src="firebase-config.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
@@ -377,6 +415,10 @@ const STR = {
       reactLabel:'Me encanta este capítulo', viewSheet:'Ver su hoja',
       heroTag:'Crónicas, audiolibros y las voces de nuestras sesiones.',
       homeMusic:'Música de la taberna', ambience:'Ambiente',
+      welcomeTitle:'Bienvenido a la taberna', welcomeSub:'Entra y siéntate junto al fuego: las crónicas y la música de la casa ya están servidas.',
+      welcomeBack:'Qué bueno verte', welcomeBackSub:'La mesa te estaba esperando.',
+      welcomeEnter:'Entrar', welcomeSwitch:'Cambiar', welcomeSkip:'Solo vengo de visita',
+      ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen',
       jukebox:'La rockola de la taberna', jukeboxSub:'Todas las melodías de la casa: pon una y quédate junto al fuego.',
       board:'El tablón', quoteDay:'La frase del día', vote:'Votar', seeResults:'Ver resultados',
       gbPeek:'Últimas firmas', progressKicker:'Tu avance', ofText:'de', startStory:'Empieza la historia',
@@ -414,6 +456,10 @@ const STR = {
       reactLabel:'I love this chapter', viewSheet:'View sheet',
       heroTag:'Chronicles, audiobooks and the voices of our sessions.',
       homeMusic:'Tavern music', ambience:'Ambience',
+      welcomeTitle:'Welcome to the tavern', welcomeSub:'Come in and sit by the fire: the chronicles and the house music are already served.',
+      welcomeBack:'Good to see you', welcomeBackSub:'The table was waiting for you.',
+      welcomeEnter:'Come in', welcomeSwitch:'Switch', welcomeSkip:'Just visiting',
+      ambVolLabel:'Ambience volume', volumeLabel:'Volume',
       jukebox:'Tavern jukebox', jukeboxSub:'Every tune in the house: put one on and stay by the fire.',
       board:'The notice board', quoteDay:'Line of the day', vote:'Vote', seeResults:'See results',
       gbPeek:'Latest signatures', progressKicker:'Your progress', ofText:'of', startStory:'Start the story',
@@ -432,8 +478,10 @@ const STR = {
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio'};
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.7, bookVol:1};
 try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S, JSON.parse(raw)); }catch(e){}
+if(typeof S.ambVol!=='number' || !(S.ambVol>=0 && S.ambVol<=1)) S.ambVol=0.7;
+if(typeof S.bookVol!=='number' || !(S.bookVol>=0 && S.bookVol<=1)) S.bookVol=1;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 const FONTSTEPS=[1.0,1.15,1.3];
 const app=document.getElementById('app');
@@ -455,6 +503,7 @@ function setLang(l){ S.lang=l; save(); document.documentElement.lang=l;
   document.getElementById('langEn').classList.toggle('on', l==='en');
   document.getElementById('brandSub').textContent=t().library;
   document.getElementById('footNote').textContent=t().foot;
+  const pvl=document.getElementById('pVolLbl'); if(pvl) pvl.textContent=t().volumeLabel;
   document.querySelectorAll('[data-nl]').forEach(el=>{ const k=el.getAttribute('data-nl'); if(t().nav[k]) el.textContent=t().nav[k]; });
   renderApp();
   if(P.book) updatePlayerMeta();
@@ -473,6 +522,7 @@ async function load(){
     }
   }catch(e){}
   setLang(S.lang);
+  showWelcome();
   maybeAutoHome();
 }
 
@@ -482,9 +532,12 @@ function coverArtOf(b){ if(!b || !b.coverUrl) return null; return typeof b.cover
 
 /* ---------- Soundtrack (independent from the audiobook player) ---------- */
 const music=document.getElementById('music');
+const amb=document.getElementById('amb');
 let curTrack=null;    // src of the soundtrack track currently loaded in #music
 let curVoice=null;    // src of the voice clip currently loaded in #music (third source, same element)
-let curAmb=null;      // src of the reading ambience currently loaded in #music (the only looping source)
+let curAmb=null;      // AMB_SRC while the reading ambience is engaged on #amb, else null (mirrors ambOn)
+let ambOn=false;      // the reading ambience lives on its OWN element (#amb) — see the mix block below
+amb.src='music/reading.mp3'; amb.loop=true; amb.volume=S.ambVol;
 const HOME_SRC='music/home.mp3';        // tavern theme, played from the Inicio hero
 const HOME_TITLE="The Tavern's Secret Path";
 const AMB_SRC='music/reading.mp3';      // reading ambience, looped from the reader's chapter bar
@@ -495,7 +548,7 @@ function toggleTrack(src){
   if(!src) return;
   settleAutoHome();
   if(curTrack===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
-  curTrack=src; curVoice=null; curAmb=null; music.loop=false; music.src=src; music.play().catch(()=>{});
+  curTrack=src; curVoice=null; music.loop=false; music.src=src; music.play().catch(()=>{});
   refreshVoiceButtons(); refreshAmbienceButton();
 }
 function refreshTrackButtons(){
@@ -512,16 +565,16 @@ function bindTrackButtons(root){
     btn.onclick=()=>toggleTrack(btn.getAttribute('data-track')||null);
   });
 }
-music.addEventListener('play', ()=>{ if(!audio.paused) audio.pause(); refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
-music.addEventListener('pause', ()=>{ cancelFade(true); refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
-music.addEventListener('ended', ()=>{ cancelFade(true); refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); });
+music.addEventListener('play', ()=>{ if(!audio.paused) audio.pause(); refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); applyAmbVolume(); });
+music.addEventListener('pause', ()=>{ cancelFade(true); refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); applyAmbVolume(); });
+music.addEventListener('ended', ()=>{ cancelFade(true); refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton(); applyAmbVolume(); });
 
 /* ---------- Meet the voices: sample clips ride the same #music element ---------- */
 function toggleVoice(src){
   if(!src) return;
   settleAutoHome();
   if(curVoice===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
-  curVoice=src; curTrack=null; curAmb=null; music.loop=false; music.src=src; music.play().catch(()=>{});
+  curVoice=src; curTrack=null; music.loop=false; music.src=src; music.play().catch(()=>{});
   refreshTrackButtons(); refreshAmbienceButton();
 }
 function refreshVoiceButtons(){
@@ -536,30 +589,74 @@ function bindVoiceButtons(root){
     btn.onclick=()=>toggleVoice(btn.getAttribute('data-clip')||null);
   });
 }
-/* ---------- Reading ambience + unlock fanfare: two more #music sources ----------
-   The ambience is the ONLY looping source on #music; every other source
-   (soundtrack track, voice clip, fanfare) resets music.loop to false when
-   it loads. Toggling the ambience off pauses it in place. */
+/* ---------- Reading ambience: its OWN element (#amb) + the mix ----------
+   The ambience (Meditative Rain) no longer rides #music: it has a
+   dedicated looping element (#amb) so the audiobook — or any #music
+   source — can play OVER it, tucked underneath. It never participates
+   in the #music ↔ audiobook mutual exclusion, and #music sources no
+   longer stop it. Mixing: the listener's ambience volume is S.ambVol
+   (persisted); the effective #amb.volume is ambVol × duckFactor, where
+   duckFactor is DUCK (0.3) while a foreground source is playing (the
+   audiobook #audio OR any #music track/voice/fanfare) and 1.0 otherwise.
+   applyAmbVolume() recomputes on every play/pause/ended of #audio and
+   #music, on toggle, and on slider input, easing the change over
+   ~150 ms so the bed tucks in and swells back without a pop. The
+   narration's own volume is S.bookVol, applied to #audio.volume. */
+const DUCK=0.3;
+function duckFactor(){
+  const fg=(!audio.paused) || (!music.paused);
+  return fg? DUCK : 1;
+}
+let ambRamp=null;
+function applyAmbVolume(){
+  const target=Math.max(0, Math.min(1, S.ambVol*duckFactor()));
+  if(ambRamp){ clearInterval(ambRamp); ambRamp=null; }
+  const from=amb.volume;
+  if(Math.abs(from-target)<0.01){ amb.volume=target; return; }
+  const steps=6; let n=0;
+  ambRamp=setInterval(()=>{
+    n++;
+    amb.volume=from+(target-from)*(n/steps);
+    if(n>=steps){ clearInterval(ambRamp); ambRamp=null; amb.volume=target; }
+  }, 25);
+}
 function toggleAmbience(){
   settleAutoHome();
-  if(curAmb===AMB_SRC){ if(music.paused) music.play().catch(()=>{}); else music.pause(); refreshAmbienceButton(); return; }
-  curAmb=AMB_SRC; curTrack=null; curVoice=null; music.loop=true; music.src=AMB_SRC; music.play().catch(()=>{});
-  refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton();
+  ambOn=!ambOn;
+  curAmb=ambOn? AMB_SRC : null;
+  if(ambOn){
+    const p=amb.play();
+    if(p && typeof p.catch==='function') p.catch(()=>{ ambOn=false; curAmb=null; refreshAmbienceButton(); });
+  } else {
+    amb.pause();
+  }
+  applyAmbVolume();
+  refreshAmbienceButton();
 }
 function refreshAmbienceButton(){
-  const on=!!curAmb && !music.paused;
+  const on=ambOn && !amb.paused;
   const btn=document.getElementById('ambToggle');
   if(btn){
     btn.classList.toggle('on', on);
     btn.textContent='♪ '+t().ambience+(on?' ⏸':' ▶');
   }
-  /* The jukebox's ambience plaque mirrors the same state. */
+  /* Any legacy ambience plaque mirrors the same state. */
   document.querySelectorAll('[data-ambbtn]').forEach(b=>{
     b.classList.toggle('on', on);
     b.textContent=(b.getAttribute('data-label')||'')+(on?' ⏸':' ▶');
   });
+  /* The ambience volume slider (reader chapter bar) is live only while
+     the ambience is engaged. */
+  const wrap=document.getElementById('ambVolWrap');
+  if(wrap){
+    wrap.classList.toggle('on', ambOn);
+    const inp=document.getElementById('ambVol');
+    if(inp) inp.disabled=!ambOn;
+  }
   refreshDeck();
 }
+amb.addEventListener('play', ()=>{ refreshAmbienceButton(); applyAmbVolume(); });
+amb.addEventListener('pause', ()=>{ refreshAmbienceButton(); applyAmbVolume(); });
 /* Jukebox plaques that toggle the (looping) reading ambience instead of a
    one-shot soundtrack track. */
 function bindAmbienceButtons(root){
@@ -571,7 +668,7 @@ function bindAmbienceButtons(root){
    under the same mutual-exclusion rules as every other source. */
 function playFanfare(){
   settleAutoHome();
-  curTrack=null; curVoice=null; curAmb=null; music.loop=false;
+  curTrack=null; curVoice=null; music.loop=false;
   music.src=FANFARE_SRC; music.play().catch(()=>{});
   refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton();
 }
@@ -611,7 +708,7 @@ function settleAutoHome(){
   cancelFade(true);
 }
 function startHomeFade(){
-  curTrack=HOME_SRC; curVoice=null; curAmb=null; music.loop=false;
+  curTrack=HOME_SRC; curVoice=null; music.loop=false;
   music.src=HOME_SRC;
   cancelFade(false);
   music.volume=0;
@@ -659,6 +756,129 @@ function autoHomeTouch(e){
 function maybeAutoHome(){
   if(autoHomeSpent || autoHomePending) return;
   if(curTab()!=='inicio'){ autoHomeSpent=true; return; }
+  startHomeFade();
+}
+/* ---------- Welcome window: the greeting is the key ----------
+   Victor's design, replacing the invisible autoplay as the PRIMARY way
+   the tavern music starts. On every fresh page load — whatever window
+   the site restores — a tavern greeting card fades in over the site and
+   asks "¿Quién eres?" with the six identities (mini portraits). It is
+   NOT a hurdle and never locks scroll: it closes via the ✕, the
+   "just visiting" skip, a tap on the backdrop, the Esc key, or simply
+   scrolling the page ~200 px (window scroll, wheel, or a touch drag —
+   whichever reaches the threshold first). ANY of those dismissals is
+   the welcome gesture: it closes the card AND starts the home theme's
+   fade-in, because that tap is exactly the user gesture browsers
+   require before sound may play. Picking an identity also SETS it (the
+   same setIdentity() the Comunidad picker uses — one code path, cloud
+   sync included). With an identity already set, the card is shorter
+   and personal ("Qué bueno verte, <name>") with a Switch link that
+   expands the picker. Shown once per page load; nothing is persisted
+   beyond the identity itself. If the load-time bonus attempt already
+   started the music, dismissal only closes the card; if the visitor
+   started their own playback first, the music start stands down
+   (settleAutoHome rules). */
+let welcomeEl=null, welcomeOpen=false, welcomeDone=false;
+let welcomeScrollAcc=0, welcomeTouchY=null;
+function welcomePickerHTML(){
+  const chars=(CAMP&&CAMP.characters)||[];
+  let h='<div class="wchips">';
+  chars.forEach(c=>{ h+='<button type="button" class="wchip" data-wchip="'+esc(c.id)+'"><img src="'+esc(c.portrait||'')+'" alt=""><span>'+esc(c.name)+'</span></button>'; });
+  h+='<button type="button" class="wchip" data-wchip="guest"><span class="wglyph" aria-hidden="true">✦</span><span>'+esc(t().guestName)+'</span></button>';
+  return h+'</div>';
+}
+function welcomeCardHTML(personal){
+  let h='<div class="wkick">La Liga del Desayuno</div>';
+  if(personal && S.identity){
+    h+='<h2 class="wtitle">'+esc(t().welcomeBack)+', '+esc(identityName())+'</h2>'
+      +'<p class="wsub">'+esc(t().welcomeBackSub)+'</p>'
+      +'<button class="btn primary wenter" id="wEnter" type="button">'+esc(t().welcomeEnter)+'</button>'
+      +'<button class="wskip" id="wSwitch" type="button">'+esc(t().welcomeSwitch)+'</button>';
+    return h;
+  }
+  h+='<h2 class="wtitle">'+esc(t().welcomeTitle)+'</h2>'
+    +'<p class="wsub">'+esc(t().welcomeSub)+'</p>'
+    +'<div class="wq">'+esc(t().whoTitle)+'</div>'
+    +welcomePickerHTML()
+    +'<button class="wskip" id="wSkip" type="button">'+esc(t().welcomeSkip)+'</button>';
+  return h;
+}
+function renderWelcome(personal){
+  if(!welcomeEl) return;
+  const body=welcomeEl.querySelector('.wbody'); if(!body) return;
+  body.innerHTML=welcomeCardHTML(personal);
+  body.querySelectorAll('[data-wchip]').forEach(b=>{ b.onclick=()=>{ setIdentity(b.getAttribute('data-wchip')); dismissWelcome(); }; });
+  const skip=body.querySelector('#wSkip'); if(skip) skip.onclick=()=>dismissWelcome();
+  const enter=body.querySelector('#wEnter'); if(enter) enter.onclick=()=>dismissWelcome();
+  const sw=body.querySelector('#wSwitch'); if(sw) sw.onclick=()=>renderWelcome(false);
+}
+function showWelcome(){
+  if(welcomeEl || !document.body) return;
+  welcomeEl=document.createElement('div');
+  welcomeEl.id='welcome';
+  welcomeEl.setAttribute('role','dialog');
+  welcomeEl.setAttribute('aria-modal','true');
+  welcomeEl.setAttribute('aria-label', t().welcomeTitle);
+  welcomeEl.innerHTML='<div class="wcard"><button class="wx" id="wClose" type="button" aria-label="✕">✕</button><div class="wbody"></div></div>';
+  document.body.appendChild(welcomeEl);
+  welcomeOpen=true;
+  renderWelcome(!!S.identity);
+  document.getElementById('wClose').onclick=()=>dismissWelcome();
+  welcomeEl.addEventListener('click', e=>{ if(e.target===welcomeEl) dismissWelcome(); });
+  window.addEventListener('scroll', welcomeScrollCheck, {passive:true});
+  window.addEventListener('keydown', welcomeKeyCheck);
+  welcomeEl.addEventListener('wheel', welcomeWheel, {passive:true});
+  welcomeEl.addEventListener('touchmove', welcomeTouchMove, {passive:true});
+}
+function welcomeScrollCheck(){
+  if(!welcomeOpen) return;
+  const y=window.scrollY || (document.documentElement? document.documentElement.scrollTop : 0) || 0;
+  if(y>200) dismissWelcome();
+}
+function welcomeWheel(e){
+  if(!welcomeOpen) return;
+  welcomeScrollAcc+=(e.deltaY||0);
+  if(welcomeScrollAcc>200) dismissWelcome();
+}
+function welcomeTouchMove(e){
+  if(!welcomeOpen || !e.touches || !e.touches.length) return;
+  const y=e.touches[0].clientY;
+  if(welcomeTouchY==null){ welcomeTouchY=y; return; }
+  welcomeScrollAcc+=Math.max(0, welcomeTouchY-y);
+  welcomeTouchY=y;
+  if(welcomeScrollAcc>200) dismissWelcome();
+}
+function welcomeKeyCheck(e){
+  if(!welcomeOpen) return;
+  if(e.key==='Escape' || e.key==='Esc') dismissWelcome();
+}
+function dismissWelcome(){
+  if(!welcomeOpen) return;
+  welcomeOpen=false;
+  window.removeEventListener('scroll', welcomeScrollCheck);
+  window.removeEventListener('keydown', welcomeKeyCheck);
+  if(welcomeEl){
+    welcomeEl.classList.add('bye');
+    welcomeEl.style.pointerEvents='none';
+    const el=welcomeEl;
+    setTimeout(()=>{ try{ el.remove(); }catch(e){} }, 500);
+  }
+  welcomeGesture();
+}
+/* The dismissal gesture: exactly one music start per page load, and only
+   when nothing the visitor chose is already playing. */
+function welcomeGesture(){
+  if(welcomeDone) return;
+  welcomeDone=true;
+  /* A blocked load attempt is waiting for a first touch: this is it. */
+  if(autoHomePending){ disarmAutoHome(); startHomeFade(); return; }
+  /* The load attempt already brought the music up: just close. */
+  if(curTrack===HOME_SRC && (!music.paused || fadeTimer)) return;
+  /* The visitor started their own playback first: stand down. */
+  if(curTrack || curVoice || curAmb || !audio.paused){ settleAutoHome(); return; }
+  /* Otherwise (e.g. the visit landed on another window, where the load
+     attempt retires): the welcome earns its own attempt. */
+  autoHomeSpent=false;
   startHomeFade();
 }
 function voicesHTML(b){
@@ -726,6 +946,10 @@ function goTab(tab){
   if(!TABS.includes(tab)) return;
   tabScroll[curTab()]=window.scrollY;
   S.tab=tab; save();
+  /* Leaving the reader through the menu ends the reader view (only the
+     Libro tab restores it); otherwise view.name stays 'reader' forever
+     and the nav highlight sticks on Libro. */
+  if(tab!=='libro' && view.name==='reader') view={name:'tab', bookId:null};
   renderApp();
   const y=tabScroll[tab]||0;
   requestAnimationFrame(()=>window.scrollTo(0,y));
@@ -872,8 +1096,12 @@ function deckHTML(){
 function deckIndex(){
   const rows=deckTracks();
   if(!rows.length) return 0;
-  if(curAmb){ const i=rows.findIndex(r=>r.amb); if(i>=0) return i; }
+  /* The featured plaque follows the FOREGROUND (#music) first: since the
+     ambience became a bed on its own element, it can play under a track —
+     the track is what the deck features, and the ambience chip shows its
+     own on/playing state (see refreshDeck). Ambience alone → its row. */
   if(curTrack){ const i=rows.findIndex(r=>!r.amb && !!r.src && r.src===curTrack); if(i>=0) return i; }
+  if(curAmb){ const i=rows.findIndex(r=>r.amb); if(i>=0) return i; }
   return Math.max(0, Math.min(deckSel, rows.length-1));
 }
 function refreshDeck(){
@@ -881,7 +1109,7 @@ function refreshDeck(){
   const rows=deckTracks(); if(!rows.length) return;
   const i=deckIndex(); deckSel=i;
   const r=rows[i];
-  const playing=(r.amb? !!curAmb : curTrack===r.src) && !music.paused;
+  const playing=r.amb? (ambOn && !amb.paused) : (curTrack===r.src && !music.paused);
   deck.querySelector('.deck-t').textContent=r.title;
   deck.querySelector('.deck-k').textContent=r.owner;
   deck.querySelector('.deck-n').textContent=(i+1)+' / '+rows.length;
@@ -890,8 +1118,9 @@ function refreshDeck(){
   play.setAttribute('aria-label', (playing? t().deckPause : t().deckPlay)+' · '+r.title);
   deck.querySelectorAll('[data-deckchip]').forEach(ch=>{
     const ci=parseInt(ch.getAttribute('data-deckchip'),10);
-    ch.classList.toggle('on', ci===i);
-    ch.classList.toggle('playing', ci===i && playing);
+    const isAmb=ci===rows.findIndex(r=>r.amb);
+    ch.classList.toggle('on', ci===i || (isAmb && ambOn));
+    ch.classList.toggle('playing', (ci===i && playing) || (isAmb && ambOn && !amb.paused));
   });
 }
 function deckPlay(){
@@ -906,7 +1135,7 @@ function deckStep(d){
   for(let k=0;k<n;k++){ i=(i+d+n)%n; if(rows[i].src) break; }
   deckSel=i;
   const r=rows[i]; if(!r || !r.src) return;
-  if(r.amb){ if(curAmb===AMB_SRC){ if(music.paused) music.play().catch(()=>{}); } else toggleAmbience(); }
+  if(r.amb){ if(!ambOn) toggleAmbience(); }
   else toggleTrack(r.src);
   refreshDeck();
 }
@@ -1175,6 +1404,7 @@ function renderReader(bookId, scrollTop){
     +'<div class="chapbar"><select id="bkChap">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select>'
     +'<button class="btn" id="raToggle" type="button">🎧 '+esc(t().readalong)+'</button>'
     +'<button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button>'
+    +'<span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span>'
     +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
     +'<div class="chapter-body" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'+c.html+'</div>'
     +'<div class="reactrow hidden" id="reactRow"><button class="btn" id="reactBtn" type="button" aria-label="❤">❤ <span id="reactCount">0</span></button><span class="reactlbl">'+esc(t().reactLabel)+'</span></div>'
@@ -1193,6 +1423,8 @@ function renderReader(bookId, scrollTop){
   raB.onclick=()=>{ S.readalong=!S.readalong; save(); raB.classList.toggle('on', S.readalong); if(S.readalong) raUpdate(true); else raClear(); };
   const ambB=document.getElementById('ambToggle');
   ambB.onclick=()=>toggleAmbience();
+  const ambV=document.getElementById('ambVol');
+  if(ambV) ambV.addEventListener('input', ()=>{ S.ambVol=(parseInt(ambV.value,10)||0)/100; save(); applyAmbVolume(); });
   refreshAmbienceButton();
   raCur=-1;
   bindTrackButtons(app);
@@ -1291,8 +1523,16 @@ document.getElementById('pNext').onclick=()=>loadSegment(P.idx+1, 0, true);
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
-audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); });
-audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textContent='▶'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); });
+/* Narration volume (persisted as S.bookVol): applied to the audiobook
+   element; the ambience bed ducks under it via applyAmbVolume(). */
+const pVolEl=document.getElementById('pVol');
+audio.volume=S.bookVol;
+if(pVolEl){
+  pVolEl.value=Math.round(S.bookVol*100);
+  pVolEl.addEventListener('input', ()=>{ S.bookVol=(parseInt(pVolEl.value,10)||0)/100; audio.volume=S.bookVol; save(); });
+}
+audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); });
+audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textContent='▶'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); });
 let lastSave=0;
 audio.addEventListener('timeupdate', ()=>{
   const d=audio.duration||0, c=audio.currentTime||0;
@@ -1314,6 +1554,7 @@ audio.addEventListener('error', ()=>{
   applySource(seg, P.attempt, tPos, go);
 });
 audio.addEventListener('ended', ()=>{
+  applyAmbVolume();
   if(P.idx < P.queue.length-1){ loadSegment(P.idx+1, 0, true); }
   else { if(P.book){ S.listen[P.book.id]=S.listen[P.book.id]||{}; S.listen[P.book.id][S.lang]={seg:0,time:0}; save(); } }
 });
@@ -1576,12 +1817,19 @@ function identityHTML(){
   h+='<button type="button" class="idchip'+(!S.identity||S.identity==='guest'?' on':'')+'" data-idchip="guest">'+esc(t().guestName)+'</button>';
   return h+'</div></section>';
 }
+/* The one identity code path: the Comunidad picker and the welcome
+   window both set identity through here (persist + cloud push + the
+   guestbook's name prefill follow along). */
+function setIdentity(id){
+  if(!id) return;
+  S.identity=id; save(); FB.pushSoon();
+  const nm=document.getElementById('gbName'); if(nm) nm.value=identityName();
+}
 function bindIdentity(){
   document.querySelectorAll('[data-idchip]').forEach(btn=>{
     btn.onclick=()=>{
-      S.identity=btn.getAttribute('data-idchip'); save(); FB.pushSoon();
+      setIdentity(btn.getAttribute('data-idchip'));
       document.querySelectorAll('[data-idchip]').forEach(b=>b.classList.toggle('on', b===btn));
-      const nm=document.getElementById('gbName'); if(nm) nm.value=identityName();
     };
   });
 }

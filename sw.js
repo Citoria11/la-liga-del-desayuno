@@ -1,4 +1,4 @@
-const CACHE = 'liga-biblioteca-v1';
+const CACHE = 'liga-biblioteca-v2';
 const CORE = ['./', 'index.html', 'library.json', 'manifest.webmanifest', 'bienvenida.book.json'];
 
 self.addEventListener('install', (e) => {
@@ -15,6 +15,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // cross-origin (audio) streams straight from the network
+  if (e.request.destination === 'audio' || e.request.destination === 'video' || e.request.headers.has('range')) return; // media streams natively, never through the cache
   e.respondWith(
     caches.match(e.request).then((hit) => {
       const network = fetch(e.request).then((res) => {

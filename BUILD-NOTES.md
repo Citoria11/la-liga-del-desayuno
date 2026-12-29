@@ -2396,3 +2396,166 @@ legible over the art. The welcome's ✕ is untouched.
 Text (push via the connector): `index.html`, `sw.js`,
 `BUILD-NOTES.md`. No data files, no binaries, nothing else.
 Nothing has been pushed from this phase yet.
+
+# Phase 15 — Character analysis moves to La partida (deeper), shell self-update, Part C corrective, Part D mute reversal (built locally 2026-12-29)
+
+Four parts in one shell bump (v21 → v22): Victor's two live
+complaints (the unlocked analysis sitting in the grading section
+for everyone to see; his phone still showing the old shell), a
+corrective for a Phase 12 half-landing the parent caught by
+live-fingerprinting the shipped site, and a same-day reversal of
+the Phase 12 mute semantics, directed by Victor live.
+
+## Part A — Analysis relocation + depth
+
+- The grading submit flow no longer renders or leaves the analysis
+  in the grading section: after submit the panel shows only a brief
+  confirmation + a pointer ("Tu análisis te espera en La partida,
+  en tu tarjeta / Your analysis waits in La partida, on your
+  card"). `renderInsight` / `#insightSlot` are gone entirely.
+- The unlock persists exactly as before (liga-grades-v1; the graded
+  character for the featured book is the unlocked one). In La
+  partida, each PC card gains an "Análisis / Analysis" `<details>`
+  expander: unlocked → the full profile; locked → "Se desbloquea
+  calificando al DM en Inicio / Unlocks by grading the DM on Home."
+  Velken (guest, no insights) gets no expander.
+- DEEPER CONTENT: `la-torre.book.json` `characterInsights` rewritten
+  for the 5 PCs in both languages. Spider numbers EXACTLY unchanged
+  (Groto 9/5/9/7/8/3, Arlet 8/5/8/4/7/8, Braunduril 8/3/8/5/9/8,
+  Divad 7/8/6/6/5/3, Tlahco 2/1/3/2/1/10). Each profile is now: an
+  `arc` paragraph (2–3 sentences, tower door → feast's end), 6
+  insight `lines` (strengths, signature moments, relationships),
+  and one `edge` growing-edge line. SOURCE RULE held absolute:
+  every claim derives from the finalized book text only (the Phase
+  1 audit facts stand — Groto's jar tastes all unused, Arlet's box
+  unopened, Divad's collar taken but never worn, Tlahco's watched
+  chair); the spoiler-quarantine grep (hag holders, thieves, hiding
+  places, recovered items) over the new text is clean, asserted in
+  the harness.
+
+## Part B — Shell self-update
+
+Victor still saw the old shell after multiple pushes; the SW
+update path was too lazy for an installed PWA / long-lived tab.
+
+- New tiny endpoint: `version.json` at repo root, `{"shell": 22}`.
+  index.html bakes `SHELL_VERSION=22` and, on load AND on
+  visibilitychange (visible), fetches version.json with
+  `cache:'no-store'`. If the server's shell is newer:
+  `registration.update()`, then reload ONCE when the new SW is
+  ready (controllerchange) or after a 1500 ms timeout. A
+  sessionStorage loop-guard (`liga-shell-reloaded` = target
+  version) makes a second reload for the same version impossible;
+  offline/failure is silent.
+- sw.js: CACHE = `liga-biblioteca-v22`; skipWaiting on install +
+  clients.claim on activate (kept/documented); navigations are
+  NETWORK-FIRST (fetch → cache a copy → cache fallback offline);
+  version.json is never intercepted and is not in CORE; everything
+  else stays cache-first.
+- A discreet version tag in the footer ("Nadie come solo. v22") so
+  Victor/K can SEE which shell a phone is running.
+
+## Part C — CORRECTIVE: the Phase 12 reader defaults only half-landed
+
+Parent evidence (live fingerprint + code grep): the orb panel
+still rendered the old 3-way pill, `.ra-w` was still
+`rgba(236,183,62,.95)`, and `ambOn=false` was the runtime default.
+Root cause found in the code: NO `S.raWord`/`S.raSent` state ever
+existed — the Phase 12 "hits" were `raWordCache`/`raWordList`
+internals; the mode was a single `S.raMode`, and the ambience was
+a non-persisted `let ambOn=false`. Completed properly:
+
+- ORB PANEL: the segmented pill (`.raseg` / `[data-ramode]`) is
+  REMOVED. Two independent switches render instead — Palabra por
+  palabra / Word by word and Por frases / By sentence —
+  `role="switch"` buttons wired to `S.raWord` / `S.raSent`. Both
+  may be on at once (word rides on top of the sentence wash).
+- SOFT WASHES: `.ra-w` is now `background:rgba(236,183,62,.38)`
+  with the bleed capped at .05em and a deepened text colour
+  (#6e4f0d), the .18s glide kept; `.ra-s` is fainter still
+  (alpha .18, background-only per Phase 14).
+- FRESH DEFAULTS: `ambOn:true`, `raWord:true`, `raSent:false`,
+  persisted in S; stored prefs always respected verbatim. Pill-era
+  stored state migrates once (`raMode` word→word only, sent→
+  sentence only, off→both off; legacy `readalong` true→sentence
+  only, false→both off) and `S.raMode` is dropped.
+- AMBIENCE: `ambOn` is the persisted preference; the bed engages
+  at the engagement points (reader open, narration start, deck
+  taps) via `engageAmbience()`; a rejected play() never clears the
+  preference. `setRaMode` survives ONLY as a test shim over the
+  two toggles — no UI calls it.
+- PROOF (Run PC, by name): exactly two read-along switches in the
+  opened orb panel and ZERO `[data-ramode]`/`.raseg` anywhere;
+  the shipped `.ra-w` background alpha parsed from the stylesheet
+  ≤ 0.45 (and `.ra-s` fainter); a fresh empty-storage boot reports
+  ambOn true + word on + sentence off and the reader engages #amb;
+  a stored state (raWord off / raSent on / ambOn off) is respected
+  verbatim, switches render as stored, and the bed stays down.
+
+## Part D — Mute semantics REVERSED (Victor, live)
+
+Victor: "When they hit play on something, unmute auto." This
+SUPERSEDES Phase 12's design note ("no playback control can start
+audio while muted; the mute button is the only way back").
+
+- Any DELIBERATE play action while muted first auto-unmutes via
+  `unmuteForPlay()` — S.muted cleared + persisted, icon/aria
+  updated, narration gain restored, and the remembered resume set
+  DISCARDED (it belongs to the mute button's unmute; a stale set
+  must never resurrect feeds behind a fresh press) — then plays
+  normally. Wired into: the player play button, Escuchar (via
+  startPlayback, whose every caller is a deliberate press), prev/
+  next (player bar + media-session/headset keys incl. 'play'), the
+  jukebox plaques/chips and deck (toggleTrack/deckPlay/chips), the
+  character voice buttons (toggleVoice), the ambience toggle-on
+  (toggleAmbience's muted branch = toggle-on, since the bed is
+  down BECAUSE of the mute; ambienceTap and the deck stepper's
+  ambience branch un-mute at the tap), and the grade fanfare (it
+  follows a deliberate submit).
+- What does NOT un-mute: the welcome fade-in / first-touch starter
+  and any autoplay/resume-on-load — no play intent there; a muted
+  boot stays silent until a real play press (loadSegment's
+  autoplay guards and engageAmbience's mute guard stand).
+- The mute BUTTON is unchanged: one tap still stops every feed
+  instantly, and un-muting from the button still resumes exactly
+  the remembered set.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js`.
+- **jsdom harness: 831 passed, 0 failed** — the 753-check Phase 14
+  base, with adaptations, plus Run P15 (relocation + depth +
+  shell-update suites) and Run PC (the Part C proof suite above).
+  Adaptations, all documented in the harness header: Run A and Run
+  GR post-submit insight checks moved from Inicio to the La
+  partida cards; Run A's light checks re-expressed for its
+  failWords world (switches toggle; the light degrades to the
+  paragraph estimation — the real layers are proven in Run RA/PC);
+  Run Q/Z/C2 drive the two `[data-ratoggle]` switches instead of
+  the pill; Run RA persistence/migration checks read raWord/raSent;
+  Run M/MU treat the fresh ambience default as ON and cycle it
+  explicitly; Run P14 switches read-along off before its pristine
+  grab; Run MU's blocked-controls assertions are now Part D
+  unmute-and-play assertions (12 checks: Escuchar from a muted
+  boot, player play, ambience toggle-on, jukebox tap — each
+  auto-unmutes, persists, and plays ONLY its own feed; re-muting
+  still stops everything; the remembered set is never resurrected
+  by a play press) while the muted-boot/welcome silence assertions
+  stay, and MU block 3 still proves the mute BUTTON resumes
+  exactly the remembered set. One harness bug of my own was found
+  and fixed along the way (Run P15's Tlahco block asserted on
+  pre-render card nodes; a standalone repro proved the page
+  correct). Debugging note for future phases: page-side
+  console.log goes to the harness's swallowed VirtualConsole —
+  probe via window globals.
+- NOT verified (no headless browser on this VM): the self-update
+  firing on Victor's actual installed PWA — the mechanism is
+  unit-proven (equal → no reload; newer → exactly one reload,
+  guard holds; offline → silent) and the parent re-fingerprints
+  live after the push.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`BUILD-NOTES.md`, `la-torre.book.json`, `version.json` (new).
+No binaries. Nothing has been pushed from this phase yet.

@@ -249,10 +249,15 @@ main img{max-width:100%}
    (Off / Por frases / Palabra por palabra) in the orb's panel. */
 .ctlrow.raset{flex-wrap:wrap}
 .ralabel{font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.04em;color:var(--accent)}
-.raseg{display:inline-flex;flex:1 1 auto;border:1px solid var(--gold-soft);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.06)}
-.raseg button{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--ink);font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.02em;padding:.42rem .3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.raseg button.on{background:var(--gold);color:#2a1607}
-.raseg button + button{border-left:1px solid var(--gold-soft)}
+/* Phase 15 (Part C corrective): the read-along control is two
+   independent switches, not a segmented pill — word and sentence
+   may be on together, so each switch carries its own state (a gold
+   dot + a lit wash when on). */
+.ratoggles{display:flex;gap:.45rem;flex:1 1 auto}
+.ratoggle{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:.42rem;border:1px solid var(--gold-soft);border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink);font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.02em;padding:.42rem .3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ratoggle .swdot{flex:0 0 auto;width:.6rem;height:.6rem;border-radius:50%;border:1px solid var(--gold-soft);background:transparent}
+.ratoggle.on{background:rgba(212,175,55,.22);border-color:var(--gold)}
+.ratoggle.on .swdot{background:var(--gold)}
 .fontctl{display:flex;gap:.3rem}
 .fontctl button{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:.25rem .6rem;font-size:.95rem;min-width:44px}
 .chapter-body{font-size:var(--fs);line-height:1.82;background:linear-gradient(180deg,var(--page),var(--page2));color:var(--page-ink);border:1px solid var(--gold-soft);border-radius:12px;padding:1.5rem 1.35rem;box-shadow:var(--shadow), inset 0 0 46px rgba(160,110,40,.16)}
@@ -399,6 +404,24 @@ main img{max-width:100%}
 .insight .spiderwrap{display:flex;justify-content:center}
 .insight ul{margin:.6rem 0 0;padding-left:1.2rem}
 .insight li{margin:.25rem 0}
+/* Phase 15 (Part A): the character analysis lives on the La partida
+   card now, as an expander — locked until that character has graded
+   (on this device), then the full profile: spider, arc, insight
+   lines and the growing edge. Inside a card the .insight section
+   sheds its own box and rides the expander's. */
+.analysis{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:.55rem .85rem;margin-top:.6rem}
+.analysis summary{font-family:Cinzel,serif;color:var(--accent);font-size:.88rem;letter-spacing:.06em;cursor:pointer;list-style:none;min-height:32px;display:flex;align-items:center}
+.analysis summary::-webkit-details-marker{display:none}
+.analysis summary::after{content:"▾";margin-left:auto;color:var(--gold);font-size:1rem}
+.analysis[open ] summary::after{content:"▴"}
+.analysis .insight{background:transparent;border:none;padding:.2rem 0 0;margin:0}
+.an-lock{margin:.15rem 0 .3rem;font-size:.92rem;color:var(--muted);font-style:italic}
+.an-arc{margin:.55rem 0 0;font-size:.97rem}
+.an-lbl{display:block;font-family:Cinzel,serif;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.15rem}
+.an-edge{margin:.65rem 0 .1rem;font-size:.95rem;font-style:italic;border-top:1px dashed var(--gold-soft);padding-top:.55rem}
+/* Phase 15 (Part B): the shell version tag in the footer — small,
+   quiet, and always the version the phone is ACTUALLY running. */
+.vtag{opacity:.6;font-size:.76rem;letter-spacing:.05em}
 .chapter-body p{transition:background-color .35s ease, box-shadow .35s ease}
 .chapter-body p.ra-hl{background:rgba(212,175,55,.32);box-shadow:0 0 0 .38em rgba(212,175,55,.32);border-radius:4px}
 /* Phase 11 read-along: in word/sentence modes the narrated paragraph
@@ -419,9 +442,19 @@ main img{max-width:100%}
    harness proves the wrapped text is byte-identical); this was
    purely the paint. */
 .chapter-body p.ra-ctx{background:rgba(212,175,55,.13);box-shadow:0 0 0 .38em rgba(212,175,55,.13);border-radius:4px}
-.chapter-body .rw{border-radius:2px;transition:background-color .18s ease, box-shadow .18s ease}
-.chapter-body .rw.ra-s{background:rgba(212,175,55,.40)}
-.chapter-body .rw.ra-w{background:rgba(236,183,62,.95);box-shadow:0 0 0 .05em rgba(236,183,62,.95)}
+/* Phase 15 (Part C corrective): the washes are SOFT now — easy on
+   the eyes for a whole chapter of reading. Phase 12's spec asked
+   for a low-alpha wash and the shipped .ra-w was still a nearly
+   opaque gold block (.95); now the word carries a translucent gold
+   wash (.38) with slightly deepened text, the sentence a fainter
+   one (.18) underneath it, and the .18s glide stays so the light
+   breathes from word to word instead of slapping. Phase 14's rule
+   stands: the sentence wash is background-only, and the word's
+   box-shadow whisper stays at .05em so no space is ever painted
+   shut. */
+.chapter-body .rw{border-radius:3px;transition:background-color .18s ease, box-shadow .18s ease, color .18s ease}
+.chapter-body .rw.ra-s{background:rgba(212,175,55,.18)}
+.chapter-body .rw.ra-w{background:rgba(236,183,62,.38);box-shadow:0 0 0 .05em rgba(236,183,62,.38);color:#6e4f0d}
 .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1.1rem;margin:0 0 1.2rem}
 .voicecard{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
@@ -706,7 +739,8 @@ const STR = {
       gradeAtHome:'¿Ya calificaste al DM? Está en Inicio',
       dmHints:{pacing:'¿La sesión avanzó siempre, sin tramos muertos?', improv:'Cuando los planes se rompieron, ¿el mundo se dobló sin romperse?', agency:'¿Tus decisiones cambiaron de verdad lo que pasó?', npcs:'¿La gente se sintió viva y distinta entre sí?', desc:'¿Pudiste ver, oír y oler los lugares?', mech:'¿Las reglas fueron justas, claras y rápidas?', emo:'¿Te hizo sentir algo de verdad?', table:'¿Todos tuvieron su momento y se sintieron bienvenidos?'},
       yourChar:'¿Qué personaje es el tuyo?', comment:'Comentario (opcional)', submitGrade:'Enviar y desbloquear',
-      gradeDone:'¡Gracias! Tu carta de personaje está desbloqueada aquí abajo.', insightTitle:'Tu personaje en esta campaña',
+      gradeDone:'¡Gracias! Tu análisis te espera en La partida, en tu tarjeta.', insightTitle:'Tu personaje en esta campaña',
+      analysis:'Análisis', analysisLocked:'Se desbloquea calificando al DM en Inicio.', arcLabel:'Su arco', edgeLabel:'Hacia dónde va',
       readalong:'Leer con audio', raOff:'Apagado', raSent:'Por frases', raWord:'Palabra por palabra',
       viewImage:'Ver ilustración', closeLbl:'Cerrar',
       voices:'Las voces', voicesSub:'El reparto que da voz al audiolibro.', hearVoice:'Escuchar su voz',
@@ -755,7 +789,8 @@ const STR = {
       gradeAtHome:"Already graded the DM? It's on Home",
       dmHints:{pacing:'Did the session keep moving, with no dead stretches?', improv:'When plans broke, did the world bend without breaking?', agency:'Did your choices actually change what happened?', npcs:'Did the people feel alive and distinct?', desc:'Could you see, hear and smell the places?', mech:'Were the rules fair, clear and quick?', emo:'Did it make you feel something real?', table:'Did everyone get their moment and feel welcome?'},
       yourChar:'Which character is yours?', comment:'Comment (optional)', submitGrade:'Submit & unlock',
-      gradeDone:'Thank you! Your character card is unlocked below.', insightTitle:'Your character in this campaign',
+      gradeDone:'Thank you! Your analysis waits in La partida, on your card.', insightTitle:'Your character in this campaign',
+      analysis:'Analysis', analysisLocked:'Unlocks by grading the DM on Home.', arcLabel:'Their arc', edgeLabel:'Where the story pulls them',
       readalong:'Read along', raOff:'Off', raSent:'By sentence', raWord:'Word by word',
       viewImage:'View illustration', closeLbl:'Close',
       voices:'The Voices', voicesSub:'The cast behind the audiobook.', hearVoice:'Hear their voice',
@@ -792,19 +827,31 @@ const STR = {
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:false, raMode:'off', identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false};
-let storedRaMode=null;
-try{ const raw=localStorage.getItem(KEY); if(raw){ const parsed=JSON.parse(raw); storedRaMode=parsed.raMode; S=Object.assign(S, parsed); } }catch(e){}
-/* Phase 11: the read-along toggle became a three-way mode —
-   S.raMode: 'off' | 'sent' (Por frases) | 'word' (Palabra por
-   palabra). A state saved by an earlier phase has no raMode of its
-   own (the defaults literal's 'off' must not be mistaken for one):
-   the old boolean decides — read-along was on → 'sent' (the gentler
-   of the two real modes), off → 'off'. A stored raMode is honoured
-   verbatim. S.readalong stays as the synced boolean (raMode !==
-   'off') for the older checks that read it. */
-S.raMode = (storedRaMode==='off' || storedRaMode==='sent' || storedRaMode==='word') ? storedRaMode : (S.readalong ? 'sent' : 'off');
-S.readalong = (S.raMode!=='off');
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false};
+let storedState=null;
+try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
+/* Phase 15 (Part C corrective): the read-along is TWO independent
+   switches now — S.raWord (Palabra por palabra) and S.raSent (Por
+   frases) — and both may be on at once (the sentence washes softly
+   underneath, the word rides on top). The defaults literal IS the
+   fresh-state default Victor asked for: word ON, sentence off,
+   ambience ON (S.ambOn). Stored preferences are always respected:
+   a state that already carries raWord/raSent keeps them verbatim;
+   a pill-era state (S.raMode, or the even older readalong boolean)
+   is migrated once — 'word' → word only, 'sent' → sentence only,
+   'off'/false → both off, true → sentence only (the gentler mode,
+   as Phase 11 chose). A state with no read-along keys at all keeps
+   the fresh defaults. S.readalong stays as the synced boolean
+   (either switch on) for the older readers of it. */
+if(storedState && storedState.raWord===undefined && storedState.raSent===undefined){
+  if(storedState.raMode==='word'){ S.raWord=true; S.raSent=false; }
+  else if(storedState.raMode==='sent'){ S.raWord=false; S.raSent=true; }
+  else if(storedState.raMode==='off'){ S.raWord=false; S.raSent=false; }
+  else if(storedState.readalong===true){ S.raWord=false; S.raSent=true; }
+  else if(storedState.readalong===false){ S.raWord=false; S.raSent=false; }
+}
+delete S.raMode;
+S.readalong=!!(S.raWord||S.raSent);
 /* Phase 10 volume migration: S.bookVol used to be the narration's
    ELEMENT volume (0..1, default 1). It now stores the WebAudio GAIN
    (0..1.6, default 1.35) so the narration can sit above unity, clear
@@ -841,7 +888,9 @@ function setLang(l){ S.lang=l; save(); document.documentElement.lang=l;
   document.getElementById('langEs').classList.toggle('on', l==='es');
   document.getElementById('langEn').classList.toggle('on', l==='en');
   document.getElementById('brandSub').textContent=t().library;
-  document.getElementById('footNote').textContent=t().foot;
+  /* Phase 15: the footer carries the shell version this phone is
+     actually running — the fastest way to SEE a stale shell. */
+  document.getElementById('footNote').innerHTML=esc(t().foot)+' <span class="vtag">v'+SHELL_VERSION+'</span>';
   applyMuteBtn(); /* the mute button's aria-label speaks the UI language too */
   const pvl=document.getElementById('pVolLbl'); if(pvl) pvl.textContent=t().volumeLabel;
   document.querySelectorAll('[data-nl]').forEach(el=>{ const k=el.getAttribute('data-nl'); if(t().nav[k]) el.textContent=t().nav[k]; });
@@ -876,7 +925,7 @@ const amb=document.getElementById('amb');
 let curTrack=null;    // src of the soundtrack track currently loaded in #music
 let curVoice=null;    // src of the voice clip currently loaded in #music (third source, same element)
 let curAmb=null;      // AMB_SRC while the reading ambience is engaged on #amb, else null (mirrors ambOn)
-let ambOn=false;      // the reading ambience lives on its OWN element (#amb) — see the mix block below
+let ambOn=!!S.ambOn;  // the reading ambience lives on its OWN element (#amb) — see the mix block below. Phase 15: ambOn is the PERSISTED preference (S.ambOn; fresh state true) — the bed itself starts at the engagement points (reader opens, narration starts, deck taps), never before a gesture can allow it.
 amb.src='music/reading.mp3'; amb.loop=true; amb.volume=S.ambVol;
 const HOME_SRC='music/home.mp3';        // tavern theme, played from the Inicio hero
 const HOME_TITLE="The Tavern's Secret Path";
@@ -886,7 +935,7 @@ const FANFARE_SRC='music/fanfare.mp3';  // grade-unlock sting
 const FANFARE_TITLE='Victory Roll';
 function toggleTrack(src){
   if(!src) return;
-  if(S.muted) return; /* master mute: no feed starts while the house is silent */
+  unmuteForPlay(); /* Part D: a deliberate play press un-mutes the house first */
   settleAutoHome();
   if(curTrack===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
   curTrack=src; curVoice=null; music.loop=false; music.src=src; music.play().catch(()=>{});
@@ -913,7 +962,7 @@ music.addEventListener('ended', ()=>{ cancelFade(true); refreshTrackButtons(); r
 /* ---------- Meet the voices: sample clips ride the same #music element ---------- */
 function toggleVoice(src){
   if(!src) return;
-  if(S.muted) return; /* master mute */
+  unmuteForPlay(); /* Part D: a deliberate play press un-mutes the house first */
   settleAutoHome();
   if(curVoice===src){ if(music.paused) music.play().catch(()=>{}); else music.pause(); return; }
   curVoice=src; curTrack=null; music.loop=false; music.src=src; music.play().catch(()=>{});
@@ -965,18 +1014,56 @@ function applyAmbVolume(){
   }, 25);
 }
 function toggleAmbience(){
-  if(S.muted) return; /* master mute: the bed stays down and untoggled */
+  if(S.muted){
+    /* Part D: the bed is down BECAUSE the house is muted, so this
+       tap is a toggle-on: un-mute, make sure the preference is on,
+       and engage the bed. */
+    unmuteForPlay();
+    if(!ambOn){ ambOn=true; S.ambOn=true; save(); }
+    curAmb=AMB_SRC;
+    if(amb.paused){ const p=amb.play(); if(p && typeof p.catch==='function') p.catch(()=>{}); }
+    applyAmbVolume();
+    refreshAmbienceButton();
+    return;
+  }
   settleAutoHome();
   ambOn=!ambOn;
+  S.ambOn=ambOn; save();
   curAmb=ambOn? AMB_SRC : null;
   if(ambOn){
     const p=amb.play();
-    if(p && typeof p.catch==='function') p.catch(()=>{ ambOn=false; curAmb=null; refreshAmbienceButton(); });
+    if(p && typeof p.catch==='function') p.catch(()=>{ ambOn=false; S.ambOn=false; save(); curAmb=null; refreshAmbienceButton(); });
   } else {
     amb.pause();
   }
   applyAmbVolume();
   refreshAmbienceButton();
+}
+/* Phase 15: start the bed because an engagement point was reached
+   (the reader opened, the narration started) and the preference is
+   on. A rejected play() (no gesture yet) does NOT clear the
+   preference — the bed simply starts at the next engagement point
+   that carries a gesture. The master mute always wins. */
+function engageAmbience(){
+  if(S.muted || !ambOn) return;
+  curAmb=AMB_SRC;
+  if(amb.paused){
+    const p=amb.play();
+    if(p && typeof p.catch==='function') p.catch(()=>{});
+  }
+  applyAmbVolume();
+  refreshAmbienceButton();
+}
+/* The deck's ambience tap: if the bed is actually playing, the tap
+   takes it down; otherwise the tap starts it (turning the
+   preference on first if it was off). With the fresh-state
+   preference ON, a first tap on the chip ENGAGES the bed instead
+   of switching the preference off sight unseen. */
+function ambienceTap(){
+  unmuteForPlay(); /* Part D: a deck tap on the bed is a play press */
+  if(ambOn && !amb.paused) toggleAmbience();
+  else if(!ambOn) toggleAmbience();
+  else engageAmbience();
 }
 function refreshAmbienceButton(){
   const on=ambOn && !amb.paused;
@@ -1012,7 +1099,7 @@ function bindAmbienceButtons(root){
 /* The grade-unlock sting: played once per grade submission, through #music,
    under the same mutual-exclusion rules as every other source. */
 function playFanfare(){
-  if(S.muted) return; /* master mute: the sting stays silent too */
+  unmuteForPlay(); /* Part D: the sting follows a deliberate grade submit */
   settleAutoHome();
   curTrack=null; curVoice=null; music.loop=false;
   music.src=FANFARE_SRC; music.play().catch(()=>{});
@@ -1544,7 +1631,7 @@ function refreshDeck(){
 function deckPlay(){
   const rows=deckTracks(); const r=rows[deckIndex()];
   if(!r || !r.src) return;
-  if(r.amb) toggleAmbience(); else toggleTrack(r.src);
+  if(r.amb) ambienceTap(); else toggleTrack(r.src);
   refreshDeck();
 }
 function deckStep(d){
@@ -1553,7 +1640,7 @@ function deckStep(d){
   for(let k=0;k<n;k++){ i=(i+d+n)%n; if(rows[i].src) break; }
   deckSel=i;
   const r=rows[i]; if(!r || !r.src) return;
-  if(r.amb){ if(!ambOn) toggleAmbience(); }
+  if(r.amb){ unmuteForPlay(); if(!ambOn) toggleAmbience(); else engageAmbience(); }
   else toggleTrack(r.src);
   refreshDeck();
 }
@@ -1569,7 +1656,7 @@ function bindDeck(root){
       const r=rows[i];
       if(!r || !r.src) return;
       deckSel=i;
-      if(r.amb) toggleAmbience(); else toggleTrack(r.src);
+      if(r.amb) ambienceTap(); else toggleTrack(r.src);
       refreshDeck();
     };
   });
@@ -2425,6 +2512,7 @@ function charsHTML(){
       +'<div class="stat"><span class="chip'+(c.guest?' guestchip':'')+'">'+esc(t().statusL)+': '+esc(c.status[S.lang])+'</span>'
       +themeBtn(charTheme(c), c.name)+'</div>'
       +charActionsHTML(c)
+      +(c.guest? '' : analysisHTML(c))
       +'</div></article>';
   }).join('')+'</div>';
 }
@@ -2572,10 +2660,9 @@ function ctlFill(b, ch){
   ctlPanel.innerHTML=
     '<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>'
     +(hasSeg? '<div class="ctlrow"><button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button></div>':'')
-    +'<div class="ctlrow raset"><span class="ralabel">🎧 '+esc(t().readalong)+'</span><div class="raseg" role="group" aria-label="'+esc(t().readalong)+'">'
-    +'<button type="button" data-ramode="off">'+esc(t().raOff)+'</button>'
-    +'<button type="button" data-ramode="sent">'+esc(t().raSent)+'</button>'
-    +'<button type="button" data-ramode="word">'+esc(t().raWord)+'</button></div></div>'
+    +'<div class="ctlrow raset"><span class="ralabel">🎧 '+esc(t().readalong)+'</span><div class="ratoggles">'
+    +'<button type="button" class="ratoggle" data-ratoggle="word" role="switch" aria-checked="'+(S.raWord?'true':'false')+'"><span class="swdot"></span>'+esc(t().raWord)+'</button>'
+    +'<button type="button" class="ratoggle" data-ratoggle="sent" role="switch" aria-checked="'+(S.raSent?'true':'false')+'"><span class="swdot"></span>'+esc(t().raSent)+'</button></div></div>'
     +'<div class="ctlrow"><button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button></div>'
     +'<div class="ctlrow"><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
     +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="160" step="1" value="'+Math.round(S.bookVol*100)+'" aria-label="'+esc(t().volumeLabel)+'"></span>'
@@ -2584,11 +2671,13 @@ function ctlFill(b, ch){
   document.getElementById('fDown').onclick=()=>{ S.font=Math.max(0,S.font-1); save(); renderReader(b.id,false); };
   document.getElementById('fUp').onclick=()=>{ S.font=Math.min(FONTSTEPS.length-1,S.font+1); save(); renderReader(b.id,false); };
   const ls=document.getElementById('bkListen'); if(ls) ls.onclick=()=>{ const i=segs.findIndex(s=>s.chapter===ch); if(i>=0) startPlayback(b, i, 0); };
-  /* Phase 11: the read-along control is the three-way mode choice;
-     the lit button is the persisted S.raMode. */
-  ctlPanel.querySelectorAll('[data-ramode]').forEach(rb=>{
-    rb.classList.toggle('on', S.raMode===rb.getAttribute('data-ramode'));
-    rb.onclick=()=>setRaMode(rb.getAttribute('data-ramode'));
+  /* Phase 15 (Part C corrective): the read-along control is TWO
+     independent switches (word / sentence), each lit from its own
+     persisted boolean — both may be on at once. */
+  ctlPanel.querySelectorAll('[data-ratoggle]').forEach(rb=>{
+    const isWord=rb.getAttribute('data-ratoggle')==='word';
+    rb.classList.toggle('on', isWord? !!S.raWord : !!S.raSent);
+    rb.onclick=()=>{ if(isWord) setRaWord(!S.raWord); else setRaSent(!S.raSent); };
   });
   const ambB=document.getElementById('ambToggle');
   ambB.onclick=()=>toggleAmbience();
@@ -2690,6 +2779,7 @@ function renderReader(bookId, scrollTop){
      fill it for this chapter and show the orb — collapsed. */
   ctlFill(b, ch);
   ctlShow();
+  engageAmbience(); /* Phase 15: opening the reader is an engagement point for the bed (preference permitting) */
   raCur=-1;
   /* Phase 11: (re)build the read-along for this chapter — kicks the
      lazy word-file fetch when a real mode is on, wraps the words when
@@ -2755,10 +2845,12 @@ window.addEventListener('resize', syncChrome);
    The observer cannot loop: syncChrome never resizes the player. */
 if(window.ResizeObserver){ try{ new ResizeObserver(()=>syncChrome()).observe(playerEl); }catch(e){} }
 function startPlayback(book, segIdx, atTime){
+  unmuteForPlay(); /* Part D: every caller is a deliberate listen press */
   P.book=book;
   P.queue=(book.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
   if(!P.queue.length) return;
   loadSegment(Math.min(segIdx, P.queue.length-1), atTime, true);
+  engageAmbience(); /* Phase 15: the narration starting is an engagement point for the bed */
 }
 function segSources(seg){
   // Playback sources in order: primary (CORS mode), alternate host (CORS), alternate (plain).
@@ -2831,9 +2923,9 @@ function saveListenPos(){
   save();
   FB.pushSoon();
 }
-document.getElementById('pPlay').onclick=()=>{ if(audio.paused){ if(S.muted) return; audio.play().catch(()=>{}); } else audio.pause(); };
-document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else loadSegment(P.idx-1, 0, true); };
-document.getElementById('pNext').onclick=()=>loadSegment(P.idx+1, 0, true);
+document.getElementById('pPlay').onclick=()=>{ if(audio.paused){ unmuteForPlay(); audio.play().catch(()=>{}); } else audio.pause(); };
+document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else { unmuteForPlay(); loadSegment(P.idx-1, 0, true); } };
+document.getElementById('pNext').onclick=()=>{ unmuteForPlay(); loadSegment(P.idx+1, 0, true); };
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
@@ -2882,7 +2974,7 @@ function applyBookVolume(){
 applyBookVolume();
 audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); });
 audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textContent='▶'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); });
-/* ---------- Master mute (Phase 12) ----------
+/* ---------- Master mute (Phase 12, semantics reversed in Phase 15 Part D) ----------
    Victor: "a discrete mute button up top all the time, so they can
    stop any audio feed easily." One small speaker in the brand bar —
    outside #app, on every window — drives a single persisted flag,
@@ -2893,19 +2985,38 @@ audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textConte
      the element volume on the no-WebAudio fallback — applyBookVolume
      owns both);
    · the welcome fade-in / first-touch starter stand down, and a
-     house muted at load never makes a sound at all;
-   · NO playback control can start audio — the track/voice/fanfare/
-     ambience toggles, the deck, the player bar, the media-session
-     keys and the book's autoplay all check the flag first. The
-     controls still respond (buttons render, the book still opens),
-     but the ONLY way sound returns is this button: strict, simple,
-     impossible to undo by accident.
-   Unmuting restores the gain and resumes exactly the remembered set
-   — book, jukebox track and ambience each come back only if they
-   were sounding when the house went quiet. */
+     house muted at load never makes a sound at all.
+   Phase 12's original rule — NO playback control could start audio
+   while muted; the mute button was the only way back — is REVERSED
+   by Victor in Phase 15 (Part D): "When they hit play on something,
+   unmute auto." Now any DELIBERATE play action while muted first
+   auto-unmutes via unmuteForPlay() (flag cleared + persisted, icon
+   and aria updated, gain restored, the remembered resume set
+   DISCARDED — the pressed thing starts fresh, nothing else comes
+   back uninvited) and then plays normally: the player play button,
+   Escuchar and the shelf/continue listen buttons, the jukebox
+   plaques/chips and deck, the character voice buttons, the
+   ambience toggle-on, the grade fanfare (it follows a deliberate
+   submit) and the media-session/headset keys. What does NOT
+   un-mute: the welcome fade-in and any autoplay/resume-on-load —
+   no play intent there, so a muted boot stays silent until a real
+   play press. The mute BUTTON itself is unchanged: muting stops
+   everything instantly, and un-muting from the button still resumes
+   exactly the remembered set. */
 const SVG_SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9.8a3.6 3.6 0 0 1 0 4.4"/><path d="M18.2 7.2a7.4 7.4 0 0 1 0 9.6"/></svg>';
 const SVG_SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.8l5 4.4M21 9.8l-5 4.4"/></svg>';
 let muteResume={audio:false, music:false, amb:false};
+/* Part D: a deliberate play press while muted un-mutes the house
+   first, then plays its own thing. The remembered resume set is
+   discarded — that set belongs to the mute BUTTON's unmute, and a
+   stale set must never resurrect feeds behind a fresh press. */
+function unmuteForPlay(){
+  if(!S.muted) return;
+  S.muted=false; save();
+  muteResume={audio:false, music:false, amb:false};
+  applyBookVolume();  /* the gain stage comes back before the play lands */
+  applyMuteBtn();
+}
 function applyMuteBtn(){
   const b=document.getElementById('muteBtn'); if(!b) return;
   b.classList.toggle('muted', !!S.muted);
@@ -2958,20 +3069,25 @@ audio.addEventListener('ended', ()=>{
 if('mediaSession' in navigator){
   const ms=navigator.mediaSession;
   const set=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(e){} };
-  set('play', ()=>{ if(S.muted) return; audio.play().catch(()=>{}); });
+  set('play', ()=>{ unmuteForPlay(); audio.play().catch(()=>{}); });
   set('pause', ()=>audio.pause());
-  set('previoustrack', ()=>{ if(audio.currentTime>8) audio.currentTime=0; else loadSegment(P.idx-1,0,true); });
-  set('nexttrack', ()=>loadSegment(P.idx+1,0,true));
+  set('previoustrack', ()=>{ if(audio.currentTime>8) audio.currentTime=0; else { unmuteForPlay(); loadSegment(P.idx-1,0,true); } });
+  set('nexttrack', ()=>{ unmuteForPlay(); loadSegment(P.idx+1,0,true); });
   set('seekbackward', d=>{ audio.currentTime=Math.max(0, audio.currentTime-((d&&d.seekOffset)||15)); });
   set('seekforward', d=>{ audio.currentTime=Math.min(audio.duration||0, audio.currentTime+((d&&d.seekOffset)||30)); });
   set('seekto', d=>{ if(d.seekTime!=null) audio.currentTime=d.seekTime; });
 }
 
 /* ---------- Read-along: follow the narration in the text ----------
-   Three modes now (S.raMode, chosen in the orb's panel):
-   · 'word' — Palabra por palabra: the current word lights gold.
-   · 'sent' — Por frases: the current sentence's words light together.
-   Both real modes run on the WORD-LEVEL timings in readalong-words/
+   Two independent switches now (S.raWord / S.raSent, in the orb's
+   panel — Phase 15 Part C corrective; they replace the Phase 11
+   three-way S.raMode pill, which forced an either/or the modes
+   never needed):
+   · Palabra por palabra (raWord): the current word lights gold.
+   · Por frases (raSent): the current sentence's words light together.
+   Both may be on at once: the sentence washes faintly underneath
+   and the word rides on top. Both real modes run on the WORD-LEVEL
+   timings in readalong-words/
    (forced alignment of the chapter audio against the reader's exact
    word stream — see readalong-words/REPORT.md): a sentence's start is
    its first word's real timestamp, a word's start is its own. The
@@ -3044,7 +3160,7 @@ function raEnsureWords(){
   e=raWordCache[key]={state:'loading', data:null};
   const url='readalong-words/'+view.bookId+'-'+S.lang+'-'+view.ch+'.json';
   fetch(url).then(r=>{ if(r && r.ok===false) throw new Error('word file http '+r.status); return r.json(); })
-    .then(d=>{ e.state='ok'; e.data=d; if(view.name==='reader' && raViewKey()===key && S.raMode!=='off') raSetup(); })
+    .then(d=>{ e.state='ok'; e.data=d; if(view.name==='reader' && raViewKey()===key && raAnyOn()) raSetup(); })
     .catch(()=>{ e.state='fail'; if(view.name==='reader' && raViewKey()===key) raUpdate(true); });
   return e;
 }
@@ -3158,14 +3274,15 @@ function raUnwrapAll(){
   raWordList=[]; raSentList=[]; raCurW=-1; raCurS=-1; raCtxP=-1; raBuiltKey=null;
 }
 /* (Re)build the read-along for the open chapter: called by
-   renderReader on every chapter render and by setRaMode. Off → the
-   DOM stays pristine. A real mode → ensure the word file; wrap when
-   it is already cached, and let the fetch's resolution re-run this
-   when it lands. While loading (or on failure) raUpdate falls back
-   to paragraph mode on its own. */
+   renderReader on every chapter render and by the switch setters.
+   Both switches off → the DOM stays pristine. Any switch on →
+   ensure the word file; wrap when it is already cached, and let
+   the fetch's resolution re-run this when it lands. While loading
+   (or on failure) raUpdate falls back to paragraph mode on its own. */
+function raAnyOn(){ return !!(S.raWord || S.raSent); }
 function raSetup(){
   if(view.name!=='reader' || !view.bookId) return;
-  if(S.raMode==='off'){ if(raBuiltKey) raUnwrapAll(); return; }
+  if(!raAnyOn()){ if(raBuiltKey) raUnwrapAll(); return; }
   const entry=raEnsureWords();
   if(!entry || entry.state!=='ok'){ if(raBuiltKey && raBuiltKey!==raViewKey()) raUnwrapAll(); return; }
   if(raBuiltKey===raViewKey()){ raUpdate(true); return; }
@@ -3174,23 +3291,45 @@ function raSetup(){
   else entry.state='fail';   // stream mismatch: degrade this chapter to paragraph mode
   raUpdate(true);
 }
-/* The mode that actually drives the light right now: the chosen real
-   mode only when its word file is loaded, verified and wrapped for
-   the very chapter on screen and the very book playing; otherwise
-   the paragraph estimation. */
+/* The layer combination that actually drives the light right now:
+   the chosen real layers only when the word file is loaded,
+   verified and wrapped for the very chapter on screen and the very
+   book playing; otherwise the paragraph estimation. */
 function raEffMode(){
-  if(S.raMode==='off') return 'off';
+  if(!raAnyOn()) return 'off';
   if(!P.book || P.book.id!==view.bookId) return 'para';
   const e=raWordCache[raViewKey()];
-  return (e && e.state==='ok' && raBuiltKey===raViewKey()) ? S.raMode : 'para';
+  if(e && e.state==='ok' && raBuiltKey===raViewKey()){
+    if(S.raWord && S.raSent) return 'both';
+    return S.raWord? 'word' : 'sent';
+  }
+  return 'para';
 }
-function setRaMode(m){
-  if(m!=='off' && m!=='sent' && m!=='word') m='off';
-  S.raMode=m; S.readalong=(m!=='off'); save();
-  if(ctlPanel) ctlPanel.querySelectorAll('[data-ramode]').forEach(x=>x.classList.toggle('on', x.getAttribute('data-ramode')===m));
-  if(m==='off'){ raClear(); if(raBuiltKey) raUnwrapAll(); return; }
+/* The two switches, one setter each: persist, sync the boolean and
+   the panel, and rebuild the light. Turning the last one off
+   unwraps the chapter back to pristine text. */
+function raToggleSync(){
+  S.readalong=raAnyOn(); save();
+  if(ctlPanel) ctlPanel.querySelectorAll('[data-ratoggle]').forEach(x=>{
+    const on=x.getAttribute('data-ratoggle')==='word'? !!S.raWord : !!S.raSent;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-checked', on? 'true':'false');
+  });
+  if(!raAnyOn()){ raClear(); if(raBuiltKey) raUnwrapAll(); return; }
   raSetup();
   raUpdate(true);
+}
+function setRaWord(on){ S.raWord=!!on; raToggleSync(); }
+function setRaSent(on){ S.raSent=!!on; raToggleSync(); }
+/* Legacy single-mode setter, kept ONLY as the harness's shim over
+   the two switches ('word' = word only, 'sent' = sentence only,
+   'both' = both, anything else = both off). No UI calls it. */
+function setRaMode(m){
+  if(m==='word'){ S.raWord=true; S.raSent=false; }
+  else if(m==='sent'){ S.raWord=false; S.raSent=true; }
+  else if(m==='both'){ S.raWord=true; S.raSent=true; }
+  else { S.raWord=false; S.raSent=false; }
+  raToggleSync();
 }
 function raClear(){
   if(raCur>=0){
@@ -3274,7 +3413,10 @@ function raSetCtx(pIdx){
    (the spoken chapter announcement) nothing is lit. */
 function raUpdateTimed(mode, force){
   const tNow=(audio.currentTime||0)-RA_WORD_OFFSET_S;
-  if(mode==='word'){
+  /* Word layer (modes 'word' and 'both'): the single lit word; it
+     also drives the paragraph context and the follow-scroll — in
+     'both' the finer light leads and the sentence just glows. */
+  if(mode==='word' || mode==='both'){
     const i=raBisect(raWordList, tNow);
     if(i!==raCurW){
       if(raCurW>=0 && raWordList[raCurW]) raWordList[raCurW].el.classList.remove('ra-w');
@@ -3282,26 +3424,29 @@ function raUpdateTimed(mode, force){
       if(i>=0 && raWordList[i]) raWordList[i].el.classList.add('ra-w');
     }
     if(i>=0 && raWordList[i]){ raSetCtx(raWordList[i].p); raMaybeScroll(raWordList[i].el); }
-    else raSetCtx(-1);
-    return;
+    else if(mode==='word') raSetCtx(-1);
   }
-  const i=raBisect(raSentList, tNow);
-  if(i===raCurS && !force) return;
-  if(raCurS>=0 && raSentList[raCurS]){ const s0=raSentList[raCurS]; for(let k=s0.w0;k<s0.w1;k++) raWordList[k].el.classList.remove('ra-s'); }
-  raCurS=i;
-  if(i>=0 && raSentList[i]){
-    const s=raSentList[i];
-    for(let k=s.w0;k<s.w1;k++) raWordList[k].el.classList.add('ra-s');
-    raSetCtx(s.p);
-    raMaybeScroll(raWordList[s.w0].el);
-  } else raSetCtx(-1);
+  /* Sentence layer (modes 'sent' and 'both'): the whole sentence
+     washes; alone, it also drives context + scroll. */
+  if(mode==='sent' || mode==='both'){
+    const i=raBisect(raSentList, tNow);
+    if(i!==raCurS || force){
+      if(raCurS>=0 && raSentList[raCurS]){ const s0=raSentList[raCurS]; for(let k=s0.w0;k<s0.w1;k++) if(raWordList[k]) raWordList[k].el.classList.remove('ra-s'); }
+      raCurS=i;
+      if(i>=0 && raSentList[i]){
+        const s=raSentList[i];
+        for(let k=s.w0;k<s.w1;k++) raWordList[k].el.classList.add('ra-s');
+        if(mode==='sent'){ raSetCtx(s.p); raMaybeScroll(raWordList[s.w0].el); }
+      } else if(mode==='sent') raSetCtx(-1);
+    }
+  }
 }
 function raUpdate(force){
-  if(S.raMode==='off' || view.name!=='reader' || !P.book){ return; }
+  if(!raAnyOn() || view.name!=='reader' || !P.book){ return; }
   const seg=P.queue[P.idx];
   if(!seg || seg.chapter!==view.ch){ raClear(); return; }
   const eff=raEffMode();
-  if(eff==='word' || eff==='sent'){ raUpdateTimed(eff, force); return; }
+  if(eff==='word' || eff==='sent' || eff==='both'){ raUpdateTimed(eff, force); return; }
   const data=raSegData(); if(!data){ raClear(); return; }
   const tNow=(audio.currentTime||0)-READALONG_OFFSET_S;
   let target=-1;
@@ -3325,6 +3470,8 @@ audio.addEventListener('ended', ()=>{ if(raTicker){ clearInterval(raTicker); raT
    the same way it reaches the tavern's room state. Not used by the
    page itself. */
 window.__raTest={ split:raSplitSentences, eff:raEffMode, setMode:setRaMode, setup:raSetup,
+  setWord:setRaWord, setSent:setRaSent,
+  state:()=>({ word:!!S.raWord, sent:!!S.raSent, readalong:!!S.readalong, ambOn:!!S.ambOn }),
   words:()=>raWordList, sents:()=>raSentList, cache:()=>raWordCache, key:raViewKey,
   land:()=>raLastLand, paraFor:raParaFor };
 window.addEventListener('scroll', ()=>{ if(!raSelfScroll && S.readalong) raHoldUntil=Date.now()+10000; }, {passive:true});
@@ -3720,30 +3867,34 @@ function bindGradePanel(b){
     });
     if(existing.character) document.getElementById('gChar').value=existing.character;
     if(existing.comment) document.getElementById('gComment').value=existing.comment;
+    /* Phase 15: the analysis no longer renders here — the done note
+       (which carries the pointer to La partida) is all this section
+       ever shows after a grade. */
     document.getElementById('gDone').classList.remove('hidden');
-    renderInsight(b, existing.character||document.getElementById('gChar').value);
   }
   submit.onclick=()=>{
     const entry={axes:{}, character:document.getElementById('gChar').value,
                  comment:document.getElementById('gComment').value.trim(), at:Date.now()};
     DM_AXES.forEach(k=>{ entry.axes[k]=parseInt(document.getElementById('g-'+k).value,10); });
     persistGrade(b.id, entry);
+    /* Phase 15: submit leaves NO analysis behind in this section —
+       only the confirmation + pointer. The unlock itself persists
+       (liga-grades-v1, as always) and the profile waits on the
+       character's card in La partida. */
     document.getElementById('gDone').classList.remove('hidden');
-    renderInsight(b, entry.character);
     playFanfare();
-    const slot=document.getElementById('insightSlot');
-    if(slot) slot.scrollIntoView({behavior:'smooth', block:'start'});
+    document.getElementById('gDone').scrollIntoView({behavior:'smooth', block:'nearest'});
   };
 }
 
 /* Phase 13 (Part A): the grading panel lives on INICIO now — bound
-   to the featured book, directly under the open-threads board. The
-   section is the panel itself plus the insight slot its submit
-   unlocks into. */
+   to the featured book, directly under the open-threads board.
+   Phase 15: the section is ONLY the panel — the insight slot that
+   used to trail it is gone; the analysis its submit unlocks lives
+   on the character's card in La partida, not here. */
 function gradeSectionHTML(){
   const b=featuredBook(); if(!b) return '';
-  const g=gradeHTML(b); if(!g) return '';
-  return g+'<div id="insightSlot"></div>';
+  return gradeHTML(b);
 }
 /* What El libro keeps in the panel's place: ONE discreet line on the
    book's reader page, jumping home to the grading section. */
@@ -3779,13 +3930,30 @@ function spiderSVG(scores, labels){
   });
   return s+'</svg>';
 }
-function renderInsight(b, charId){
-  const slot=document.getElementById('insightSlot'); if(!slot) return;
-  const ins=(b.characterInsights||{})[charId];
-  if(!ins){ slot.innerHTML=''; return; }
-  slot.innerHTML='<section class="insight"><h3>'+esc(t().insightTitle)+' · '+esc(charName(charId))+'</h3>'
-    +'<div class="spiderwrap">'+spiderSVG(ins.scores, t().spider)+'</div>'
-    +'<ul>'+(ins.lines[S.lang]||[]).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></section>';
+/* Phase 15 (Part A): the analysis moved to La partida. The unlock
+   is the grade itself, exactly as it always persisted: the stored
+   entry's character (liga-grades-v1, via gradeFor) is the one whose
+   card opens. Everyone else's card — and every card on a device
+   that has not graded — shows the locked note. */
+function unlockedCharId(){
+  const b=featuredBook(); if(!b || !b.characterInsights) return null;
+  const g=gradeFor(b.id);
+  return (g && g.character && b.characterInsights[g.character]) ? g.character : null;
+}
+function analysisHTML(c){
+  const b=featuredBook(); if(!b || !b.characterInsights) return '';
+  const ins=b.characterInsights[c.id]; if(!ins) return '';
+  if(unlockedCharId()!==c.id){
+    return '<details class="analysis locked"><summary>'+esc(t().analysis)+'</summary>'
+      +'<p class="an-lock">'+esc(t().analysisLocked)+'</p></details>';
+  }
+  let h='<details class="analysis"><summary>'+esc(t().analysis)+'</summary>'
+    +'<section class="insight"><h3>'+esc(t().insightTitle)+' · '+esc(charName(c.id))+'</h3>'
+    +'<div class="spiderwrap">'+spiderSVG(ins.scores, t().spider)+'</div>';
+  if(ins.arc) h+='<p class="an-arc"><span class="an-lbl">'+esc(t().arcLabel)+'</span>'+esc(ins.arc[S.lang]||ins.arc.es||'')+'</p>';
+  h+='<ul>'+(ins.lines[S.lang]||[]).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>';
+  if(ins.edge) h+='<p class="an-edge"><span class="an-lbl">'+esc(t().edgeLabel)+'</span>'+esc(ins.edge[S.lang]||ins.edge.es||'')+'</p>';
+  return h+'</section></details>';
 }
 
 /* Audiobook and soundtrack never play at once: starting one pauses the other.
@@ -3795,9 +3963,52 @@ audio.addEventListener('play', ()=>{ settleAutoHome(); if(!music.paused) music.p
 /* Main-menu wiring (Phase 5): the nav lives in the static chrome, outside #app. */
 document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.getAttribute('data-navtab')); });
 
+/* ---------- Phase 15 (Part B): the shell updates ITSELF ----------
+   Victor kept seeing the old shell long after new versions were
+   pushed: the SW's stale-while-revalidate shell + a long-lived
+   installed PWA meant the swap could lag several visits. Now the
+   page checks a tiny version.json (fetched cache:'no-store', never
+   cached by the SW) against the version baked into the running
+   page — on load and whenever the tab becomes visible again. If
+   the server is newer: nudge the registration to update and reload
+   ONCE. The loop guard is the sessionStorage flag keyed to the
+   target version: even if the SW somehow serves the old shell
+   again after the reload, this page will not reload twice for the
+   same version. Offline or a failed check: silence. */
+const SHELL_VERSION=22;
+let shellReloads=0, shellCheckBusy=false;
+function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
+function checkShellUpdate(){
+  if(shellCheckBusy || !window.fetch) return;
+  shellCheckBusy=true;
+  fetch('version.json', {cache:'no-store'}).then(r=>r.json()).then(v=>{
+    shellCheckBusy=false;
+    const server=(v && parseInt(v.shell,10))||0;
+    if(!server || server<=SHELL_VERSION) return;
+    const GUARD='liga-shell-reloaded';
+    let seen=null; try{ seen=sessionStorage.getItem(GUARD); }catch(e){}
+    if(seen===String(server)) return; /* already reloaded once for this one */
+    try{ sessionStorage.setItem(GUARD, String(server)); }catch(e){}
+    let done=false;
+    const go=()=>{ if(done) return; done=true; shellReload(); };
+    if('serviceWorker' in navigator){
+      /* The fresh SW taking control is the cleanest trigger;
+         a short timeout covers every other path. */
+      navigator.serviceWorker.addEventListener('controllerchange', go);
+      navigator.serviceWorker.getRegistration()
+        .then(reg=>{ if(reg) return reg.update(); })
+        .catch(()=>{})
+        .then(()=>setTimeout(go, 1500));
+    } else setTimeout(go, 300);
+  }).catch(()=>{ shellCheckBusy=false; });
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkShellUpdate(); });
+window.__shellTest={ version:SHELL_VERSION, check:checkShellUpdate, reloads:()=>shellReloads };
+
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
+checkShellUpdate();
 load();
 </script>
 </body>

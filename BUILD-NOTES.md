@@ -1271,3 +1271,167 @@ mixed, with volume control. Code only: `index.html`, `sw.js`.
 None — code only. Text files ready to push via the connector when K
 ships it: `index.html`, `sw.js` (BUILD-NOTES.md rides along if K pushes
 docs).
+
+---
+
+# Phase 8 — Tavern diorama + mobile polish (built locally 2026-12-29)
+
+Nothing uploaded. Service worker cache bumped to `liga-biblioteca-v15`.
+Two parts: (A) a living pixel-tavern diorama in the Inicio hearth, and
+(B) the fix list from a live phone-width (~390–480 px) inspection of the
+shipped site — every defect the inspection named, fixed at the component.
+Code: `index.html`, `sw.js`; one binary copied locally (see Pending).
+
+## Part A — The tavern diorama
+
+- **Placement:** INSIDE the hearth strip, as its last row
+  (`.tavern`, flex-basis 100%) — Inicio gains no new section and no
+  meaningful height: the canvas is 384×96 internal, CSS width 100%
+  capped at 600 px, so it renders ~81 px tall on a phone and at most
+  150 px on desktop, in a thin gold frame on near-black wood.
+- **Implementation:** one `<canvas id="tavernCv" width="384" height="96">`,
+  `image-rendering: pixelated`, drawn and animated entirely in code with
+  `requestAnimationFrame` (draws throttled to ~20 fps). No image assets.
+  Sprites are palette maps (`TV_GROTO`, `TV_BRAUN`, `TV_ARLET`,
+  `TV_DIVAD`, `TV_TLAH`, `TV_VELK_A/B`) rendered 1 px per cell by
+  `tvSpr()`; flames are procedural (`tvFlame()`); fire/candle light is
+  two radial-gradient glows (`tvGlow()`). Scene: walnut plank wall and
+  floor, stone fireplace (left) with flickering flames, a shelf with
+  jars, a hanging pan, a framed star picture, hanging herbs, the
+  counter (centre), a table with a candle (right-centre), a moonlit
+  window and a doorway (right).
+- **The company, one signature loop each** (idle bob + that loop; sprites
+  never leave their zones): **Groto** behind the counter in chef hat and
+  whites, stirring the pot — spoon arm alternates, steam rises and
+  fades; **Braunduril** by the fire with his book — a page turns every
+  ~15 s; **Arlet** seated at the table in red, candle flame flickering
+  beside her; **Divad** leaning in the doorway, flipping a coin that
+  arcs and spins above his raised hand; **Tlahco** still by the window
+  (no bob — stillness is his note); **Velken** tiny and winged, flying a
+  slow ellipse overhead (~16 s per loop), wings flapping, leaving a
+  fading gold sparkle trail.
+- **Lifecycle:** `startTavern()` is called at the end of `renderInicio()`.
+  The loop self-terminates when the canvas leaves the document (any
+  other window), when `curTab()` is no longer Inicio, or while
+  `document.hidden`; a `visibilitychange` listener restarts it on
+  return. A run-id guard prevents a stale loop from surviving a
+  re-render. `prefers-reduced-motion` → exactly one static frame, no
+  loop. A missing/blocked 2d context (old engines) degrades to an empty
+  framed strip — the site is untouched. Decorative only:
+  `aria-hidden="true"`, no handlers, no interaction, and it derives
+  nothing from playback state (the deck, welcome and mix never see it).
+
+## Part B — Mobile polish (the inspection fix list)
+
+1. **Progress title legible:** `.ringcard` now carries `color:
+   var(--ink)` — inside the dark hearth it had inherited the cream
+   `--wood-ink` onto its own cream surface (cream-on-cream). The book
+   title in "Tu avance" now renders in the card's dark brown.
+2. **Poster thumbnail:** the hearth poster now references
+   **`img/icon-512.jpg`**, and the repo-root local `icon-512.jpg`
+   (251,509 B) has been copied to `img/icon-512.jpg` — see Pending
+   uploads (the parent uploads the binary; the reference was previously
+   a root-level `icon-512.jpg` that was never in the repo).
+3. **Horizontal overflow (Inicio, ~390 px):** component-level shrink
+   guards — `.hearth-main`/`.hearth-side` and `.ringcard .ct` get
+   `min-width: 0`, `.panels > *` gets `min-width: 0` (grid blowout),
+   `.deck` gets `min-width: 0`, `.deck-chips` is capped at
+   `max-width: 100%`, and the board quote gets
+   `overflow-wrap: break-word`. No global `overflow-x` hack was used.
+4. **Hearth balance on phones:** the countdown inside the hearth drops
+   to 1.18 rem; the next-session label and campaign name stack as
+   blocks (no more mid-phrase wrap). The **tavern-music button moved
+   out of the hearth into the jukebox deck** as a `.deck-home` row —
+   button + track title side by side above the featured plaque, so the
+   title is never orphaned under the button again. It is the same
+   `data-trackbtn` on `music/home.mp3`: `refreshTrackButtons()`, the
+   welcome gesture and the autoplay fade-in keep syncing it exactly as
+   before (regression-proven in Run A/D/W).
+5. **Jukebox chip row:** native scrollbar hidden
+   (`scrollbar-width: none` + `::-webkit-scrollbar { display: none }`),
+   chips uniform at **48 px**, and a right-edge fade mask
+   (`mask-image` linear-gradient) makes the cut-off chip read as a
+   deliberate scroll cue. Prev/next grew to 48 px — the same size as
+   the play button.
+6. **Últimas firmas empty state:** `renderGBPeek()` now toggles a
+   `.compact` class on `.gbpeek-card` for the offline and empty states
+   (tight padding, small note margins); the filled state is unchanged.
+7. **El tablón poll:** `.pollbar` track is now a visible warm tone
+   (`rgba(125,100,72,.30)` on content; on the wood board the teaser
+   bars use `rgba(240,223,186,.16)` with a full-gold border), so 0%
+   bars read as tracks, not outlines. Vote buttons — Crónica options
+   (`.pollopt`) and the board teaser's button — are `min-height: 44px`
+   inline-flex, aligned with the rows they belong to.
+8. **Footer clearance:** the mobile base footer padding rises to
+   5.25 rem, and `syncChrome()` now also pads the footer past the
+   player + tab-bar stack (player height + nav height + 18 px) while
+   the player is open on a narrow screen, clearing `#footNote` fully.
+9. **Tap targets:** deck prev/next 48 px, deck chips 48 px, ES/EN
+   toggle `min-height: 40px` with taller padding, poll vote buttons
+   44 px (items 5 and 7).
+10. **La partida cards:** (a) the "Ahora:" status chip is no longer a
+    999 px pill — `.chip` is a 10 px-radius card with `line-height:
+    1.4` and real padding, and on character cards it is `display:
+    block`, so the callout grows with its text and never clips;
+    (b) at ≤560 px `.chars` and `.npcs` go **single column** (and the
+    card portrait relaxes to a 4/3.4 frame so a full-width card is not
+    a tower); (c) card action buttons share the row (`flex: 1 1 0`,
+    `min-width: 0`, `white-space: nowrap`, tighter padding, .82 rem),
+    so "Escuchar su voz ▶" never strands the ▶ on its own line;
+    (d) the overlapping poster **inset is removed entirely** —
+    `charsHTML()` no longer emits it, `bindPinsets()` and its call are
+    deleted, and the `.pinset` CSS is gone. The main generated art
+    leads every card, as before.
+11. **Portrait loading:** character, NPC and voice portrait frames now
+    sit on the warm wood radial (`#4a2f1a → #20130a`, the same tone as
+    the silhouette/initial placeholders) instead of cream
+    `--surface2`, so a slow portrait loads into a tavern-dark frame,
+    not a big empty cream box. `loading="lazy"` was already in place.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js` (cache
+  `liga-biblioteca-v15`).
+- **jsdom harness: 484/484 checks passed, 0 failed** — the 446-check
+  Phase 7 base adapted (the per-card pinset checks became "no inset"
+  checks, the tavern-button checks re-pointed at `.deck-home`, the
+  poster check now expects `img/icon-512.jpg`) plus 38 new Phase 8
+  checks. **Run P** (polish): selector-level assertions for every fix —
+  ringcard ink color, chip radius/line-height + block status chip,
+  hidden chip scrollbar + fade mask, 48 px chips and equal 48 px deck
+  buttons, 40 px language toggle, visible poll tracks (content + board
+  teaser), 44 px vote buttons, the ≤560 px single-column media query,
+  nowrap card actions, wood-tone portrait frames (×3), the three
+  overflow guards, the scaled countdown, the stacked session line, the
+  compact peek CSS, the raised footer clearance, pinset CSS absent,
+  diorama styles present — plus DOM checks: canvas inside the hearth
+  (384×96, `aria-hidden`), tavern button + title grouped in the deck,
+  peek starts compact offline, zero insets on La partida, and the
+  footer dynamically padded with the player open at a stubbed 390 px
+  width. **Run T** (diorama): first frame paints at boot (>500 fillRect
+  calls through the recording canvas stub), the loop keeps drawing on
+  Inicio, stops when La partida opens, resumes on return, pauses while
+  `document.hidden`, resumes on visibility, and under a stubbed
+  `prefers-reduced-motion` paints exactly one frame and never animates.
+  All base runs (palette, A full tour, B fake Firebase, C ring, D
+  autoplay, W welcome, M mix) pass unchanged in behavior.
+- One diorama frame was also rasterized off-DOM (recording 2d-context
+  stub → PNG) and eyeballed: fireplace + flames, Braunduril reading,
+  Groto at the pot with steam, Arlet at the candlelit table, Tlahco at
+  the window, Divad in the doorway with his coin, Velken overhead —
+  the composition reads as intended at pixel scale.
+- All files serve HTTP 200 locally, including the new
+  `img/icon-512.jpg`. NOT verified (no headless browser on this VM):
+  the final visual layout at a true 390 px — the overflow fix rests on
+  the component guards above plus the DOM-model assertions, same
+  caveat as previous phases.
+
+## Pending uploads
+
+- **Binary (parent uploads via the device browser):**
+  `img/icon-512.jpg` (251,509 B) — NEW; the hearth poster reference
+  already points at it.
+- Text files ready to push via the connector: `index.html`, `sw.js`
+  (BUILD-NOTES.md rides along if K pushes docs).
+
+

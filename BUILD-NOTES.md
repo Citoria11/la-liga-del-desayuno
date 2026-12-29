@@ -2270,3 +2270,129 @@ Cache bumped to `liga-biblioteca-v20`. CORE unchanged.
 Text (push via the connector): `index.html`, `sw.js`,
 `BUILD-NOTES.md`. No data files, no binaries, nothing else.
 Nothing has been pushed from this phase yet.
+
+---
+
+# Phase 14 — Fix pass from the closing phone inspection (built locally 2026-12-29)
+
+Nothing uploaded. Service worker cache bumped to `liga-biblioteca-v21`.
+Four defects from the closing inspection of the live v19 site, in the
+inspection's own priority order. All fixes are in `index.html` (CSS
+only — no JS, no data files).
+
+## Fix 1 — Read-along "space-swallowing" (top priority)
+
+The inspection's Chapter 2 screenshot read words as concatenated
+("andthedistractionsofthatlovelykitchen") while read-along was
+active. Diagnosis, in two layers:
+
+- **The DOM was never guilty.** `raWrapChapter` preserves the
+  interstitial text nodes between word spans (verified by direct
+  reproduction before touching anything: every paragraph's
+  `textContent` is byte-identical before/after wrapping, and the
+  wrapped paragraph's node stream literally alternates
+  SPAN / TEXT(" ") / SPAN). The wrap is exonerated — and the new
+  Run P14 regression now locks that in permanently (below).
+- **The paint was.** The spaces between spans are bare text nodes
+  with no background of their own. `.rw.ra-s` carried
+  `box-shadow: 0 0 0 .17em` and `.rw.ra-w` `0 0 0 .15em` — a bleed
+  of .34em/.30em across a gap whose space is only ~.25em wide, so
+  the gold painted straight over every inter-word space and the lit
+  sentence rendered as one merged ribbon with the word separation
+  painted shut (Phase 11's own comment even celebrated the bleed:
+  "the glow bleeds over the spaces via box-shadow"). At phone
+  screenshot scale the run reads as concatenated words.
+
+**Fix:** the light now lives strictly on the word boxes. `.ra-s` is
+background-only (a background can never paint a neighbouring text
+node); `.ra-w` keeps a .05em whisper of bleed — far too thin to
+bridge a space. Word separation in the lit run now renders exactly
+as in the unwrapped text.
+
+## Fix 2 — Inicio horizontal overflow
+
+Static audit of every Inicio component (jsdom has no layout engine;
+the hunt was by construction). Findings and source fixes:
+
+- The tavern's mobile full-bleed was the page's one deliberate
+  overshoot, sized only by competing negative margins. It is now an
+  explicit box: `width:calc(100% + 2rem)` anchored by
+  `margin-left:-1rem`, so its right edge lands exactly on main's
+  padding-box edge (the over-constrained right margin resolves to
+  the same edge in LTR) instead of a rounding error past it.
+- The Phase 10 width-cap list (`.hearth,.deck,.panels,.board,
+  .gbpeek{max-width:100%}`) predated three Inicio citizens: the
+  tavern stage, the quests board and the Phase 13 grade panel are
+  now capped too, with `min-width:0` guards.
+- Safety net (documented as such, NOT the fix): `html,body
+  {overflow-x:clip}` — the same `clip` the welcome/lightbox states
+  already used; it creates no scroll container (sticky chrome
+  unaffected) and only swallows sub-pixel rounding from the bleed.
+- A stylesheet-wide scan confirms no fixed `width`/`min-width`
+  literal over a 390px phone's content box (358px) exists anywhere.
+
+## Fix 3 — Tab-bar labels truncate ("COMMUNI…")
+
+The mobile `.mnav` clamp (`.64rem, 2.9vw, .82rem`) was sized for
+the average label; the longest ones — ES "La partida"/"Comunidad",
+EN "Community" — ellipsised at ~390px. Resized from the longest
+labels outward: menu-inner padding `.35rem→.15rem`, gap
+`.25rem→.15rem`, button padding `.1rem→.05rem`, and the clamp is
+now `clamp(.54rem, 2.4vw, .78rem)`. The label span also gained
+explicit `white-space:nowrap;min-width:0`. The harness re-derives
+the fit from these shipped numbers with a deliberately pessimistic
+Cinzel advance model at 360/390/440/480/540px, both languages,
+at 1× and 1.3× device text scaling — every label fits with slack.
+(The binding case is EN "Community" — two wide m's — at 480px
+under 1.3× scaling.)
+
+## Fix 4 — Lightbox close button at the viewport edge
+
+The lightbox shares the welcome's `.wx` geometry
+(`top:.45rem;right:.55rem`), which parks the ✕ on the card's gold
+frame at the dialog's very edge. A lightbox-scoped override
+(`#lightbox .wx`) insets it to `top:1rem;right:1rem` — inside the
+card's 1.1rem padding, clear of the frame and the painting's
+corner — at a full 40px tap size on a darker backing so it stays
+legible over the art. The welcome's ✕ is untouched.
+
+## Verification done locally (2026-12-29)
+
+- `node --check` passes on the inline script and `sw.js`; all files
+  serve HTTP 200 locally (`index.html` 214,013 B).
+- **jsdom harness: 753/753 checks passed, 0 failed** — the 728-check
+  Phase 13 base with ONE adaptation (Run Q pinned the Phase 9 clamp
+  constants literally; Phase 14 supersedes the constants, so the
+  check now asserts the property — a vw-scaling clamp on `.mnav` —
+  and Run P14 carries the actual fit proof) plus **Run P14**
+  (25 checks):
+  - **Spaces:** ES-1, ES-2 and EN-2 (the inspected page) — every
+    paragraph's text byte-identical after wrapping in word mode;
+    ES-1 also in sentence mode and with both layers lit on one
+    word; node-stream alternation SPAN/TEXT(" ") proven; unwrap
+    restores the pristine text with zero spans left; stylesheet
+    assertions that `.ra-s` has no box-shadow and `.ra-w`'s bleed
+    is ≤ .05em.
+  - **Overflow:** the cap rule now names `.tavernstage,.quests,
+    .gradepanel`; the tavern bleed is the explicit calc width; the
+    `overflow-x:clip` net is present; no fixed width/min-width
+    literal > 358px in the sheet; every rendered Inicio section
+    carries a capped class; the literal scrollWidth ≤ clientWidth
+    assertion holds (jsdom geometry is 0/0 — the structural audits
+    above are what carry the weight, as in every prior phase).
+  - **Tab labels:** the fit model described in Fix 3, re-derived
+    from the shipped stylesheet numbers — all ten labels (ES+EN)
+    fit at all five widths and both text scalings.
+  - **Lightbox:** the `#lightbox .wx` override is in the sheet
+    (1rem/1rem/40px), and the computed style of the real close
+    button inside the opened lightbox reports top/right 16px
+    (= 1rem) with a 40px box.
+- NOT verified (no headless browser on this VM): the lit sentence's
+  look against real playback and the last pixel of the tavern
+  bleed on a physical phone — Victor's phone is the test, as ever.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`BUILD-NOTES.md`. No data files, no binaries, nothing else.
+Nothing has been pushed from this phase yet.

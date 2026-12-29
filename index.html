@@ -44,6 +44,12 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+/* Phase 14 safety net (NOT the fix — every component is contained at
+   its own box above): clip swallows any sub-pixel rounding left by
+   the tavern's intentional full-bleed, so Inicio can never scroll
+   sideways into blank page. clip (unlike hidden) creates no scroll
+   container, so the sticky chrome is unaffected. */
+html,body{overflow-x:clip}
 body{margin:0;color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.6;
   background:radial-gradient(1200px 520px at 50% -140px, rgba(217,164,65,.20), transparent 60%), var(--bg)}
 h1,h2,h3,.display{font-family:Cinzel,serif;letter-spacing:.02em}
@@ -77,7 +83,7 @@ nav.menu .menu-inner{max-width:760px;margin:0 auto;padding:.45rem 1rem;display:f
    COMUNIDAD included — fit a 360px phone without truncation. */
 .mnav-ic{line-height:0;color:inherit}
 .mnav-ic svg{width:19px;height:19px;display:block}
-.mnav [data-nl]{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mnav [data-nl]{overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0;white-space:nowrap}
 .mnav.on{background:linear-gradient(180deg,var(--gold-hi),#b97f26);color:#2a1607;border-color:var(--gold-hi);
   box-shadow:0 0 14px rgba(217,164,65,.55), inset 0 1px 0 rgba(255,244,214,.65)}
 main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
@@ -113,7 +119,8 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
    width-capped at its own box, so no single component — hearth, deck,
    panels, board, or any image — can stretch the page past the
    viewport and drag the fixed welcome sheet off-centre with it. */
-.hearth,.deck,.panels,.board,.gbpeek{max-width:100%}
+.hearth,.deck,.panels,.board,.gbpeek,.tavernstage,.quests,.gradepanel{max-width:100%}
+.tavernstage,.quests,.gradepanel{min-width:0}
 main img{max-width:100%}
 /* Phase 9 phone layout: the hearth stops squeezing into two columns —
    on a phone it stacks (thumbs row on top, text full width below, the
@@ -147,7 +154,12 @@ main img{max-width:100%}
 .tavern{position:relative;border:1px solid var(--gold);border-radius:12px;overflow:hidden;background:#170d06;line-height:0;
   box-shadow:var(--shadow), inset 0 0 0 3px rgba(0,0,0,.30), inset 0 0 0 4px var(--gold-soft);max-width:660px;margin:0 auto}
 .tavern canvas{display:block;width:100%;max-width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
-@media (max-width:719px){ .tavern{margin-left:-1rem;margin-right:-1rem;border-radius:0;border-left:0;border-right:0;max-width:none} }
+/* Phase 14: the bleed is an explicit box, not a hope — width is
+   main's content width + its two 1rem paddings, anchored by the
+   negative left margin (the over-constrained right margin resolves
+   to the same edge in LTR), so the room's right edge lands exactly
+   on the viewport edge instead of a rounding error past it. */
+@media (max-width:719px){ .tavern{width:calc(100% + 2rem);margin-left:-1rem;margin-right:-1rem;border-radius:0;border-left:0;border-right:0;max-width:none} }
 .tav-bubble{position:absolute;left:50%;top:0;transform:translate(-50%,calc(-100% - 7px));z-index:3;pointer-events:none;
   background:linear-gradient(180deg,#f8eed4,#efdfba);color:#2e2013;border:1px solid var(--gold);border-radius:10px;
   padding:.32rem .55rem;font-size:.82rem;line-height:1.3;font-style:italic;text-align:center;max-width:210px;min-width:2.2rem;
@@ -168,8 +180,14 @@ main img{max-width:100%}
   :root{--chrome-h:64px}
   nav.menu{position:fixed;left:0;right:0;bottom:0;z-index:40;border-bottom:0;border-top:2px solid var(--gold);
     padding-bottom:env(safe-area-inset-bottom)}
-  nav.menu .menu-inner{padding:.4rem .35rem;flex-wrap:nowrap;gap:.25rem}
-  .mnav{flex:1 1 0;min-width:0;font-size:clamp(.64rem, 2.9vw, .82rem);padding:.45rem .1rem;text-align:center;letter-spacing:0}
+  nav.menu .menu-inner{padding:.4rem .15rem;flex-wrap:nowrap;gap:.15rem}
+  /* Phase 14: the label font is sized from the longest labels
+     ("La partida" / "Comunidad" / "Community") at the narrowest
+     phones, not the average one — the old clamp (.64rem floor,
+     2.9vw) ellipsised COMUNIDAD at ~390px. The harness re-derives
+     the fit from these very numbers at 360–540px, both languages,
+     including a 1.3x device text-scaling pass. */
+  .mnav{flex:1 1 0;min-width:0;font-size:clamp(.54rem, 2.4vw, .78rem);padding:.45rem .05rem;text-align:center;letter-spacing:0}
 }
 #progress{position:fixed;top:0;left:0;height:3px;background:var(--gold-hi);width:0;z-index:60;transition:width .1s linear}
 .hero-kicker{font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-hi)}
@@ -386,14 +404,24 @@ main img{max-width:100%}
 /* Phase 11 read-along: in word/sentence modes the narrated paragraph
    is only softly lit (.ra-ctx — context, quieter than the paragraph
    mode's full .ra-hl); the light itself lives on the word spans. Each
-   word is a .rw span; a whole sentence's words share .ra-s (the glow
-   bleeds over the spaces via box-shadow, so the sentence reads as one
-   lit run), and the single word being spoken carries .ra-w, a
-   stronger gold. */
+   word is a .rw span; a whole sentence's words share .ra-s, and the
+   single word being spoken carries .ra-w, a stronger gold.
+   Phase 14: the light lives STRICTLY on the word boxes — no glow
+   bleed. The spaces between spans are bare text nodes with no
+   background of their own; the old .ra-s/.ra-w box-shadow bleed
+   (.17em/.15em per side) painted straight over them — wider than
+   the ~.25em space itself — so a lit sentence rendered as one
+   merged gold ribbon with the word separation painted shut (the
+   closing inspection's concatenated screenshot). A background can
+   never paint a neighbouring text node, so .ra-s is background-only
+   now and .ra-w keeps a .05em whisper of bleed, far too thin to
+   bridge a space. The wrap itself never touched the spaces (the
+   harness proves the wrapped text is byte-identical); this was
+   purely the paint. */
 .chapter-body p.ra-ctx{background:rgba(212,175,55,.13);box-shadow:0 0 0 .38em rgba(212,175,55,.13);border-radius:4px}
 .chapter-body .rw{border-radius:2px;transition:background-color .18s ease, box-shadow .18s ease}
-.chapter-body .rw.ra-s{background:rgba(212,175,55,.40);box-shadow:0 0 0 .17em rgba(212,175,55,.40)}
-.chapter-body .rw.ra-w{background:rgba(236,183,62,.95);box-shadow:0 0 0 .15em rgba(236,183,62,.95)}
+.chapter-body .rw.ra-s{background:rgba(212,175,55,.40)}
+.chapter-body .rw.ra-w{background:rgba(236,183,62,.95);box-shadow:0 0 0 .05em rgba(236,183,62,.95)}
 .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1.1rem;margin:0 0 1.2rem}
 .voicecard{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
@@ -568,6 +596,13 @@ html.lb-open, body.lb-open{overflow:hidden}
 .lbcard blockquote::before{content:"« ";color:var(--gold)}
 .lbcard blockquote::after{content:" »";color:var(--gold)}
 .lbcard figcaption{color:var(--wood-muted);font-size:.98rem;margin-top:.5rem}
+/* Phase 14: the lightbox's ✕ shares the welcome's .wx geometry
+   (top:.45rem;right:.55rem), which parks it on the card's gold
+   frame at the dialog's very edge. In the lightbox it sits inside
+   the card's padding instead — clear of the frame and the
+   painting's corner — at a full 40px tap size, on a darker backing
+   so it stays legible over the art. */
+#lightbox .wx{top:1rem;right:1rem;width:40px;height:40px;background:rgba(20,10,4,.55);z-index:2}
 /* ---------- Ambience mix: volume sliders (reader chapter bar + player bar) ---------- */
 .ambvol{display:inline-flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--muted);opacity:.45}
 .ambvol.on{opacity:1}

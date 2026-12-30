@@ -4065,6 +4065,17 @@ window.__p22Test={
   tav:{ w:TVW, h:TVH, dy:TVDY, floor:TVFLOOR, ctop:TVCTOP, sc:TVSC },
   auth:{ busy:()=>FB.authBusy, stalled:()=>FB.authStalled, stallMs:()=>AUTH_STALL_MS }
 };
+/* Test hooks (Phase 23): the chrome toggling discipline (the bank,
+   its direction, the dwell deadline), the reader-playback freeze,
+   and the manual-follow verification, exposed the same way as the
+   earlier phases' hooks. Not used by the page itself. */
+window.__p23Test={
+  chrome:{ away:()=>chromeAway, acc:()=>chromeAcc, dir:()=>chromeAccDir, lockUntil:()=>chromeLockUntil,
+           frozen:chromeFrozen, apply:chromeApply, hide:chromeHide, show:chromeShow, blocked:chromeBlocked },
+  follow:{ voice:followVoiceChapter, arm:armManualFollow, armed:()=>!!manualFollowTimer },
+  state:{ view:()=>({name:view.name, bookId:view.bookId, ch:view.ch}),
+          player:()=>({book:P.book? P.book.id : null, idx:P.idx, ch:(P.queue[P.idx]||{}).chapter||null}) }
+};
 
 function renderShelf(){
   view={name:'shelf', bookId:null};
@@ -4255,6 +4266,29 @@ if(window.ResizeObserver){ try{ new ResizeObserver(()=>syncChrome()).observe(pla
      those opens, the next scroll brings it back.
    · Switching windows starts with the chrome present. */
 var chromeAway=false, chromeLastY=0;
+/* Phase 23: the toggling discipline. Phase 22 toggled on any single
+   scroll event past ±6px, and chromeApply() itself moves the layout
+   (the topwrap's negative margin, --chrome-h via syncChrome) — the
+   browser answers that shift with fresh scroll events whose dy
+   reads as the OPPOSITE direction, so on a real phone the furniture
+   could hide→show→hide on its own echoes (Victor: "they blink
+   sometimes", worst in the book window; desktop inspectors never
+   reproduced it — their scrolls are coarse). Three guards:
+   · ACCUMULATOR + HYSTERESIS: dy banks per direction; a direction
+     flip starts the bank over; a toggle needs ≥24px banked the
+     same way (the y>140 / y<=8 rules are unchanged).
+   · DWELL: any flip of chromeAway (chromeApply stamps
+     chromeLockUntil) suppresses the scroll handler's opposite
+     toggle for 700ms, and movement during the dwell banks nothing.
+     The positional restores (reaching the top, a blocked state
+     opening) are NOT direction toggles and stay immediate — their
+     own flip re-arms the dwell against the next hide.
+   · SELF-FENCE: a flip also marks the shared prog-scroll timestamp
+     (~450ms), so the layout-shift scroll events the flip itself
+     causes meet the handler's existing progScrollActive() fence.
+     The same timestamp the landings use — no parallel flag. */
+var chromeAcc=0, chromeAccDir=0, chromeLockUntil=0;
+const CHROME_TOGGLE_PX=24, CHROME_DWELL_MS=700, CHROME_SELF_FENCE_MS=450;
 function chromeBlocked(){
   if(typeof welcomeOpen!=='undefined' && welcomeOpen) return true;
   const lb=document.getElementById('lightbox');
@@ -4264,6 +4298,10 @@ function chromeBlocked(){
   if(ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA' || ae.tagName==='SELECT' || ae.isContentEditable)) return true;
   return false;
 }
+/* The state chromeApply last RENDERED. chromeHide/chromeShow flip
+   chromeAway before calling chromeApply, so the flip is detected
+   against this — not against the value at entry. */
+var chromeRendered=false;
 function chromeApply(){
   const tw=document.querySelector('.topwrap');
   const playerOpen=!playerEl.classList.contains('hidden');
@@ -4272,6 +4310,13 @@ function chromeApply(){
   document.documentElement.classList.toggle('chrome-away', chromeAway);
   if(tw) tw.style.marginBottom=chromeAway? (-tw.offsetHeight)+'px' : '';
   syncChrome();
+  if(chromeAway!==chromeRendered){
+    /* Phase 23: a real flip arms the dwell and fences the layout-
+       shift scrolls the flip itself is about to cause. */
+    chromeRendered=chromeAway;
+    chromeLockUntil=Date.now()+CHROME_DWELL_MS;
+    markProgScroll(CHROME_SELF_FENCE_MS);
+  }
 }
 function chromeHide(){
   if(chromeAway || chromeBlocked()) return;
@@ -4281,14 +4326,42 @@ function chromeShow(){
   if(!chromeAway) return;
   chromeAway=false; chromeApply();
 }
+/* Phase 23: the reader-playback freeze — while the narration is
+   playing with El libro active, scroll-driven toggles are
+   suspended entirely: the mini-strip is the resting state and the
+   furniture does not move mid-chapter. Pausing hands the toggling
+   discipline back. (Blocked states and the top still restore
+   first — they are checked before the freeze in the handler.) */
+function chromeFrozen(){
+  if(curTab()!=='libro') return false;
+  if(playerEl.classList.contains('hidden')) return false;
+  return !audio.paused && !audio.ended;
+}
 window.addEventListener('scroll', ()=>{
   const y=window.scrollY||0, dy=y-chromeLastY;
   chromeLastY=y;
+  /* The two positional restores are checked BEFORE the fence
+     (Phase 23): a flip stamps the fence for ~450ms, and a modal
+     opening — or the reader reaching the very top — inside that
+     window must still restore the furniture on the next scroll.
+     Phase 22's safety rules ("a blocked scroll restores",
+     "reaching the top restores") outrank the fence: a landing's
+     own marked scroll ending at the top, or under an open modal,
+     restoring the chrome is those rules working, not a flap —
+     and a hide's own layout echo cannot counterfeit them (a hide
+     needs y>140, and its echo shifts by the topwrap's height,
+     never the 140px+ a trip to y<=8 would take). */
+  if(chromeBlocked()){ chromeAcc=0; chromeAccDir=0; chromeShow(); return; }
+  if(y<=8){ chromeAcc=0; chromeAccDir=0; chromeShow(); return; }
   if(progScrollActive()) return; /* a landing/glide in flight: not the reader's hand */
-  if(chromeBlocked()){ chromeShow(); return; }
-  if(y<=8){ chromeShow(); return; }
-  if(dy>6 && y>140) chromeHide();
-  else if(dy<-6) chromeShow();
+  if(chromeFrozen()){ chromeAcc=0; chromeAccDir=0; return; }
+  if(!dy) return;
+  const dir=dy>0? 1 : -1;
+  if(dir!==chromeAccDir){ chromeAccDir=dir; chromeAcc=dy; }
+  else chromeAcc+=dy;
+  if(Date.now()<chromeLockUntil){ chromeAcc=0; chromeAccDir=0; return; } /* the dwell: movement banks nothing */
+  if(chromeAccDir>0 && chromeAcc>=CHROME_TOGGLE_PX && y>140){ chromeAcc=0; chromeAccDir=0; chromeHide(); }
+  else if(chromeAccDir<0 && chromeAcc<=-CHROME_TOGGLE_PX){ chromeAcc=0; chromeAccDir=0; chromeShow(); }
 }, {passive:true});
 document.addEventListener('pointerdown', e=>{
   if(!chromeAway) return;
@@ -4343,19 +4416,56 @@ function loadSegment(i, atTime, autoplay){
      offsetHeight at unhide time can still be settling). */
   requestAnimationFrame(()=>syncChrome());
   const nx=P.queue[i+1]; if(nx){ try{ prefetchEl.src=nx.src; }catch(e){} } else { prefetchEl.removeAttribute('src'); }
-  /* Phase 13 (Part B): the reader follows the voice. When a segment
-     loads whose chapter differs from the one on screen — auto-advance
-     at a chapter boundary, next/previous, a fresh listen started over
-     an open reader — and the reader is the visible Libro window for
-     this very book, the reader turns to the voice's chapter and
-     lands on the narrated paragraph. (Behind another window nothing
-     is churned: renderApp applies the same follow on return.) */
+  /* Phase 13 (Part B): the reader follows the voice — one named
+     path (followVoiceChapter, below) that every segment change
+     reaches the reader through. */
+  followVoiceChapter(seg, i, atTime||0);
+  if(autoplay && !S.muted) audio.play().catch(()=>{});
+  ltOnSegment(); /* Phase 17: a host's room follows every segment change */
+}
+/* The reader follows the voice (Phase 13, Part B; named and shared
+   in Phase 23). When a segment loads whose chapter differs from the
+   one on screen — auto-advance at a chapter boundary, next/previous,
+   a fresh listen started over an open reader — and the reader is
+   the visible Libro window for this very book, the reader turns to
+   the voice's chapter and lands on the narrated paragraph.
+   (Behind another window, or open on a different book, nothing is
+   churned: renderApp applies the same follow on return.) The
+   re-render is renderReader itself, so the orb panel's standing
+   wish (Phase 20's ctlWanted, consulted by ctlShow) is respected
+   exactly as for any other reader render. */
+function followVoiceChapter(seg, i, atTime){
+  if(!seg || !P.book) return;
   if(view.name==='reader' && view.bookId===P.book.id && curTab()==='libro' && seg.chapter!==view.ch){
     followTarget={bookId:P.book.id, ch:seg.chapter, para:raParaFor(P.book, i, atTime||0)};
     renderReader(P.book.id, false);
   }
-  if(autoplay && !S.muted) audio.play().catch(()=>{});
-  ltOnSegment(); /* Phase 17: a host's room follows every segment change */
+}
+/* Phase 23: a MANUAL segment change (the player's Next/Previous,
+   the Media Session next/previous) also arms this one-shot deferred
+   verification of the same follow. The inline follow in
+   loadSegment is a single check evaluated mid-load; the closing
+   inspection caught it lost on a real phone — Next moved the audio
+   to chapter 2 while the text stayed on chapter 1 — and once lost,
+   nothing re-synced the page until the next chapter boundary. A
+   beat later (350ms) the check runs again against the player's
+   CURRENT segment: if the follow already landed it is a no-op (the
+   chapters match); if it was lost, the reader turns now. Another
+   window, or a reader open on a different book, fails
+   followVoiceChapter's own conditions and the page is left alone.
+   Previous keeps the shipped convention: more than 8s into a
+   segment it restarts that segment (no segment change, no arm);
+   at a segment's start it steps to the previous segment, and the
+   reader follows it back the same way. */
+let manualFollowTimer=0;
+function armManualFollow(){
+  if(manualFollowTimer) clearTimeout(manualFollowTimer);
+  manualFollowTimer=setTimeout(()=>{
+    manualFollowTimer=0;
+    if(!P.book || !P.queue.length) return;
+    const seg=P.queue[P.idx]; if(!seg) return;
+    followVoiceChapter(seg, P.idx, audio.currentTime||0);
+  }, 350);
 }
 function updatePlayerMeta(){
   if(!P.book) return;
@@ -4383,8 +4493,8 @@ function saveListenPos(){
   FB.pushSoon();
 }
 document.getElementById('pPlay').onclick=()=>{ if(ltGuestPlayPress()) return; if(audio.paused){ unmuteForPlay(); audio.play().catch(()=>{}); } else audio.pause(); };
-document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else { unmuteForPlay(); loadSegment(P.idx-1, 0, true); } };
-document.getElementById('pNext').onclick=()=>{ unmuteForPlay(); loadSegment(P.idx+1, 0, true); };
+document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else { unmuteForPlay(); loadSegment(P.idx-1, 0, true); armManualFollow(); } };
+document.getElementById('pNext').onclick=()=>{ unmuteForPlay(); loadSegment(P.idx+1, 0, true); armManualFollow(); };
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
@@ -4530,8 +4640,8 @@ if('mediaSession' in navigator){
   const set=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(e){} };
   set('play', ()=>{ unmuteForPlay(); audio.play().catch(()=>{}); });
   set('pause', ()=>audio.pause());
-  set('previoustrack', ()=>{ if(audio.currentTime>8) audio.currentTime=0; else { unmuteForPlay(); loadSegment(P.idx-1,0,true); } });
-  set('nexttrack', ()=>{ unmuteForPlay(); loadSegment(P.idx+1,0,true); });
+  set('previoustrack', ()=>{ if(audio.currentTime>8) audio.currentTime=0; else { unmuteForPlay(); loadSegment(P.idx-1,0,true); armManualFollow(); } });
+  set('nexttrack', ()=>{ unmuteForPlay(); loadSegment(P.idx+1,0,true); armManualFollow(); });
   set('seekbackward', d=>{ audio.currentTime=Math.max(0, audio.currentTime-((d&&d.seekOffset)||15)); });
   set('seekforward', d=>{ audio.currentTime=Math.min(audio.duration||0, audio.currentTime+((d&&d.seekOffset)||30)); });
   set('seekto', d=>{ if(d.seekTime!=null) audio.currentTime=d.seekTime; });
@@ -6912,7 +7022,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=29;
+const SHELL_VERSION=30;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

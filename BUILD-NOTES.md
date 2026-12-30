@@ -4010,3 +4010,172 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`. No binaries, no rules changes,
 no data changes this phase. Nothing has been pushed from this
 phase yet.
+
+# Phase 23 — The chrome stops blinking + the page follows the voice (built locally 2026-12-29)
+
+Victor, on v29: "the top and bottom sections on the app hide and
+show so they blink sometimes" (worst in the book window), and the
+closing inspection's second defect: pressing the player's Next
+moved the AUDIO to chapter 2 while the reader text stayed on
+chapter 1, and Previous then restarted chapter 2.
+
+## Root cause 1 — the chrome blink (self-oscillation)
+
+Phase 22's scroll handler toggled on ANY single scroll event with
+|dy| > 6 — no dwell, no hysteresis — and `chromeApply()` itself
+changes the layout: the topwrap's negative margin and `--chrome-h`
+(via `syncChrome`) move the page's geometry the moment the state
+flips. The browser answers that shift with fresh scroll events
+whose dy reads as the OPPOSITE direction, so one hand-scroll could
+hide the furniture, the furniture's own echo could show it again,
+and the next echo hide it — hide→show→hide on the code's own
+events. Desktop inspectors never reproduced it because their
+scroll events are coarse (one big dy per gesture, settling
+immediately); a phone's fine-grained event stream feeds the loop.
+
+## Fix 1 — the toggling discipline (Phase 22's rules unchanged)
+
+- **Accumulator + hysteresis**: dy banks per direction
+  (`chromeAcc` / `chromeAccDir`); a direction flip starts the bank
+  over; a toggle needs ≥24px banked the same way
+  (`CHROME_TOGGLE_PX`). The Phase 22 y-rules stand: a hide still
+  needs y>140; the bank resets on every toggle, blocked state,
+  top arrival and freeze, so nothing stale is ever banked.
+- **Dwell lockout**: any flip of `chromeAway` stamps
+  `chromeLockUntil` = now + 700ms (`CHROME_DWELL_MS`). While it
+  runs, the scroll handler banks nothing and toggles nothing.
+  The dwell lives in the HANDLER's decisions, not in
+  `chromeHide`/`chromeShow`, so deliberate restores (edge tap,
+  strip tap, window switch) stay instant.
+- **Self-event fence**: the same flip marks the shared
+  prog-scroll timestamp for ~450ms (`CHROME_SELF_FENCE_MS`,
+  `markProgScroll(450)`) — the Phase 18/19 timestamp, NOT a
+  parallel flag — so the layout-shift scroll events the flip
+  itself causes meet the handler's existing `progScrollActive()`
+  fence. (The mark is also visible to the orb panel's collapse
+  handler for those 450ms: a beat of grace after the furniture
+  moves, consistent with the shared-fence design.)
+- **Flip detection**: the stamp compares `chromeAway` against
+  `chromeRendered` — the state `chromeApply` last rendered —
+  because `chromeHide`/`chromeShow` mutate the boolean BEFORE
+  calling `chromeApply`. (First cut of this phase compared
+  against the value at `chromeApply` entry, which is always the
+  new state; the stamp silently never fired. The harness caught
+  it: `lockUntil` stayed 0 while `away` flipped.)
+- **Handler order**: the two positional restores — a blocked
+  state (`chromeBlocked()`) and reaching the top (y<=8) — are
+  checked BEFORE the fence. A flip's own 450ms stamp otherwise
+  fences the very next scroll, and Phase 22's safety rules ("a
+  blocked scroll restores", "reaching the top restores") would
+  wait on it. A hide's layout echo cannot counterfeit them: a
+  hide needs y>140 and the echo shifts by the topwrap's height,
+  never the 140px+ a trip to y<=8 takes. (The harness caught
+  this too — the lightbox restore and the top restore each failed
+  behind the fence before the reorder.)
+- **Reader-playback freeze**: `chromeFrozen()` — narration
+  playing (player open, not paused, not ended) with El libro the
+  active window — suspends scroll-driven toggles ENTIRELY. The
+  mini-strip is the resting state; the furniture does not move
+  mid-chapter. Blocked/top restores still run first (a modal over
+  the book is not a mid-chapter scroll); pausing hands the normal
+  discipline back. A side benefit of the dwell: `goTab`'s scroll
+  restore fires within a frame or two of the switch's
+  `chromeShow` flip, so a downward restore can no longer re-hide
+  the chrome it just restored.
+
+## Root cause 2 — the player/reader desync
+
+Every segment change already flowed through `loadSegment`, whose
+inline Phase 13 follow is a SINGLE check evaluated mid-load
+(reader open on this book, Libro active, chapter differs). The
+harness proves that check fires reliably in a desktop-class
+environment — but on the phone the inspection caught it lost:
+the audio crossed to chapter 2, the page stayed on chapter 1,
+and once lost, NOTHING re-synced the page until the next chapter
+boundary or a tab return (renderApp's return-follow). A one-shot
+check with no recovery is the defect, whichever transient eats it.
+
+## Fix 2 — one named follow path + a self-healing verification
+
+- `followVoiceChapter(seg, i, atTime)` is now the single named
+  path: `loadSegment` calls it where the inline block stood, so
+  auto-advance, the player's buttons, the Media Session handlers,
+  a room's guest sync and the language switch all reach the
+  reader through the same code. It re-renders via `renderReader`,
+  so the orb panel's standing wish (Phase 20's `ctlWanted`,
+  consulted by `ctlShow`) is respected exactly as for any other
+  reader render.
+- The four MANUAL entry points — the player's Next/Previous and
+  the Media Session next/previous — additionally call
+  `armManualFollow()` after a segment-changing `loadSegment`: a
+  one-shot 350ms timer re-runs `followVoiceChapter` against the
+  player's CURRENT segment. If the inline follow already landed,
+  the chapters match and it is a no-op; if the follow was lost,
+  the reader turns now. Behind another window, or with the reader
+  open on a different book, `followVoiceChapter`'s own conditions
+  fail and the page is left alone (the tab-return follow still
+  lands it later, as Phase 16 built).
+- **Previous keeps the shipped convention**, now documented: more
+  than 8s into a segment, Previous restarts that segment (no
+  segment change, nothing armed — auto-advance has no previous to
+  mirror, and restart-on-press is what both manual handlers
+  already did); at a segment's start, Previous steps to the
+  previous segment and the reader follows it back the same way
+  Next moves it forward.
+
+## Verification (all green, twice)
+
+Harness at `/tmp/harness23` (the shared boot harness; per-phase
+suites copied in and adapted as noted).
+
+- **Phase 23 suite: 44 pass / 0 fail** —
+  JITTER (7): ±5px alternation never toggles (the bank never
+  reaches 24); small same-direction steps DO bank (−20 no show,
+  −25 shows).
+  DWELL (5): a glide hides once; the flip arms a ≤700ms lockout;
+  an immediate −60px reversal inside the dwell does not re-show
+  and banks nothing; after the dwell a fresh −30px shows.
+  FENCE (6): no mark before any toggle; the flip stamps the
+  shared prog mark; the synthetic echo scroll right after changes
+  nothing; the fence lapses on its own ~450ms clock while the
+  dwell still holds; a fresh reversal shows once both lapse.
+  FREEZE (8): not frozen paused; frozen playing in El libro;
+  scroll-down and scroll-up both inert mid-chapter; the
+  mini-strip is the resting state; pause releases and the same
+  discipline hides again.
+  BLOCKED (3): hidden, lightbox opens inside the dwell, the next
+  scroll restores at once.
+  DESYNC (9): voice+page start together; Next moves both to
+  ch.2 (picker + title agree); the verification is armed and lands
+  as a no-op in sync; Prev at 30s restarts ch.2; Prev at 3s steps
+  voice and page back to ch.1.
+  DESYNC-AWAY (3): Next behind Inicio moves the voice only — the
+  armed verification stands down too — and returning to El libro
+  lands the reader on the voice (Phase 16).
+  DESYNC-HEAL (4): with the follow's render swallowed once (the
+  inspection's race, simulated), the page stays on ch.1 — and the
+  armed verification turns it to ch.2 on its own.
+- **Phase 22 suite: 73 pass / 0 fail** — copied with the version
+  trio at 30 and exactly TWO waits added in the CHROME run: after
+  the scroll-down hide and after the top-restore, the checks that
+  immediately reversed now wait out the 700ms dwell first. That
+  reversal-suppression IS this phase's discipline change; every
+  other expectation is byte-identical.
+- **Phase 21 regression (ML + AUTH + SMOKE): 51 pass / 0 fail** —
+  copied suite, only the three version expectations changed
+  (29 → 30).
+- Inline script + sw.js `node --check` clean.
+- NOT verified (no headless browser on this VM): the blink on a
+  real phone's scroll stream — the harness proves the state
+  machine against scripted event sequences (jitter, glides,
+  echoes), not against a live compositor. The parent's live
+  fingerprint should scroll the book window hard on Victor's
+  phone and watch the furniture hold still, and press Next
+  mid-chapter to see the page turn with the voice.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`. No binaries, no rules changes,
+no data changes this phase. Nothing has been pushed from this
+phase yet.

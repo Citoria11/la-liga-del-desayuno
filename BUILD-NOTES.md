@@ -3825,3 +3825,188 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`. No binaries, no rules changes,
 no data changes this phase. Nothing has been pushed from this
 phase yet.
+
+# Phase 22 — Inicio as a room (hero tavern + mantel + evening stack) + chrome that steps aside + auth-strip addendum (built locally 2026-12-29)
+
+Victor, two asks in one message: (A) "the tavern with the sprites
+should be more prominent in the home page, many things are getting
+lost — more elegant UI design for the Home page only"; (B) "the
+top and bottom sections should vanish when not in use to leave
+more room in the different views." Plus an ADDENDUM from a live
+troubleshooting inspection of v28: the Comunidad sign-in controls
+rendered late (only after Firebase connected), and a stalled
+Google attempt gave the player nothing to act on.
+
+## A — Inicio recomposed (Inicio only; no other window's layout changed)
+
+The page now reads as a room, in this order:
+
+1. **THE TAVERN IS THE HERO** (`tavernHTML` → `.tavernstage.hero`):
+   plaque, the stage, the mantel, the Listen Together entry
+   plaque and the tap hint are ONE section — a single piece of
+   furniture. The stage grew UP: canvas **512×240 → 512×384**
+   (1.6×). The room did NOT stretch — every ground-anchored y in
+   `drawTavern` and in the posts shifted down by exactly
+   **TVDY=144** as one rigid move (TVFLOOR 200→**344**, TVCTOP
+   150→**294**, Arlet's back post 182→326, Velken's counter
+   landing 126→270), so the Phase 12 sprite scale, baselines and
+   relative sizes are byte-for-byte the same drawing, lower on a
+   taller wall. The new band (y 0–144) is dressed as high tavern
+   wall: two ceiling beams, herbs and a lantern hanging from
+   them, a feast garland along the lower beam — and it is
+   Velken's flight ceiling (his orbit already lived at y≈30).
+   Bubbles, tap-to-speak, waypoint state machines and the
+   reduced-motion still frame are untouched (bubble/tap math is
+   in canvas units and scales itself).
+2. **THE MANTEL** (`hearthHTML`, same renderer/ids): the old
+   hearth strip (cover+poster thumbs, big title, ring card) is
+   now one slim dark-wood bar hung directly under the frame —
+   cover thumb (42×58), the countdown (#cdTime, unchanged driver),
+   the featured book's line, a smaller progress ring (62px), and
+   the Seguir leyendo / Seguir escuchando buttons in one row.
+   The poster's thumb and the duplicate "La Liga del Desayuno"
+   title left the page (the brand bar already carries the name);
+   the poster's art itself is untouched elsewhere.
+3. **THE EVENING STACK** (`eveningStackHTML`): prediction →
+   open threads → El tablón (quote of the day + poll teaser) in
+   ONE framed group (`.stack`) with hairline dividers — the
+   three boards' own boxes, shadows and dark-wood fills are
+   flattened inside it; each part keeps its renderer and ids
+   ([data-predbody], #pollTeaser), so renderPrediction /
+   renderPollTeaser fill them exactly as before. The Phase 20
+   hard order (tavern → prediction → threads) is preserved and
+   regression-asserted by DOM position.
+4. **Jukebox**: same deck, quieter clothes (hairline border, no
+   shadow, tighter padding).
+5. **Grading**: still on Inicio (hard constraint), visually
+   demoted — hairline border, no shadow, smaller, muted title.
+6. **FOOTER ROW** (`.footrow`): roadmap (compact) + guestbook
+   peek side by side on desktop, stacked on phones. The old
+   `.panels` grid is gone from Inicio.
+
+One spacing rhythm (1.6rem between groups, hairlines inside
+them, at most one display heading per group). Total Inicio
+scroll is roughly the old page's: the taller stage is paid for
+by the hearth strip's retirement and the panels' flattening.
+
+## B — Chrome that steps aside (all windows)
+
+State machine: ONE boolean, `chromeAway`, rendered by
+`chromeApply()` into the `.chrome-away` class on <html> plus the
+topwrap's negative margin (the sticky bar hands its measured
+height back to the content; margin + transform transition
+together at ~220ms).
+
+- **Top**: `.topwrap` (brand bar + desktop menu) slides up and
+  its margin collapses, so content actually reclaims the space.
+- **Bottom**: Phase 9's combined unit (mobile tab bar docked on
+  the player) slides down together. **While the narration
+  plays**, the player instead folds to a **mini-strip**
+  (`.mini`: cover/seek/LT row/prev/next/close hidden — play/
+  pause + title remain; tapping the strip expands the chrome).
+  Paused, it vanishes fully with the tab bar.
+- **syncChrome accounts for the state**: while away, --chrome-h
+  publishes only the mini-strip's height (or 0), so the footer's
+  end clearance is reclaimed too — the reader orb rides
+  --chrome-h down with it.
+- **Triggers**: scroll down (past y>140, dy>6) hides; scroll up
+  (dy<−6), reaching the top (y≤8), a pointerdown within 28px of
+  the top/bottom screen edge, or any window switch (goTab calls
+  chromeShow) restores.
+- **The fence is reused, not reinvented**: the scroll handler
+  consults `progScrollActive()` — the Phase 18/19 timestamp the
+  read-along landings already mark — and stands down while a
+  mark is live, so the code's own glides never flap the chrome.
+  (The suite caught this working as designed: closing the
+  lightbox marks a scroll, and the chrome rightly ignores the
+  next synthetic scroll until the mark lapses.)
+- **Never hides** while the welcome is up, the orb panel is
+  open (ctlOpen), the quote lightbox is open, or an input /
+  textarea / select / contentEditable has focus
+  (`chromeBlocked()`); a blocked scroll also restores it if it
+  was somehow away. Playback state changes re-apply the state
+  (audio play/pause/ended listeners), and loadSegment applies
+  it too, so pressing Escuchar while away returns the player
+  as the mini-strip rather than nothing.
+- No first-visit hint/toast, per the brief — scroll-up is the
+  discoverable reflex.
+
+## Addendum — the auth strip, from the v28 live inspection
+
+1. **Connecting-state doors.** `renderAccount`'s offline branch
+   used to print only "Accounts need a connection." — on a slow
+   phone the strip read as if sign-in did not exist until
+   Firebase resolved. Now both surfaces render
+   `signInMethodsHTML(pfx, connecting=true)` IMMEDIATELY: both
+   doors present, every control disabled, the Google button
+   labelled "Conectando… / Connecting…", with the connection
+   note beneath. The corner gate's `!FB.ok` branch got the same
+   treatment. If FB never connects, the doors stay visible and
+   explained — never invisible.
+2. **The stall hint.** `FB.authBusyStart()` (now the ONLY way
+   authBusy is set — every resolution path, including
+   onAuthStateChanged's success branch, flows through
+   `authBusyEnd()`) stamps the attempt and arms a 15 s timer
+   (`AUTH_STALL_MS`). Still busy when it fires →
+   `FB.authStalled=true` and the doors' wrapper gains the hint:
+   "¿Se quedó cargando? El enlace por correo entra sin ventana
+   de Google. / Stuck loading? The email link gets you in
+   without a Google window." Any resolution — success, error,
+   user-closed popup, a fresh attempt — clears it. A popup→
+   redirect fallback continues the SAME attempt's clock.
+3. **Invalid-email wording.** `auth/invalid-email` from the
+   mail door now renders its own sentence ("Esa dirección no
+   parece válida: revísala y prueba otra vez. / That address
+   doesn't look right: check it and try again.") instead of the
+   generic "couldn't complete the sign-in."
+
+## Verification done locally (2026-12-29)
+
+- Harness at /tmp/harness22 (the Phase 21 harness + a
+  `fastStall` option that remaps ONLY the 15000 ms timer to
+  30 ms so the stall logic runs end-to-end). **Phase 22 suite:
+  73 pass / 0 fail, twice in a row** —
+  - STRUCT (24): version trio at 29; tab-label fit numbers
+    untouched; canvas 512×384 + geometry hooks (floor 344,
+    counter 294, dy 144, scale 2); hero contains mantel + LT
+    entry; mantel carries #cdTime, ring, cover, Continue;
+    DOM order tavern < prediction < threads < tablón; deck,
+    grading, footer-row roadmap + peek present; old panels
+    grid and hearth strip gone; five tavern characters in the
+    room, tap bound, a character speaks and the bubble shows;
+    voices in La partida; full prediction in Crónica; LT panel
+    in Comunidad; roadmap absent from Comunidad; no sign-in
+    offer outside Comunidad.
+  - CHROME (19): hide on scroll-down (class + −100px topwrap
+    margin + --chrome-h 0), restore on scroll-up / top / edge
+    tap; a live prog-scroll mark blocks hiding and the same
+    scroll hides once it lapses; input focus and the open
+    lightbox block hiding; a window switch restores; the
+    mini-strip folds on play-while-away, vanishes on pause,
+    and expands on tap.
+  - ADDENDUM (16): with Firebase absent, both doors render
+    disabled under "Conectando…" in the strip AND the corner
+    gate, note beneath; a never-resolving popup raises the
+    stall flag and the hint (and only after the window), and
+    resolving it clears both; a malformed address shows the
+    invalid-address sentence and NOT the generic failure.
+  - LIBRO spot check (3): the shelf renders, read-along hooks
+    alive.
+- **Phase 21 regression (ML + AUTH + SMOKE): 51 pass / 0 fail,
+  twice** — the copied suite's only edits are the three version
+  expectations (28 → 29). The mail-link scenarios are untouched
+  and still pass against the new signInMethodsHTML.
+- Inline script + sw.js `node --check` clean.
+- NOT verified (no headless browser on this VM): the visual
+  composition itself (the harness proves DOM, order, state and
+  geometry numbers — not pixels), the mini-strip's measured
+  height feeding --chrome-h on a real phone, and the tavern at
+  its new size on a real GPU. The parent's live fingerprint
+  should eyeball Inicio once after the push.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`. No binaries, no rules changes,
+no data changes this phase. Nothing has been pushed from this
+phase yet.

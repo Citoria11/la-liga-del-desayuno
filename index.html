@@ -119,8 +119,8 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
    width-capped at its own box, so no single component — hearth, deck,
    panels, board, or any image — can stretch the page past the
    viewport and drag the fixed welcome sheet off-centre with it. */
-.hearth,.deck,.panels,.board,.gbpeek,.tavernstage,.quests,.gradepanel{max-width:100%}
-.tavernstage,.quests,.gradepanel{min-width:0}
+.hearth,.deck,.panels,.board,.gbpeek,.tavernstage,.quests,.gradepanel,.mantel,.stack,.footrow{max-width:100%}
+.tavernstage,.quests,.gradepanel,.mantel,.stack,.footrow{min-width:0}
 main img{max-width:100%}
 /* Phase 9 phone layout: the hearth stops squeezing into two columns —
    on a phone it stacks (thumbs row on top, text full width below, the
@@ -879,6 +879,98 @@ html.lb-open, body.lb-open{overflow:hidden}
 .diarylatest{margin-top:.6rem;border-top:1px dashed var(--border);padding-top:.5rem;font-size:.88rem}
 .diarylatest .dl-lbl{display:block;font-family:Cinzel,serif;font-size:.7rem;letter-spacing:.06em;color:var(--accent);margin-bottom:.15rem}
 .diarylatest .dl-text{font-style:italic;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- Phase 22: Inicio as a room + chrome that steps aside ----------
+   HOME (Inicio only — no other window's layout changes):
+   · the tavern stage is the HERO: first, widest, and 1.6× taller
+     (canvas 512×384; the room grew upward, never stretched);
+   · the MANTEL: one slim dark-wood bar hung under the frame —
+     cover, countdown, the small ring, the continue buttons;
+   · the EVENING STACK: prediction → threads → tablón in ONE
+     framed group with hairline dividers instead of three boards;
+   · the jukebox deck slimmer, grading a quieter plaque, and a
+     FOOTER ROW (roadmap + guestbook peek) to close the page.
+   One spacing rhythm throughout: 1.6rem between groups, hairline
+   dividers inside them, at most one display heading per group. */
+.tavernstage.hero{margin-top:.35rem}
+.tavernstage.hero .tavern{max-width:720px}
+.tavernstage.hero .tavern{border-radius:12px 12px 0 0}
+@media (max-width:719px){ .tavernstage.hero .tavern{border-radius:0} }
+.mantel{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;
+  background:radial-gradient(520px 160px at 50% 130%, rgba(201,106,36,.30), transparent 62%),linear-gradient(180deg,var(--wood-hi),var(--wood2));
+  border:1px solid var(--gold);border-top:0;border-radius:0 0 12px 12px;
+  box-shadow:var(--shadow), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);
+  padding:.65rem .95rem;color:var(--wood-ink)}
+@media (max-width:719px){ .mantel{width:calc(100% + 2rem);margin-left:-1rem;margin-right:-1rem;border-radius:0;border-left:0;border-right:0;max-width:none} }
+.mantel-cover{width:42px;height:58px;object-fit:cover;object-position:top center;border:2px solid #170d06;outline:1px solid var(--gold);border-radius:5px;box-shadow:0 4px 10px rgba(0,0,0,.45);flex:none}
+.mantel-main{flex:1 1 200px;min-width:0}
+.mantel-cd .cd-label{font-size:.82rem}
+.mantel-cd .cd-camp{font-size:.88rem}
+.mantel-cd .cd-time{font-size:1.28rem;margin:.02rem 0}
+.mantel-cd .cd-note{font-size:.88rem}
+.mantel-book{margin-top:.3rem;font-size:.94rem}
+.mantel-book .ck{font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:var(--gold-hi)}
+.mantel-book .cb{font-weight:600;color:#f2cf7e}
+.mantel-book .cs{color:var(--wood-muted);font-style:italic;font-size:.9rem}
+.mantel-ring{flex:none}
+.mantel-ring text{font-size:13px;fill:var(--wood-ink)}
+.mantel-ring .ring-bg{stroke:rgba(240,223,186,.25)}
+.mantel-btns{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+@media (max-width:560px){ .mantel-btns{flex-basis:100%} .mantel-btns .btn{flex:1 1 0} }
+.tavernstage.hero .ltentry{max-width:720px;margin:.7rem auto 0}
+.stack{margin-top:1.6rem;background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--gold-soft);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.stack-part{padding:1rem 1.1rem}
+.stack-part + .stack-part{border-top:1px solid var(--border)}
+.stack .board{margin:0;background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+.stack .board-ttl{color:var(--accent);font-size:1.12rem;margin-bottom:.55rem}
+.stack .prediction.compact .secsub{color:var(--ink)}
+.stack .prediction.compact .gbnote{color:var(--muted)}
+.stack .prediction.compact .pollrow{color:var(--ink)}
+.stack .predlock{color:var(--muted)}
+.stack .teaser{color:var(--ink);margin-top:.8rem}
+.stack .teaser-q{color:var(--accent)}
+.stack .teaser .pollbar{background:rgba(125,100,72,.30);border-color:var(--border)}
+.stack-quests .secttl{margin:0 0 .15rem;font-size:1.12rem;border:0;padding:0}
+.stack-quests .secsub{margin:0 0 .8rem;font-size:.95rem}
+.stack-quests .quests{gap:.6rem}
+.stack-quests .quest{box-shadow:none}
+.ost.deck{border-color:var(--border);box-shadow:none;padding:.8rem .95rem}
+.gradepanel{border-color:var(--border);box-shadow:none;padding:.85rem 1rem;margin-top:1.6rem}
+.gradepanel h3{font-size:1rem;color:var(--accent)}
+.gradepanel .gsub{font-size:.93rem}
+.footrow{display:grid;grid-template-columns:1fr;gap:1.1rem;margin-top:1.6rem;align-items:start}
+@media (min-width:720px){ .footrow{grid-template-columns:1fr 1fr} }
+.footrow .board{margin-top:0}
+.footrow .gbpeek .secttl{margin-top:0;font-size:1.12rem;border:0;padding:0}
+.footrow .gbpeek .secsub{margin-bottom:.6rem}
+/* The stalled-sign-in hint (Phase 22 addendum): a plain sentence
+   under the doors when a Google attempt has hung — it points at
+   the email door, which needs no Google window. */
+.ahint{flex:1 1 100%;margin:.55rem 0 0;color:var(--accent);font-size:.95rem;font-style:italic}
+/* CHROME THAT STEPS ASIDE (Phase 22, all windows): the top bar
+   and the bottom chrome (tab bar + player, one combined unit per
+   Phase 9) slide away while the reader scrolls down into content
+   and return on scroll-up, at the top, or on an edge tap. The
+   published --chrome-h follows the state (syncChrome accounts for
+   it), so page clearance is reclaimed, not just covered. While
+   the narration PLAYS, the player folds to a mini-strip instead
+   of vanishing — play/pause + title, tap the strip to expand.
+   The motion is one class on <html> (.chrome-away) + a ~220ms
+   ease on every moving part. */
+.topwrap{transition:transform .22s ease, margin-bottom .22s ease}
+html.chrome-away .topwrap{transform:translateY(-101%)}
+#player{transition:transform .22s ease}
+html.chrome-away #player:not(.mini){transform:translateY(103%)}
+@media (max-width:719px){
+  nav.menu{transition:transform .22s ease}
+  html.chrome-away nav.menu{transform:translateY(103%)}
+}
+#player.mini{padding-top:.38rem;padding-bottom:calc(.38rem + env(safe-area-inset-bottom));cursor:pointer}
+#player.mini .seekrow, #player.mini .ltrow, #player.mini #ltPanel,
+#player.mini img.pcov, #player.mini #pPrev, #player.mini #pNext, #player.mini #pClose{display:none}
+#player.mini .ptitle .b{display:none}
+#player.mini .ptitle .t{font-size:.95rem}
+footer.site{transition:padding .22s ease}
 </style>
 </head>
 <body>
@@ -1055,6 +1147,9 @@ const STR = {
       acctNote:'Tu cuenta es la llave de tu rincón: tu análisis, tu diario y tus marcadores, solo para ti.',
       acctOffline:'Las cuentas necesitan conexión.',
       acctBusy:'Entrando…', acctReturning:'Completando tu entrada…',
+      acctConnecting:'Conectando…',
+      acctStallHint:'¿Se quedó cargando? El enlace por correo entra sin ventana de Google.',
+      acctMailInvalid:'Esa dirección no parece válida: revísala y prueba otra vez.',
       acctErrMsg:'No pudimos completar la entrada con Google en este aparato.',
       acctErrChrome:'Si sigue fallando, abre la biblioteca en Chrome y entra desde ahí.',
       acctClosed:'La ventana de Google se cerró antes de terminar. Toca el botón para intentarlo de nuevo.',
@@ -1176,6 +1271,9 @@ const STR = {
       acctNote:'Your account is the key to your corner: your analysis, your diary and your bookmarks, yours alone.',
       acctOffline:'Accounts need a connection.',
       acctBusy:'Signing in…', acctReturning:'Completing your sign-in…',
+      acctConnecting:'Connecting…',
+      acctStallHint:'Stuck loading? The email link gets you in without a Google window.',
+      acctMailInvalid:"That address doesn't look right: check it and try again.",
       acctErrMsg:"We couldn't complete the Google sign-in on this device.",
       acctErrChrome:'If it keeps failing, open the library in Chrome itself and sign in there.',
       acctClosed:'The Google window closed before finishing. Tap the button to try again.',
@@ -1917,6 +2015,7 @@ function markNav(){
 function animIn(){ app.classList.remove('vin'); void app.offsetWidth; app.classList.add('vin'); }
 function goTab(tab){
   if(!TABS.includes(tab)) return;
+  chromeShow(); /* Phase 22: a fresh window starts with its chrome present */
   const prev=curTab();
   tabScroll[prev]=window.scrollY;
   S.tab=tab; save();
@@ -2014,49 +2113,50 @@ function bookProgress(b){
   done=Math.min(done, total);
   return {done, total, pct:Math.round(done*100/total)};
 }
+/* Phase 22: the old hearth strip is now the MANTEL — the same
+   three functions (next-session countdown, the featured book's
+   progress ring, the continue card) composed as ONE slim bar of
+   dark wood that hangs directly under the tavern frame, reading
+   as the fireplace's own mantelpiece: cover thumb, countdown,
+   a smaller ring, and the two continue buttons in a single row.
+   The renderer keeps its name (renderInicio and the countdown
+   driver below read the same ids: #cdTime, [data-cont]). */
 function hearthHTML(){
   const feat=featuredBook();
   if(!feat){
-    /* No book with a cover yet: the strip degrades to the countdown alone. */
+    /* No book with a cover yet: the mantel degrades to the countdown alone. */
     if(CAMP && CAMP.nextSession){
-      return '<section class="countdown"><div class="cd-label">'+esc(t().nextSession)+'</div>'
-        +'<div class="cd-camp">'+esc(CAMP.nextSession.campaign[S.lang])+'</div>'
+      return '<div class="mantel"><div class="mantel-cd"><span class="cd-label">'+esc(t().nextSession)+'</span>'
+        +' <span class="cd-camp">'+esc(CAMP.nextSession.campaign[S.lang])+'</span>'
         +'<div class="cd-time" id="cdTime">—</div>'
-        +'<div class="cd-note">'+esc(CAMP.nextSession.note[S.lang])+'</div></section>';
+        +'<div class="cd-note">'+esc(CAMP.nextSession.note[S.lang])+'</div></div></div>';
     }
     return '';
   }
   const pr=bookProgress(feat);
   const pos=listenPos(feat.id);
-  const R=34, C=2*Math.PI*R, off=(C*(1-pr.pct/100)).toFixed(1);
-  let h='<section class="hearth">'
-    +'<div class="hearth-figs"><img class="hearth-cover" src="'+esc(coverOf(feat))+'" alt="'+esc(feat.title[S.lang])+'">'
-    +'<img class="hearth-poster" src="img/icon-512.jpg" alt="La Liga del Desayuno"></div>'
-    +'<div class="hearth-main">'
-    +'<div class="hero-kicker">'+esc(t().library)+'</div>'
-    +'<h1 class="hearth-title">La Liga del Desayuno</h1>'
-    +'<p class="hero-tag">'+esc(t().heroTag)+'</p>';
+  const R=25, C=2*Math.PI*R, off=(C*(1-pr.pct/100)).toFixed(1);
+  let h='<div class="mantel">'
+    +'<img class="mantel-cover" src="'+esc(coverOf(feat))+'" alt="'+esc(feat.title[S.lang])+'">'
+    +'<div class="mantel-main">';
   if(CAMP && CAMP.nextSession){
-    h+='<div class="hearth-cd"><span class="cd-label">'+esc(t().nextSession)+'</span>'
+    h+='<div class="mantel-cd"><span class="cd-label">'+esc(t().nextSession)+'</span>'
       +' <span class="cd-camp">'+esc(CAMP.nextSession.campaign[S.lang])+'</span>'
       +'<div class="cd-time" id="cdTime">—</div>'
       +'<div class="cd-note">'+esc(CAMP.nextSession.note[S.lang])+'</div></div>';
   }
-  h+='</div>'
-    +'<div class="hearth-side">'
-    +'<section class="ringcard">'
-    +'<svg class="ring" viewBox="0 0 84 84" width="84" height="84" role="img" aria-label="'+pr.pct+'%">'
-    +'<circle class="ring-bg" cx="42" cy="42" r="'+R+'"></circle>'
-    +'<circle class="ring-fg" cx="42" cy="42" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off+'"></circle>'
-    +'<text x="42" y="47">'+pr.pct+'%</text></svg>'
-    +'<div class="ct"><div class="ck">'+esc(t().progressKicker)+'</div>'
-    +'<div class="cb">'+esc(feat.title[S.lang])+'</div>'
-    +'<div class="cs">'+pr.done+' '+esc(t().ofText)+' '+pr.total+' '+esc(t().chapters)+'</div></div>'
-    +'<div class="ca"><button class="btn primary" type="button" data-cont="read" data-id="'+feat.id+'">'
+  h+='<div class="mantel-book"><span class="ck">'+esc(t().progressKicker)+'</span>'
+    +' <span class="cb">'+esc(feat.title[S.lang])+'</span>'
+    +' <span class="cs">'+pr.done+' '+esc(t().ofText)+' '+pr.total+' '+esc(t().chapters)+'</span></div>'
+    +'</div>'
+    +'<svg class="ring mantel-ring" viewBox="0 0 62 62" width="62" height="62" role="img" aria-label="'+pr.pct+'%">'
+    +'<circle class="ring-bg" cx="31" cy="31" r="'+R+'"></circle>'
+    +'<circle class="ring-fg" cx="31" cy="31" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off+'"></circle>'
+    +'<text x="31" y="36">'+pr.pct+'%</text></svg>'
+    +'<div class="mantel-btns"><button class="btn primary" type="button" data-cont="read" data-id="'+feat.id+'">'
     +esc((pr.done===0 && !pos)? t().startStory : t().continueRead)+'</button>'
     +(pos? '<button class="btn" type="button" data-cont="listen" data-id="'+feat.id+'">'+esc(t().continueListening)+'</button>':'')
-    +'</div></section>'
-    +'</div></section>';
+    +'</div></div>';
   return h;
 }
 /* ---------- Jukebox deck (Phase 6): the 13 tracks as ONE featured plaque +
@@ -2199,7 +2299,14 @@ function bindDeck(root){
    screen (self-terminates off-Inicio / hidden / re-rendered away;
    visibilitychange restarts it, room state intact); prefers-reduced-
    motion gets one static frame and no bubbles. */
-const TVW=512, TVH=240, TVFLOOR=200, TVCTOP=150, TVSC=2;
+/* Phase 22: the stage grew UP — TVH 240 → 384 (1.6×), all of it
+   headroom. The room itself did not stretch: every ground-anchored
+   y in drawTavern and in the posts moved down by TVDY as one rigid
+   shift (floor 200→344, counter top 150→294), so the Phase 12
+   sprite scale, baselines and relative sizes are untouched; the
+   new band above (y 0–144) is high tavern wall — beams, a hanging
+   lantern and garlands — and Velken's flight ceiling. */
+const TVW=512, TVH=384, TVDY=144, TVFLOOR=344, TVCTOP=294, TVSC=2;
 const tav={raf:0, run:0, ctx:null, cvEl:null, tick:0, last:0, trail:[], chars:[], velk:null, bubble:null, nextBubble:0};
 function tavReduced(){ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
 function tvR(x,y,w,h,c){ const C=tav.ctx; C.fillStyle=c; C.fillRect(x,y,w,h); }
@@ -2496,7 +2603,7 @@ const TV_CHARS=[
   posts:[{x:150,base:TVFLOOR,layer:'front',face:-1,idle:[260,440]},
          {x:334,base:TVFLOOR,layer:'front',face:-1,idle:[220,380]}]},
  {id:'arlet', map:TV_ARLET, pal:TV_ARLET_PAL, w:20, h:25, speed:1.3,
-  posts:[{x:226,base:182,layer:'back',face:1,idle:[480,760]},
+  posts:[{x:226,base:326,layer:'back',face:1,idle:[480,760]},
          {x:188,base:TVFLOOR,layer:'front',face:1,idle:[240,400]}]},
  {id:'divad', map:TV_DIVAD, walk:TV_DIVAD_W, pal:TV_DIVAD_PAL, w:14, h:27, speed:1.9,
   posts:[{x:484,base:TVFLOOR,layer:'front',face:-1,idle:[220,400]},
@@ -2561,7 +2668,7 @@ function tvStepVelk(){
     v.va+=0.02;
     v.x=256+Math.cos(v.va)*196;
     v.y=30+Math.sin(v.va)*10;
-    if(--v.t<=0){ v.mode='go'; v.tx=368; v.ty=126; } /* the counter top (146) minus his 20 px: he lands ON it, tiny as he should be */
+    if(--v.t<=0){ v.mode='go'; v.tx=368; v.ty=270; } /* the counter top (290 since Phase 22) minus his 20 px: he lands ON it, tiny as he should be */
   } else if(v.mode==='go'){
     const dx=v.tx-v.x, dy=v.ty-v.y, dd=Math.sqrt(dx*dx+dy*dy);
     if(dd<3){
@@ -2735,56 +2842,69 @@ function drawTavern(){
   const C=tav.ctx; if(!C) return;
   const tk=tav.tick;
   /* --- the room --- */
-  tvR(0, 0, TVW, 196, '#2a1a12');
-  [16,38,60,82,104,126,148,170,192].forEach(y=>tvR(0, y, TVW, 1, '#211209'));
-  tvR(0, 196, TVW, 44, '#1c110a');
-  tvR(0, 196, TVW, 2, '#4a2e1c');
-  for(let fx=20; fx<TVW; fx+=42) tvR(fx, 198, 1, 42, '#120a05');
-  tvR(106, 197, 124, 11, '#6e3a2e'); tvR(106, 197, 124, 1, '#8a5a2e'); /* fireside rug */
+  tvR(0, 0, TVW, 340, '#2a1a12');
+  for(let py=16; py<338; py+=22) tvR(0, py, TVW, 1, '#211209');
+  tvR(0, 340, TVW, 44, '#1c110a');
+  tvR(0, 340, TVW, 2, '#4a2e1c');
+  for(let fx=20; fx<TVW; fx+=42) tvR(fx, 342, 1, 42, '#120a05');
+  tvR(106, 341, 124, 11, '#6e3a2e'); tvR(106, 341, 124, 1, '#8a5a2e'); /* fireside rug */
+  /* Phase 22: the headroom (y 0–144) is high tavern wall — two
+     ceiling beams, a lantern and herb bundles hanging from the
+     lower one, and a feast garland swagged between them. Drawn in
+     device coordinates (this band is NEW space; the room below it
+     was shifted down whole by TVDY, never stretched). Velken's
+     flight ceiling (orbit y≈30) rides just under the top beam. */
+  tvR(0, 52, TVW, 9, '#1c110a'); tvR(0, 52, TVW, 2, '#4a2e1c');
+  tvR(0, 116, TVW, 10, '#1c110a'); tvR(0, 116, TVW, 2, '#4a2e1c');
+  tvR(88, 61, 3, 14, '#3a2415'); tvR(83, 75, 13, 7, '#4d7038'); tvR(85, 82, 9, 6, '#3d5c2c'); /* herbs off the top beam */
+  tvR(300, 61, 2, 12, '#6e5626'); tvR(296, 73, 10, 6, '#4d7038'); tvR(298, 79, 6, 5, '#3d5c2c');
+  tvR(255, 126, 2, 16, '#3a3f4a'); tvR(250, 142, 12, 4, '#3a3f4a'); tvR(251, 146, 10, 12, '#241a10');
+  tvR(254, 149, 4, 6, '#e8dcc0'); tvFlame(256, 149, 3+((tk>>3)%2), 2); tvR(250, 158, 12, 3, '#3a3f4a'); /* the hanging lantern */
+  for(let gx=28; gx<500; gx+=24){ const sag=Math.round(Math.sin((gx-28)/472*Math.PI)*9); tvR(gx, 122+sag, 7, 4, '#4d7038'); tvR(gx+3, 126+sag, 2, 2, '#c96a24'); } /* the garland along the lower beam */
   /* moonlit window */
-  tvR(382, 12, 70, 78, '#4a2e1c'); tvR(386, 16, 62, 70, '#26303a');
-  tvR(415, 16, 3, 70, '#4a2e1c'); tvR(386, 49, 62, 3, '#4a2e1c');
-  tvR(428, 22, 9, 9, '#e8dcc0'); tvR(433, 19, 8, 8, '#26303a');
-  tvR(394, 26, 2, 2, '#e8dcc0'); tvR(404, 66, 2, 2, '#e8dcc0'); tvR(438, 62, 2, 2, '#e8dcc0');
-  tvR(380, 88, 74, 4, '#5a3a1e');
+  tvR(382, 156, 70, 78, '#4a2e1c'); tvR(386, 160, 62, 70, '#26303a');
+  tvR(415, 160, 3, 70, '#4a2e1c'); tvR(386, 193, 62, 3, '#4a2e1c');
+  tvR(428, 166, 9, 9, '#e8dcc0'); tvR(433, 163, 8, 8, '#26303a');
+  tvR(394, 170, 2, 2, '#e8dcc0'); tvR(404, 210, 2, 2, '#e8dcc0'); tvR(438, 206, 2, 2, '#e8dcc0');
+  tvR(380, 232, 74, 4, '#5a3a1e');
   /* fireplace */
-  tvR(6, 96, 98, 104, '#4c4238');
-  tvR(6, 122, 98, 1, '#382e26'); tvR(6, 148, 98, 1, '#382e26'); tvR(6, 174, 98, 1, '#382e26');
-  tvR(36, 96, 1, 26, '#382e26'); tvR(68, 122, 1, 26, '#382e26'); tvR(36, 148, 1, 26, '#382e26'); tvR(68, 174, 1, 26, '#382e26');
-  tvR(18, 116, 74, 84, '#170d06');
-  tvR(2, 90, 106, 7, '#5a3a1e');
-  tvR(16, 84, 3, 6, '#e8dcc0'); tvFlame(17, 84, 3+((tk>>3)%2), 2);
-  tvR(52, 84, 16, 3, '#7a3a2e'); tvR(54, 80, 13, 4, '#59616e');
-  tvR(30, 190, 50, 5, '#5a3a1e'); tvR(36, 184, 38, 5, '#6e4a26');
-  tvFlame(38, 190, 15+((tk>>2)%3), 6); tvFlame(55, 190, 19+((tk>>2)%4), 8); tvFlame(70, 190, 14+((tk>>3)%3), 6);
+  tvR(6, 240, 98, 104, '#4c4238');
+  tvR(6, 266, 98, 1, '#382e26'); tvR(6, 292, 98, 1, '#382e26'); tvR(6, 318, 98, 1, '#382e26');
+  tvR(36, 240, 1, 26, '#382e26'); tvR(68, 266, 1, 26, '#382e26'); tvR(36, 292, 1, 26, '#382e26'); tvR(68, 318, 1, 26, '#382e26');
+  tvR(18, 260, 74, 84, '#170d06');
+  tvR(2, 234, 106, 7, '#5a3a1e');
+  tvR(16, 228, 3, 6, '#e8dcc0'); tvFlame(17, 228, 3+((tk>>3)%2), 2);
+  tvR(52, 228, 16, 3, '#7a3a2e'); tvR(54, 224, 13, 4, '#59616e');
+  tvR(30, 334, 50, 5, '#5a3a1e'); tvR(36, 328, 38, 5, '#6e4a26');
+  tvFlame(38, 334, 15+((tk>>2)%3), 6); tvFlame(55, 334, 19+((tk>>2)%4), 8); tvFlame(70, 334, 14+((tk>>3)%3), 6);
   /* shelf with jars */
-  tvR(304, 56, 76, 4, '#5a3a1e');
-  tvR(310, 44, 8, 12, '#8a4a3a'); tvR(324, 40, 10, 16, '#59616e'); tvR(342, 46, 8, 10, '#b97f26'); tvR(356, 42, 10, 14, '#6e3a2e');
-  tvR(312, 60, 4, 8, '#3a2415'); tvR(366, 60, 4, 8, '#3a2415');
+  tvR(304, 200, 76, 4, '#5a3a1e');
+  tvR(310, 188, 8, 12, '#8a4a3a'); tvR(324, 184, 10, 16, '#59616e'); tvR(342, 190, 8, 10, '#b97f26'); tvR(356, 186, 10, 14, '#6e3a2e');
+  tvR(312, 204, 4, 8, '#3a2415'); tvR(366, 204, 4, 8, '#3a2415');
   /* the star, framed */
-  tvR(212, 24, 34, 30, '#b97f26'); tvR(215, 27, 28, 24, '#3a2415');
-  tvR(227, 32, 4, 10, '#d9a441'); tvR(223, 36, 12, 3, '#d9a441');
+  tvR(212, 168, 34, 30, '#b97f26'); tvR(215, 171, 28, 24, '#3a2415');
+  tvR(227, 176, 4, 10, '#d9a441'); tvR(223, 180, 12, 3, '#d9a441');
   /* hanging pan + herb bundle */
-  tvR(478, 26, 3, 10, '#3a3f4a'); tvR(466, 36, 28, 16, '#4a5058'); tvR(469, 39, 22, 10, '#59616e');
-  tvR(144, 2, 2, 10, '#6e5626'); tvR(139, 12, 12, 6, '#4d7038'); tvR(141, 18, 8, 5, '#3d5c2c');
+  tvR(478, 170, 3, 10, '#3a3f4a'); tvR(466, 180, 28, 16, '#4a5058'); tvR(469, 183, 22, 10, '#59616e');
+  tvR(144, 146, 2, 10, '#6e5626'); tvR(139, 156, 12, 6, '#4d7038'); tvR(141, 162, 8, 5, '#3d5c2c');
   /* doorway */
-  tvR(476, 62, 36, 138, '#4a2e1c'); tvR(480, 66, 32, 134, '#120a05'); tvR(476, 196, 36, 4, '#5a3a1e');
+  tvR(476, 206, 36, 138, '#4a2e1c'); tvR(480, 210, 32, 134, '#120a05'); tvR(476, 340, 36, 4, '#5a3a1e');
   /* --- back layer: behind the furniture fronts --- */
   tav.chars.filter(c=>c.layer==='back').forEach(tvDrawChar);
   /* table + candles (fronts) */
-  tvR(198, 168, 88, 5, '#6e4a26'); tvR(198, 168, 88, 1, '#8a5a2e');
-  tvR(206, 173, 5, 27, '#4a2e1c'); tvR(272, 173, 5, 27, '#4a2e1c');
-  tvR(246, 162, 6, 3, '#b97f26'); tvR(247, 156, 4, 6, '#e8dcc0'); tvFlame(249, 156, 4+((tk>>3)%2), 2);
-  tvR(262, 160, 8, 8, '#59616e');
-  tvR(222, 164, 16, 3, '#d9c9a3');
+  tvR(198, 312, 88, 5, '#6e4a26'); tvR(198, 312, 88, 1, '#8a5a2e');
+  tvR(206, 317, 5, 27, '#4a2e1c'); tvR(272, 317, 5, 27, '#4a2e1c');
+  tvR(246, 306, 6, 3, '#b97f26'); tvR(247, 300, 4, 6, '#e8dcc0'); tvFlame(249, 300, 4+((tk>>3)%2), 2);
+  tvR(262, 304, 8, 8, '#59616e');
+  tvR(222, 308, 16, 3, '#d9c9a3');
   const groto=tav.chars.find(c=>c.def.id==='groto');
-  if(groto && groto.bowlRest>0) tvBowlAt(252, 162); /* the bowl he set down */
+  if(groto && groto.bowlRest>0) tvBowlAt(252, 306); /* the bowl he set down */
   /* counter + Groto's kitchen corner (fronts) */
-  tvR(346, 146, 126, 5, '#6e4a26'); tvR(346, 146, 126, 1, '#8a5a2e');
-  tvR(346, 151, 126, 49, '#4a2e1c');
-  tvR(346, 168, 126, 1, '#38220f'); tvR(346, 185, 126, 1, '#38220f');
-  tvR(352, 134, 9, 12, '#8a4a3a');
-  tvR(436, 136, 28, 14, '#3a3f4a'); tvR(433, 132, 34, 5, '#59616e'); tvR(439, 138, 22, 3, '#59616e');
+  tvR(346, 290, 126, 5, '#6e4a26'); tvR(346, 290, 126, 1, '#8a5a2e');
+  tvR(346, 295, 126, 49, '#4a2e1c');
+  tvR(346, 312, 126, 1, '#38220f'); tvR(346, 329, 126, 1, '#38220f');
+  tvR(352, 278, 9, 12, '#8a4a3a');
+  tvR(436, 280, 28, 14, '#3a3f4a'); tvR(433, 276, 34, 5, '#59616e'); tvR(439, 282, 22, 3, '#59616e');
   if(groto && groto.state==='idle' && groto.post===0){
     /* the stirring arm + spoon ride on Groto's drawn box (Phase 12:
        he is taller now, so the hand is found from dx/dy, not from
@@ -2797,7 +2917,7 @@ function drawTavern(){
   for(let s=0;s<3;s++){
     const ph=(tk*0.5+s*7)%18;
     C.fillStyle='rgba(240,223,186,'+(0.5*(1-ph/18)).toFixed(3)+')';
-    C.fillRect(442+s*7+Math.round(Math.sin(tk*0.18+s*2.1)*2), 128-ph, 3, 3);
+    C.fillRect(442+s*7+Math.round(Math.sin(tk*0.18+s*2.1)*2), 272-ph, 3, 3);
   }
   /* --- front layer --- */
   tav.chars.filter(c=>c.layer!=='back').forEach(tvDrawChar);
@@ -2813,7 +2933,7 @@ function drawTavern(){
     tvSpr(flap? TV_VELK_A : TV_VELK_B, TV_VELK_PAL, Math.round(v.x), Math.round(v.y), TVSC, false);
   }
   /* firelight, candlelight, moonlight */
-  tvGlow(55, 168, 74, 0.20); tvGlow(249, 156, 26, 0.15); tvGlow(417, 50, 46, 0.08);
+  tvGlow(55, 312, 74, 0.20); tvGlow(249, 300, 26, 0.15); tvGlow(417, 194, 46, 0.08);
   /* the speech bubble tracks its speaker, walking or not */
   if(tav.bubble){
     if(tk>tav.bubble.until){
@@ -2918,32 +3038,51 @@ function renderGBPeek(){
   el.innerHTML=GB.entries.slice(0,3).map(gbEntryHTML).join('');
 }
 
-/* The tavern stage (Phase 10): its own section directly under the
-   hearth strip — plaque header, the framed living room, and the tap
-   hint. The canvas + bubble are decorative (aria-hidden on the frame;
-   every bubble line also lives on the Crónica wall). */
+/* The tavern stage (Phase 10; HERO since Phase 22): Inicio opens
+   with the room itself — plaque header, the framed living room
+   (canvas 512×384 since Phase 22), the MANTEL bar hung under the
+   frame (hearthHTML: countdown + progress ring + continue), the
+   Listen Together entry plaque, and the tap hint — one piece of
+   furniture, not five blocks. The canvas + bubble are decorative
+   (aria-hidden on the frame; every bubble line also lives on the
+   Crónica wall). */
 function tavernHTML(){
-  return '<section class="tavernstage">'
+  return '<section class="tavernstage hero">'
     +'<div class="tavern-head"><span class="tavern-plaque">'+esc(t().tavern)+'</span></div>'
-    +'<div class="tavern" aria-hidden="true"><canvas id="tavernCv" width="512" height="240"></canvas><div class="tav-bubble" id="tavBubble"></div></div>'
+    +'<div class="tavern" aria-hidden="true"><canvas id="tavernCv" width="512" height="384"></canvas><div class="tav-bubble" id="tavBubble"></div></div>'
+    +hearthHTML()
+    +ltEntryHTML()
     +'<p class="tavern-hint">'+esc(t().tavernHint)+'</p></section>';
+}
+/* Phase 22: the EVENING STACK — the prediction, the open threads
+   and El tablón (quote of the day + poll teaser) composed as ONE
+   framed group with hairline dividers, in Victor's Phase 20 order
+   (prediction above the threads; the tablón closes the group).
+   Each part keeps its own renderer and ids — this is framing,
+   not a rewrite: renderPrediction fills the [data-predbody] slot,
+   renderPollTeaser the #pollTeaser, exactly as before. */
+function eveningStackHTML(){
+  const pred=predictionHTML(true), quests=questsHTML(), board=boardHTML();
+  if(!pred && !quests && !board) return '';
+  return '<div class="stack">'
+    +(pred? '<div class="stack-part stack-pred">'+pred+'</div>':'')
+    +(quests? '<div class="stack-part stack-quests">'+quests+'</div>':'')
+    +(board? '<div class="stack-part stack-board">'+board+'</div>':'')
+    +'</div>';
 }
 function renderInicio(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  /* Hearth layout (Phase 6) + the tavern stage (Phase 10), reordered
-     Phase 20 (Victor): hearth strip → Listen Together ENTRY icon
-     (its full home is Comunidad since Phase 20; the icon keeps a
-     room's pulse visible at the door) → jukebox deck → tavern
-     stage → the PREDICTION (Victor, Phase 20 addition: directly
-     under the tavern, above the threads — it left the panels grid
-     for this spot, still compact, still the one component) →
-     open-threads board (its lines feed the tavern bubbles) → the
-     DM grading section (Phase 13) → panels grid (El tablón,
-     guestbook peek, and the roadmap board — moved here from
-     Comunidad, Phase 20). Navigation lives solely in the chrome. */
-  let html=hearthHTML()+ltEntryHTML()+deckHTML()+tavernHTML()+predictionHTML(true)+questsHTML()+gradeSectionHTML()
-    +'<div class="panels">'+boardHTML()+gbPeekHTML()+roadmapHTML(true)+'</div>';
+  /* Phase 22 (Victor): Inicio is composed as a room, not a queue —
+     the TAVERN is the hero (stage + mantel + the Listen Together
+     entry plaque, one unit), then the EVENING STACK (prediction →
+     open threads → El tablón, one framed group; the Phase 20 hard
+     order tavern → prediction → threads is preserved), the jukebox
+     deck (slimmed), the DM grading section (Phase 13, visually
+     demoted to a quiet plaque), and a FOOTER ROW (roadmap compact
+     + guestbook peek). Navigation lives solely in the chrome. */
+  let html=tavernHTML()+eveningStackHTML()+deckHTML()+gradeSectionHTML()
+    +'<div class="footrow">'+roadmapHTML(true)+gbPeekHTML()+'</div>';
   app.innerHTML=html;
   renderLT(); /* fills the player/orb room boxes wherever they live + the entry icon's live state */
   renderPrediction(); /* Phase 19 (Addition A): the Inicio instance of the one prediction component */
@@ -3918,6 +4057,14 @@ window.__p21Test={
          check:()=>FB.checkMailLink() },
   acct:{ render:renderAccount }
 };
+/* Test hooks (Phase 22): the chrome state machine, the tavern's
+   new geometry, and the auth stall watch. Not used by the page
+   itself. */
+window.__p22Test={
+  chrome:{ away:()=>chromeAway, hide:chromeHide, show:chromeShow, apply:chromeApply, blocked:chromeBlocked },
+  tav:{ w:TVW, h:TVH, dy:TVDY, floor:TVFLOOR, ctop:TVCTOP, sc:TVSC },
+  auth:{ busy:()=>FB.authBusy, stalled:()=>FB.authStalled, stallMs:()=>AUTH_STALL_MS }
+};
 
 function renderShelf(){
   view={name:'shelf', bookId:null};
@@ -4065,6 +4212,11 @@ function syncChrome(){
     mb.style.bottom='';
     chrome=playerOpen? (playerEl.offsetHeight||0) : 0;
   }
+  /* Phase 22: chrome that has stepped aside publishes only what
+     still occupies the bottom edge — nothing, or the mini-strip's
+     height while the narration plays — so the page's end clearance
+     is reclaimed along with the screen. */
+  if(chromeAway) chrome=(playerOpen && playerEl.classList.contains('mini'))? (playerEl.offsetHeight||0) : 0;
   document.documentElement.style.setProperty('--chrome-h', chrome+'px');
 }
 window.addEventListener('resize', syncChrome);
@@ -4078,6 +4230,76 @@ window.addEventListener('resize', syncChrome);
    change (wrap-driven, font-driven) re-docks the nav immediately.
    The observer cannot loop: syncChrome never resizes the player. */
 if(window.ResizeObserver){ try{ new ResizeObserver(()=>syncChrome()).observe(playerEl); }catch(e){} }
+
+/* ---------- Chrome that steps aside (Phase 22, all windows) ----------
+   Victor: "the top and bottom sections should vanish when not in
+   use to leave more room in the different views." The state is ONE
+   boolean (chromeAway) rendered by chromeApply() into a class on
+   <html> (.chrome-away — the CSS above does the sliding) plus the
+   topwrap's negative margin, which hands the sticky bar's height
+   back to the content. The bottom unit is Phase 9's combined
+   chrome: the tab bar and the player slide away together — EXCEPT
+   while the narration is playing, when the player folds to a
+   mini-strip (play/pause + title; tapping the strip expands it)
+   instead of vanishing. Paused, it vanishes with the bar.
+   Rules of the house:
+   · Scroll DOWN past the top zone hides; scroll UP, reaching the
+     top, or a tap near the top/bottom screen edge restores.
+   · The code's OWN scrolls never flap it: the scroll handler
+     consults progScrollActive() — the Phase 18/19 timestamp fence
+     the read-along landings already mark — and stands down while
+     a mark is live. No parallel flag.
+   · It NEVER hides while the welcome is up, the reader orb panel
+     is open, the quote lightbox is open, or a form field has
+     focus (chromeBlocked) — and if it is somehow away when one of
+     those opens, the next scroll brings it back.
+   · Switching windows starts with the chrome present. */
+var chromeAway=false, chromeLastY=0;
+function chromeBlocked(){
+  if(typeof welcomeOpen!=='undefined' && welcomeOpen) return true;
+  const lb=document.getElementById('lightbox');
+  if(lb && !lb.classList.contains('hidden')) return true;
+  if(typeof ctlOpen!=='undefined' && ctlOpen) return true;
+  const ae=document.activeElement;
+  if(ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA' || ae.tagName==='SELECT' || ae.isContentEditable)) return true;
+  return false;
+}
+function chromeApply(){
+  const tw=document.querySelector('.topwrap');
+  const playerOpen=!playerEl.classList.contains('hidden');
+  const playing=playerOpen && !audio.paused && !audio.ended;
+  playerEl.classList.toggle('mini', !!(chromeAway && playing));
+  document.documentElement.classList.toggle('chrome-away', chromeAway);
+  if(tw) tw.style.marginBottom=chromeAway? (-tw.offsetHeight)+'px' : '';
+  syncChrome();
+}
+function chromeHide(){
+  if(chromeAway || chromeBlocked()) return;
+  chromeAway=true; chromeApply();
+}
+function chromeShow(){
+  if(!chromeAway) return;
+  chromeAway=false; chromeApply();
+}
+window.addEventListener('scroll', ()=>{
+  const y=window.scrollY||0, dy=y-chromeLastY;
+  chromeLastY=y;
+  if(progScrollActive()) return; /* a landing/glide in flight: not the reader's hand */
+  if(chromeBlocked()){ chromeShow(); return; }
+  if(y<=8){ chromeShow(); return; }
+  if(dy>6 && y>140) chromeHide();
+  else if(dy<-6) chromeShow();
+}, {passive:true});
+document.addEventListener('pointerdown', e=>{
+  if(!chromeAway) return;
+  if(e.clientY<28 || e.clientY>window.innerHeight-28) chromeShow();
+}, true);
+playerEl.addEventListener('click', e=>{
+  if(playerEl.classList.contains('mini') && !(e.target && e.target.closest && e.target.closest('button'))) chromeShow();
+});
+audio.addEventListener('play', ()=>chromeApply());
+audio.addEventListener('pause', ()=>chromeApply());
+audio.addEventListener('ended', ()=>chromeApply());
 function startPlayback(book, segIdx, atTime){
   unmuteForPlay(); /* Part D: every caller is a deliberate listen press */
   P.book=book;
@@ -4116,6 +4338,7 @@ function loadSegment(i, atTime, autoplay){
   updatePlayerMeta();
   playerEl.classList.remove('hidden');
   syncChrome();
+  chromeApply(); /* Phase 22: if the chrome had stepped aside, the player returns as the mini-strip while the voice plays */
   /* Re-measure once the shown player has actually laid out (its
      offsetHeight at unhide time can still be settling). */
   requestAnimationFrame(()=>syncChrome());
@@ -5157,6 +5380,10 @@ function authPrefersRedirect(){
    strip asks for it inline (FB.mailNeedsEmail). */
 const SITE_URL='https://citoria11.github.io/la-liga-del-desayuno/';
 const MAIL_EMAIL_KEY='liga-mail-email';
+/* Phase 22 (addendum): a Google attempt that stays busy longer
+   than this is STALLED, not slow — the strip says so and points
+   at the email door (FB.authStalled, armed in authBusyStart). */
+const AUTH_STALL_MS=15000;
 const FB={
   ok:false, uid:null, db:null, _booted:false, _readyCbs:[], _pushTimer:null,
   _reactUnsub:null, _gradeQueue:[], _gbOn:false, _pollOn:false,
@@ -5171,6 +5398,12 @@ const FB={
      where it is shown to the player in human words (code in small
      type) instead of being swallowed. */
   authBusy:false, authReturning:false, authErr:null,
+  /* Phase 22 (addendum): the stall watch — authBusySince stamps
+     the current attempt, authStalled is set by the timer in
+     authBusyStart when an attempt outlives AUTH_STALL_MS, and
+     every resolution path (success, error, user-closed, a fresh
+     attempt) clears both via authBusyEnd / authBusyStart. */
+  authBusySince:0, authStalled:false, _authStallTimer:null,
   /* Phase 21: the email-link flow's state, mirroring the Google
      flow's visibility rules — mailBusy drives its button,
      mailSentTo is the "check your inbox" state (the address the
@@ -5229,7 +5462,7 @@ const FB={
           const prevUid=FB.uid, wasReady=FB.ok;
           FB.user=user; FB.uid=user.uid; FB.isGoogle=!!(user && user.isAnonymous===false);
           if(FB.isGoogle){ /* a completed sign-in retires every trace of the attempts */
-            FB.authErr=null; FB.authBusy=false; FB.authReturning=false;
+            FB.authErr=null; FB.authBusyEnd(); FB.authReturning=false;
             try{ sessionStorage.removeItem('liga-auth-tried'); }catch(e){}
             /* Phase 21: …and of the mail door's, whichever door
                the account actually came through. The stored
@@ -5553,14 +5786,25 @@ const FB={
     return ['auth/popup-blocked','auth/cancelled-popup-request',
             'auth/operation-not-supported-in-this-environment'].indexOf(code)>=0;
   },
+  authBusyStart(){
+    this.authBusy=true; this.authStalled=false; this.authBusySince=Date.now();
+    if(this._authStallTimer) clearTimeout(this._authStallTimer);
+    this._authStallTimer=setTimeout(()=>{
+      if(FB.authBusy){ FB.authStalled=true; renderAccount(); renderCorner(); }
+    }, AUTH_STALL_MS);
+  },
+  authBusyEnd(){
+    this.authBusy=false; this.authStalled=false;
+    if(this._authStallTimer){ clearTimeout(this._authStallTimer); this._authStallTimer=null; }
+  },
   authFail(err){
     this.authErr={code:(err&&err.code)||'auth/unknown', both:this.authTriedBoth()};
-    this.authBusy=false;
+    this.authBusyEnd();
     renderAccount(); renderCorner();
   },
   signInGoogle(){
     if(typeof firebase==='undefined' || !firebase.auth){ this.authFail({code:'auth/sdk-unavailable'}); return; }
-    this.authErr=null; this.authBusy=true; renderAccount(); renderCorner();
+    this.authErr=null; this.authBusyStart(); renderAccount(); renderCorner();
     let provider, auth;
     try{ provider=new firebase.auth.GoogleAuthProvider(); auth=firebase.auth(); }
     catch(e){ this.authFail(e); return; }
@@ -5579,17 +5823,17 @@ const FB={
     const goPopup=(second)=>{
       FB.authTry('popup');
       let p; try{ p=auth.signInWithPopup(provider); }catch(e){ FB.authFail(e); return; }
-      if(p && p.then) p.then(()=>{ FB.authBusy=false; renderAccount(); renderCorner(); })
+      if(p && p.then) p.then(()=>{ FB.authBusyEnd(); renderAccount(); renderCorner(); })
         .catch(err=>{
           const code=err&&err.code;
           if(code==='auth/popup-closed-by-user'){
-            FB.authBusy=false; FB.authErr={code:code, closed:true, both:false};
+            FB.authBusyEnd(); FB.authErr={code:code, closed:true, both:false};
             renderAccount(); renderCorner(); return;
           }
           if(!second && FB.authShouldFallback(code) && !FB.authTriedBoth()){ goRedirect(); return; }
           FB.authFail(err);
         });
-      else { FB.authBusy=false; renderAccount(); renderCorner(); }
+      else { FB.authBusyEnd(); renderAccount(); renderCorner(); }
     };
     if(authPrefersRedirect()) goRedirect(); else goPopup(false);
   },
@@ -6076,7 +6320,8 @@ function authErrHTML(){
   const e=FB.authErr; if(!e) return '';
   const msg=e.closed? t().acctClosed
     : e.method==='mail'
-      ? ((e.code==='auth/invalid-action-code'||e.code==='auth/expired-action-code')? t().acctMailBad : t().acctMailErrMsg)
+      ? (e.code==='auth/invalid-email'? t().acctMailInvalid
+        : ((e.code==='auth/invalid-action-code'||e.code==='auth/expired-action-code')? t().acctMailBad : t().acctMailErrMsg))
       : t().acctErrMsg;
   return '<div class="aerr" role="alert"><p class="aerrmsg">'+esc(msg)+'</p>'
     +(e.both? '<p class="aerrhint">'+esc(t().acctErrChrome)+'</p>':'')
@@ -6090,19 +6335,29 @@ function authErrHTML(){
    badge, because there it is the one that works; on desktop
    Google keeps its Phase 19 place at the front. The prefix keeps
    element ids unique when both surfaces exist in the DOM. */
-function signInMethodsHTML(pfx){
+/* Phase 22 (addendum): the CONNECTING variant — the same two
+   doors rendered from static HTML before Firebase has resolved,
+   every control disabled under an honest "Conectando…" label, so
+   a slow phone never shows a strip with no sign-in in it. When FB
+   resolves, renderAccount/renderCorner re-render the live doors;
+   if it never does, these stay visible above the connection note
+   — present, explained, never invisible. The stall hint rides the
+   same wrapper: a Google attempt busy for >15 s (FB.authStalled)
+   points at the email door, in whichever surface shows the doors. */
+function signInMethodsHTML(pfx, connecting){
   const mailFirst=authPrefersRedirect();
   const gBlock='<button class="btn primary" id="'+pfx+'Google" type="button"'
-    +(FB.authBusy? ' disabled aria-busy="true"':'')+'>'
-    +esc(FB.authBusy? t().acctBusy : t().acctIn)+'</button>';
+    +((FB.authBusy||connecting)? ' disabled aria-busy="true"':'')+'>'
+    +esc(connecting? t().acctConnecting : (FB.authBusy? t().acctBusy : t().acctIn))+'</button>';
   const mBlock='<div class="mailbox">'
     +'<div class="mailttl">'+esc(t().acctInMail)
     +(mailFirst? ' <span class="mailrec">'+esc(t().acctMailRec)+'</span>':'')+'</div>'
-    +'<div class="mailrow"><input type="email" id="'+pfx+'Mail" inputmode="email" autocomplete="email" placeholder="'+esc(t().acctMailPh)+'" value="'+esc(FB.mailDraft||'')+'">'
-    +'<button class="btn" id="'+pfx+'MailSend" type="button"'+(FB.mailBusy? ' disabled aria-busy="true"':'')+'>'
+    +'<div class="mailrow"><input type="email" id="'+pfx+'Mail" inputmode="email" autocomplete="email" placeholder="'+esc(t().acctMailPh)+'" value="'+esc(FB.mailDraft||'')+'"'+(connecting? ' disabled':'')+'>'
+    +'<button class="btn" id="'+pfx+'MailSend" type="button"'+((FB.mailBusy||connecting)? ' disabled aria-busy="true"':'')+'>'
     +esc(FB.mailBusy? t().acctMailSending : t().acctMailSend)+'</button></div>'
     +'<p class="anote">'+esc(t().acctMailNote)+'</p></div>';
-  return '<div class="acctmethods">'+(mailFirst? mBlock+gBlock : gBlock+mBlock)+'</div>';
+  return '<div class="acctmethods">'+(mailFirst? mBlock+gBlock : gBlock+mBlock)+'</div>'
+    +(FB.authStalled && !connecting? '<p class="ahint">'+esc(t().acctStallHint)+'</p>':'');
 }
 function bindSignInMethods(root, pfx){
   const g=root.querySelector('#'+pfx+'Google');
@@ -6142,7 +6397,15 @@ function bindMailAsk(root){
 }
 function renderAccount(){
   const slot=document.getElementById('acctSlot'); if(!slot) return;
-  if(!FB.ok){ slot.innerHTML='<p class="gbnote">'+esc(t().acctOffline)+'</p>'; return; }
+  if(!FB.ok){
+    /* Phase 22 (addendum): the doors are HERE from the first
+       render — disabled under "Conectando…" — with the connection
+       note beneath. They used to appear only once Firebase
+       resolved, so a slow phone read as "there is no sign-in". */
+    slot.innerHTML='<div class="acct">'+signInMethodsHTML('acct', true)
+      +'<p class="anote">'+esc(t().acctOffline)+'</p></div>';
+    return;
+  }
   const errHTML=authErrHTML();
   if(FB.isGoogle && FB.user){
     const u=FB.user;
@@ -6214,7 +6477,14 @@ function renderCorner(){
   const slot=document.getElementById('cnSlot'); if(!slot) return;
   document.querySelectorAll('[data-cnchar]').forEach(b=>b.classList.toggle('on', b.getAttribute('data-cnchar')===CN.char));
   if(!CN.char){ slot.innerHTML='<p class="gbnote">'+esc(t().cornerPick)+'</p>'; return; }
-  if(!FB.ok){ slot.innerHTML='<p class="gbnote">'+esc(t().cornerNeedConn)+'</p>'; return; }
+  if(!FB.ok){
+    /* Phase 22 (addendum): the gate's prompt gets the same
+       treatment as the strip — the doors, disabled and
+       "Conectando…", above the connection note. */
+    slot.innerHTML='<p class="gbnote">'+esc(t().cornerNeedConn)+'</p>'
+      +'<div class="acct">'+signInMethodsHTML('cn', true)+'</div>';
+    return;
+  }
   if(!FB.isGoogle){
     /* Phase 21: the gate offers BOTH doors right here — Google
        and the email link — in the same states as the account
@@ -6642,7 +6912,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=28;
+const SHELL_VERSION=29;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

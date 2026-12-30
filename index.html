@@ -1048,7 +1048,7 @@ html.lb-open, body.lb-open{overflow:hidden}
 .topwrap{transition:transform .22s ease, margin-bottom .22s ease}
 html.chrome-away .topwrap{transform:translateY(-101%)}
 #player{transition:transform .22s ease}
-html.chrome-away #player:not(.mini){transform:translateY(103%)}
+html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(103%)}
 @media (max-width:719px){
   nav.menu{transition:transform .22s ease}
   html.chrome-away nav.menu{transform:translateY(103%)}
@@ -1064,6 +1064,31 @@ html.chrome-away #player:not(.mini){transform:translateY(103%)}
 #player.mini .ltstatmain .ltopenlbl, #player.mini .ltleave{display:none}
 #player.mini .ptitle .b{display:none}
 #player.mini .ptitle .t{font-size:.95rem}
+/* Phase 29: the Find-me button rides the seek row as a labelled
+   pill in the speed pill's family (the seek slider flexes to pay
+   for it, as it did for the rate). It is a full 40px target; in
+   the mini fold the whole seek row hides and the strip's TITLE
+   takes over its job (see the fold module). Dimmed + disabled
+   while the player holds nothing. */
+#player .pbtn.find{width:auto;height:40px;border-radius:999px;padding:0 .7rem;font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.03em;gap:.35rem}
+#player .pbtn.find.off{opacity:.45}
+/* Phase 29: the PILL fold — the player tucked to one floating
+   bubble: just the round play/pause button, riding above the
+   bottom chrome at the lower-right (the reader orb's own corner
+   grammar), with the fold chevron as a small badge on its outer
+   top corner. When the reader is open the orb owns the right, so
+   the pill takes the LEFT (the .pill-left class, re-seated by
+   playerFoldRender whenever the orb shows or hides). The pill
+   floats: it claims no --chrome-h, exactly like the orb. A tap
+   on the badge — or anywhere on the bubble that is not the play
+   button — unfolds one step, back to MINI. */
+#player.pill{left:auto;right:14px;bottom:calc(var(--chrome-h, 0px) + 14px);width:60px;height:60px;padding:0;border:2px solid var(--gold);border-radius:50%;box-shadow:0 8px 20px rgba(0,0,0,.42)}
+#player.pill.pill-left{right:auto;left:14px}
+#player.pill .inner{height:100%;gap:0;align-items:center;justify-content:center}
+#player.pill .row{justify-content:center}
+#player.pill .pcov,#player.pill .ptitle,#player.pill #pPrev,#player.pill #pNext,#player.pill #pClose,#player.pill .seekrow,#player.pill .ltrow{display:none}
+#player.pill #pFold{position:absolute;top:-10px;left:-10px;width:30px;height:30px;font-size:.85rem;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:2}
+#player.pill.pill-left #pFold{left:auto;right:-10px}
 footer.site{transition:padding .22s ease}
 </style>
 </head>
@@ -1102,12 +1127,14 @@ footer.site{transition:padding .22s ease}
       <button class="pbtn main" id="pPlay" type="button" aria-label="Play/Pause">▶</button>
       <button class="pbtn" id="pNext" type="button" aria-label="Next">⏭</button>
       <button class="pbtn" id="pClose" type="button" aria-label="Close">✕</button>
+      <button class="pbtn" id="pFold" type="button" aria-expanded="true" aria-label="Plegar el reproductor / Fold the player">⌄</button>
     </div>
     <div class="seekrow">
       <span id="pCur">0:00</span>
       <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0">
       <span id="pDur">0:00</span>
       <button class="pbtn rate" id="pRate" type="button" aria-label="Velocidad / Speed">1×</button>
+      <button class="pbtn find" id="pFind" type="button" aria-label="Al libro / Find me in the book">⌖ <span data-findlbl>Al libro</span></button>
     </div>
     <!-- Listen Together (Phase 17; Phase 25): one slim STATUS LINE
          under the seek bar — glyph, the room's state in a few words,
@@ -1241,6 +1268,7 @@ const STR = {
       welcomeEnter:'Entrar', welcomeSwitch:'Cambiar', welcomeSkip:'Solo vengo de visita',
       ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', speedLabel:'Velocidad', ctlLabel:'Controles de lectura',
       muteAll:'Silenciar todo', unmuteAll:'Activar sonido',
+      foldLbl:'Plegar el reproductor', unfoldLbl:'Desplegar el reproductor', findBook:'Al libro',
       jukebox:'La rockola de la taberna', jukeboxSub:'Todas las melodías de la casa: pon una y quédate junto al fuego.',
       board:'El tablón', quoteDay:'La frase del día', vote:'Votar', seeResults:'Ver resultados',
       gbPeek:'Últimas firmas', progressKicker:'Tu avance', ofText:'de', startStory:'Empieza la historia',
@@ -1372,6 +1400,7 @@ const STR = {
       welcomeEnter:'Come in', welcomeSwitch:'Switch', welcomeSkip:'Just visiting',
       ambVolLabel:'Ambience volume', volumeLabel:'Volume', speedLabel:'Speed', ctlLabel:'Reading controls',
       muteAll:'Mute all', unmuteAll:'Unmute',
+      foldLbl:'Fold the player', unfoldLbl:'Unfold the player', findBook:'Find me in the book',
       jukebox:'Tavern jukebox', jukeboxSub:'Every tune in the house: put one on and stay by the fire.',
       board:'The notice board', quoteDay:'Line of the day', vote:'Vote', seeResults:'See results',
       gbPeek:'Latest signatures', progressKicker:'Your progress', ofText:'of', startStory:'Start the story',
@@ -1441,7 +1470,7 @@ const STR = {
 };
 const KEY='liga-biblio-v1';
 let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false, speed:1,
-  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0};
+  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0, pfold:null};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
 /* Phase 26: the narration's listening speeds — the one list both
@@ -1503,6 +1532,12 @@ if(!S.bmGone || typeof S.bmGone!=='object' || Array.isArray(S.bmGone)) S.bmGone=
    state predating it simply lacks the key (the default 0 fills in:
    the card shows once, is dismissed once, and is done). */
 if(typeof S.newsSeen!=='number' || !(S.newsSeen>=0)) S.newsSeen=0;
+/* Phase 29: S.pfold is the listener's MANUAL player fold —
+   'full' | 'mini' | 'pill' once they have folded by hand, null
+   while the fold has never been touched (the Phase 22 automatic
+   fold rules then, and only then). A stored value off the list
+   falls back to null: auto, never a fold the bar can't render. */
+if(['full','mini','pill'].indexOf(S.pfold)<0) S.pfold=null;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 save(); /* persist the migration (and the fresh defaults) exactly once settled */
 const FONTSTEPS=[1.0,1.15,1.3];
@@ -1552,6 +1587,7 @@ function setLang(l){
   document.getElementById('footNote').innerHTML=esc(t().foot)+' <button type="button" class="vtag" data-vtag aria-label="'+esc(t().newsTitle)+'">v'+SHELL_VERSION+'</button>';
   applyMuteBtn(); /* the mute button's aria-label speaks the UI language too */
   const pvl=document.getElementById('pVolLbl'); if(pvl) pvl.textContent=t().volumeLabel;
+  playerFoldRender(); /* Phase 29: the fold chevron's label and the Find-me button speak the UI language too */
   speedSync(); /* Phase 26: the speed pill's aria-label speaks the UI language too (its label is a bare rate, but the aria carries the word) */
   document.querySelectorAll('[data-nl]').forEach(el=>{ const k=el.getAttribute('data-nl'); if(t().nav[k]) el.textContent=t().nav[k]; });
   renderApp();
@@ -2242,20 +2278,34 @@ function renderApp(){
        immediately — not on the next ticker tick — the manual-scroll
        hold is cleared so the follow-scroll resumes, and raSetup
        (inside renderReader) has already re-wrapped the fresh DOM
-       if the old wrap died with the previous render. */
+       if the old wrap died with the previous render.
+       Phase 29 (addition 2): the target is playerLandingTarget
+       now — the ONE computation behind every Read — and the
+       rule's letter extends the return landing to a PAUSED
+       player when the reader already stands open on its book:
+       playing or paused mid-book, the landing is the audio's
+       live position; the ended state yields no target and the
+       stored position rules again. The shelf branch below keeps
+       its Phase 16 gate — it fires only while playing, so a
+       paused book never hijacks the shelf; the rule governs
+       the reader opening a book, and the shelf is not the
+       reader. On a return with the reader open on the player's
+       book, the light is re-engaged at the live clock whether
+       the voice is playing or paused (a paused light sits at
+       the paused word). */
     const ret=libroReturn; libroReturn=false;
     const pseg=(P.book && P.queue.length)? P.queue[P.idx] : null;
     const playing=!!(pseg && !audio.paused);
     if(view.name==='reader' && view.bookId && LIB.some(b=>b.id===view.bookId)){
       if(P.book && P.book.id===view.bookId && pseg){
-        if(ret && playing) followTarget={bookId:view.bookId, ch:pseg.chapter, para:raParaFor(P.book, P.idx, audio.currentTime||0)};
-        else if(pseg.chapter!==view.ch) followTarget={bookId:view.bookId, ch:pseg.chapter, para:raParaFor(P.book, P.idx, audio.currentTime||0)};
+        if(ret) followTarget=playerLandingTarget(view.bookId) || followTarget;
+        else if(pseg.chapter!==view.ch) followTarget=playerLandingTarget(view.bookId) || followTarget;
       }
       renderReader(view.bookId, false);
-      if(ret && playing && P.book && P.book.id===view.bookId){ raHoldUntil=0; raUpdate(true); }
+      if(ret && P.book && P.book.id===view.bookId){ raHoldUntil=0; raUpdate(true); }
     }
     else if(ret && playing && LIB.some(b=>b.id===P.book.id)){
-      followTarget={bookId:P.book.id, ch:pseg.chapter, para:raParaFor(P.book, P.idx, audio.currentTime||0)};
+      followTarget=playerLandingTarget(P.book.id) || followTarget;
       renderReader(P.book.id, false);
       raHoldUntil=0; raUpdate(true);
     }
@@ -3788,11 +3838,13 @@ function ctlShow(bookId){
     if(ctlOrb){ ctlOrb.textContent='✕'; ctlOrb.setAttribute('aria-expanded','true'); }
     ctlBump();
   } else ctlCollapse();
+  playerFoldRender(); /* Phase 29: the orb's arrival re-seats the pill to the opposite corner */
 }
 function ctlHide(){
   if(!ctlEl) return;
   ctlCollapse(); /* visual only — ctlWanted survives the window switch, so a tab return restores the panel as it was left */
   ctlEl.classList.add('hidden');
+  playerFoldRender(); /* Phase 29: the orb's departure hands the pill its corner back */
 }
 function ctlExpand(){
   if(!ctlPanel) return;
@@ -4507,6 +4559,21 @@ window.__p26Test={
   speed:{ rates:()=>SPEED_RATES.slice(), base:speedBase, value:()=>S.speed,
           set:setSpeed, cycle:speedCycle, sync:speedSync, apply:applySpeed }
 };
+/* Test hooks (Phase 29): the player's manual fold, the Find-me
+   door and the unified Read landing — the fold state and its
+   effective render, the landing target computation, and a
+   playback starter that resolves book ids the way the shelf's
+   own buttons do. Not used by the page itself. */
+window.__p29Test={
+  fold:{ state:()=>S.pfold, eff:foldEffective, set:setFold, render:playerFoldRender,
+         manual:()=>!!S.pfold },
+  find:{ go:findInBook, sync:findSync, target:playerLandingTarget, land:landOnPlayerPosition,
+         para:(segIdx,t)=>raParaFor(P.book, segIdx, t) },
+  play:{ start:(id,seg)=>{ const b=LIB.find(x=>x.id===id); if(b) startPlayback(b, seg||0, 0); },
+         seg:i=>loadSegment(i, 0, true),
+         state:()=>({book:P.book? P.book.id : null, idx:P.idx, ch:(P.queue[P.idx]||{}).chapter||null,
+                     paused:audio.paused, ended:audio.ended, t:audio.currentTime||0}) }
+};
 
 function renderShelf(){
   view={name:'shelf', bookId:null};
@@ -4545,20 +4612,36 @@ function renderShelf(){
 }
 
 function readPos(bookId){ const p=(S.read[bookId]||{})[S.lang]; return p? p.ch : 1; }
-function openReader(bookId){ renderReader(bookId, true); }
+/* Phase 29 (addition 2): EVERY Read entry point lands by the
+   one rule — the shelf's Leer, the book cards, the bookmark
+   shelf's openers, Continue reading (below) and the El libro
+   tab return (renderApp) all open through here or through the
+   same target. When the player holds THIS book (playing or
+   paused mid-book, not ended), the reader opens on the
+   AUDIO's live position, not the stored reading position.
+   A followTarget the caller already set — a bookmark jump, a
+   chronicler hit — is a deliberate deeper link and outranks
+   the player's position; it is never overwritten here. */
+function openReader(bookId){
+  if(!followTarget){
+    const tgt=playerLandingTarget(bookId);
+    if(tgt) followTarget=tgt;
+  }
+  renderReader(bookId, true);
+}
 /* Phase 13 (Part B): Continue READING follows the audio. The target
    is the chapter the audiobook is in right now (its live segment and
    clock) when this book is loaded in the player; otherwise the
    saved listen position's chapter and time; otherwise the reader
    simply opens where it always did (the saved read chapter). The
    landing paragraph comes from the same timing data the read-along
-   uses (raParaFor). */
+   uses (raParaFor). Phase 29 (addition 2): the live-position
+   branch is playerLandingTarget now — the one computation every
+   Read shares (which also brings the ended-state and 0:00
+   edges here: a finished book continues from its saved listen
+   position, and a chapter just begun opens at its start). */
 function continueReading(b){
-  let tgt=null;
-  if(P.book && P.book.id===b.id && P.queue.length){
-    const seg=P.queue[P.idx];
-    if(seg) tgt={bookId:b.id, ch:seg.chapter, para:raParaFor(b, P.idx, audio.currentTime||0)};
-  }
+  let tgt=playerLandingTarget(b.id);
   if(!tgt){
     const p=listenPos(b.id);
     if(p){
@@ -4646,19 +4729,31 @@ function syncChrome(){
   const tw=document.querySelector('.topwrap');
   if(tw) document.documentElement.style.setProperty('--top-h', tw.offsetHeight+'px');
   const playerOpen=!playerEl.classList.contains('hidden');
+  /* Phase 29: the player's fold decides what it contributes to
+     the dock. FULL and MINI sit in the bar and the tab bar docks
+     on top of them; the PILL floats above the chrome like the
+     reader orb and contributes nothing — the bar docks at the
+     screen's edge and the bubble rides --chrome-h from there. */
+  const pFoldCls=playerEl.classList.contains('pill')? 'pill' : playerEl.classList.contains('mini')? 'mini' : 'full';
+  const dockH=(playerOpen && pFoldCls!=='pill')? (playerEl.offsetHeight||0) : 0;
   let chrome=0;
   if(window.innerWidth<720){
-    mb.style.bottom=playerOpen? playerEl.offsetHeight+'px' : '';
-    chrome=(mb.offsetHeight||0) + (playerOpen? (playerEl.offsetHeight||0) : 0);
+    mb.style.bottom=dockH? dockH+'px' : '';
+    chrome=(mb.offsetHeight||0) + dockH;
   } else {
     mb.style.bottom='';
-    chrome=playerOpen? (playerEl.offsetHeight||0) : 0;
+    chrome=dockH;
   }
   /* Phase 22: chrome that has stepped aside publishes only what
      still occupies the bottom edge — nothing, or the mini-strip's
      height while the narration plays — so the page's end clearance
-     is reclaimed along with the screen. */
-  if(chromeAway) chrome=(playerOpen && playerEl.classList.contains('mini'))? (playerEl.offsetHeight||0) : 0;
+     is reclaimed along with the screen. Phase 29: a MANUAL fold
+     is rendered in place by the listener's own choice, so a
+     manual FULL or MINI player keeps occupying its height while
+     the rest of the chrome is away; an automatic FULL player has
+     slid away with it, and the PILL floats free, claiming
+     nothing. */
+  if(chromeAway) chrome=(playerOpen && (pFoldCls==='mini' || (S.pfold && pFoldCls==='full')))? (playerEl.offsetHeight||0) : 0;
   document.documentElement.style.setProperty('--chrome-h', chrome+'px');
 }
 window.addEventListener('resize', syncChrome);
@@ -4741,9 +4836,10 @@ function chromeBlocked(){
 var chromeRendered=false;
 function chromeApply(){
   const tw=document.querySelector('.topwrap');
-  const playerOpen=!playerEl.classList.contains('hidden');
-  const playing=playerOpen && !audio.paused && !audio.ended;
-  playerEl.classList.toggle('mini', !!(chromeAway && playing));
+  /* Phase 29: the player's fold is rendered by its own module
+     (playerFoldRender, below) — Phase 22's automatic rule until
+     the listener folds by hand; from then on, the hand wins. */
+  playerFoldRender();
   document.documentElement.classList.toggle('chrome-away', chromeAway);
   if(tw) tw.style.marginBottom=chromeAway? (-tw.offsetHeight)+'px' : '';
   syncChrome();
@@ -4802,14 +4898,183 @@ window.addEventListener('scroll', ()=>{
 }, {passive:true});
 document.addEventListener('pointerdown', e=>{
   if(!chromeAway) return;
+  /* Phase 29 (audit): a tap that lands on the player or the
+     reader orb is THEIR tap — the pill floats inside the bottom
+     edge zone, and pressing it (to play, or to unfold) must not
+     also restore the chrome as a side effect. The player and
+     the orb carry their own expand paths. */
+  if(e.target && e.target.closest && e.target.closest('#player, #readerCtl')) return;
   if(e.clientY<28 || e.clientY>window.innerHeight-28) chromeShow();
 }, true);
 playerEl.addEventListener('click', e=>{
-  if(playerEl.classList.contains('mini') && !(e.target && e.target.closest && e.target.closest('button'))) chromeShow();
+  const onBtn=e.target && e.target.closest && e.target.closest('button');
+  /* Phase 29: the pill unfolds one step (to MINI) on any tap
+     that is not its play button — the badge rides the same
+     handler through its own button below. */
+  if(playerEl.classList.contains('pill')){ if(!onBtn) setFold('mini'); return; }
+  if(playerEl.classList.contains('mini') && !onBtn){
+    /* Addition 1's mapping: in MINI the strip's TITLE is the
+       Find-me door (land in the book at the live word); the
+       rest of the strip keeps Phase 22's expand tap. */
+    if(e.target.closest && e.target.closest('.ptitle')){ findInBook(); return; }
+    if(S.pfold) setFold('full'); else chromeShow();
+  }
 });
 audio.addEventListener('play', ()=>chromeApply());
 audio.addEventListener('pause', ()=>chromeApply());
 audio.addEventListener('ended', ()=>chromeApply());
+
+/* ---------- The player folds at will (Phase 29) ----------
+   Victor: "the player needs to minimize and maximize easily
+   when needed, the UI needs to unclutter easily — for anything
+   that stays on screen we need that." The standing law this
+   phase writes into BUILD-NOTES: any element that stays on
+   screen must be foldable by the user, easily, at will — one
+   obvious tap to collapse it, one to bring it back, and the
+   app's automatic behaviors never fight a manual choice.
+   The player gains an explicit fold chevron (#pFold, in the
+   bar's own .pbtn grammar) and three states:
+   · FULL — every control, as shipped.
+   · MINI — Phase 22's strip (play/pause + title; the LT line
+     reduced to its glyph), reached automatically while the
+     chrome steps aside mid-playback, or by hand.
+   · PILL — one floating bubble: just the round play/pause
+     button above the bottom chrome at a corner (the reader
+     orb's corner grammar; the LEFT corner while the reader is
+     open, so the two never overlap), with the chevron as a
+     badge on its outer top corner. A tap on the badge, or
+     anywhere on the bubble that is not the play button,
+     unfolds one step back to MINI.
+   The cycle by hand: FULL —chevron→ MINI —chevron→ PILL
+   —tap→ MINI —strip tap→ FULL. In MINI the strip's own taps
+   divide the work: the TITLE is the Find-me door (addition 1,
+   below), the rest of the strip expands, exactly as Phase 22
+   taught it.
+   MANUAL BEATS AUTOMATIC: S.pfold holds the hand's choice
+   ('full'|'mini'|'pill'); while it is set, the Phase 22/23
+   machinery keeps governing the top/bottom CHROME bars but
+   never re-folds the PLAYER — a manual FULL is not folded by
+   a playback scroll-away (it wears .stay against the slide),
+   a manual MINI survives the chrome's comings and goings.
+   A manual maximize (any path to FULL by hand) restores the
+   chrome with it, through the house's deliberate-restore verb
+   (chromeShow). While S.pfold is null — the fold never
+   touched — today's automatic behavior is untouched, and the
+   first touch of the chevron is what switches to manual. */
+function foldEffective(){
+  if(S.pfold) return S.pfold;
+  const playerOpen=!playerEl.classList.contains('hidden');
+  const playing=playerOpen && !audio.paused && !audio.ended;
+  return (chromeAway && playing)? 'mini' : 'full';
+}
+function playerFoldRender(){
+  const f=foldEffective();
+  playerEl.classList.toggle('mini', f==='mini');
+  playerEl.classList.toggle('pill', f==='pill');
+  playerEl.classList.toggle('stay', !!(S.pfold && f==='full'));
+  /* The pill's corner: the orb owns the lower-right while the
+     reader is open, so the bubble takes the left; ctlShow and
+     ctlHide re-run this render so the seat follows the orb. */
+  playerEl.classList.toggle('pill-left', f==='pill' && !!(ctlEl && !ctlEl.classList.contains('hidden')));
+  const fb=document.getElementById('pFold');
+  if(fb){
+    const folded=f!=='full';
+    fb.textContent= f==='pill'? '⌃' : '⌄';
+    fb.setAttribute('aria-expanded', folded? 'false':'true');
+    fb.setAttribute('aria-label', folded? t().unfoldLbl : t().foldLbl);
+  }
+  findSync();
+}
+function setFold(f){
+  if(['full','mini','pill'].indexOf(f)<0) return;
+  S.pfold=f; save();
+  if(f==='full') chromeShow(); /* a deliberate maximize restores the chrome with it (it re-renders the fold on its way) */
+  playerFoldRender();
+  syncChrome();
+}
+/* The Find-me button's face: labelled in the UI language, and
+   INERT while the player holds nothing — visible but disabled,
+   so the control's place is learnable before it is needed.
+   (When the player is closed the bar itself is gone; the state
+   matters the moment it opens, and loadSegment re-renders it
+   through chromeApply.) */
+function findSync(){
+  const b=document.getElementById('pFind'); if(!b) return;
+  const on=!!(P.book && P.queue && P.queue.length);
+  b.disabled=!on;
+  b.classList.toggle('off', !on);
+  const l=b.querySelector('[data-findlbl]'); if(l) l.textContent=t().findBook;
+  b.setAttribute('aria-label', t().findBook);
+}
+
+/* ---------- One landing for every Read (Phase 29, addition 2) ----------
+   Victor's rule: whenever the reader opens the book that is
+   loaded in the player — playing OR paused mid-book — the
+   landing is the AUDIO's live position (its chapter, its
+   narrated paragraph, the live word when word mode is on), NOT
+   the stored reading position. The stored per-language position
+   rules only when the player holds a different book, holds
+   nothing, or has FINISHED the book (the ended state: the book
+   is done, and the reader is not yanked to its end). A player
+   sitting at 0:00 of a chapter lands at that chapter's start
+   with no paragraph forced (para:-1). Language: the player and
+   the reader share the book's language state (S.lang; a switch
+   re-seats the player in the new edition per Phase 16 Part 5),
+   so the playing edition is always the reader's edition.
+   playerLandingTarget is the ONE computation; landOnPlayerPosition
+   is the ONE landing; the Find-me button (addition 1) is simply
+   the player-side door into it, and openReader / continueReading
+   / the El libro tab return all drink from the same well. */
+function playerLandingTarget(bookId){
+  if(!P.book || P.book.id!==bookId || !P.queue || !P.queue.length) return null;
+  if(audio.ended) return null;
+  const seg=P.queue[P.idx]; if(!seg) return null;
+  const t=audio.currentTime||0;
+  if(t<=0) return {bookId, ch:seg.chapter, para:-1};
+  return {bookId, ch:seg.chapter, para:raParaFor(P.book, P.idx, t)};
+}
+function landOnPlayerPosition(){
+  if(!P.book) return false;
+  const tgt=playerLandingTarget(P.book.id); if(!tgt) return false;
+  const seated=curTab()==='libro' && view.name==='reader' && view.bookId===tgt.bookId && view.ch===tgt.ch;
+  if(seated){
+    /* Already sitting in the very chapter: no re-render — the
+       landing is the house scroll to the narrated paragraph,
+       then the light re-engaged at the live clock. */
+    if(tgt.para>=0) raLandOnPara(tgt.para);
+  } else {
+    followTarget=tgt;
+    if(curTab()!=='libro') goTab('libro'); /* renderApp may land it itself; the check below keeps one render only */
+    if(!(view.name==='reader' && view.bookId===tgt.bookId && view.ch===tgt.ch)) renderReader(tgt.bookId, false);
+  }
+  raHoldUntil=0; raUpdate(true);
+  return true;
+}
+/* ---------- Find me in the book (Phase 29, addition 1) ----------
+   The player bar's ⌖ button (and, in MINI, the strip's title):
+   take me to where the voice is — El libro, the playing book,
+   the playing chapter, the narrated paragraph, and the
+   WORD-BY-WORD light live at the exact current word. Victor:
+   "takes you to the word by word read along if audio book is
+   playing" — so the landing turns word mode ON when it was
+   off, persisted like any other toggle change (setRaWord).
+   The fallback chain is the read-along's own (raEffMode):
+   the word file missing or failed leaves the chapter in
+   sentence mode when that switch is on, and in paragraph mode
+   otherwise — and the landing lands either way. While paused,
+   the ticker is stopped by design, so the landing itself
+   lights the word at the paused clock (raUpdate(true)); the
+   ticker takes over on the next play. Listen Together guests:
+   the room's playback IS their local #audio and P — the
+   button follows the room's position with no special case. */
+function findInBook(){
+  if(!P.book || !P.queue || !P.queue.length) return;
+  if(!playerLandingTarget(P.book.id)) return; /* the ended state: nothing to find */
+  if(!S.raWord) setRaWord(true);
+  landOnPlayerPosition();
+  raUpdate(true);
+}
+playerFoldRender(); /* the fold button's first face, and Find-me inert until a book loads */
 function startPlayback(book, segIdx, atTime){
   unmuteForPlay(); /* Part D: every caller is a deliberate listen press */
   P.book=book;
@@ -4935,6 +5200,19 @@ document.getElementById('pPlay').onclick=()=>{ if(ltGuestPlayPress()) return; if
 document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else { unmuteForPlay(); loadSegment(P.idx-1, 0, true); armManualFollow(); } };
 document.getElementById('pNext').onclick=()=>{ unmuteForPlay(); loadSegment(P.idx+1, 0, true); armManualFollow(); };
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
+/* Phase 29: the fold chevron walks the cycle one step at a
+   time — FULL → MINI → PILL — and on the pill (where it rides
+   as the bubble's badge) one step back to MINI. Every press is
+   a manual choice: it writes S.pfold, and from that press on
+   the automatic fold stands down for the player. */
+document.getElementById('pFold').onclick=()=>{
+  if(playerEl.classList.contains('pill')) setFold('mini');
+  else if(foldEffective()==='mini') setFold('pill');
+  else setFold('mini');
+};
+/* Phase 29 (addition 1): Find me in the book. Inert while the
+   player holds nothing (findSync keeps it disabled). */
+document.getElementById('pFind').onclick=()=>{ findInBook(); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
 /* ---------- Playback speed (Phase 26) ----------
@@ -7626,7 +7904,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=35;
+const SHELL_VERSION=36;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

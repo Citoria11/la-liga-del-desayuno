@@ -4981,3 +4981,222 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. Nothing has been pushed from this phase
 yet.
+
+# Phase 29 — The player folds at will (built locally 2026-12-30)
+
+On top of Phase 28 (one shell bump, v35 → v36 — the trio moved
+together, per the standing rule). Nothing pushed. Victor's
+direction, 2026-12-30: "the player needs to minimize and
+maximize easily when needed, the UI needs to unclutter easily
+— for anything that stays on screen we need that." Two
+additions arrived the same morning: a Find-me-in-the-book
+button on the player, and the rule that every Read lands on
+the voice. All three are one phase because they are one idea:
+what stays on screen, and where the screen takes you, belong
+to the user.
+
+## THE LAW (standing UI rule, from this phase on)
+
+**Any element that stays on screen must be foldable by the
+user, easily, at will — one obvious tap to collapse it, one
+to bring it back — and the app's automatic behaviors never
+fight a manual choice.** Every future persistent element is
+judged against this before it ships; the audit below is the
+first application.
+
+## 1. The player's manual fold
+
+- **The control.** A chevron button (`#pFold`, `.pbtn`
+  grammar, 40px target) in the player's own row, beside the
+  close button — always visible while the player stands.
+  `aria-expanded` tracks the state; the bilingual label names
+  the action it offers (Plegar el reproductor / Fold the
+  player; Desplegar / Unfold). On the pill it shrinks to a
+  30px badge riding the bubble's outer corner.
+- **The three states.** FULL (every control) —chevron→ MINI
+  (the Phase 22 strip: play/pause, title, progress) —chevron→
+  PILL (a round 60px floating play/pause bubble above the
+  bottom chrome) —tap the bubble or its badge→ MINI —tap the
+  strip→ FULL. The chevron's glyph follows: ⌄ standing, ⌃ on
+  the pill.
+- **The pill's seat.** Lower-right by default; when the reader
+  is open it takes the LOWER-LEFT (`.pill-left`), because the
+  reader orb owns the lower-right — the two never share a
+  corner. It re-seats itself whenever the orb shows or hides
+  (ctlShow/ctlHide re-render the fold). It contributes
+  nothing to the dock height (`--chrome-h`), on mobile or
+  desktop, so the page never reserves space for a bubble.
+- **Persistence.** The choice lives in the site state as
+  `S.pfold` ('full' | 'mini' | 'pill'; null = never touched).
+  It survives segment changes, language switches, tab
+  switches and reloads — verified for all four.
+- **The pill still plays.** Play/pause reflects the voice
+  live, and a deliberate press on the pill honors the master
+  mute exactly like the full bar: muted house → the press
+  auto-unmutes (Phase 12, Part D). The Phase 26 speed rides
+  every fold untouched (its control lives in FULL's seek row;
+  in MINI and PILL the rate simply rides, asserted at 1.5×).
+
+## 2. Manual beats automatic
+
+- One function decides the fold now: `foldEffective()` — the
+  manual `S.pfold` when set; otherwise the Phase 22 rule
+  (chrome away + playing → mini, else full). `chromeApply()`
+  no longer touches the player's classes directly; it calls
+  `playerFoldRender()`, which is the single writer of
+  `.mini` / `.pill` / `.stay`.
+- A manual FULL chosen during playback wears `.stay`: the
+  Phase 22 chrome-away slide (which slides the player off
+  with the chrome) now exempts it, and the auto-fold never
+  applies — the chrome bars keep their own discipline and
+  step aside; the player stands. A manual maximize still
+  restores the chrome deliberately (the existing path).
+- Dock accounting follows the fold: a pill reserves no dock;
+  a standing full player reserves its height; a mini (auto or
+  manual) reserves its strip — as before.
+- Untouched fold = untouched behavior: with `S.pfold` null
+  the Phase 22/23 machine behaves exactly as it did at v35
+  (asserted). The first manual touch switches to manual mode
+  silently — no mode badge, no clutter; the behavior IS the
+  announcement.
+
+## 3. Addition 1 — Find me in the book (⌖ Al libro)
+
+- **The button.** `#pFind` in the FULL player's seek row,
+  beside the speed pill: a ⌖ glyph and the short label Victor
+  exemplified, following the language — "Al libro" / "Find
+  me in the book". In MINI there is no
+  room for a second button, so **the strip's title area is
+  the same door**: tapping the title lands in the book;
+  tapping the rest of the strip keeps the Phase 22 expand
+  tap. The mapping is deliberate — the title names the book,
+  so the title goes to the book.
+- **What it does** (one landing function, `landOnPlayerPosition`,
+  shared with §4): switch to El libro, open the loaded book
+  at the loaded chapter, land on the narrated paragraph via
+  the followTarget / raLandOnPara discipline (house-marked
+  scroll, the orb's standing wish respected). Before landing
+  it turns WORD mode ON — Victor's words: the button "takes
+  you to the word by word read along" — persisted like any
+  toggle change. The word ticker then lights the exact word
+  at the current clock, playing or paused (a paused landing
+  lights its word by the landing's own raUpdate, ticker or
+  no ticker). If the chapter's word file fails, the existing
+  fallback chain answers: sentence mode, then paragraph —
+  and the landing still happens on the narrated paragraph.
+- **Nothing loaded:** the button stands DISABLED (dimmed,
+  `.off`) rather than hidden — the door is visible, honestly
+  shut; the landing function itself also refuses. It works
+  from every window, because the player is global. Listen
+  Together guests need no special case: the room's playback
+  IS their local #audio, so the button follows the room.
+
+## 4. Addition 2 — every Read lands on the voice
+
+**The rule:** whenever the reader opens a book that is the
+one loaded in the player (playing OR paused mid-book), the
+landing is the AUDIO's live position — playing chapter,
+narrated paragraph, live word when word mode is on — NOT the
+stored reading position. The stored per-language position
+rules only when the player holds a different book or nothing.
+
+- **One target, one landing.** `playerLandingTarget(bookId)`
+  computes it (null unless the player holds that book with a
+  queue and the voice has not ended); `landOnPlayerPosition()`
+  performs it. Every entry point now draws from them:
+  `openReader` (shelf/book-card Read, the book cards, the DM
+  marks — a caller-set followTarget, e.g. a bookmark jump or
+  a chronicler hit, still outranks and is never overwritten),
+  Continue reading (its listen-position fallback unchanged
+  behind the rule), and the El libro tab return.
+- **The return, unified.** Phase 16's return landing and the
+  shelf's auto-open previously demanded PLAYING. The reader-
+  open branch of renderApp now takes the target regardless of
+  playing — a paused voice mid-book is still the live
+  position — so the Find-me button, a shelf Read, and a tab
+  return are literally the same landing. One documented
+  exception stands: the SHELF's auto-open on tab return stays
+  playing-only (Phase 16's contract — the shelf is not the
+  reader, and a paused player does not hijack a visit to the
+  shelf; opening the book from the shelf obeys the rule).
+- **Edge cases, as ruled.** Player at 0:00 of a chapter →
+  the chapter's start, no paragraph forced. Player in the
+  ENDED state → no target; stored position rules (the book
+  is done; the reader is not yanked to its end).
+- **Language.** The player and the reader share the book's
+  language state: a language switch re-seats the player on
+  the same position in the other edition (Phase 16, Part 5),
+  so the edition the voice is playing is always the edition
+  the reader opens — the landing follows the shared state,
+  never a stale one.
+
+## 5. The audit — every persistent element against the law
+
+- **Brand/tab chrome — COMPLIANT, one fix.** Auto-hide plus
+  three restores (scroll up, top of page, edge tap) already
+  stood. Verified in the reader under the Phase 23 freeze:
+  scroll stays frozen, but a deliberate top-edge tap restores
+  — the pointerdown path was never the freeze's to block.
+  The fix: taps landing ON the player or the reader orb
+  inside the bottom edge zone also used to trip the restore
+  (a press on the new pill would have woken the chrome as a
+  side effect); the handler now excludes both elements.
+- **Reader orb — COMPLIANT.** The panel auto-collapses on
+  page scroll (Victor's loved behavior, untouched) but the
+  orb itself never leaves while the reader is open; one tap
+  re-opens the panel. ctlHide removes the whole control only
+  when the reader closes — by design, not persistence.
+- **Listen Together status line — COMPLIANT, unchanged.** One
+  slim line by construction; mini reduces it to glyph + dot;
+  its sheet already folds four ways (✕, Esc, scrim, swipe).
+- **What's New card & first-visit strip — COMPLIANT.**
+  Dismissible forever (Phases 27/24 suites re-run green).
+- **Welcome overlay — not persistent.** A gate, dismissed by
+  ✕, skip, Esc or scroll; it never stays on screen.
+- **#progress (top read bar) — passive.** An indicator with
+  zero footprint and no controls to fold; compliant by
+  nature.
+
+## Verification (all green, twice)
+
+- **PAGE (147)** — jsdom over the real files. **P28
+  late-data (7)** and **P27 at v36 (35)** re-run green (the
+  owner's-path revival now reads: a device at newsSeen 35
+  sees the v36 card; the archive lists eight entries).
+  **Trio (3):** version.json, the CACHE name and the baked
+  SHELL_VERSION all stand at 36. **Lite regressions — SMOKE
+  (4), P26 speed (6), P25 Listen Together sheet (7), P24
+  brand (3), P23 chrome (5)** — all green. **P29 new (77):**
+  the fold cycle by taps only (11); the pill's rim tap and
+  Part D play (7); manual-beats-automatic, including a manual
+  FULL surviving the scroll storm wearing `.stay` and a
+  manual MINI surviving the chrome's coming and going (6);
+  persistence across segment, tabs, language and reload (6);
+  the edge-tap restore under the reader freeze (4); the orb
+  audit (5); pill/orb geometry in code and stylesheet (6);
+  speed riding the folds (2); Find-me — word-off→on and lit
+  at the clock, the paused word, the mini title door, the
+  inert empty state, the word-file-missing paragraph
+  fallback (16); the Read rule — playing and paused beat the
+  stored chapter, other-book / idle / ended fall back to it,
+  0:00 forces no paragraph, and the tab return lands an open
+  reader on a paused voice (14).
+- **SW-SIM (25)** — the Phase 28 suite re-run against the
+  v36 cache name, unchanged and green.
+- Inline script + sw.js `node --check` clean; campaign.json
+  parses, its changelog reading [36, 35, 34, 33, 32, 31, 30,
+  29], the v36 entry carrying exactly Victor's ES/EN lines.
+- NOT verified (no headless browser on this VM): real-phone
+  geometry — the pill's thumb reach, its clearance from the
+  orb on a narrow screen, the badge's tap size in the hand.
+  The geometry is asserted in the stylesheet and the class
+  machine; the parent's live fingerprint should confirm the
+  v36 shell answers, and the fold itself is Victor's to feel
+  on his phone.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. Nothing has been pushed from this phase
+yet.

@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 36,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "El reproductor ahora se pliega cuando tú quieres: completo, mini, o una sola bolita de play — y la pantalla se despeja a tu palabra."
+        ],
+        "en": [
+          "The player now folds when you say so: full, mini, or a single play bubble — the screen clears at your word."
+        ]
+      }
+    },
+    {
       "v": 35,
       "date": "2026-12-30",
       "notes": {

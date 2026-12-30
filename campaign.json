@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 39,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "El Rincón del DM cambia de llave: ya no vive en un aparato con un PIN, sino en la cuenta del DM — se abre en cualquier pantalla con tu cuenta, y el rol puede pasarse a otra cuenta cuando la mesa lo necesite."
+        ],
+        "en": [
+          "The DM's Corner changes its key: it no longer lives on one device behind a PIN, but in the DM's account — sign in on any screen and it is there, and the role can be passed to another account when the table needs it."
+        ]
+      }
+    },
+    {
       "v": 38,
       "date": "2026-12-30",
       "notes": {

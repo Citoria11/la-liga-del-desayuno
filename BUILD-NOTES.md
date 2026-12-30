@@ -5545,3 +5545,138 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. (The harness/ folder is local tooling
 and is not part of the site.)
+
+---
+
+# Phase 32 — The DM's Corner changes its key: an account, not a PIN on a device (shell v39)
+
+Victor's own report, 2026-12-30: *"tie the DM corner to an
+account without need of PIN or tied to a device, I cant access
+it due to the current setup, im the DM for this campaign but,
+the DM role should be easy to transfer."* Phase 18's gate —
+a PIN hashed with one device's ANONYMOUS uid — did exactly
+what its own caveat feared: the day Victor signed in with
+Google, his uid changed under him and his own corner told
+him it lived on another device. This phase replaces the
+claim model wholesale.
+
+## The new model
+
+- **Ownership is an account claim.** `config/dm` now holds
+  `{uid, email, claimedAt}` of a NON-ANONYMOUS account —
+  Google or email-link; the code's test is the house's own
+  `FB.isGoogle` ("a full account, not the anonymous
+  visitor"). No PIN anywhere: the PIN claim form, the PIN
+  prompt, `dmHash`, `FB.dmClaim` and every PIN string in
+  both languages are deleted, and the stale comments that
+  described them were rewritten to match.
+- **A legacy claim is superseded, not a lockout.** A doc in
+  the old shape (a hash, no email) does not count as an
+  account claim (`dmAccountClaim()`): a signed-in account is
+  offered the claim over it, and claiming writes the new
+  shape clean over the old.
+- **The states** (Comunidad, DM identity, as ever):
+  anonymous → the explanation in house words (the corner
+  opens with an account; sign in above) and NOTHING else —
+  no claim offered, no data fetched. Signed in, no account
+  claim → one claim button, one confirm. The owner → the
+  corner (open state session-only, as before; Lock closes
+  it for the visit, the account reopens it). A different
+  account → a plain note that the corner belongs to another
+  account; no data, no claim. All existing contents are
+  untouched: grades inbox, per-axis averages, prep links,
+  next-session card, claims admin, insights import.
+- **Transfer.** Inside the corner, a "El rol de DM / The DM
+  role" section: the owning account's email, a transfer
+  form (the receiving account's email → stored as
+  `transferTo`/`transferAt` on config/dm, cancellable by
+  the owner), and Release. When the named account signs in,
+  Comunidad offers it "Aceptar el rol de DM / Accept the DM
+  role"; accepting writes itself as {uid, email, claimedAt}
+  and the offer is spent. **Release** (two-step confirm)
+  deletes the doc — the corner is claimable again at once.
+- **Writes report themselves.** `FB.dmWriteCfg` /
+  `FB.dmDeleteCfg` carry an ok flag, and every verb waits
+  for it: a denied or dropped write surfaces *"No se pudo
+  guardar…"* and paints nothing. This matters TODAY: until
+  the new rules are published (below), the live Phase 18
+  rules deny the new write shapes, and the corner will say
+  so honestly instead of faking Victor's way in.
+
+## Rules (firestore.rules — ⚠️ CONSOLE PUBLISH STILL REQUIRED)
+
+The repo file is updated; **pushing it does not deploy it.**
+Until Victor (or K, at his word) publishes it in the
+Firebase console, the live rules are still Phase 18's and
+the claim/transfer/release writes will be denied — the site
+degrades to the honest error above, never to a fake success.
+The new `/config/dm` match: read for any signed-in user;
+CREATE only by a full account (the token's
+`sign_in_provider != 'anonymous'`) claiming for itself
+(`request.resource.data.uid == request.auth.uid`); UPDATE
+by the owner with the uid unchanged (transfer set/cancel),
+OR by a full account superseding an email-less legacy claim
+for itself, OR by the named transferee accepting
+(`resource.data.transferTo == request.auth.token.email`,
+installing itself as uid, carrying no transferTo forward);
+DELETE by the owner alone (release). Every other rule —
+corners, insights, gradedMarks, diary, rooms, the grades
+read keyed to the config/dm uid — is functionally
+unchanged, and that grades read now simply follows whoever
+the claiming account is.
+
+## The honest framing, kept
+
+The old PIN caveats in the corner are replaced by one short
+bilingual line, shown to anonymous visitors and inside the
+role section alike: *"Es la llave de una biblioteca entre
+amigos, no una bóveda: lo que abre la puerta es la cuenta."*
+
+## Verification done locally (2026-12-30)
+
+- The harness gained a stateful fake (boot.js now accepts
+  `opts.firebaseFactory`; the result exposes it as
+  `h.firebaseFake`): a real in-memory config/dm store and a
+  switchable auth user — the generic fake could only ever
+  be the anonymous visitor, which is the world this phase
+  abolishes. sw-sim's shell pins advanced 38 → 39 with the
+  trio, as each phase does.
+- **test32.js (Phase 32): 66 pass / 0 fail** — the anonymous
+  wall (explanation, no claim, no PIN field anywhere, zero
+  grades reads); claim writes exactly {uid, email,
+  claimedAt} and opens the corner (inbox renders the seeded
+  grades, role section names the account); transfer —
+  malformed email refused with nothing written, offer
+  written and shown pending, cancel clears it, a
+  non-matching account sees no accept and triggers no
+  grades read, the matching account accepts and ownership
+  moves (offer spent, corner opens), the old owner is then
+  the other account; release asks, confirms, deletes, and
+  the corner is claimable again; the legacy-claim boot —
+  supersede offered, new shape written, hash gone; the
+  denied-write boot — nothing stored, corner stays shut,
+  *"No se pudo guardar"* on screen, claim offered again;
+  statics — no PIN code paths, the rules carry the three
+  write branches + owner delete, the trio at 39, the
+  changelog head v39 in both languages.
+- **Regressions, identical on both runs:** test31 69/0,
+  test30 44/0, test29 18/0, sw-sim 24/0. Every suite ran
+  twice with identical results. Inline script + sw.js
+  `node --check` clean.
+- NOT verified (no headless browser on this VM): the corner
+  on a real phone, and — by construction — the new rules
+  against the live project: the claim flow can only be
+  proven live AFTER the console publish. Victor's first
+  live visit should be: sign in with Google → claim → the
+  corner opens; if the write is denied, the corner says so
+  and the publish is the missing step, not a bug.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`,
+`firestore.rules`. No binaries. **`firestore.rules` must
+ALSO be published in the Firebase console** — the repo push
+does not deploy it, and the account claim cannot land live
+until it is. (The harness/ folder is local tooling and is
+not part of the site.)

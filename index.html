@@ -666,8 +666,9 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 .roadmap.compact .rm-status{font-size:.66rem;padding:.12rem .5rem}
 /* ---------- DM's Corner (Comunidad, Phase 18) ----------
    A board in the roadmap's clothes, shown ONLY when the visitor's
-   identity is the DM's. The gate (PIN + device claim) is a
-   convenience lock for a party site — see the Phase 18 notes. */
+   identity is the DM's. The gate is the DM's ACCOUNT claim
+   (config/dm) — a convenience lock for a party site, not a vault;
+   see the Phase 18 notes and the Phase 32 rebuild. */
 .idchip.dm{border-color:var(--gold);color:var(--accent);font-family:Cinzel,serif;font-size:.88rem;letter-spacing:.03em}
 .idchip.dm.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .dmcorner .dmsub{color:var(--wood-muted);font-size:.98rem;margin:-.3rem 0 .9rem}
@@ -1356,13 +1357,23 @@ const STR = {
       dmName:'Victor (DM)', dmTitle:'Rincón del DM',
       dmSub:'Solo para tus ojos: las calificaciones de la mesa, tus enlaces de preparación y la próxima sesión.',
       dmNeedConn:'El rincón necesita conexión para abrirse.', dmLoading:'Abriendo el rincón…', dmRetry:'Reintentar',
-      dmClaimTxt:'Primera vez aquí: elige un PIN para reclamar este rincón en este dispositivo. El rincón vivirá en este aparato.',
-      dmPinPh:'PIN (4 o más caracteres)', dmPin2Ph:'Repite el PIN', dmClaimBtn:'Reclamar este rincón',
-      dmPinShort:'El PIN necesita al menos 4 caracteres.', dmPinMismatch:'Los dos PIN no coinciden.',
-      dmNoCrypto:'Este navegador no puede sellar el PIN aquí.',
-      dmEnterPin:'Escribe tu PIN para abrir el rincón.', dmOpenBtn:'Abrir el rincón',
-      dmWrongPin:'Ese PIN no abre este rincón.',
-      dmOtherDevice:'Este rincón vive en el dispositivo del DM.',
+      dmNeedAccount:'Este rincón se abre con una cuenta, no con un aparato: entra con Google o con el enlace por correo (arriba, en «Tu cuenta») y el rincón será tuyo en cualquier pantalla.',
+      dmClaimTxt:'Nadie guarda este rincón todavía. Si la mesa es tuya, reclámalo con tu cuenta: quedará ligado a ella, no a este aparato.',
+      dmClaimBtn:'Reclamar el rincón del DM',
+      dmWriteFail:'No se pudo guardar. Revisa tu conexión e inténtalo otra vez.',
+      dmClosedTxt:'El rincón está cerrado por esta visita.', dmOpenBtn:'Abrir el rincón',
+      dmOtherAccount:'Este rincón pertenece a otra cuenta. Si el rol cambió de manos, quien lo tenga puede transferirlo desde dentro de su rincón.',
+      dmAcceptTxt:'{mail} te ofrece el rol de DM de esta biblioteca. Si lo aceptas, el rincón pasa a tu cuenta.',
+      dmAcceptBtn:'Aceptar el rol de DM',
+      dmRole:'El rol de DM', dmOwnerLine:'El rincón es de {mail}.',
+      dmTransferTxt:'¿La mesa cambia de manos? Escribe el correo de la cuenta que recibirá el rincón: cuando esa cuenta entre, se le ofrecerá aceptar el rol.',
+      dmTransferPh:'correo@ejemplo.com', dmTransferBtn:'Ofrecer la transferencia',
+      dmTransferBad:'Ese correo no parece válido: revísalo e inténtalo otra vez.',
+      dmTransferPending:'Transferencia ofrecida a {mail}: se completa cuando esa cuenta la acepte.',
+      dmTransferCancel:'Cancelar la transferencia',
+      dmReleaseCorner:'Liberar el rincón', dmReleaseConfirm:'¿Seguro? El rincón quedará sin dueño hasta que una cuenta lo reclame de nuevo.',
+      dmReleaseYes:'Sí, liberarlo', dmKeepBtn:'Quedármelo',
+      dmGateNote:'Es la llave de una biblioteca entre amigos, no una bóveda: lo que abre la puerta es la cuenta.',
       dmInbox:'Calificaciones de la mesa', dmInboxEmpty:'Todavía no llega ninguna calificación.',
       dmAvg:'Promedios de la mesa', dmAvgNote:'Son las calificaciones de los jugadores, no el diagnóstico del DM.',
       dmPrep:'Tu preparación', dmPrepWitch:'Carpeta de la campaña (Drive)', dmPrepShelf:'El estante de libros (Drive)',
@@ -1494,13 +1505,23 @@ const STR = {
       dmName:'Victor (DM)', dmTitle:"DM's Corner",
       dmSub:"For your eyes only: the table's grades, your prep links and the next session.",
       dmNeedConn:'The corner needs a connection to open.', dmLoading:'Opening the corner…', dmRetry:'Try again',
-      dmClaimTxt:'First time here: choose a PIN to claim this corner on this device. The corner will live on this device.',
-      dmPinPh:'PIN (4+ characters)', dmPin2Ph:'Repeat the PIN', dmClaimBtn:'Claim this corner',
-      dmPinShort:'The PIN needs at least 4 characters.', dmPinMismatch:'The two PINs do not match.',
-      dmNoCrypto:'This browser cannot seal the PIN here.',
-      dmEnterPin:'Enter your PIN to open the corner.', dmOpenBtn:'Open the corner',
-      dmWrongPin:'That PIN does not open this corner.',
-      dmOtherDevice:"This corner lives on the DM's device.",
+      dmNeedAccount:"This corner opens with an account, not a device: sign in with Google or the email link (above, under \"Your account\") and the corner is yours on any screen.",
+      dmClaimTxt:'Nobody keeps this corner yet. If the table is yours, claim it with your account: it will be tied to that account, not to this device.',
+      dmClaimBtn:'Claim the DM corner',
+      dmWriteFail:'That could not be saved. Check your connection and try again.',
+      dmClosedTxt:'The corner is closed for this visit.', dmOpenBtn:'Open the corner',
+      dmOtherAccount:'This corner belongs to another account. If the role changed hands, whoever holds it can transfer it from inside their corner.',
+      dmAcceptTxt:'{mail} offers you the DM role of this library. Accept, and the corner passes to your account.',
+      dmAcceptBtn:'Accept the DM role',
+      dmRole:'The DM role', dmOwnerLine:'The corner belongs to {mail}.',
+      dmTransferTxt:'Is the table changing hands? Enter the email of the account that will receive the corner: when that account signs in, it will be offered the role.',
+      dmTransferPh:'email@example.com', dmTransferBtn:'Offer the transfer',
+      dmTransferBad:"That email doesn't look right: check it and try again.",
+      dmTransferPending:'Transfer offered to {mail}: it completes when that account accepts it.',
+      dmTransferCancel:'Cancel the transfer',
+      dmReleaseCorner:'Release the corner', dmReleaseConfirm:'Are you sure? The corner will have no keeper until an account claims it again.',
+      dmReleaseYes:'Yes, release it', dmKeepBtn:'Keep it',
+      dmGateNote:"It is the key to a friends' library, not a vault: the account is what opens the door.",
       dmInbox:'Grades from the table', dmInboxEmpty:'No grades have arrived yet.',
       dmAvg:'Table averages', dmAvgNote:"These are the players' grades, not the DM diagnosis.",
       dmPrep:'Your prep', dmPrepWitch:'Campaign folder (Drive)', dmPrepShelf:'The book shelf (Drive)',
@@ -4486,33 +4507,39 @@ window.__p17Test={
   share:{ draw:drawShareCard, wrap:shareWrap, quote:shareQuote }
 };
 
-/* ---------- DM's Corner (Phase 18) ----------
-   A Victor-only block in Comunidad, under the roadmap. It renders
-   ONLY when the visitor's identity is the DM chip ('dm'); for every
-   other identity the section does not exist in the DOM at all, and
-   NO grades data is fetched until the gate has opened — the inbox
-   is pulled once, after the PIN checks out, never before.
+/* ---------- DM's Corner (Phase 18; gate rebuilt Phase 32) ----------
+   A Victor-only block in Comunidad. It renders ONLY when the
+   visitor's identity is the DM chip ('dm'); for every other
+   identity the section does not exist in the DOM at all, and NO
+   grades data is fetched until the gate has opened — the inbox
+   is pulled once, for the owning account, never before.
 
-   THE GATE, honestly: the claim lives in the cloud doc config/dm
-   as {pinHash, uid} — a SHA-256 of PIN + claiming uid, never the
-   PIN itself. The first device to claim becomes "the DM device";
-   only that device's uid + the right PIN opens the corner, and
-   firestore.rules lets only that uid READ the grades collection.
-   It is a convenience gate for a six-person party site, not a
-   vault: the Firebase console remains Victor's fallback, and the
-   PIN's only job is keeping the corner closed to the players'
-   curious taps. */
-const DM={cfg:null, load:'idle', open:false, grades:null, err:'', claims:null, importMsg:''};
-function dmHash(pin, uid){
-  if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(null);
-  try{
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pin)+'::'+String(uid)))
-      .then(buf=>{ const b=new Uint8Array(buf); let s='';
-        for(let i=0;i<b.length;i++) s+=('0'+b[i].toString(16)).slice(-2);
-        return s; })
-      .catch(()=>null);
-  }catch(e){ return Promise.resolve(null); }
-}
+   THE GATE, honestly (Phase 32): Phase 18's gate was a PIN
+   hashed to one device's ANONYMOUS uid — and it locked Victor
+   out of his own corner the day he signed in with Google,
+   exactly as its own caveat feared. The claim now lives in the
+   cloud doc config/dm as {uid, email, claimedAt} of a real
+   ACCOUNT (Google or email-link; FB.isGoogle is the house's
+   "a full account, not the anonymous visitor" test). No PIN,
+   no device: sign in anywhere and the corner is there. A claim
+   from the anonymous era (a doc with no email) is treated as
+   superseded and may be claimed over. The owner can TRANSFER
+   the role from inside the corner — name the receiving
+   account's email and that account is offered the role at its
+   next sign-in — or RELEASE the corner, leaving it claimable
+   again. firestore.rules lets only the claim's uid READ the
+   grades collection, whichever account that is. It remains
+   what it always was: the key to a friends' library, not a
+   vault — the Firebase console is still Victor's fallback. */
+const DM={cfg:null, load:'idle', open:false, grades:null, err:'', claims:null, importMsg:'',
+          transferMsg:'', releaseArm:false};
+/* A config/dm doc counts as an ACCOUNT claim only in the new
+   shape — uid AND email. Anything else (an anonymous-era doc,
+   which carries a hash instead of an email) is a superseded
+   claim: the corner is claimable again, by a signed-in
+   account. */
+function dmAccountClaim(){ return (DM.cfg && DM.cfg.uid && DM.cfg.email)? DM.cfg : null; }
+function dmMyEmail(){ return (FB.user && FB.user.email)? String(FB.user.email) : ''; }
 function dmEnsureCfg(){
   if(DM.load==='loading' || DM.load==='ready') return;
   if(!FB.ok) return; /* renderDM shows the connection note; dmInit's FB.ready hook retries */
@@ -4539,7 +4566,7 @@ function dmImportInsights(btn){
     DM.importMsg=t().dmImportDone; renderDM();
   }).catch(()=>{ DM.importMsg=t().dmImportFail; renderDM(); });
 }
-function dmLock(){ DM.open=false; DM.grades=null; DM.claims=null; DM.err=''; renderDM(); }
+function dmLock(){ DM.open=false; DM.grades=null; DM.claims=null; DM.err=''; DM.transferMsg=''; DM.releaseArm=false; renderDM(); }
 function dmCornerSectionHTML(){
   if(S.identity!=='dm') return '';
   return '<section class="board dmcorner"><h2 class="board-ttl">'+esc(t().dmTitle)+'</h2>'
@@ -4559,24 +4586,44 @@ function renderDM(){
     document.getElementById('dmRetry').onclick=()=>{ DM.load='idle'; renderDM(); };
     return;
   }
-  if(DM.cfg===null){
+  /* Phase 32: the gate is the ACCOUNT. Anonymous visitors get
+     the explanation and nothing else — no claim, no data. */
+  if(!FB.isGoogle){
+    slot.innerHTML='<p class="gbnote">'+esc(t().dmNeedAccount)+'</p>'
+      +'<p class="dmnote">'+esc(t().dmGateNote)+'</p>';
+    return;
+  }
+  const claim=dmAccountClaim();
+  if(!claim){
+    /* Unclaimed — or the claim on file is an anonymous-era one,
+       superseded by this phase. A signed-in account may claim. */
     slot.innerHTML='<p class="gbnote">'+esc(t().dmClaimTxt)+'</p>'
-      +'<div class="dmform"><input id="dmPin1" type="password" autocomplete="off" placeholder="'+esc(t().dmPinPh)+'">'
-      +'<input id="dmPin2" type="password" autocomplete="off" placeholder="'+esc(t().dmPin2Ph)+'">'
-      +'<button class="btn primary" id="dmClaim" type="button">'+esc(t().dmClaimBtn)+'</button></div>'
-      +(DM.err? '<p class="dmerr">'+esc(DM.err)+'</p>':'');
+      +'<div class="dmrow"><button class="btn primary" id="dmClaim" type="button">'+esc(t().dmClaimBtn)+'</button></div>'
+      +(DM.err? '<p class="dmerr">'+esc(DM.err)+'</p>':'')
+      +'<p class="dmnote">'+esc(t().dmGateNote)+'</p>';
     document.getElementById('dmClaim').onclick=dmDoClaim;
     return;
   }
-  if(DM.cfg.uid!==FB.uid){
-    slot.innerHTML='<p class="gbnote">'+esc(t().dmOtherDevice)+'</p>';
+  if(claim.uid!==FB.uid){
+    /* Another account's corner — unless the role has been
+       offered to THIS account's email, which is an invitation,
+       not a wall. */
+    const mine=dmMyEmail().toLowerCase();
+    if(claim.transferTo && mine && String(claim.transferTo).toLowerCase()===mine){
+      slot.innerHTML='<p class="gbnote">'+esc(t().dmAcceptTxt.replace('{mail}', claim.email||''))+'</p>'
+        +'<div class="dmrow"><button class="btn primary" id="dmAccept" type="button">'+esc(t().dmAcceptBtn)+'</button></div>'
+        +(DM.err? '<p class="dmerr">'+esc(DM.err)+'</p>':'');
+      document.getElementById('dmAccept').onclick=dmDoAccept;
+      return;
+    }
+    slot.innerHTML='<p class="gbnote">'+esc(t().dmOtherAccount)+'</p>';
     return;
   }
+  /* The owner. Open state is session-only, as it always was —
+     Lock closes it for the visit; the account reopens it. */
   if(!DM.open){
-    slot.innerHTML='<p class="gbnote">'+esc(t().dmEnterPin)+'</p>'
-      +'<div class="dmform"><input id="dmPin" type="password" autocomplete="off" placeholder="'+esc(t().dmPinPh)+'">'
-      +'<button class="btn primary" id="dmOpen" type="button">'+esc(t().dmOpenBtn)+'</button></div>'
-      +(DM.err? '<p class="dmerr">'+esc(DM.err)+'</p>':'');
+    slot.innerHTML='<p class="gbnote">'+esc(t().dmClosedTxt)+'</p>'
+      +'<div class="dmrow"><button class="btn primary" id="dmOpen" type="button">'+esc(t().dmOpenBtn)+'</button></div>';
     document.getElementById('dmOpen').onclick=dmDoOpen;
     return;
   }
@@ -4587,29 +4634,74 @@ function renderDM(){
   if(lk) lk.onclick=dmLock;
   const im=document.getElementById('dmImport');
   if(im) im.onclick=()=>dmImportInsights(im);
+  const tb=document.getElementById('dmTransferBtn');
+  if(tb) tb.onclick=dmDoTransfer;
+  const tc=document.getElementById('dmTransferCancel');
+  if(tc) tc.onclick=dmDoTransferCancel;
+  const ra=document.getElementById('dmReleaseArm');
+  if(ra) ra.onclick=()=>{ DM.releaseArm=true; renderDM(); };
+  const ry=document.getElementById('dmReleaseYes');
+  if(ry) ry.onclick=dmDoRelease;
+  const rn=document.getElementById('dmReleaseNo');
+  if(rn) rn.onclick=()=>{ DM.releaseArm=false; renderDM(); };
   slot.querySelectorAll('[data-dmrelease]').forEach(btn=>{
     btn.onclick=()=>{ FB.cnRelease(btn.getAttribute('data-dmrelease')); DM.claims=null; renderDM(); dmLoadClaims(); };
   });
 }
+/* Phase 32: claim, accept, transfer and release all write the
+   ONE config/dm doc through FB.dmWriteCfg / FB.dmDeleteCfg, and
+   every one waits for the write's own answer — a denied write
+   (the old rules still live, a dropped connection) surfaces the
+   honest error and changes nothing on screen. Success is only
+   ever painted from a write that landed. */
 function dmDoClaim(){
-  const p1=(document.getElementById('dmPin1')||{}).value||'';
-  const p2=(document.getElementById('dmPin2')||{}).value||'';
-  if(p1.length<4){ DM.err=t().dmPinShort; renderDM(); return; }
-  if(p1!==p2){ DM.err=t().dmPinMismatch; renderDM(); return; }
-  dmHash(p1, FB.uid).then(h=>{
-    if(!h){ DM.err=t().dmNoCrypto; renderDM(); return; }
-    DM.err='';
-    FB.dmClaim(h);
-    DM.cfg={pinHash:h, uid:FB.uid, claimedAt:Date.now()};
-    DM.open=true; DM.grades=null; DM.claims=null;
+  if(!FB.isGoogle) return;
+  DM.err='';
+  const doc={uid:FB.uid, email:dmMyEmail(), claimedAt:Date.now()};
+  FB.dmWriteCfg(doc, ok=>{
+    if(!ok){ DM.err=t().dmWriteFail; renderDM(); return; }
+    DM.cfg=doc; DM.open=true; DM.grades=null; DM.claims=null;
+    DM.transferMsg=''; DM.releaseArm=false;
     renderDM(); dmLoadGrades(); dmLoadClaims();
   });
 }
 function dmDoOpen(){
-  const p=(document.getElementById('dmPin')||{}).value||'';
-  dmHash(p, FB.uid).then(h=>{
-    if(h && DM.cfg && h===DM.cfg.pinHash){ DM.err=''; DM.open=true; DM.grades=null; DM.claims=null; dmLoadGrades(); dmLoadClaims(); }
-    else DM.err=t().dmWrongPin;
+  DM.err=''; DM.open=true; DM.grades=null; DM.claims=null;
+  renderDM(); dmLoadGrades(); dmLoadClaims();
+}
+function dmDoAccept(){
+  if(!FB.isGoogle) return;
+  DM.err='';
+  const doc={uid:FB.uid, email:dmMyEmail(), claimedAt:Date.now()};
+  FB.dmWriteCfg(doc, ok=>{
+    if(!ok){ DM.err=t().dmWriteFail; renderDM(); return; }
+    DM.cfg=doc; DM.open=true; DM.grades=null; DM.claims=null;
+    DM.transferMsg=''; DM.releaseArm=false;
+    renderDM(); dmLoadGrades(); dmLoadClaims();
+  });
+}
+function dmDoTransfer(){
+  const inp=document.getElementById('dmTransferMail');
+  const email=((inp && inp.value) || '').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ DM.transferMsg=t().dmTransferBad; renderDM(); return; }
+  const doc=Object.assign({}, DM.cfg, {transferTo:email, transferAt:Date.now()});
+  FB.dmWriteCfg(doc, ok=>{
+    if(!ok){ DM.transferMsg=t().dmWriteFail; renderDM(); return; }
+    DM.cfg=doc; DM.transferMsg=''; renderDM();
+  });
+}
+function dmDoTransferCancel(){
+  const doc=Object.assign({}, DM.cfg); delete doc.transferTo; delete doc.transferAt;
+  FB.dmWriteCfg(doc, ok=>{
+    if(!ok){ DM.transferMsg=t().dmWriteFail; renderDM(); return; }
+    DM.cfg=doc; DM.transferMsg=''; renderDM();
+  });
+}
+function dmDoRelease(){
+  FB.dmDeleteCfg(ok=>{
+    if(!ok){ DM.transferMsg=t().dmWriteFail; DM.releaseArm=false; renderDM(); return; }
+    DM.cfg=null; DM.open=false; DM.grades=null; DM.claims=null;
+    DM.err=''; DM.transferMsg=''; DM.releaseArm=false;
     renderDM();
   });
 }
@@ -4677,6 +4769,29 @@ function dmContentsHTML(){
   }
   h+='</div><div class="dmrow"><button class="btn" id="dmImport" type="button">'+esc(t().dmImport)+'</button></div>'
     +(DM.importMsg? '<p class="gbnote">'+esc(DM.importMsg)+'</p>':'');
+  /* Phase 32: the role itself — whose account holds the corner,
+     how it changes hands, and how it is given up. Transfer and
+     release live here, with the owner, nowhere else. */
+  const claim=dmAccountClaim()||{};
+  h+='<h3 class="dmsec">'+esc(t().dmRole)+'</h3>'
+    +'<p class="gbnote">'+esc(t().dmOwnerLine.replace('{mail}', claim.email||''))+'</p>';
+  if(claim.transferTo){
+    h+='<p class="gbnote">'+esc(t().dmTransferPending.replace('{mail}', claim.transferTo))+'</p>'
+      +'<div class="dmrow"><button class="btn" id="dmTransferCancel" type="button">'+esc(t().dmTransferCancel)+'</button></div>';
+  }else{
+    h+='<p class="gbnote">'+esc(t().dmTransferTxt)+'</p>'
+      +'<div class="dmform"><input id="dmTransferMail" type="email" autocomplete="off" placeholder="'+esc(t().dmTransferPh)+'">'
+      +'<button class="btn" id="dmTransferBtn" type="button">'+esc(t().dmTransferBtn)+'</button></div>';
+  }
+  if(DM.transferMsg) h+='<p class="dmerr">'+esc(DM.transferMsg)+'</p>';
+  if(DM.releaseArm){
+    h+='<p class="gbnote">'+esc(t().dmReleaseConfirm)+'</p>'
+      +'<div class="dmrow"><button class="btn primary" id="dmReleaseYes" type="button">'+esc(t().dmReleaseYes)+'</button>'
+      +'<button class="btn" id="dmReleaseNo" type="button">'+esc(t().dmKeepBtn)+'</button></div>';
+  }else{
+    h+='<div class="dmrow"><button class="btn" id="dmReleaseArm" type="button">'+esc(t().dmReleaseCorner)+'</button></div>';
+  }
+  h+='<p class="dmnote">'+esc(t().dmGateNote)+'</p>';
   h+='<div class="dmrow"><button class="btn" id="dmRefresh" type="button">'+esc(t().dmRefresh)+'</button>'
     +'<button class="btn" id="dmLockBtn" type="button">'+esc(t().dmLock)+'</button></div>';
   return h;
@@ -4694,7 +4809,7 @@ try{
    exposed the same way as the Phase 16/17 hooks. */
 window.__p18Test={
   dm:{ state:()=>({cfg:DM.cfg, load:DM.load, open:DM.open, grades:DM.grades, err:DM.err}),
-       hash:dmHash, ensure:dmEnsureCfg, claim:dmDoClaim, enter:dmDoOpen, lock:dmLock },
+       ensure:dmEnsureCfg, claim:dmDoClaim, enter:dmDoOpen, lock:dmLock },
   prog:{ active:progScrollActive, mark:markProgScroll, until:()=>raSelfScrollUntil,
          reset:()=>{ raSelfScrollUntil=0; raSelfScroll=false; if(raSelfTimer){ clearTimeout(raSelfTimer); raSelfTimer=0; } raHoldUntil=0; } },
   ctl:{ open:()=>ctlOpen, expand:ctlExpand, collapse:ctlCollapse },
@@ -5785,6 +5900,20 @@ window.__p31Test={
   dl:{ cacheName:DL_CACHE, supported:dlSupported, key:dlKey, approx:dlApproxBytes,
        map:()=>Object.assign({}, DL.map), busy:()=>Object.assign({}, DL.busy), err:()=>DL.err,
        scan:dlScan, get:dlGet, del:dlDel, render:dlRenderList, segs:dlSegs }
+};
+/* Test hooks (Phase 32): the account gate — its state, its claim
+   shape test, and its five verbs (claim, open, accept, transfer,
+   release), exposed the same way as the earlier phases' hooks.
+   Not used by the page itself. */
+window.__p32Test={
+  dm:{ state:()=>({cfg:DM.cfg, load:DM.load, open:DM.open, grades:DM.grades, claims:DM.claims,
+                    err:DM.err, transferMsg:DM.transferMsg, releaseArm:DM.releaseArm}),
+       claimShape:()=>dmAccountClaim(), myEmail:dmMyEmail,
+       ensure:dmEnsureCfg, render:renderDM,
+       claim:dmDoClaim, open:dmDoOpen, accept:dmDoAccept,
+       transfer:dmDoTransfer, cancelTransfer:dmDoTransferCancel,
+       release:dmDoRelease, lock:dmLock },
+  auth:{ state:()=>({uid:FB.uid, isGoogle:FB.isGoogle, email:dmMyEmail()}) }
 };
 /* ---------- Phase 30: the volume speaks percent ----------
    S.bookVol stores the WebAudio GAIN (0..1.6, Phase 10), but no
@@ -7019,7 +7148,7 @@ const FB={
           if(wasReady && prevUid && prevUid!==user.uid){
             FB.syncProgress(); FB.syncBookmarks();
             if(typeof CN!=='undefined' && CN.onUidChange) CN.onUidChange();
-            if(typeof DM!=='undefined'){ DM.cfg=null; DM.load='idle'; DM.open=false; DM.grades=null; }
+            if(typeof DM!=='undefined'){ DM.cfg=null; DM.load='idle'; DM.open=false; DM.grades=null; DM.claims=null; DM.err=''; DM.transferMsg=''; DM.releaseArm=false; }
           }
           FB._onReady();
           renderAccount(); renderCorner();
@@ -7258,14 +7387,20 @@ const FB={
     if(!this.db || !this.uid) return;
     try{ this.db.collection('diary').add(entry).catch(()=>{}); }catch(e){}
   },
-  /* --- DM's Corner (Phase 18): the claim doc config/dm and the
-     one place the site ever READS grades back. dmGetCfg's callback
-     distinguishes the three answers the gate needs: a doc (claimed),
-     null (unclaimed), undefined (could not load — the gate shows its
-     connection note and offers a retry rather than a claim form
-     over someone else's claim). The rules let only the claiming
-     uid read grades, so dmFetchGrades simply fails closed (null)
-     on any other device. --- */
+  /* --- DM's Corner (Phase 18; account gate Phase 32): the claim
+     doc config/dm and the one place the site ever READS grades
+     back. dmGetCfg's callback distinguishes the three answers
+     the gate needs: a doc (claimed), null (unclaimed), undefined
+     (could not load — the gate shows its connection note and
+     offers a retry rather than a claim form over someone else's
+     claim). The rules let only the claim's uid read grades, so
+     dmFetchGrades simply fails closed (null) for any other
+     account. Phase 32: the claim/transfer writes report their
+     own outcome (dmWriteCfg's ok flag) — until the Phase 32
+     rules are published in the console, the live Phase 18 rules
+     will DENY some of these writes, and the corner must say so
+     in house words rather than paint a success that never
+     landed. --- */
   dmGetCfg(cb){
     if(!this.db){ cb(undefined); return; }
     try{
@@ -7274,12 +7409,21 @@ const FB={
         .catch(()=>cb(undefined));
     }catch(e){ cb(undefined); }
   },
-  dmClaim(pinHash){
-    if(!this.db || !this.uid) return;
+  dmWriteCfg(data, cb){
+    if(!this.db || !this.uid){ if(cb) cb(false); return; }
     try{
-      this.db.collection('config').doc('dm')
-        .set({pinHash, uid:this.uid, claimedAt:Date.now()}).catch(()=>{});
-    }catch(e){}
+      this.db.collection('config').doc('dm').set(data)
+        .then(()=>{ if(cb) cb(true); })
+        .catch(()=>{ if(cb) cb(false); });
+    }catch(e){ if(cb) cb(false); }
+  },
+  dmDeleteCfg(cb){
+    if(!this.db || !this.uid){ if(cb) cb(false); return; }
+    try{
+      this.db.collection('config').doc('dm').delete()
+        .then(()=>{ if(cb) cb(true); })
+        .catch(()=>{ if(cb) cb(false); });
+    }catch(e){ if(cb) cb(false); }
   },
   dmFetchGrades(cb){
     if(!this.db){ cb(null); return; }
@@ -7605,8 +7749,8 @@ function identityHTML(){
   let h='<section class="idbar"><div class="idq">'+esc(t().whoTitle)+'</div><div class="idchips">';
   chars.forEach(c=>{ h+='<button type="button" class="idchip'+(S.identity===c.id?' on':'')+'" data-idchip="'+esc(c.id)+'">'+esc(c.name)+'</button>'; });
   /* Phase 18: the DM's own chip — picking it only REVEALS the
-     corner's gate in Comunidad; the PIN + device claim behind it
-     (config/dm) are what actually open it. */
+     corner's gate in Comunidad; the account claim behind it
+     (config/dm; Phase 32) is what actually opens it. */
   h+='<button type="button" class="idchip dm'+(S.identity==='dm'?' on':'')+'" data-idchip="dm">'+esc(t().dmName)+'</button>';
   h+='<button type="button" class="idchip'+(!S.identity||S.identity==='guest'?' on':'')+'" data-idchip="guest">'+esc(t().guestName)+'</button>';
   return h+'</div></section>';
@@ -8293,9 +8437,9 @@ const DM_AXES=['pacing','improv','agency','npcs','desc','mech','emo','table'];
 function loadGrades(){ try{ return JSON.parse(localStorage.getItem(GRADES_KEY))||{}; }catch(e){ return {}; } }
 // Single persistence point for DM grades: localStorage (drives the insight
 // unlock) + a create-only copy in Firestore via FB. Players never read
-// grades back; since Phase 18 the DM's Corner (the claiming device only,
-// behind its PIN) reads them in-site, and the Firebase console remains
-// Victor's fallback.
+// grades back; since Phase 18 the DM's Corner reads them in-site —
+// since Phase 32 for the claiming ACCOUNT only — and the Firebase
+// console remains Victor's fallback.
 function persistGrade(bookId, entry){
   const all=loadGrades(); all[bookId]=entry;
   try{ localStorage.setItem(GRADES_KEY, JSON.stringify(all)); }catch(e){}
@@ -8468,7 +8612,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=38;
+const SHELL_VERSION=39;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

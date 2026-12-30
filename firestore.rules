@@ -14,20 +14,44 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // DM's Corner claim (Phase 18): ONE doc, config/dm, holding
-    // {pinHash, uid} — a SHA-256 of the PIN salted with the claiming
-    // uid, never the PIN itself. Signed-in users may READ it (the
-    // hash alone reveals nothing usable), but it can only be
-    // CREATED while unclaimed, and afterwards only UPDATED by the
-    // device whose uid claimed it. Stated plainly: this is a
-    // convenience gate for a party site, not a vault — the Firebase
-    // console remains Victor's fallback either way.
+    // DM's Corner claim (Phase 18 → account gate, Phase 32): ONE
+    // doc, config/dm, holding {uid, email, claimedAt} of a real
+    // ACCOUNT — Google or email-link, never the anonymous visitor
+    // (sign_in_provider tells them apart). Phase 18's PIN-and-
+    // device claim is gone: it locked the DM out of his own
+    // corner the day he signed in with Google. Signed-in users
+    // may READ the doc (an email at a six-person table is not a
+    // secret), and the writes are bound to the model:
+    //   · CREATE — only a full account claiming FOR ITSELF
+    //     (the doc's uid must be the caller's), while no doc
+    //     exists;
+    //   · UPDATE — the owner (transfer set/cancel, any owner
+    //     housekeeping); OR a full account superseding an
+    //     anonymous-era claim (a doc with no email field) by
+    //     claiming for itself; OR the named transferee accepting
+    //     (the doc's transferTo equals the caller's account
+    //     email, and the write installs the caller as uid);
+    //   · DELETE — the owner alone (releasing the corner).
+    // Stated plainly, as ever: this is the key to a friends'
+    // library, not a vault — the Firebase console remains
+    // Victor's fallback either way.
     match /config/dm {
       allow read: if request.auth != null;
-      allow create: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.auth.token.firebase.sign_in_provider != 'anonymous'
+                    && request.resource.data.uid == request.auth.uid;
       allow update: if request.auth != null
+                    && ((resource.data.uid == request.auth.uid
+                         && request.resource.data.uid == resource.data.uid)
+                        || (request.auth.token.firebase.sign_in_provider != 'anonymous'
+                            && !('email' in resource.data)
+                            && request.resource.data.uid == request.auth.uid)
+                        || (request.auth.token.firebase.sign_in_provider != 'anonymous'
+                            && resource.data.transferTo == request.auth.token.email
+                            && request.resource.data.uid == request.auth.uid
+                            && !('transferTo' in request.resource.data)));
+      allow delete: if request.auth != null
                     && resource.data.uid == request.auth.uid;
-      allow delete: if false;
     }
 
     // DM grades: players can submit; nobody can read them back

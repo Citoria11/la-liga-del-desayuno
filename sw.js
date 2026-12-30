@@ -2,7 +2,7 @@
    CACHE name, version.json's {"shell": N} and index.html's baked
    SHELL_VERSION are three faces of one number — bump all three
    together, every phase, or the self-update check lies. */
-const CACHE = 'liga-biblioteca-v47';
+const CACHE = 'liga-biblioteca-v48';
 /* Phase 31: the downloads live in their own cache, deliberately
    NOT shell-versioned — a shell update must never evict the
    party's saved chapters, so the activate sweep below spares
@@ -48,6 +48,30 @@ const CORE = ['./', 'index.html', 'library.json', 'campaign.json', 'voices.json'
    page asked for), and the .mp3 branch treats a '-64' chapter
    like any chapter (a downloaded one serves from AUDIO_CACHE by
    its own URL). Nothing about the diet needed a worker rule. */
+
+/* Phase 41: the navigation race's cap. Five seconds of silence
+   from the network is a dead road, not a slow one — the cached
+   shell takes over. (The page's own data cap is its own:
+   DATA_TIMEOUT_MS in index.html.) */
+const NAV_TIMEOUT_MS = 5000;
+/* fetchWithTimeout: a fetch that settles when the fetch settles
+   OR when the cap passes, whichever comes first. A rejection
+   after the cap is a timeout, indistinguishable downstream from
+   a network failure — which is the point: both mean "serve the
+   cache". The underlying fetch is left to finish or die on its
+   own; its late answer is never awaited and never kept. */
+function fetchWithTimeout(request, ms) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) { settled = true; reject(new Error('fetch timed out')); }
+    }, ms);
+    fetch(request).then(
+      (res) => { if (!settled) { settled = true; clearTimeout(timer); resolve(res); } },
+      (err) => { if (!settled) { settled = true; clearTimeout(timer); reject(err); } }
+    );
+  });
+}
 
 /* Phase 28: the content-data set — campaign facts, the shelf list,
    the cast, the read-along maps and the books themselves. These
@@ -160,23 +184,41 @@ self.addEventListener('fetch', (e) => {
        slice of the stored file, so a downloaded chapter plays
        AND seeks with no signal. A miss answers with the plain
        network fetch: streaming exactly as it has always been,
-       the cache a pure addition, never a gate. */
+       the cache a pure addition, never a gate.
+       Phase 41: verified by construction — a HIT resolves from
+       audioFromCache alone and never calls the network at all,
+       so even a route that hangs forever (never resolves,
+       never rejects) cannot delay a downloaded chapter; only
+       a miss ever waits on the road. */
     e.respondWith(audioFromCache(e.request).then((hit) => hit || fetch(e.request)));
     return;
   }
   if (e.request.destination === 'audio' || e.request.destination === 'video' || e.request.headers.has('range')) return; // media streams natively, never through the cache
   if (e.request.mode === 'navigate') {
     /* Phase 15: the SHELL is network-first — try the network, keep
-       the copy, and only fall back to the cache when offline. */
-    e.respondWith(
-      fetch(e.request).then((res) => {
+       the copy, and only fall back to the cache when offline.
+       Phase 41: network-first needs a clock. On the owner's road
+       the route to this host can BLACK-HOLE — the fetch neither
+       resolves nor rejects — and an unraced network-first
+       navigation white-screens for as long as the route hangs,
+       even with the whole shell sitting in the cache. The fetch
+       now races NAV_TIMEOUT_MS; a timeout is treated exactly
+       like a failure — the cached shell answers — and the late
+       network copy, if it ever lands, is simply not kept (the
+       next navigation asks again). */
+    e.respondWith((async () => {
+      try {
+        const res = await fetchWithTimeout(e.request, NAV_TIMEOUT_MS);
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
         return res;
-      }).catch(() => caches.match(e.request).then((hit) => hit || caches.match('index.html')))
-    );
+      } catch (err) {
+        const hit = await caches.match(e.request);
+        return hit || caches.match('index.html');
+      }
+    })());
     return;
   }
   if (isContentData(url)) {

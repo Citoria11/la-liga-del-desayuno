@@ -1961,55 +1961,106 @@ function langSwitchApply(sw){
 }
 
 /* Phase 38: the read-along timings are READER data, not first-paint
-   data — every consumer null-guards RA (raParaAt, the language-switch
-   capture, raEffMode all degrade to the paragraph estimation or to
-   nothing), so the 258 KB file no longer holds the first render
-   hostage. Its fetch STARTS with load() (the network runs it beside
-   the campaign and book fetches) but is never awaited: when it lands,
-   an open reader is nudged through raSetup(), the same arrival path
-   the word files use. Offline or failed: RA stays null and the
-   read-along simply runs on its estimation, exactly the old failure
-   shape. */
+   data — every consumer null-guards RA (degrading to the paragraph
+   estimation or to nothing), so the 258 KB file no longer holds the
+   first render hostage. Its fetch STARTS with load() but is never
+   awaited: when it lands, an open reader is nudged through
+   raSetup(). Offline or failed: RA stays null and the read-along
+   runs on its estimation, exactly the old failure shape. */
 function loadReadalong(){
   fetch('readalong.json').then(r=>r.json()).then(d=>{
     RA=d;
     if(view.name==='reader') raSetup();
   }).catch(()=>{ RA=null; });
 }
-/* Phase 39: one JSON, TWO DOORS — the network first, and the
-   Phase 28 cache behind it. The empty-shelf incident (below, at
-   loadData) taught the house that the page may not outsource its
-   only fallback to the service worker: in the update window the
-   worker is mid-swap, its old cache already swept, its new one
-   still filling, and a fetch that fails in that window used to
-   fail for the whole session. Cache Storage is the page's to
-   read too — the copies the worker's data branch stored are
-   right there — so every data fetch now falls back to its own
-   cached copy before it gives up. A body counts as data only if
-   it PARSES as JSON and lands as an object: on the road, a
-   middlebox can answer 200 with an HTML page for a .json URL
-   (the experiment in BUILD-NOTES Phase 39 watched the worker
-   cache exactly such a body under library.json), and a 200 is
-   not a book. Anything else is a miss, at both doors alike. */
-async function fetchJSON(url){
+/* Phase 41: STALE-WHILE-REVALIDATE, and no wait without a cap.
+   Phase 39 gave every data file two doors — network first, the
+   Phase 28 cache behind it (the page may not outsource its only
+   fallback to the worker: in the update window the worker is
+   mid-swap, its old cache swept, its new one still filling).
+   But a door that never opens is worse than a locked one: on
+   the owner's road the carrier's route to this host BLACK-HOLES
+   — requests hang forever, never resolving, never rejecting —
+   and a hanging network promise never reaches the cache door
+   behind it. His downloads were ON the phone, unreachable: the
+   data load never completed, the shelf never rendered, the
+   player never existed. Now the doors swap order when a cached
+   copy exists: the cache answers AT ONCE, the app renders from
+   what the phone already holds, and a background probe brings
+   the fresh copy home — if it differs, one quiet loadData pass
+   repaints (the Phase 39 retry path, unpressed). With NO cached
+   copy, the network is awaited under a hard cap (netJSON) and
+   a stall lands where a failure lands: null, the honest note,
+   Reintentar.
+   A body still counts only if it PARSES as JSON and lands as
+   an object, at every door — on the road a middlebox can
+   answer 200 with an HTML page for a .json URL, and a 200 is
+   not a book. */
+const DATA_TIMEOUT_MS=6000;
+const swrFresh={};   /* url -> a fresher copy a probe landed, awaiting the quiet pass */
+let swrQuiet=false;  /* true inside the quiet pass: its fetches spawn no probes */
+let swrTimer=null;
+async function cachedJSON(url){
   try{
-    const res=await fetch(url);
-    if(!res || !res.ok) throw new Error('fetch failed: '+url);
-    const d=await res.json();
-    if(d===null || typeof d!=='object') throw new Error('not JSON data: '+url);
-    return d;
-  }catch(e){
+    if(!window.caches) return null;
+    const hit=await caches.match(url);
+    if(!hit) return null;
+    const d=await hit.json();
+    return (d!==null && typeof d==='object') ? d : null;
+  }catch(e){ return null; }
+}
+/* One network JSON, capped two ways: the AbortController tears
+   the request down at the cap in a real browser, and the race
+   timer guarantees this promise settles even if a fetch
+   implementation ignores the signal. A stall, a failure and a
+   costume are all the same honest null. */
+function netJSON(url){
+  return new Promise((resolve)=>{
+    let done=false, timer=null, ctl=null;
+    const finish=(v)=>{ if(done) return; done=true; if(timer) clearTimeout(timer); resolve(v); };
     try{
-      if(window.caches){
-        const hit=await caches.match(url);
-        if(hit){
-          const d=await hit.json();
-          if(d!==null && typeof d==='object') return d;
-        }
-      }
-    }catch(e2){}
-    return null;
+      if(window.AbortController) ctl=new AbortController();
+      timer=setTimeout(()=>{ try{ if(ctl) ctl.abort(); }catch(e){} finish(null); }, DATA_TIMEOUT_MS);
+      Promise.resolve(fetch(url, ctl?{signal:ctl.signal}:undefined)).then(async (res)=>{
+        try{
+          if(!res || !res.ok) return finish(null);
+          const d=await res.json();
+          finish(d!==null && typeof d==='object' ? d : null);
+        }catch(e){ finish(null); }
+      }, ()=>finish(null));
+    }catch(e){ finish(null); }
+  });
+}
+async function fetchJSON(url){
+  if(Object.prototype.hasOwnProperty.call(swrFresh,url)){ const d=swrFresh[url]; delete swrFresh[url]; return d; }
+  const cached=await cachedJSON(url);
+  if(cached){
+    if(!swrQuiet){
+      netJSON(url).then((fresh)=>{
+        if(fresh && JSON.stringify(fresh)!==JSON.stringify(cached)){ swrFresh[url]=fresh; scheduleSwrRefresh(); }
+      }).catch(()=>{});
+    }
+    return cached;
   }
+  return netJSON(url);
+}
+/* A fresher copy landed in the background: one quiet pass
+   (debounced across files) re-runs loadData and repaints
+   through the same setLang the retry uses — LIB is rebuilt
+   from scratch, so nothing can duplicate. The pass's own
+   fetches read the stash first and spawn no probes, so the
+   refresh cannot chase its own tail; its failures are
+   swallowed by design — the cached render stands. */
+function scheduleSwrRefresh(){
+  if(swrTimer) return;
+  swrTimer=setTimeout(async ()=>{
+    swrTimer=null;
+    if(swrQuiet){ scheduleSwrRefresh(); return; }
+    swrQuiet=true;
+    try{ await loadData(); }catch(e){}
+    swrQuiet=false;
+    try{ setLang(S.lang); }catch(e){}
+  }, 60);
 }
 /* Phase 39: the data load is its own step, separable from the
    boot, because the shelf's retry runs it again in place. Every
@@ -2018,24 +2069,26 @@ async function fetchJSON(url){
    independently, and LIB is rebuilt from whatever arrived, so a
    retry can never stack duplicates on a partial shelf. */
 async function loadData(){
-  CAMP=await fetchJSON('campaign.json');
+  /* Phase 41: the three house files are fetched TOGETHER, not
+     in a queue — under the capped fetchJSON a dead road costs
+     ONE timeout before the shelf can say so, not three in a
+     row. (Phase 38 parallelized the books; the queue above
+     them was the remaining serial wait.) */
+  const got=await Promise.all([fetchJSON('campaign.json'), fetchJSON('voices.json'), fetchJSON('library.json')]);
+  CAMP=got[0];
   if(!CAMP){ try{ FB.reportError('data', 'campaign.json failed to load'); }catch(e){} }
   /* Phase 28: the moment campaign data exists, repair the two
-     Inicio slots that render from it. A render can beat load() to
-     the screen — a Firebase callback paints the restored window
-     while the data is still in flight — and such a paint draws the
-     What's New card and the first-visit strip EMPTY, with nothing
-     scheduled to redraw them once CAMP lands. The refresh fills
-     just those slots (a no-op when Inicio isn't in the DOM yet;
-     the closing setLang render covers every other path).
-     Comunidad needs no such repair, verified this phase: its
-     archive is built by newsArchiveHTML() reading CAMP at render
-     time, and this function's own setLang → renderApp re-renders
-     the active window after CAMP is set — a Comunidad landing is
-     re-rendered whole, archive included. */
+     Inicio slots that render from it — a render can beat load()
+     to the screen (a Firebase callback paints the restored
+     window while data is in flight) and draw the What's New
+     card and the first-visit strip EMPTY, with nothing
+     scheduled to redraw them. The refresh fills just those
+     slots; the closing setLang render covers every other
+     path, Comunidad's archive included (it reads CAMP at
+     render time and this pass ends in a full re-render). */
   if(CAMP && curTab()==='inicio'){ newsRefresh(); fvRefresh(); }
-  VOICES=await fetchJSON('voices.json');
-  const lib=await fetchJSON('library.json');
+  VOICES=got[1];
+  const lib=got[2];
   const books=[];
   if(lib){
     /* Phase 38: the books fetch in PARALLEL (they used to queue one
@@ -4198,51 +4251,29 @@ function npcsHTML(){
 }
 
 /* ---------- Reader controls: the gold orb + panel (Phase 10) ----------
-   The Phase 9 sticky chapter bar still occupied the reading view, so
-   the controls moved behind ONE floating gold orb (#readerCtl, a
-   static shell beside the player, pinned lower-right above the
-   combined chrome via --chrome-h) that exists only while the reader
-   is open. Its parchment panel carries EVERY reader control — chapter
-   select, Escuchar, read-along, ambience + ambience volume, the
-   narration volume (moved here from the player bar) and A−/A+ — with
-   the same ids and behaviour as the old bar; only the container
-   changed. Collapsed is the default on every chapter open; the panel
-   auto-collapses when the reader scrolls the text (the code's OWN
-   scrolls — read-along glides, landings, jumps — are exempt via the
-   programmatic-scroll mark, markProgScroll/progScrollActive, and
-   fresh panel interactions get a short grace), taps outside it,
-   presses Esc, or leaves it alone for ~6 s. A human scroll still
-   collapses it exactly as it always has (Phase 18).
-   Phase 20 (fourth addition — Victor, live on v26: the panel STILL
-   closed a few seconds after he opened it, while he was READING
-   it, bookmarks and all). The audit found three closers:
-   (1) THE IDLE TIMER ITSELF: 6 s, reset only by taps/inputs on the
-       panel — a person READING the panel does none of those, so
-       the panel shut in his face mid-read. Now 30 s of TOTAL
-       non-interaction, and EVERY panel interaction resets it —
-       including scrolling INSIDE the panel (the bookmark list),
-       which the old code never counted as use.
-   (2) PANEL-INTERNAL SCROLLS ARE NOT PAGE SCROLLS: the panel
-       scrolls internally (overflow-y:auto); on touch devices that
-       scroll chains into the page behind at the list's ends, and
-       the page-scroll handler read it as a human page scroll and
-       collapsed the panel. Now the panel wears
-       overscroll-behavior:contain (the chain never starts) AND
-       its own scroll listener feeds the grace window + idle reset,
-       so a scroll that starts inside the panel can never be read
-       as a page scroll.
-   (3) RENDER-DRIVEN SLAMS: ctlShow() collapsed the panel on EVERY
-       renderReader — so a follow landing, the voice crossing a
-       chapter, or a tab return re-render closed a panel the
-       reader had deliberately opened, no timer involved. The
-       panel now has a standing wish (ctlWanted) for the current
-       book: set by a deliberate open, cleared by every deliberate
-       close (orb, Esc, outside tap, page scroll, idle, a bookmark
-       jump), and render-driven shows CONSULT it — re-renders
-       inside the same reading session restore the panel as the
-       reader left it; a new book still starts collapsed.
-   Preserved exactly, per Victor: a genuine PAGE scroll still
-   collapses immediately; outside tap and Esc still close. */
+   The Phase 9 sticky chapter bar occupied the reading view, so the
+   controls moved behind ONE floating gold orb (#readerCtl, pinned
+   lower-right above the combined chrome via --chrome-h) that exists
+   only while the reader is open. Its panel carries EVERY reader
+   control — chapter select, Escuchar, read-along, ambience +
+   volume, the narration volume (moved from the player bar), A−/A+ —
+   same ids and behaviour as the old bar; only the container changed.
+   Collapsed is the default on every chapter open; a genuine PAGE
+   scroll collapses it at once (Victor's rule; the code's OWN scrolls
+   are exempt via markProgScroll/progScrollActive), as do an outside
+   tap and Esc.
+   Phase 20 (the panel kept closing while Victor READ it): three
+   closers were found and fixed — (1) the idle timer (6 s, reset only
+   by taps) shut it mid-read: now 30 s of TOTAL non-interaction, and
+   EVERY panel interaction resets it, internal scrolling included;
+   (2) panel-internal scrolls chained into the page and read as page
+   scrolls: the panel wears overscroll-behavior:contain and its own
+   scroll listener feeds the grace window + idle reset; (3)
+   ctlShow() collapsed on EVERY renderReader: the panel now holds a
+   standing wish (ctlWanted) per book — set by a deliberate open,
+   cleared by every deliberate close — and render-driven shows
+   consult it, restoring the panel as the reader left it within the
+   same reading session; a new book still starts collapsed. */
 const ctlEl=document.getElementById('readerCtl');
 const ctlOrb=document.getElementById('ctlOrb');
 const ctlPanel=document.getElementById('ctlPanel');
@@ -5702,43 +5733,27 @@ audio.addEventListener('pause', ()=>chromeApply());
 audio.addEventListener('ended', ()=>chromeApply());
 
 /* ---------- The player folds at will (Phase 29) ----------
-   Victor: "the player needs to minimize and maximize easily
-   when needed, the UI needs to unclutter easily — for anything
-   that stays on screen we need that." The standing law this
-   phase writes into BUILD-NOTES: any element that stays on
-   screen must be foldable by the user, easily, at will — one
-   obvious tap to collapse it, one to bring it back, and the
-   app's automatic behaviors never fight a manual choice.
-   The player gains an explicit fold chevron (#pFold, in the
-   bar's own .pbtn grammar) and three states:
-   · FULL — every control, as shipped.
-   · MINI — Phase 22's strip (play/pause + title; the LT line
-     reduced to its glyph), reached automatically while the
-     chrome steps aside mid-playback, or by hand.
-   · PILL — one floating bubble: just the round play/pause
-     button above the bottom chrome at a corner (the reader
-     orb's corner grammar; the LEFT corner while the reader is
-     open, so the two never overlap), with the chevron as a
-     badge on its outer top corner. A tap on the badge, or
-     anywhere on the bubble that is not the play button,
-     unfolds one step back to MINI.
-   The cycle by hand (Phase 30 grammar): FULL —chevron→ MINI
-   —chevron→ PILL —chevron/badge→ FULL; the bubble's own tap
-   steps back to MINI, and in MINI the strip tap also restores
-   FULL. In MINI the strip's own taps divide the work: the
-   TITLE is the Find-me door (addition 1, below), the rest of
-   the strip expands, exactly as Phase 22 taught it.
-   MANUAL BEATS AUTOMATIC: S.pfold holds the hand's choice
-   ('full'|'mini'|'pill'); while it is set, the Phase 22/23
-   machinery keeps governing the top/bottom CHROME bars but
-   never re-folds the PLAYER — a manual FULL is not folded by
-   a playback scroll-away (it wears .stay against the slide),
-   a manual MINI survives the chrome's comings and goings.
-   A manual maximize (any path to FULL by hand) restores the
-   chrome with it, through the house's deliberate-restore verb
-   (chromeShow). While S.pfold is null — the fold never
-   touched — today's automatic behavior is untouched, and the
-   first touch of the chevron is what switches to manual. */
+   Victor's standing law (in BUILD-NOTES): anything that stays on
+   screen must be foldable by the user, easily, at will — one tap
+   to collapse, one to bring back, and automatic behaviors never
+   fight a manual choice. The player gains a fold chevron (#pFold)
+   and three states: FULL (every control) · MINI (Phase 22's strip:
+   play/pause + title, the LT line reduced to its glyph; reached
+   automatically while the chrome steps aside, or by hand) · PILL
+   (one floating bubble: just the round play/pause button at a
+   corner — the LEFT while the reader is open, so it never meets
+   the reader orb — with the chevron as a badge; a badge tap, or a
+   bubble tap off the play button, unfolds one step to MINI).
+   The hand cycle (Phase 30): FULL —chevron→ MINI —chevron→ PILL
+   —chevron/badge→ FULL; in MINI the TITLE is the Find-me door and
+   the rest of the strip expands.
+   MANUAL BEATS AUTOMATIC: S.pfold holds the hand's choice; while
+   set, the Phase 22/23 machinery governs the CHROME bars but never
+   re-folds the PLAYER (a manual FULL wears .stay; a manual MINI
+   survives the chrome's comings and goings), and a manual maximize
+   restores the chrome via chromeShow. While S.pfold is null the
+   automatic behavior is untouched; the chevron's first touch is
+   what switches to manual. */
 function foldEffective(){
   if(S.pfold) return S.pfold;
   /* Phase 30: in AUTO the chrome stepping aside folds the player
@@ -6475,34 +6490,25 @@ applyBookVolume();
 audio.addEventListener('play', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='⏸'; pb.setAttribute('aria-label', t().pauseLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); ltOnPlayState(); });
 audio.addEventListener('pause', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='▶'; pb.setAttribute('aria-label', t().playLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); ltOnPlayState(); });
 /* ---------- Master mute (Phase 12, semantics reversed in Phase 15 Part D) ----------
-   Victor: "a discrete mute button up top all the time, so they can
-   stop any audio feed easily." One small speaker in the brand bar —
-   outside #app, on every window — drives a single persisted flag,
-   S.muted. While it is set:
-   · every sounding feed (#audio, #music, #amb) pauses on the spot,
-     remembering exactly which were playing (muteResume);
-   · the narration's gain stage drops to 0 as belt-and-braces (and
-     the element volume on the no-WebAudio fallback — applyBookVolume
-     owns both);
-   · the welcome fade-in / first-touch starter stand down, and a
-     house muted at load never makes a sound at all.
-   Phase 12's original rule — NO playback control could start audio
-   while muted; the mute button was the only way back — is REVERSED
-   by Victor in Phase 15 (Part D): "When they hit play on something,
-   unmute auto." Now any DELIBERATE play action while muted first
-   auto-unmutes via unmuteForPlay() (flag cleared + persisted, icon
-   and aria updated, gain restored, the remembered resume set
-   DISCARDED — the pressed thing starts fresh, nothing else comes
-   back uninvited) and then plays normally: the player play button,
-   Escuchar and the shelf/continue listen buttons, the jukebox
-   plaques/chips and deck, the character voice buttons, the
-   ambience toggle-on, the grade fanfare (it follows a deliberate
-   submit) and the media-session/headset keys. What does NOT
-   un-mute: the welcome fade-in and any autoplay/resume-on-load —
-   no play intent there, so a muted boot stays silent until a real
-   play press. The mute BUTTON itself is unchanged: muting stops
-   everything instantly, and un-muting from the button still resumes
-   exactly the remembered set. */
+   One small speaker in the brand bar — outside #app, on every
+   window — drives a single persisted flag, S.muted. While set:
+   every sounding feed (#audio, #music, #amb) pauses on the spot,
+   remembering which were playing (muteResume); the narration's
+   gain drops to 0 as belt-and-braces (applyBookVolume owns the
+   element-volume fallback too); the welcome fade-in stands down,
+   and a house muted at load never makes a sound.
+   Phase 12's rule (no control but the mute button could restart
+   audio) was REVERSED by Victor in Phase 15 Part D — "when they
+   hit play on something, unmute auto": any DELIBERATE play action
+   while muted first auto-unmutes via unmuteForPlay() (flag cleared
+   + persisted, icon/aria updated, gain restored, the remembered
+   resume set DISCARDED — the pressed thing starts fresh) and then
+   plays normally: player play, Escuchar, shelf/continue listen,
+   jukebox, voice buttons, ambience toggle-on, the grade fanfare,
+   media-session keys. What does NOT un-mute: the welcome fade-in
+   and any autoplay/resume-on-load — no play intent there. The mute
+   BUTTON is unchanged: muting stops everything instantly, and
+   un-muting from it resumes exactly the remembered set. */
 const SVG_SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9.8a3.6 3.6 0 0 1 0 4.4"/><path d="M18.2 7.2a7.4 7.4 0 0 1 0 9.6"/></svg>';
 const SVG_SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.8l5 4.4M21 9.8l-5 4.4"/></svg>';
 let muteResume={audio:false, music:false, amb:false};
@@ -8745,6 +8751,14 @@ window.__p40Test={
   img:{ ok:webpOK, w:imgW, setOk:(v)=>{ WEBP_OK=!!v; } },
   seg:{ src:segSrc, sources:segSources }
 };
+/* Test hooks (Phase 41): the capped, cache-first data load —
+   the cap itself, both doors, and the background refresh's
+   stash, so the suite can watch a stalled road. */
+window.__p41Test={
+  timeout:DATA_TIMEOUT_MS,
+  fetchJSON:(u)=>fetchJSON(u), cached:(u)=>cachedJSON(u), net:(u)=>netJSON(u),
+  fresh:()=>Object.keys(swrFresh), quiet:()=>swrQuiet
+};
 function accountHTML(){
   return '<section class="board acctboard"><h2 class="board-ttl">'+esc(t().acctTitle)+'</h2><div id="acctSlot"></div></section>';
 }
@@ -9362,7 +9376,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=47;
+const SHELL_VERSION=48;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

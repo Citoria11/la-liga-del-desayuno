@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 48,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "Si tu señal se queda colgada, la taberna ya no espera: abre con los libros que ya viven en tu teléfono, y los capítulos que descargaste suenan sin pedirle nada a la red. Lo nuevo llega solo, en cuanto el camino vuelve a responder."
+        ],
+        "en": [
+          "If your signal stalls, the tavern no longer waits: it opens with the books already living on your phone, and the chapters you downloaded play without asking the network for anything. What's new arrives on its own, as soon as the road answers again."
+        ]
+      }
+    },
+    {
       "v": 47,
       "date": "2026-12-30",
       "notes": {

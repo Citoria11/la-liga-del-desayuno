@@ -7231,3 +7231,183 @@ moment it lands:**
   (10,120,047 B), `-03-64` (4,677,999 B), `-04-64`
   (7,899,759 B), `-05-64` (11,010,159 B), `-06-64`
   (8,087,919 B).
+
+# Phase 41 — The black-hole road: the tavern opens from the phone (shell v48)
+
+## The defect, from the owner's phone (2026-12-30)
+
+Victor did everything the house asked: on Wi-Fi he downloaded
+ALL chapters for offline (Phase 31's `liga-audio-v1`), and on
+Wi-Fi everything worked. Then he took the app onto his mobile
+data — whose route to GitHub Pages does not fail politely, it
+BLACK-HOLES: requests hang forever, never resolving, never
+rejecting (and earlier that day the same route had answered
+some requests with wrong content — the Phase 39 middlebox).
+On data: an empty shelf, and the downloads — safely ON his
+phone — unreachable. His sister's phone on another network
+worked; his phone on Wi-Fi worked. Only the road was sick,
+but the app had no answer to a road that simply never replies.
+
+## Root cause
+
+Phase 39's `fetchJSON` was network-first with NO timeout: a
+hanging network promise never reaches the cache fallback
+behind it, so `loadData()` never completed — no shelf render,
+no book, no player, and the downloads locked behind a load
+that never finished. The failure was total precisely because
+the wait was unbounded. Two more waits shared the shape:
+`loadData` fetched campaign → voices → library in a QUEUE
+(three unbounded waits in a row, had each been capped
+individually), and sw.js's navigation handling was
+network-first with no clock — a hanging route could
+white-screen the app even with the whole shell in cache.
+
+## The fix
+
+**Page (index.html) — stale-while-revalidate, capped:**
+- `fetchJSON(url)` swaps the doors when a cached copy
+  exists: the Cache Storage copy (Phase 39's `cachedJSON`
+  door) answers AT ONCE and the app renders from what the
+  phone already holds; a background probe (`netJSON`) brings
+  the fresh copy home, and if it differs (JSON comparison),
+  it is stashed in `swrFresh` and `scheduleSwrRefresh()`
+  runs ONE quiet `loadData()` pass — debounced across files —
+  repainting through the same `setLang` the Phase 39 retry
+  uses. LIB is rebuilt from scratch in every pass, so a
+  refresh can never duplicate a shelf entry. The quiet pass
+  reads the stash first and spawns no probes of its own, so
+  the refresh cannot chase its own tail; its failures are
+  swallowed by design — the cached render stands.
+- With NO cached copy, the network is awaited through
+  `netJSON`: an AbortController (tears the request down at
+  the cap in a real browser) PLUS a race timer (the promise
+  settles at the cap even if a fetch implementation ignores
+  the signal). Cap: **DATA_TIMEOUT_MS = 6000**. A stall now
+  lands exactly where a failure lands — null, the honest
+  note, Reintentar. The Phase 39 parse rule stands at every
+  door: a body counts only if it parses as JSON and lands
+  as an object (a 200 is not a book).
+- `loadData()` fetches campaign, voices and library
+  TOGETHER (`Promise.all`), so a dead road costs ONE cap
+  before the shelf can say so, not three in a row. (Phase 38
+  parallelized the books; the queue above them was the
+  remaining serial wait.) The Phase 28 Inicio repair and
+  every per-file isolation are unchanged.
+
+**Worker (sw.js) — the navigation gets a clock:**
+- The navigate branch races its fetch against
+  **NAV_TIMEOUT_MS = 5000** (`fetchWithTimeout`); a timeout
+  is treated exactly like a failure — the cached shell
+  answers — and a late network copy is never kept. Every
+  other branch is untouched: Phase 39's parse-before-store
+  and poison deletion stand, and the version probe is still
+  never intercepted.
+- **Downloads verified by construction (fix point 3):** the
+  .mp3 branch is `audioFromCache(request).then(hit => hit ||
+  fetch(request))` — on a HIT the network function is never
+  invoked at all, so a route that hangs forever cannot delay
+  a downloaded chapter by a single millisecond; only a miss
+  ever waits on the road. Page-side, `loadSegment` sets
+  `audio.src` directly through `segSrc` with no network
+  round-trip in front of it (its prefetch of the NEXT
+  chapter is fire-and-forget and gates nothing). No code
+  change was needed on this path — the suite now PINS the
+  property (sw-sim A12–A15, test41 D) so a future phase
+  cannot quietly break it.
+
+**The end-to-end shape on the sick road, as now built:**
+navigation → cached shell at the 5 s cap (or sooner) → data
+from the phone's own cache instantly, probes dying quietly
+at 6 s in the background → shelf → book → downloaded
+chapter from `liga-audio-v1` with zero network calls. The
+downloads were never lost; the door to them no longer waits
+on the road.
+
+## The budget, held
+
+index.html lands at **534,978 B** — inside Phase 38's
+535,000 pin, held the Phase 40 way: the phase's own comments
+are tight, and three historical comment blocks (Phases
+10/20 orb, 29 player fold, 12/15 master mute) were condensed
+with their substance kept. CORE precache and the cold-boot
+budgets are unchanged in shape (test40 W1–W4 re-verified
+against the new files).
+
+## Verification (each suite run twice, identical results)
+
+- **test41.js (Phase 41, NEW): 35 pass / 0 fail** — H the
+  hang with a populated cache (both books render from the
+  cache; a cached file answers in <2 s under a total
+  blackout; the hanging probes disturb nothing) · E the hang
+  with an empty cache (empty state + honest note +
+  Reintentar within the cap — measured ~7 s end to end —
+  no books faked; the retry heals in place when the road
+  returns) · R stale-while-revalidate (the stale one-book
+  shelf renders first; the delayed fresh list lands via one
+  quiet pass: both books, library order, zero duplicates,
+  stash consumed, quiet flag closed) · D the downloaded
+  chapter (downloaded on a healthy road, then the road
+  hangs: playback starts and plays, the player points at
+  the downloaded file, the downloads list still reads the
+  cache, both books still stand) · S the shipped shape
+  (both caps, both doors, the abort, the refresh, the
+  worker's race, the audio branch's cache-first order) ·
+  V the trio at 48.
+- **sw-sim: 30 pass / 0 fail** (24 + 6 new) — N the
+  navigation under a hanging network (answered by the
+  cached shell itself after the race cap) · A12–A15 the
+  downloaded chapter under the hang (serves whole and in
+  Range slices with ZERO network calls counted).
+- Regressions, twice each, unchanged except the version
+  pins (advanced 47 → 48 in test32 G, test34 V, test35
+  A2/B5, test37 V, test38 V, test39 H/V, test40 V, sw-sim
+  V/I; the changelog-content checks in test32 G12, test37
+  V5, test38 V5, test39 V5, test40 V5 now pin the v48
+  note's wording): test29 18/0 · test30 44/0 · test31 69/0 ·
+  test32 66/0 · test33 79/0 · test34 104/0 · test35 64/0 ·
+  test36 45/0 · test37 175/0 · test38 66/0 · test39 39/0 ·
+  test40 57/0. **891 checks in all, twice.**
+- During development the E group caught its own test bug
+  (it polled for the retry button without opening the shelf
+  tab) and the D group one wrong assumption (the reader
+  view, not the shelf, owns the libro tab while a book is
+  open — the assertion moved to the data layer). The
+  mechanism itself was probed standalone before the suite:
+  `netJSON` against the hang stub resolves null at
+  6,004 ms via the abort, exactly at the cap.
+
+## Version
+
+Trio → 48 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v48`, version.json `{"shell": 48}`) with
+the bilingual v48 changelog entry in campaign.json in the
+same change: if your signal stalls, the tavern no longer
+waits — it opens with the books already living on your
+phone, and downloaded chapters play without asking the
+network for anything. No Firestore rules changes, no CORE
+membership changes, no binaries.
+
+## The model's honesty
+
+The harness models the black hole faithfully — a promise
+that never settles but honors an abort, exactly a real
+browser's fetch on a dead route — and proves the caps, the
+cache-first order, the quiet refresh and the worker's race
+against the real shipped files. It cannot prove a real
+carrier's behavior minute by minute, nor that Victor's
+installed v47 shell self-updates onto v48 over the very
+route that is sick (the update path is the browser's own —
+SW script and version probe are never worker-intercepted —
+but it still needs SOME honest answer from the network;
+on Wi-Fi it lands at once). The parent's live fingerprint
+owes: open the biblioteca on Victor's phone (Wi-Fi), let
+v48 land, confirm the footer; then, on his mobile data with
+the route still sick, open the app and watch the shelf fill
+from the phone and a downloaded chapter play.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. (The harness/ folder is local tooling
+and is not part of the site.)

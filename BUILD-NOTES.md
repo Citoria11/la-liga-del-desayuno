@@ -4826,3 +4826,158 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. Nothing has been pushed from this phase
 yet.
+
+# Phase 28 — The What's New card that wasn't there: stale data under a fresh shell (built locally 2026-12-30)
+
+On top of Phase 27 (one shell bump, v34 → v35 — the trio moved
+together, per the standing rule). Nothing pushed.
+
+## The symptom
+
+Victor, on his phone, on shell v34: "I dont see the notes" —
+no What's New card on Inicio, no archive in Comunidad. The
+Phase 27 build was verified six ways in the harness, the card
+was in the code, and the dismissal state on a fresh profile
+could not explain it. It was not a rendering bug.
+
+## Live verification (parent, before this phase was briefed)
+
+The server was innocent: the live version.json answered
+{"shell": 34}, and the live campaign.json carried the
+changelog with the v34 entry at its head. The code was
+innocent: the shipped index.html contained the whole Phase 27
+module. What the phone was RUNNING was a v34 shell whose
+campaign data predated the changelog — the one combination
+nobody had tested.
+
+## Root cause
+
+The v34 service worker installed during the GitHub Pages
+deploy-lag window: for some minutes after the push, the edge
+still served the PRE-changelog campaign.json, and the install's
+cache.addAll(CORE) — which trusts the browser HTTP cache —
+baked that stale copy into the brand-new v34 cache. From then
+on the old fetch handler's manners did the rest: data files
+were stale-while-revalidate, so load()'s fetch was answered
+from the cache instantly, CAMP spent the whole session without
+a changelog in it, and newsEntries() honestly reported "no
+news" to a shell that had a card ready to show it. The
+background revalidation eventually refreshed the cache copy,
+but the page never re-read it — CAMP loads exactly once.
+
+The class of bug, stated plainly: **content data could be
+older than the shell that renders it.** Shell freshness had a
+whole apparatus (Phase 15's version probe, network-first
+navigations, the no-store install rule for the version check);
+data freshness had none.
+
+## The three fixes
+
+1. **Data goes network-first (sw.js).** A new isContentData()
+   names the content set — campaign.json, library.json,
+   voices.json, readalong.json, the *.book.json files, and
+   readalong-words/*.json — and those requests are answered
+   network-first: the fresh copy wins, refreshes the cache on
+   its way past, and the cache is only the offline fallback.
+   The fetch itself is made with cache:'no-store', so the
+   browser's HTTP cache cannot hand the SW a copy older than
+   the network's — the install poison, one door over, closed
+   too. Navigations keep their Phase 15 network-first
+   behaviour; version.json remains never-intercepted; media
+   and range requests are untouched; everything that is not
+   content data keeps the old stale-while-revalidate manners.
+2. **Install fetches bypass the HTTP cache (sw.js).** The
+   install no longer uses cache.addAll: each CORE entry is
+   fetched with a cache:'no-store' request and put by hand,
+   so the copy entering a new cache is the one the network
+   answers with at install time — never a stale response the
+   HTTP cache was holding. addAll's all-or-nothing contract
+   is preserved manually: any failed fetch fails the install
+   and the previous SW stays in charge.
+3. **Late-data refresh (index.html, load()).** The moment
+   CAMP lands, if Inicio is the active window, load() re-runs
+   newsRefresh() and fvRefresh(). A render can beat the data
+   to the screen — a Firebase callback paints the restored
+   window while campaign.json is still in flight — and such a
+   paint draws the card and the first-visit strip empty with
+   nothing scheduled to redraw them; the refresh fills just
+   those two slots (a no-op when Inicio isn't in the DOM yet,
+   and the closing setLang → renderApp covers the ordinary
+   path). Comunidad needed no twin fix, verified this phase:
+   its archive is built by newsArchiveHTML() reading CAMP at
+   render time, and load()'s own closing render re-renders
+   the active window whole after CAMP is set — a Comunidad
+   landing always gets its archive from data that exists.
+
+And the v35 changelog entry itself (Phase 27's standing rule)
+is the fourth, quiet part of the cure: Victor's newsSeen is
+0/34, so the moment real data reaches his phone the version
+rule shows him the v35 card — the fix announces itself.
+
+## Verification (all green, twice)
+
+Harness at `/tmp/harness28` (the Phase 27 tree, which survived,
+plus a new service-worker simulation). **TOTAL: 95 pass /
+0 fail, run twice:**
+
+- **SW-SIM (25)** — the real sw.js in a Node vm over a fake
+  CacheStorage and a controllable network, with undici's real
+  Request/Response. INSTALL (5): every CORE entry fetched,
+  every install fetch no-store, skipWaiting intact, the fresh
+  campaign.json is what enters the cache, and a failed CORE
+  fetch fails the install. THE BUG CLASS (11): a v35 cache
+  seeded with a campaign.json WITHOUT the changelog, against
+  a network serving the real one — the fetch returns the
+  network copy (v35 changelog and all), the cache is
+  refreshed on the way past, the data fetch itself is
+  no-store; the same network-first proof repeated for
+  library.json, voices.json, readalong.json, both book
+  JSONs and a readalong-words file. OFFLINE (4): with the
+  network throwing, campaign.json, a book JSON and a
+  readalong-words file all serve from cache, and a
+  navigation falls back to the cached shell. LANES (5): a
+  ranged media request, an audio-destination request,
+  version.json and a cross-origin request are never
+  intercepted; an online navigation takes the network copy;
+  a non-data file (firebase-config.js) still serves
+  cache-first, SWR unchanged.
+- **PAGE (70)** — jsdom over the real files. **P28 late-data
+  (8):** a deferred boot holds campaign.json in flight while
+  an early renderApp paints Inicio with CAMP still null —
+  the paint does not throw, the news and first-visit slots
+  stand empty; campaign.json is then released while load()
+  is still parked on readalong.json (so no full re-render
+  can have run), and both slots fill: the v35 card with its
+  ES bullet, and Groto's first-visit strip; the card
+  survives load()'s closing render, with zero page errors.
+  **P27 at v35 (37):** the fresh card (v35 only, ES + EN
+  bullets, no leaks), dismiss → newsSeen 35, persisted, gone
+  across reload; **the owner's exact revival — a device at
+  newsSeen 34 sees the v35 card**; a synthetic v36 revives
+  and dismisses to 36; the archive lists all seven entries
+  newest-first before the DM corner; the footer tag reads
+  v35 and lands on the archive; card + strip coexist, card
+  first; no changelog → no card, no archive, no crash; a
+  future newsSeen shows nothing. **Trio (3):** version.json,
+  the CACHE name and the baked SHELL_VERSION all stand at
+  35. **Lite regressions — SMOKE (4), P26 speed (6), P25
+  Listen Together sheet (7), P24 brand (3), P23 chrome (5)** —
+  all green, unchanged from the Phase 27 suite.
+- Inline script + sw.js `node --check` clean; campaign.json
+  parses, its changelog reading [35, 34, 33, 32, 31, 30, 29].
+- NOT verified (no headless browser on this VM): the owner's
+  actual phone making the trip — v35's self-update reload,
+  then the network-first fetch reaching past his poisoned
+  v34 cache (the old cache is deleted by the new SW's
+  activate in any case) and the v35 card standing on his
+  Inicio. The parent's live fingerprint should: confirm the
+  live version.json reads 35 after the push, and leave the
+  phone check to Victor's next open — the card he never saw
+  should be the first thing that greets him.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. Nothing has been pushed from this phase
+yet.

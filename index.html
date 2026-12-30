@@ -1620,6 +1620,20 @@ function langSwitchApply(sw){
 
 async function load(){
   try{ CAMP=await (await fetch('campaign.json')).json(); }catch(e){ CAMP=null; }
+  /* Phase 28: the moment campaign data exists, repair the two
+     Inicio slots that render from it. A render can beat load() to
+     the screen — a Firebase callback paints the restored window
+     while the data is still in flight — and such a paint draws the
+     What's New card and the first-visit strip EMPTY, with nothing
+     scheduled to redraw them once CAMP lands. The refresh fills
+     just those slots (a no-op when Inicio isn't in the DOM yet;
+     the closing setLang render covers every other path).
+     Comunidad needs no such repair, verified this phase: its
+     archive is built by newsArchiveHTML() reading CAMP at render
+     time, and this function's own setLang → renderApp re-renders
+     the active window after CAMP is set — a Comunidad landing is
+     re-rendered whole, archive included. */
+  if(CAMP && curTab()==='inicio'){ newsRefresh(); fvRefresh(); }
   try{ RA=await (await fetch('readalong.json')).json(); }catch(e){ RA=null; }
   try{ VOICES=await (await fetch('voices.json')).json(); }catch(e){ VOICES=null; }
   try{
@@ -7612,7 +7626,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=34;
+const SHELL_VERSION=35;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

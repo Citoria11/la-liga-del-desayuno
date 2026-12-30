@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 35,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "Corregido un lío de cocina: las novedades y los datos de la campaña ahora llegan siempre frescos, sin quedarse copias viejas."
+        ],
+        "en": [
+          "Fixed a kitchen mix-up: what's-new notes and campaign data now always arrive fresh — no stale copies left behind."
+        ]
+      }
+    },
+    {
       "v": 34,
       "date": "2026-12-30",
       "notes": {

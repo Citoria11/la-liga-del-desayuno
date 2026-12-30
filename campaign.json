@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 38,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "Para la cama y para donde no llega la señal: el reproductor gana un temporizador para dormir — de 15 a 60 minutos, o hasta que acabe el capítulo — y los capítulos del libro ahora se pueden descargar para escucharlos sin conexión."
+        ],
+        "en": [
+          "For bedtime and for where the signal never reaches: the player gains a sleep timer — 15 to 60 minutes, or until the chapter ends — and book chapters can now be downloaded to listen offline."
+        ]
+      }
+    },
+    {
       "v": 37,
       "date": "2026-12-30",
       "notes": {

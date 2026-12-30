@@ -2,7 +2,14 @@
    CACHE name, version.json's {"shell": N} and index.html's baked
    SHELL_VERSION are three faces of one number — bump all three
    together, every phase, or the self-update check lies. */
-const CACHE = 'liga-biblioteca-v37';
+const CACHE = 'liga-biblioteca-v38';
+/* Phase 31: the downloads live in their own cache, deliberately
+   NOT shell-versioned — a shell update must never evict the
+   party's saved chapters, so the activate sweep below spares
+   this name alongside the shell's, forever. Only the page's
+   explicit download action writes here; only the fetch branch
+   for book audio reads here. */
+const AUDIO_CACHE = 'liga-audio-v1';
 /* Phase 11: the word-level read-along files (readalong-words/*.json) and
    the quote illustrations (img/quotes/*.jpg) are deliberately NOT in
    CORE — they are runtime-fetched and kept by the handlers below,
@@ -69,15 +76,69 @@ self.addEventListener('activate', (e) => {
      page's controllerchange listener fires and it reloads onto the
      fresh shell in the same visit. */
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== AUDIO_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
+
+/* Phase 31: answer a request from the downloads cache. Returns
+   the stored response (whole, or a 206 slice for a Range
+   request), or null when the URL was never downloaded — the
+   caller then falls back to the network, untouched. Seeking
+   inside a saved chapter is the whole point: the media element
+   asks for byte ranges, and a cache that cannot slice cannot
+   seek. */
+async function audioFromCache(request) {
+  try {
+    const cache = await caches.open(AUDIO_CACHE);
+    const hit = await cache.match(request.url);
+    if (!hit) return null;
+    const range = request.headers.get('range');
+    if (!range) return hit;
+    const blob = await hit.blob();
+    const total = blob.size;
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (!m) return hit;
+    let start, end;
+    if (m[1] === '') {
+      const n = parseInt(m[2], 10);
+      if (!n) return hit;
+      start = Math.max(0, total - n); end = total - 1;
+    } else {
+      start = parseInt(m[1], 10);
+      end = m[2] === '' ? total - 1 : Math.min(parseInt(m[2], 10), total - 1);
+    }
+    if (start > end || start >= total) {
+      return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + total } });
+    }
+    const slice = blob.slice(start, end + 1);
+    return new Response(slice, {
+      status: 206, statusText: 'Partial Content',
+      headers: {
+        'Content-Type': blob.type || 'audio/mpeg',
+        'Content-Length': String(slice.size),
+        'Content-Range': 'bytes ' + start + '-' + end + '/' + total,
+        'Accept-Ranges': 'bytes'
+      }
+    });
+  } catch (e) { return null; }
+}
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // cross-origin (audio) streams straight from the network
   if (url.pathname.endsWith('/version.json') || url.pathname === '/version.json') return; // the version probe: never intercepted, never cached
+  if (url.pathname.endsWith('.mp3')) {
+    /* Phase 31: book audio (and only book audio is ever put in
+       the downloads cache) — a saved chapter is served from
+       AUDIO_CACHE, Range requests answered with a true 206
+       slice of the stored file, so a downloaded chapter plays
+       AND seeks with no signal. A miss answers with the plain
+       network fetch: streaming exactly as it has always been,
+       the cache a pure addition, never a gate. */
+    e.respondWith(audioFromCache(e.request).then((hit) => hit || fetch(e.request)));
+    return;
+  }
   if (e.request.destination === 'audio' || e.request.destination === 'video' || e.request.headers.has('range')) return; // media streams natively, never through the cache
   if (e.request.mode === 'navigate') {
     /* Phase 15: the SHELL is network-first — try the network, keep

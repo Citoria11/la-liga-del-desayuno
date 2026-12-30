@@ -5382,3 +5382,166 @@ The hunt, in order, with what each step actually showed:
 Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. Nothing has been pushed from this phase.
+
+# Phase 31 — The listening basics: a sleep timer + true offline chapters (shell v38)
+
+Built on v37 from the professional roadmap's Horizon 1 — the
+two "listening basics" the audit found missing from an
+otherwise Audible-class player: the book had no way to fall
+asleep to, and no way to survive a dead zone. Both are this
+device's own business, start to finish: nothing here publishes,
+syncs, or phones anywhere.
+
+## The sleep timer
+
+- **Two faces, one state** — the speed module's exact pattern.
+  A cycle pill `#pSleep` in the player's seek row (the speed
+  pill's sibling; the whole seek row already folds away in
+  MINI/PILL, so the pill inherits the house's fold behavior)
+  and a six-option segmented row in the orb panel, kept in
+  step by `sleepSync()`, which `setLang` also calls so the
+  pill's words follow the UI language. The label IS the state:
+  `🌙` off, `🌙 30 min` armed, `🌙 cap.` / `🌙 end` for
+  end-of-chapter.
+- **Steps:** off · 15 · 30 · 45 · 60 · end of chapter
+  (`SLEEP_STEPS`). Minute modes run on the wall clock — a
+  30-minute timer is 30 real minutes at any listening speed.
+- **The fade.** The last ~8 seconds ramp the narration down
+  through the loudness graph itself (`bookGain.gain`
+  linearRamp to 0.0001) — the graph is ridden, never rebuilt;
+  on the no-WebAudio fallback the element volume steps down
+  instead. The pause then lands and `sleepRestoreGain()`
+  restores the listener's level, so the next play starts at
+  their volume, not at silence. A deliberate play mid-fade, a
+  changed mind, or a seek back out of the chapter-end window
+  all restore the level at once.
+- **End of chapter** needs no clock: a guard at the top of the
+  segment `ended` listener declines the auto-advance, spends
+  the timer, and restores the level; its fade rides the
+  module's own `timeupdate` listener over the segment's last
+  seconds.
+- **Nothing is persisted.** The choice lives in module state,
+  never in `S` / `liga-biblio-v1`: a deadline is a moment, not
+  a preference, and a stored timer waking days later would be
+  a haunting, not a feature. (Asserted in the suite: no
+  sleep-shaped key ever reaches localStorage.)
+- **Listen Together hears nothing.** The timer never calls
+  `ltPublish`; its pause is swallowed by `ltOnPlayState`
+  through the consume-once `ltSleepMute` flag, so a host's
+  room is not told the voice stopped. A guest's firing sets
+  `LT.steppedOut` — the house's own local state — instead of
+  dragging the room; the host's heartbeat simply stops with
+  the paused element, as it always has.
+
+## Offline chapter downloads
+
+- **A dedicated cache, deliberately unversioned.** Downloads
+  live in Cache Storage under `liga-audio-v1` — NOT the shell
+  cache — and sw.js's activate sweep spares that name by name,
+  so a shell update can never evict the party's chapters. Only
+  the panel's explicit download action writes there.
+- **The service worker serves what it holds.** A new fetch
+  branch (after the version.json bypass, before the media
+  hands-off rule) answers any same-origin `.mp3` from the
+  downloads cache first: whole file, or a true `206` slice for
+  a Range request (`Content-Range`, `Accept-Ranges`, suffix
+  ranges, a clean `416`) — a downloaded chapter plays AND
+  seeks with no signal. A miss answers with the plain network
+  fetch: streaming exactly as it has always been. The cache is
+  a pure addition, never a gate. (The page's own download
+  fetch rides the same branch as a miss — one fetch path, no
+  special case.) Cross-origin sources (the Drive `alt` URLs)
+  never enter: the origin check still stands first.
+- **The panel.** The reader orb gains a "Sin conexión /
+  Offline" group under the Listen Together box: one row per
+  chapter of the open book in the UI language — before a
+  download, its size as an honest ≈ from the chapter's
+  duration at the shipped 128 kbps (the mastered files
+  measure within a percent of 16,000 B/s); after, the true
+  stored size read back from the cache blob, a running total
+  for the device, and **Quitar / Remove** always beside what
+  was taken. `dlScan()` re-reads the cache every time the
+  panel is built, so the state shown is the cache's, never
+  the panel's memory. The first download also asks for
+  persistent storage (`navigator.storage.persist()`) — a
+  request, never a demand.
+- **Degradation is the old app.** A failed download (offline
+  mid-fetch, quota, anything) leaves one bilingual sentence in
+  the panel — the chapter still streams, as always — and
+  changes nothing else. Where Cache Storage itself is
+  unavailable, the section says so in house words and
+  everything else is exactly what it was yesterday.
+
+## Invariants kept
+
+- The version trio moved together: `SHELL_VERSION` 38, sw
+  CACHE `liga-biblioteca-v38`, version.json `{"shell": 38}`,
+  and the bilingual v38 changelog entry in campaign.json in
+  the same change (the standing rule: a version without notes
+  doesn't ship).
+- Phase 26/29/30 invariants re-proven by their suites: the
+  six speed rates on `#audio` only; the fold law and the
+  closed FULL→MINI→PILL→FULL cycle; Find-me and the unified
+  Read landing; the DRIFT group — the lit word at a given
+  clock time is identical at 1×, 1.25× and 2× and never leads
+  the sound (the ticker is untouched by this phase).
+- No new data sources; book data untouched; spoiler
+  quarantine untouched (no new surface reads anything but the
+  book's own segment list).
+
+## Tests — the harnesses, rebuilt to stay
+
+The Phase 29/30 harness sources lived in /tmp and were wiped
+between sessions; they are rebuilt under
+`~/workspace/campaign-library/harness/` (boot.js + suites,
+jsdom pinned at 24) where they now live permanently. The
+rebuild covers the same documented invariant groups; counts
+differ from the v37 record because the rebuilt suites group
+their checks differently, not because checks were dropped.
+Run twice, identical results both times:
+
+- **test31.js (Phase 31): 69 pass / 0 fail** — timer faces
+  (pill + panel row, one state, off-list refused, nothing
+  persisted); fire pauses + spends; fallback fade + seek-back
+  restore; end-of-chapter stops the advance (with the
+  timer-off control advancing as ever); downloads panel
+  states (∅ → downloading → on-device → removed), honest ≈
+  before and true bytes after, panel-rebuild rescan, quota
+  failure → bilingual sentence + streaming intact, no-Cache-
+  Storage degradation; Listen Together — host fire publishes
+  nothing (a manual pause, the control, publishes), guest
+  fire steps out locally and publishes nothing; the WebAudio
+  graph fade and its restoration.
+- **test30.js (Phase 30 regression): 44 pass / 0 fail** —
+  fold cycle, volume percent, MINI transport, ±30 clamps,
+  speed rates, orb head, chapter-select sync, five letter
+  steps + migration, DRIFT (12 lit-word identity checks
+  across rates and depths).
+- **test29.js (Phase 29 regression): 18 pass / 0 fail** —
+  the fold law, fresh-listen reset, Find-me, the unified
+  landing (playing and paused), the no-player contract.
+- **sw-sim.js: 24 pass / 0 fail** — the trio at 38; install
+  precaches v38; activate sweeps v37 and preserves
+  `liga-audio-v1` with its chapter; data network-first with
+  offline fallback; version.json untouched; cached chapter
+  whole + 206 slices + suffix + 416 with zero network calls;
+  uncached chapter streams from the network as before.
+- Inline script + sw.js `node --check` clean; campaign.json
+  parses, changelog head v38.
+
+- NOT verified (no headless browser on this VM): real-phone
+  behavior of the new branch — an actual offline playback +
+  seek of a downloaded chapter on Victor's phone (airplane
+  mode is the honest test), the pill's fit in the seek row at
+  360px beside Find-me and the speed pill, the fade's feel
+  through a phone speaker, and iOS Safari's Cache Storage
+  quota temperament. The service-worker range recipe is the
+  standard one and is proven in the sim; the phone is the
+  remaining witness.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. (The harness/ folder is local tooling
+and is not part of the site.)

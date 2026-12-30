@@ -1104,6 +1104,19 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
    while the player holds nothing. */
 #player .pbtn.find{width:auto;height:40px;border-radius:999px;padding:0 .7rem;font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.03em;gap:.35rem}
 #player .pbtn.find.off{opacity:.45}
+#player .pbtn.sleep{width:auto;height:32px;border-radius:999px;padding:0 .6rem;font-size:.78rem;letter-spacing:.02em;white-space:nowrap}
+#player .pbtn.sleep.on{background:rgba(212,175,55,.25);border-color:var(--gold);color:#f3d98b}
+#player.mini .sleeprow-note{display:none}
+.seg6{display:flex;flex-wrap:wrap;gap:.4rem;flex:1 1 auto;min-width:0}
+.seg6 .segbtn{flex:1 1 30%}
+.dlnote{font-size:.82rem;opacity:.8}
+.dllist{display:flex;flex-direction:column}
+.dlrow{display:flex;align-items:center;gap:.5rem;padding:.32rem 0;border-bottom:1px dashed rgba(120,90,30,.25)}
+.dltitle{flex:1 1 auto;min-width:0;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlsize{font-size:.78rem;opacity:.75;white-space:nowrap}
+.dlbtn{flex:0 0 auto;padding:.28rem .6rem;font-size:.78rem}
+.dltotal{font-size:.8rem;opacity:.75}
+.dlerr{font-size:.82rem;color:#b3402a}
 /* Phase 29: the PILL fold — the player tucked to one floating
    bubble: just the round play/pause button, riding above the
    bottom chrome at the lower-right (the reader orb's own corner
@@ -1180,6 +1193,11 @@ footer.site{transition:padding .22s ease}
       <span id="pDur">0:00</span>
       <button class="pbtn rate" id="pRate" type="button" aria-label="Velocidad / Speed">1×</button>
       <button class="pbtn find" id="pFind" type="button" aria-label="Al libro / Find me in the book">⌖ <span data-findlbl>Al libro</span></button>
+      <!-- Phase 31: the sleep timer's cycle pill — the speed
+           pill's sibling. Its label IS its state (🌙, 🌙 30 min,
+           🌙 cap./end); sleepSync() keeps it and the orb panel's
+           segmented row lit together. -->
+      <button class="pbtn sleep" id="pSleep" type="button" aria-label="Temporizador / Sleep timer">🌙</button>
     </div>
     <!-- Phase 30: the narration volume lives on the player too
          (it used to hide inside the reader orb's panel). One slim
@@ -1322,6 +1340,11 @@ const STR = {
       welcomeBack:'Qué bueno verte', welcomeBackSub:'La mesa te estaba esperando.',
       welcomeEnter:'Entrar', welcomeSwitch:'Cambiar', welcomeSkip:'Solo vengo de visita',
       ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', speedLabel:'Velocidad', ctlLabel:'Controles de lectura',
+      sleepLabel:'Temporizador', sleepOff:'Apagado', sleepChapter:'Fin del capítulo',
+      dlTitle:'Sin conexión', dlNote:'Guarda los capítulos en este aparato y escúchalos sin señal.',
+      dlGet:'Descargar', dlBusy:'Descargando…', dlHave:'En el aparato', dlRemove:'Quitar', dlTotal:'En este aparato',
+      dlError:'La descarga no pudo completarse. El capítulo sigue disponible en streaming, como siempre.',
+      dlNoCache:'Este navegador no puede guardar descargas; el streaming sigue como siempre.',
       muteAll:'Silenciar todo', unmuteAll:'Activar sonido',
       foldLbl:'Plegar el reproductor', unfoldLbl:'Desplegar el reproductor', findBook:'Al libro',
       fontSize:'Tamaño de letra', skipBack:'Retroceder 30 segundos', skipFwd:'Adelantar 30 segundos',
@@ -1455,6 +1478,11 @@ const STR = {
       welcomeBack:'Good to see you', welcomeBackSub:'The table was waiting for you.',
       welcomeEnter:'Come in', welcomeSwitch:'Switch', welcomeSkip:'Just visiting',
       ambVolLabel:'Ambience volume', volumeLabel:'Volume', speedLabel:'Speed', ctlLabel:'Reading controls',
+      sleepLabel:'Sleep timer', sleepOff:'Off', sleepChapter:'End of chapter',
+      dlTitle:'Offline', dlNote:'Keep chapters on this device and listen with no signal at all.',
+      dlGet:'Download', dlBusy:'Downloading…', dlHave:'On this device', dlRemove:'Remove', dlTotal:'On this device',
+      dlError:'The download could not finish. The chapter is still here to stream, as always.',
+      dlNoCache:'This browser cannot keep downloads; streaming works as always.',
       muteAll:'Mute all', unmuteAll:'Unmute',
       foldLbl:'Fold the player', unfoldLbl:'Unfold the player', findBook:'Find me in the book',
       fontSize:'Letter size', skipBack:'Back 30 seconds', skipFwd:'Forward 30 seconds',
@@ -1660,6 +1688,7 @@ function setLang(l){
   const plvl=document.getElementById('plVolLbl'); if(plvl) plvl.textContent=t().volumeLabel;
   playerFoldRender(); /* Phase 29: the fold chevron's label and the Find-me button speak the UI language too */
   speedSync(); /* Phase 26: the speed pill's aria-label speaks the UI language too (its label is a bare rate, but the aria carries the word) */
+  sleepSync(); /* Phase 31: the sleep pill's words follow the language too */
   document.querySelectorAll('[data-nl]').forEach(el=>{ const k=el.getAttribute('data-nl'); if(t().nav[k]) el.textContent=t().nav[k]; });
   renderApp();
   if(P.book) updatePlayerMeta();
@@ -4006,6 +4035,11 @@ function ctlFill(b, ch){
        bar's pill; speedSync() keeps both lit together. */
     +'<div class="ctlrow raset"><span class="ralabel">⏩ '+esc(t().speedLabel)+'</span><div class="seg3" role="radiogroup" aria-label="'+esc(t().speedLabel)+'">'
     +SPEED_RATES.map(r=>'<button type="button" class="segbtn'+(speedBase()===r?' on':'')+'" data-speed="'+r+'" role="radio" aria-checked="'+(speedBase()===r?'true':'false')+'">'+speedText(r)+'</button>').join('')+'</div></div>'
+    /* Phase 31: the sleep timer — the same six steps as the
+       player bar's cycle pill, as a segmented row in the speed
+       row's family; sleepSync() lights both faces together. */
+    +'<div class="ctlrow raset"><span class="ralabel">🌙 '+esc(t().sleepLabel)+'</span><div class="seg6" role="radiogroup" aria-label="'+esc(t().sleepLabel)+'">'
+    +SLEEP_STEPS.map(v=>'<button type="button" class="segbtn" data-sleep="'+v+'" role="radio" aria-checked="false">'+(v==='off'? esc(t().sleepOff) : v==='chapter'? esc(t().sleepChapter) : v+' min')+'</button>').join('')+'</div></div>'
     /* Phase 16: bookmarks — one toggle for the paragraph the
        reader is on, and this book's bookmark shelf beneath it. */
     +'<div class="ctlrow"><button class="btn" id="bkMarkBtn" type="button">'+esc(t().bmMark)+'</button></div>'
@@ -4016,7 +4050,18 @@ function ctlFill(b, ch){
        by renderLT) — opening it presents the shared sheet, never
        a second copy of the panel. */
     +'<div class="ctlgroup">'+esc(t().ltTitle)+'</div>'
-    +'<div class="ltbox ltstatbox" data-ltstat></div></div>';
+    +'<div class="ltbox ltstatbox" data-ltstat></div>'
+    /* Phase 31: offline downloads — one row per chapter of the
+       open book and language: its size before it lands (≈, from
+       the chapter's minutes at 128 kbps) and its true size once
+       it lives on the device, with the way back out (Quitar)
+       always beside it. dlRenderList fills the rows; dlScan
+       reads the cache the moment the panel is built. */
+    +'<div class="ctlgroup">'+esc(t().dlTitle)+'</div>'
+    +'<div class="dlnote">'+esc(t().dlNote)+'</div>'
+    +'<div class="dllist" id="dlList"></div>'
+    +'<div class="dltotal" id="dlTotal"></div>'
+    +'<div class="dlerr" id="dlErr" role="alert"></div></div>';
   document.getElementById('bkChap').onchange=e=>{
     const n=parseInt(e.target.value,10);
     setChapter(b, n);
@@ -4060,6 +4105,25 @@ function ctlFill(b, ch){
   if(mb) mb.onclick=()=>{ const p=bmCurrentPara(); if(p>=0) bmToggleAt(view.bookId, S.lang, view.ch, p); };
   bmRenderList(); bmMarkBtnSync();
   renderLT(); /* Phase 17/25: fill the orb's room status line for this chapter */
+  /* Phase 31: the panel's sleep row writes the one timer state
+     (the player pill reads it back through sleepSync), and the
+     downloads list binds by delegation — one handler for every
+     row's Descargar / Quitar, re-bound with each fresh panel. */
+  ctlPanel.querySelectorAll('[data-sleep]').forEach(x=>x.onclick=()=>{
+    const v=x.getAttribute('data-sleep');
+    setSleep(v==='off'? 'off' : v==='chapter'? 'chapter' : parseInt(v,10));
+  });
+  sleepSync();
+  DL.book=b; dlRenderList(); dlScan();
+  const dlBox=document.getElementById('dlList');
+  if(dlBox) dlBox.onclick=e=>{
+    const g=e.target.closest('[data-dl-get]'), d=e.target.closest('[data-dl-del]');
+    if(!g && !d) return;
+    const n=parseInt((g||d).getAttribute(g? 'data-dl-get' : 'data-dl-del'),10);
+    const seg=dlSegs(b).find(s=>s.chapter===n);
+    if(!seg) return;
+    if(g) dlGet(seg); else dlDel(seg);
+  };
   const ambB=document.getElementById('ambToggle');
   ambB.onclick=()=>toggleAmbience();
   const ambV=document.getElementById('ambVol');
@@ -5485,6 +5549,243 @@ function speedSync(){
 }
 document.getElementById('pRate').onclick=()=>{ speedCycle(); };
 speedSync(); /* the pill's first label is the stored rate, not the markup's 1× */
+/* ---------- Sleep timer (Phase 31) ----------
+   Route 1 of the professional roadmap: the bedtime basic. A
+   cycle pill in the player's seek row (#pSleep, the speed
+   pill's sibling) and a segmented row in the orb panel — two
+   faces of one choice, kept in step by sleepSync(), exactly
+   the speed module's pattern. The steps: off · 15 · 30 · 45 ·
+   60 minutes · end of chapter. The choice is a TONIGHT choice:
+   it lives in module state, never in S — a deadline is a
+   moment, not a preference, and a stored timer waking days
+   later would be a haunting, not a feature.
+   The minute modes run on the wall clock (a 30-minute timer
+   is 30 real minutes at any listening speed — Audible's
+   grammar). The last ~8 seconds fade the narration through
+   the loudness graph itself (bookGain's ramp; on the
+   no-WebAudio fallback the element volume steps down), then
+   the pause lands and the level is restored, so the next
+   play starts at the listener's own volume. End of chapter
+   needs no clock: the segment's 'ended' declines to advance
+   (the guard in the ended listener), with the same fade as
+   the chapter's remaining seconds run out.
+   Listen Together: the timer is THIS device's alone. It never
+   calls ltPublish, and its own pause is swallowed by
+   ltOnPlayState through the consume-once ltSleepMute flag, so
+   the room hears nothing; a guest's firing simply steps them
+   out of the room's follow (LT.steppedOut, the house's own
+   local state) instead of dragging the room with them. */
+const SLEEP_STEPS=['off',15,30,45,60,'chapter'];
+const SLEEP_FADE_S=8;
+let sleepMode='off';
+let sleepFireT=0, sleepFadeT=0, sleepFadeInt=0, sleepFading=false;
+let ltSleepMute=false;
+function sleepIsOn(){ return sleepMode!=='off'; }
+function sleepShort(){
+  if(sleepMode==='off') return '🌙';
+  if(sleepMode==='chapter') return '🌙 '+(S.lang==='es'? 'cap.' : 'end');
+  return '🌙 '+sleepMode+' min';
+}
+function sleepLong(){
+  if(sleepMode==='off') return t().sleepLabel+': '+t().sleepOff;
+  if(sleepMode==='chapter') return t().sleepLabel+': '+t().sleepChapter;
+  return t().sleepLabel+': '+sleepMode+' min';
+}
+function sleepSync(){
+  const b=document.getElementById('pSleep');
+  if(b){ b.textContent=sleepShort(); b.classList.toggle('on', sleepIsOn()); b.setAttribute('aria-label', sleepLong()); }
+  if(ctlPanel) ctlPanel.querySelectorAll('[data-sleep]').forEach(x=>{
+    const v=x.getAttribute('data-sleep');
+    const on=(v==='off' && sleepMode==='off') || (v==='chapter' && sleepMode==='chapter') || (v!=='off' && v!=='chapter' && parseInt(v,10)===sleepMode);
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-checked', on? 'true':'false');
+  });
+}
+function sleepRestoreGain(){
+  if(sleepFadeInt){ clearInterval(sleepFadeInt); sleepFadeInt=0; }
+  if(sleepFading && bookGain && AC){ try{ bookGain.gain.cancelScheduledValues(AC.currentTime); }catch(e){} }
+  sleepFading=false;
+  applyBookVolume();
+}
+function sleepStartFade(){
+  if(sleepFading || audio.paused || audio.ended) return;
+  sleepFading=true;
+  if(bookGain && AC){
+    try{
+      const g=bookGain.gain, now=AC.currentTime;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+      g.linearRampToValueAtTime(0.0001, now+SLEEP_FADE_S);
+      return;
+    }catch(e){}
+  }
+  /* No graph (WebAudio unavailable): step the element's own
+     volume down — it carries only what it can (≤1.0), and
+     applyBookVolume restores it after the pause. */
+  const start=S.muted? 0 : Math.min(1, S.bookVol);
+  let step=0; const steps=SLEEP_FADE_S*4;
+  sleepFadeInt=setInterval(()=>{
+    step++;
+    try{ audio.volume=Math.max(0, start*(1-step/steps)); }catch(e){}
+    if(step>=steps){ clearInterval(sleepFadeInt); sleepFadeInt=0; }
+  }, 250);
+}
+function sleepArmTimers(){
+  if(sleepFireT){ clearTimeout(sleepFireT); sleepFireT=0; }
+  if(sleepFadeT){ clearTimeout(sleepFadeT); sleepFadeT=0; }
+  if(typeof sleepMode!=='number') return;
+  const ms=sleepMode*60000;
+  sleepFireT=setTimeout(sleepFire, ms);
+  const fadeIn=ms-SLEEP_FADE_S*1000;
+  if(fadeIn>0) sleepFadeT=setTimeout(sleepStartFade, fadeIn);
+  else sleepStartFade();
+}
+function setSleep(mode){
+  if(SLEEP_STEPS.indexOf(mode)<0) return;
+  sleepRestoreGain(); /* changing your mind mid-fade hands the level back */
+  sleepMode=mode;
+  sleepArmTimers();
+  sleepSync();
+}
+function sleepCycle(){
+  const i=SLEEP_STEPS.indexOf(sleepMode);
+  setSleep(SLEEP_STEPS[(i+1)%SLEEP_STEPS.length]);
+}
+function sleepFire(){
+  if(sleepFireT){ clearTimeout(sleepFireT); sleepFireT=0; }
+  if(sleepFadeT){ clearTimeout(sleepFadeT); sleepFadeT=0; }
+  const wasPlaying=!audio.paused && !audio.ended;
+  sleepMode='off';
+  if(wasPlaying){
+    if(typeof LT!=='undefined' && LT && LT.mode==='guest' && !LT.steppedOut){ LT.steppedOut=true; renderLT(); }
+    ltSleepMute=true; /* the room must not hear this pause (see ltOnPlayState) */
+    audio.pause();
+  }
+  sleepRestoreGain();
+  sleepSync();
+}
+/* Chapter mode's fade rides the segment's own clock: inside
+   the last SLEEP_FADE_S seconds the light dims; seeking back
+   out of the window hands the level back. The stop itself is
+   the ended listener's guard. */
+audio.addEventListener('timeupdate', ()=>{
+  if(sleepMode!=='chapter') return;
+  const d=audio.duration;
+  if(!isFinite(d) || !(d>0)) return;
+  const left=d-(audio.currentTime||0);
+  if(sleepFading){ if(left>SLEEP_FADE_S+2) sleepRestoreGain(); return; }
+  if(!audio.paused && left<=SLEEP_FADE_S && left>0) sleepStartFade();
+});
+/* A deliberate play while the fade is sinking (a changed mind,
+   or the next segment starting) restores the level at once;
+   a still-armed timer keeps its appointment regardless. */
+audio.addEventListener('play', ()=>{ if(sleepFading) sleepRestoreGain(); });
+document.getElementById('pSleep').onclick=()=>{ sleepCycle(); };
+sleepSync(); /* the pill's first face: off, honestly */
+/* ---------- Offline chapter downloads (Phase 31) ----------
+   Route 4 of the roadmap: the PWA promise, made true for the
+   core job. A chapter the listener downloads is fetched once
+   into a DEDICATED Cache Storage cache — 'liga-audio-v1',
+   deliberately NOT shell-versioned, so a shell update never
+   evicts the party's downloads (the shell's activate sweep
+   spares it by name) — and sw.js serves that URL from the
+   cache from then on, Range requests included, so a saved
+   chapter plays AND seeks with no signal at all. Nothing is
+   downloaded unasked; streaming is untouched for everything
+   not in the cache (the SW answers a miss with the plain
+   network fetch, exactly today's behavior).
+   The panel (reader orb, "Sin conexión / Offline") lists the
+   open book's chapters in the UI language: before a download,
+   the size is an honest ≈ from the chapter's duration at the
+   shipped 128 kbps (≈16 KB/s — the mastered files measure
+   within a percent of it); after, the true stored size. Every
+   downloaded chapter carries its way back out (Quitar /
+   Remove). A failed download — offline mid-fetch, quota,
+   anything — leaves a bilingual sentence in the panel and
+   changes nothing else: the chapter still streams. Where
+   Cache Storage itself is unavailable, the section says so
+   and the app is exactly what it was yesterday. The first
+   download also asks the browser to keep the house's storage
+   (navigator.storage.persist) — a request, never a demand. */
+const DL_CACHE='liga-audio-v1';
+const DL={ map:{}, busy:{}, err:'', book:null };
+function dlSupported(){ try{ return typeof caches!=='undefined' && !!caches && typeof caches.open==='function'; }catch(e){ return false; } }
+function dlKey(seg){ try{ return new URL(seg.src, location.href).href; }catch(e){ return seg.src; } }
+function dlApproxBytes(seg){ return Math.round((seg.duration||0)*16000); }
+function dlMB(bytes){ return (bytes/1048576).toFixed(1)+' MB'; }
+function dlSegs(book){ return ((book&&book.segments&&book.segments[S.lang])||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index); }
+function dlChapterTitle(book, seg){ const ch=(book.chapters[S.lang]||[]).find(x=>x.n===seg.chapter); return ch? ch.title : seg.title; }
+async function dlScan(book){
+  if(book) DL.book=book;
+  if(!dlSupported()){ dlRenderList(); return; }
+  try{
+    const c=await caches.open(DL_CACHE);
+    const keys=await c.keys();
+    const map={};
+    for(const req of keys){
+      try{ const r=await c.match(req.url||req); if(r){ const b=await r.blob(); map[req.url||req]=b.size; } }catch(e){}
+    }
+    DL.map=map;
+  }catch(e){}
+  dlRenderList();
+}
+function dlRenderList(book){
+  if(book) DL.book=book;
+  const b=DL.book;
+  const box=document.getElementById('dlList'); if(!box) return;
+  const tot=document.getElementById('dlTotal');
+  const err=document.getElementById('dlErr');
+  if(err) err.textContent=DL.err||'';
+  let total=0; Object.keys(DL.map).forEach(k=>{ total+=DL.map[k]||0; });
+  if(tot) tot.textContent= total>0? (t().dlTotal+': '+dlMB(total)) : '';
+  if(!dlSupported()){ box.innerHTML='<div class="dlnote">'+esc(t().dlNoCache)+'</div>'; return; }
+  if(!b){ box.innerHTML=''; return; }
+  box.innerHTML=dlSegs(b).map(seg=>{
+    const key=dlKey(seg);
+    const have=DL.map[key]!=null, busy=!!DL.busy[key];
+    const size= have? dlMB(DL.map[key]) : '≈'+dlMB(dlApproxBytes(seg));
+    const btn= busy? '<button type="button" class="segbtn dlbtn" disabled>'+esc(t().dlBusy)+'</button>'
+      : have? '<button type="button" class="segbtn dlbtn" data-dl-del="'+seg.chapter+'">'+esc(t().dlRemove)+'</button>'
+      : '<button type="button" class="segbtn dlbtn" data-dl-get="'+seg.chapter+'">'+esc(t().dlGet)+'</button>';
+    return '<div class="dlrow"><span class="dltitle">'+esc(dlChapterTitle(b, seg))+'</span>'
+      +'<span class="dlsize">'+(have? esc(t().dlHave)+' · ' : '')+size+'</span>'+btn+'</div>';
+  }).join('');
+}
+async function dlGet(seg){
+  const b=DL.book; if(!b || !seg) return;
+  const key=dlKey(seg);
+  if(DL.busy[key] || DL.map[key]!=null) return;
+  DL.busy[key]=true; DL.err=''; dlRenderList();
+  try{
+    if(navigator.storage && navigator.storage.persist){ try{ await navigator.storage.persist(); }catch(e){} }
+    const c=await caches.open(DL_CACHE);
+    const res=await fetch(key);
+    if(!res || !res.ok) throw new Error('download failed');
+    await c.put(key, res);
+    const got=await c.match(key);
+    DL.map[key]= got? (await got.blob()).size : dlApproxBytes(seg);
+  }catch(e){ DL.err=t().dlError; }
+  delete DL.busy[key];
+  dlRenderList();
+}
+async function dlDel(seg){
+  if(!seg) return;
+  const key=dlKey(seg);
+  try{ const c=await caches.open(DL_CACHE); await c.delete(key); }catch(e){}
+  delete DL.map[key];
+  dlRenderList();
+}
+/* Test hooks (Phase 31): the sleep timer and the downloads —
+   the state, the setters and the cache seam, exposed the same
+   way as the earlier phases' hooks. Not used by the page
+   itself. */
+window.__p31Test={
+  sleep:{ steps:()=>SLEEP_STEPS.slice(), mode:()=>sleepMode, set:setSleep, cycle:sleepCycle,
+          sync:sleepSync, fire:sleepFire, fading:()=>sleepFading, ltMute:()=>ltSleepMute },
+  dl:{ cacheName:DL_CACHE, supported:dlSupported, key:dlKey, approx:dlApproxBytes,
+       map:()=>Object.assign({}, DL.map), busy:()=>Object.assign({}, DL.busy), err:()=>DL.err,
+       scan:dlScan, get:dlGet, del:dlDel, render:dlRenderList, segs:dlSegs }
+};
 /* ---------- Phase 30: the volume speaks percent ----------
    S.bookVol stores the WebAudio GAIN (0..1.6, Phase 10), but no
    reader should ever meet the raw number (the orb slider once
@@ -5642,6 +5943,11 @@ audio.addEventListener('error', ()=>{
 });
 audio.addEventListener('ended', ()=>{
   applyAmbVolume();
+  /* Phase 31: the sleep timer's end-of-chapter mode — the voice
+     stops here, on purpose: no advance, the level restored, the
+     timer spent. The next play press starts the next chapter
+     exactly as it always has. */
+  if(sleepMode==='chapter'){ sleepMode='off'; sleepRestoreGain(); sleepSync(); return; }
   if(P.idx < P.queue.length-1){ loadSegment(P.idx+1, 0, true); }
   else { if(P.book){ S.listen[P.book.id]=S.listen[P.book.id]||{}; S.listen[P.book.id][S.lang]={seg:0,time:0}; save(); } }
 });
@@ -5718,7 +6024,7 @@ function ltPublish(){
    play/pause listeners, seeks, the language switch). Guests never
    publish: their hooks check the mode and stand down. */
 function ltOnSegment(){ if(LT.mode==='host') ltPublish(); }
-function ltOnPlayState(){ if(LT.mode==='host') ltPublish(); }
+function ltOnPlayState(){ if(ltSleepMute){ ltSleepMute=false; return; } if(LT.mode==='host') ltPublish(); }
 audio.addEventListener('seeked', ()=>{ if(LT.mode==='host') ltPublish(); });
 function ltAfterLang(){ renderLT(); if(LT.mode==='host') ltPublish(); }
 function ltTouch(){ if(LT.code && FB.uid) FB.ltTouchMember(LT.code, FB.uid, S.identity||'guest'); }
@@ -8162,7 +8468,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=37;
+const SHELL_VERSION=38;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

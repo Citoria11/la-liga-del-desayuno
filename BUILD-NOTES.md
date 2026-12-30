@@ -5200,3 +5200,185 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. Nothing has been pushed from this phase
 yet.
+
+---
+
+# Phase 30 — Player polish (shell v37, LOCAL — not pushed)
+
+Built on v36 from a live phone-browser audit (540×1170) that
+contradicted parts of the Phase 29 harness on the shipped build,
+plus Victor's direct asks (five letter sizes; the read-along must
+match the chosen speed) and one live bug report that arrived
+mid-phase and leads this chapter: at 1.25× on Victor's phone, the
+read-along highlight runs AHEAD of the narration, the lead growing
+with elapsed time.
+
+## The drift investigation (the live report, taken first)
+
+The hunt, in order, with what each step actually showed:
+
+1. **The ticker code.** `raUpdateTimed` is a pure bisect of
+   `audio.currentTime` at tick time. An exhaustive sweep of the
+   file finds NO interpolation, NO wall-clock position estimator,
+   and NO rate multiplication anywhere in the read-along path.
+   The only wall-clock estimator in the whole app is
+   `ltExpected` (Listen Together's host-position estimate); it
+   never touches the local light. Both ticker drivers (the
+   setInterval and `timeupdate`) read the same element clock.
+2. **The timing data.** Fresh faster-whisper spot-alignments of
+   the MASTERED capitulo-01.mp3 (what the site plays) at
+   100–140s and 780–840s, compared word-for-word against the
+   shipped JSON: median offset −0.02s at both depths, means
+   within ±0.03s. No scale factor, no growing lead in the data.
+   Endpoint ratios (last word t / MP3 duration) are 0.9987–0.9994
+   across chapters and languages.
+3. **The files.** Mastered vs unmastered decoded durations agree
+   to the known +0.022s encoder padding; headers and decode agree;
+   the published book.json carries the v4 durations and repo srcs.
+   A stale/mismatched word file cannot silently misalign either:
+   `raWrapChapter` failure degrades the chapter to paragraph mode.
+4. **The simulation (P30 DRIFT, in test30.js).** The real ticker
+   driven against a fake audio clock at 1.25×, 1.5× and 2× over
+   300s of media, `timeupdate` at ~4Hz with jitter: the lit word
+   NEVER leads the element clock (max lead 0.000s — the bisect
+   structurally cannot), and the lag's least-squares slope is
+   ~0 at every rate (max lag is the current word's own length).
+   The live setInterval path, sampled against a wall-driven
+   1.25× clock, shows the same never-lead result. **The failure
+   does not reproduce against the element clock — on current code
+   or on the shipped v36 ticker (fixed 120ms, same discipline).**
+5. **The symptom model.** The same suite then models the
+   device-side decoupling Victor's numbers describe — the element
+   clock advancing at rate × wall while the audible samples
+   advance at 1.0 × wall: the honest ticker leads the SOUND by
+   ~(rate−1) × elapsed (measured: ~14s at 60s wall → ~59s at
+   240s wall at 1.25×), matching his "~0.25×elapsed" report with
+   no ticker fault. Conclusion: on his phone, the element's media
+   clock and the rendered sound have come apart at rate ≠ 1 —
+   a device/pipeline divergence the page cannot observe, because
+   `currentTime` is the only clock it is given. The one app-side
+   component inside the audible path is the Web Audio
+   MediaElementSource → GainNode graph (the loudness feature);
+   a bypass experiment (element volume direct, no graph) is the
+   cheapest decisive test and is recommended to the parent as a
+   follow-up, NOT folded into this phase unilaterally. The P30
+   DRIFT checks stay in the suite permanently: any future
+   estimator or rate multiplication introduced into the ticker
+   will fail them by name.
+
+## What the phase changed
+
+- **Fold cycle closed (audit item 1).** Reproduced from code:
+  the Phase 29 chevron grammar was FULL→MINI→PILL→MINI, so the
+  one labelled control never led home; and the only strip-tap
+  path back ran through a background area the rendered MINI
+  barely exposes (its visible row is title ≈55% [Find-me],
+  buttons, and the LT line). Fixes: chevron now cycles
+  FULL→MINI→PILL→FULL (the pill's chevron label names the
+  unfold); the mini title is capped at 30% width and the strip's
+  buttons take 36px, so a genuine strip background survives and
+  its tap restores FULL; every rendered strip element was
+  exercised by name in the suite (row, inner, LT line, LT row →
+  FULL; title → Find-me). Fresh listens stand the player up:
+  `resetFoldForFreshListen()` runs on the shelf Escuchar and the
+  orb's "Escuchar este capítulo" — a persisted fold never greets
+  a fresh listen; Continue/resume deliberately keep the fold.
+- **Volume on the player (item 2).** A `.volrow` in the FULL
+  player (slider + percent readout) joins the orb's slider on
+  ONE percent scale: `volPct()` / `setBookVolPct()` map 0–100%
+  to the existing 0–1.6 gain. The orb slider's max is now 100
+  and the default gain presents as 84% — never the raw "135".
+- **MINI transport (item 3).** Prev/next chapter un-hidden in
+  MINI (36px buttons), ±30s skips in FULL (seek-row pills) and
+  MINI (compact strip buttons, `skipBy` clamped to the segment);
+  the pill stays play/pause only.
+- **Auto-fold (item 4).** `foldEffective()`'s auto branch is
+  now `chromeAway ? 'mini' : 'full'` — a paused FULL player
+  folds to the docked strip when the chrome steps aside instead
+  of sliding into the void with it; manual folds untouched.
+- **Edge-tap restore (item 5).** Reproduced from code: the
+  zones were a fixed 28px sliver while the vacated top bar
+  stands ~90px tall — the first tappable text line sits outside
+  the zone. Zones now measure the furniture (top bar height,
+  floor 64px; tab bar height, floor 56px) and discrimination is
+  by target: taps on anything interactive (buttons, links,
+  fields, canvas, player, orb, sheets) are never a restore; a
+  tap on plain content inside a zone restores on first touch.
+- **Orb panel head (item 6).** The panel is a flex column with
+  a fixed `.ctlhead` (title + Escuchar + close) and a scrolling
+  `.ctlbody`; the panel itself no longer scrolls, so Escuchar
+  can never scroll off. The panel's scroll listener now captures
+  (the scroll lives in the body descendant).
+- **Orb chapter select drives the player (item 7).**
+  `bkChap.onchange` now also loads the chosen chapter in the
+  player (same book/language; playing keeps playing, an empty
+  or paused player loads paused), except for Listen Together
+  guests, whose player is not theirs to drive.
+- **Bubble seat (item 8).** The pill is the designed 60×60 and
+  sits at `bottom: max(--chrome-h, --tab-h) + 12px`; syncChrome
+  now publishes `--tab-h`, so the inset survives even while the
+  chrome is away and `--chrome-h` reads 0.
+- **Five letter sizes (item 9).** FONTSTEPS is now
+  [0.92, 1.03, 1.15, 1.29, 1.45] labelled S·M·L·XL·XXL, L being
+  the old default; a one-time migration maps stored indices
+  {0→1, 1→2, 2→3} (guarded by `S.fontV`). The orb's Lectura
+  section offers the five labelled steps plus the kept A−/A+
+  pair (which now walk the same steps). Size changes apply
+  live via `--fs` on the open sheet — no re-render, and the
+  suite proves the wrapped read-along text byte-identical
+  before/after at XXL.
+- **Speed, answered (Victor's addition).** The lit word at a
+  given media timestamp is identical at 1×/1.5×/2× by
+  construction (media-time bisect) and the suite proves it at
+  three timestamps in both layers. One real softening WAS found
+  and fixed: the ticker's fixed 120ms WALL interval spans 240ms
+  of media at 2×, so the cadence is now rate-aware
+  (`raTickMs()` = 120ms of media at any rate — 120/80/60ms wall
+  at 1/1.5/2×, floored at 50ms) and `setSpeed` re-arms a live
+  ticker. The follow-scroll was then proven at 2× in a
+  fake-layout reader: stepping the clock through chapters 1→2,
+  the narrated paragraph lands in the free band at every step,
+  across the chapter advance.
+- **Superseded Phase 29 expectation, recorded:** the fold-cycle
+  check "badge tap on the pill → MINI" is replaced by the
+  Phase 30 grammar (badge → FULL); test29.js was updated to
+  match, with the rename noted at the check itself. All other
+  Phase 29/28/27/26-lite checks pass unmodified in substance;
+  the version-coupled ones moved to 37 (trio, changelog card,
+  archive list, dismissal seeds).
+- **Version trio → 37** with Victor's exact changelog texts
+  (ES/EN) unshifted into campaign.json; the v36 entry keeps the
+  v4 bullet the publishing agent added.
+
+## Verification (each suite run twice, identical results)
+
+- **test30.js (Phase 30): 102 pass / 0 fail** — fold restore
+  per rendered element (5) + the closed cycle (5); Escuchar
+  fold reset via shelf, orb, and the resume exception (5);
+  auto-fold (5); edge taps (5); volume percent on player + orb
+  incl. the never-"135" check (8); transport — FULL/MINI ±30
+  with clamping, mini prev/next (10); orb head (9); chapter
+  select sync (5); bubble geometry + --tab-h (5); font steps,
+  migration seeds, live application, byte-identical wrap (17);
+  DRIFT — never-lead + zero slope at 1.25/1.5/2× (6), the
+  decoupling model (1), the live ticker (1); speed identity
+  across rates (7); the 2× follow-scroll incl. chapter advance
+  (5).
+- **test29.js (Phases 29/28/27/26-lite regression): 148 pass /
+  0 fail** (was 147 at v36; +1 net from the split fold-cycle
+  step, expectations otherwise version-moved only).
+- **sw-sim.js: 25 pass / 0 fail** (v37 cache name).
+- Inline script + sw.js `node --check` clean; campaign.json
+  parses, changelog head v37 with Victor's exact texts.
+- NOT verified (no headless browser on this VM): real-phone
+  geometry and — by the nature of the finding — the device
+  clock/render divergence itself. The parent's live fingerprint
+  should confirm v37 answers; the drift question needs Victor's
+  phone: the A/B that settles it is 1× vs 1.25× on the same
+  chapter, and the graph-bypass experiment if 1× is clean.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. Nothing has been pushed from this phase.

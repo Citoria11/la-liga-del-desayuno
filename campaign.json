@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 37,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "El reproductor se deja encontrar: volver a verlo completo cuesta un toque, el volumen vive en el reproductor, la mini barra gana saltos de 30 segundos y capítulos, y la letra del libro tiene cinco tamaños."
+        ],
+        "en": [
+          "The player is easy to find again: one tap brings it back in full, volume lives on the player, the mini bar gains 30-second skips and chapter buttons, and book type now comes in five sizes."
+        ]
+      }
+    },
+    {
       "v": 36,
       "date": "2026-12-30",
       "notes": {

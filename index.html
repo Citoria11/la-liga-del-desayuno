@@ -247,8 +247,22 @@ main img{max-width:100%}
      scroll reaching the list's end must never chain into the page
      behind (the page-scroll collapse would read it as a human
      page scroll and shut the panel mid-read). */
-  max-height:min(74vh,620px);overflow-y:auto;overscroll-behavior:contain}
+  max-height:min(74vh,620px);overflow:hidden}
 .ctlpanel[hidden]{display:none}
+/* Phase 30: the panel's head no longer scrolls away. The panel is
+   a fixed header (title + Escuchar + close) over a scrolling body
+   (.ctlbody carries the overflow the panel used to carry), so the
+   chapter's listen button and the way out stay under the thumb no
+   matter how deep the controls below have been scrolled. */
+.ctlhead{flex:none;display:flex;align-items:center;gap:.5rem;padding-bottom:.55rem;border-bottom:1px solid var(--gold-soft)}
+.ctlhead .ctltitle{font-family:Cinzel,serif;font-size:.85rem;letter-spacing:.05em;color:var(--accent);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctlhead .btn{flex:0 1 auto;min-width:0;white-space:nowrap}
+.ctlx{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);background:var(--surface);color:var(--ink);font-size:.95rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ctlbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:.55rem}
+/* Phase 30: the letter size is a five-step segmented row in the
+   comfort pills' family (S · M · L · XL · XXL). */
+.seg5{display:flex;gap:.4rem;flex:1 1 auto;min-width:0}
+.volpct{font-size:.82rem;color:var(--muted);min-width:2.7em;text-align:right;font-variant-numeric:tabular-nums}
 .ctlrow{display:flex;gap:.45rem;align-items:center}
 .ctlrow .btn{flex:1 1 0;min-width:0}
 .ctlpanel select{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.45rem .6rem;width:100%;max-width:100%}
@@ -1054,8 +1068,26 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
   html.chrome-away nav.menu{transform:translateY(103%)}
 }
 #player.mini{padding-top:.38rem;padding-bottom:calc(.38rem + env(safe-area-inset-bottom));cursor:pointer}
-#player.mini .seekrow,
-#player.mini img.pcov, #player.mini #pPrev, #player.mini #pNext, #player.mini #pClose{display:none}
+#player.mini .seekrow, #player.mini .volrow,
+#player.mini img.pcov, #player.mini #pClose{display:none}
+/* Phase 30: MINI keeps a working transport — previous/next chapter
+   stay on the strip, joined by the ±30-second skips (the .skipm
+   pair lives in the row for exactly this fold; the seek row's own
+   pair serves FULL). The strip's buttons shrink a step so the
+   title keeps a readable share, the title is capped so a genuine
+   strip background survives beside it, and the row's gaps tighten. */
+#player.mini .row{gap:.45rem}
+#player.mini .pbtn{width:36px;height:36px;font-size:.95rem}
+#player.mini .pbtn.main{width:44px;height:44px;font-size:1.15rem}
+#player.mini .ptitle{flex:0 1 auto;max-width:30%}
+#player .pbtn.skipm{display:none}
+#player.mini .pbtn.skipm{display:flex;width:36px;height:36px;font-size:.66rem;font-family:Cinzel,serif;letter-spacing:.01em}
+#player .pbtn.skip{width:auto;height:32px;border-radius:999px;padding:0 .55rem;font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.02em}
+/* Phase 30: the player's own volume row (FULL only; hidden in the
+   folds by the rules above and the pill's list below). */
+#player .volrow{display:flex;align-items:center;gap:.55rem;font-size:.85rem;color:var(--wood-muted)}
+#player .volrow label{font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.05em;color:#e6c887}
+#player .volrow .volpct{color:var(--wood-muted)}
 /* Phase 25: in mini the Listen Together line reduces to the
    glyph and its live dot — present, tappable, and nothing more. */
 #player.mini .ltrow{margin-top:.1rem}
@@ -1080,13 +1112,22 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
    the pill takes the LEFT (the .pill-left class, re-seated by
    playerFoldRender whenever the orb shows or hides). The pill
    floats: it claims no --chrome-h, exactly like the orb. A tap
-   on the badge — or anywhere on the bubble that is not the play
-   button — unfolds one step, back to MINI. */
-#player.pill{left:auto;right:14px;bottom:calc(var(--chrome-h, 0px) + 14px);width:60px;height:60px;padding:0;border:2px solid var(--gold);border-radius:50%;box-shadow:0 8px 20px rgba(0,0,0,.42)}
+   anywhere on the bubble that is not the play button unfolds
+   one step, back to MINI; the badge itself now closes the cycle
+   back to FULL (Phase 30). */
+/* Phase 30: the bubble seats in the bottom chrome's own space —
+   above the tab bar while the chrome stands, and, while the
+   chrome is away, it keeps an inset of at least the tab bar's
+   height (--tab-h, published by syncChrome) so it never settles
+   onto the page's last line (the auditor found it covering the
+   Inicio footer's "Nadie come solo."). The bubble itself is the
+   designed 60px (border-box, per the global rule); its shadow is
+   kept tight so the visual footprint stays near the metal. */
+#player.pill{left:auto;right:14px;bottom:calc(max(var(--chrome-h, 0px), var(--tab-h, 0px)) + 12px);width:60px;height:60px;padding:0;border:2px solid var(--gold);border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.38)}
 #player.pill.pill-left{right:auto;left:14px}
 #player.pill .inner{height:100%;gap:0;align-items:center;justify-content:center}
 #player.pill .row{justify-content:center}
-#player.pill .pcov,#player.pill .ptitle,#player.pill #pPrev,#player.pill #pNext,#player.pill #pClose,#player.pill .seekrow,#player.pill .ltrow{display:none}
+#player.pill .pcov,#player.pill .ptitle,#player.pill #pPrev,#player.pill #pNext,#player.pill #pClose,#player.pill #pBack30m,#player.pill #pFwd30m,#player.pill .seekrow,#player.pill .volrow,#player.pill .ltrow{display:none}
 #player.pill #pFold{position:absolute;top:-10px;left:-10px;width:30px;height:30px;font-size:.85rem;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:2}
 #player.pill.pill-left #pFold{left:auto;right:-10px}
 footer.site{transition:padding .22s ease}
@@ -1124,17 +1165,31 @@ footer.site{transition:padding .22s ease}
       <img class="pcov" id="pCover" alt="">
       <div class="ptitle"><div class="t" id="pTitle">—</div><div class="b" id="pBook">—</div></div>
       <button class="pbtn" id="pPrev" type="button" aria-label="Previous">⏮</button>
+      <button class="pbtn skipm" id="pBack30m" type="button" aria-label="Retroceder 30 segundos / Back 30 seconds">⟲30</button>
       <button class="pbtn main" id="pPlay" type="button" aria-label="Play/Pause">▶</button>
+      <button class="pbtn skipm" id="pFwd30m" type="button" aria-label="Adelantar 30 segundos / Forward 30 seconds">30⟳</button>
       <button class="pbtn" id="pNext" type="button" aria-label="Next">⏭</button>
       <button class="pbtn" id="pClose" type="button" aria-label="Close">✕</button>
       <button class="pbtn" id="pFold" type="button" aria-expanded="true" aria-label="Plegar el reproductor / Fold the player">⌄</button>
     </div>
     <div class="seekrow">
       <span id="pCur">0:00</span>
+      <button class="pbtn skip" id="pBack30" type="button" aria-label="Retroceder 30 segundos / Back 30 seconds">⟲ 30</button>
       <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0">
+      <button class="pbtn skip" id="pFwd30" type="button" aria-label="Adelantar 30 segundos / Forward 30 seconds">30 ⟳</button>
       <span id="pDur">0:00</span>
       <button class="pbtn rate" id="pRate" type="button" aria-label="Velocidad / Speed">1×</button>
       <button class="pbtn find" id="pFind" type="button" aria-label="Al libro / Find me in the book">⌖ <span data-findlbl>Al libro</span></button>
+    </div>
+    <!-- Phase 30: the narration volume lives on the player too
+         (it used to hide inside the reader orb's panel). One slim
+         row in the seek row's family: label, slider, and the level
+         as a clean percent of the 0..1.6 gain. FULL only — the
+         mini strip and the pill stay transport-only. -->
+    <div class="volrow">
+      <label id="plVolLbl" for="plVol">Volumen</label>
+      <input type="range" id="plVol" min="0" max="100" step="1" value="84" aria-label="Volumen / Volume">
+      <span class="volpct" id="plVolPct">84%</span>
     </div>
     <!-- Listen Together (Phase 17; Phase 25): one slim STATUS LINE
          under the seek bar — glyph, the room's state in a few words,
@@ -1269,6 +1324,7 @@ const STR = {
       ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', speedLabel:'Velocidad', ctlLabel:'Controles de lectura',
       muteAll:'Silenciar todo', unmuteAll:'Activar sonido',
       foldLbl:'Plegar el reproductor', unfoldLbl:'Desplegar el reproductor', findBook:'Al libro',
+      fontSize:'Tamaño de letra', skipBack:'Retroceder 30 segundos', skipFwd:'Adelantar 30 segundos',
       jukebox:'La rockola de la taberna', jukeboxSub:'Todas las melodías de la casa: pon una y quédate junto al fuego.',
       board:'El tablón', quoteDay:'La frase del día', vote:'Votar', seeResults:'Ver resultados',
       gbPeek:'Últimas firmas', progressKicker:'Tu avance', ofText:'de', startStory:'Empieza la historia',
@@ -1401,6 +1457,7 @@ const STR = {
       ambVolLabel:'Ambience volume', volumeLabel:'Volume', speedLabel:'Speed', ctlLabel:'Reading controls',
       muteAll:'Mute all', unmuteAll:'Unmute',
       foldLbl:'Fold the player', unfoldLbl:'Unfold the player', findBook:'Find me in the book',
+      fontSize:'Letter size', skipBack:'Back 30 seconds', skipFwd:'Forward 30 seconds',
       jukebox:'Tavern jukebox', jukeboxSub:'Every tune in the house: put one on and stay by the fire.',
       board:'The notice board', quoteDay:'Line of the day', vote:'Vote', seeResults:'See results',
       gbPeek:'Latest signatures', progressKicker:'Your progress', ofText:'of', startStory:'Start the story',
@@ -1538,9 +1595,22 @@ if(typeof S.newsSeen!=='number' || !(S.newsSeen>=0)) S.newsSeen=0;
    fold rules then, and only then). A stored value off the list
    falls back to null: auto, never a fold the bar can't render. */
 if(['full','mini','pill'].indexOf(S.pfold)<0) S.pfold=null;
+/* Phase 30: the letter size grew from three steps to five (S · M ·
+   L · XL · XXL). The old index meant a multiplier from [1.0, 1.15,
+   1.3]; the new steps keep those sizes (at M, L and XL) and add a
+   smaller S and a larger XXL around them, with the old default
+   (1.15) as the middle step. A stored index migrates ONCE, flagged
+   by fontV:2, so the reader's chosen size survives the change. */
+if(S.fontV!==2){
+  const oldFont={0:1, 1:2, 2:3};
+  S.font=Object.prototype.hasOwnProperty.call(oldFont, S.font)? oldFont[S.font] : 2;
+  S.fontV=2;
+}
+if(typeof S.font!=='number' || S.font<0 || S.font>4) S.font=2;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 save(); /* persist the migration (and the fresh defaults) exactly once settled */
-const FONTSTEPS=[1.0,1.15,1.3];
+const FONTSTEPS=[0.92,1.03,1.15,1.29,1.45];
+const FONTLABELS=['S','M','L','XL','XXL'];
 const app=document.getElementById('app');
 const audio=document.getElementById('audio');
 const prefetchEl=document.getElementById('prefetch');
@@ -1587,6 +1657,7 @@ function setLang(l){
   document.getElementById('footNote').innerHTML=esc(t().foot)+' <button type="button" class="vtag" data-vtag aria-label="'+esc(t().newsTitle)+'">v'+SHELL_VERSION+'</button>';
   applyMuteBtn(); /* the mute button's aria-label speaks the UI language too */
   const pvl=document.getElementById('pVolLbl'); if(pvl) pvl.textContent=t().volumeLabel;
+  const plvl=document.getElementById('plVolLbl'); if(plvl) plvl.textContent=t().volumeLabel;
   playerFoldRender(); /* Phase 29: the fold chevron's label and the Find-me button speak the UI language too */
   speedSync(); /* Phase 26: the speed pill's aria-label speaks the UI language too (its label is a bare rate, but the aria carries the word) */
   document.querySelectorAll('[data-nl]').forEach(el=>{ const k=el.getAttribute('data-nl'); if(t().nav[k]) el.textContent=t().nav[k]; });
@@ -3874,7 +3945,11 @@ if(ctlPanel) ['pointerdown','input','click','wheel','touchmove'].forEach(ev=>ctl
    scroll: it resets the idle clock and earns the grace window, so
    neither the timer nor a chained page scroll can shut the panel
    while its own list is being read. */
-if(ctlPanel) ctlPanel.addEventListener('scroll', ()=>{ ctlGraceUntil=Date.now()+900; ctlBump(); }, {passive:true});
+/* Phase 30: the panel's scroll now lives in its .ctlbody — the
+   listener rides the CAPTURE phase so a scroll of the body (a
+   descendant) still earns the grace, exactly as the panel's own
+   scroll used to. */
+if(ctlPanel) ctlPanel.addEventListener('scroll', ()=>{ ctlGraceUntil=Date.now()+900; ctlBump(); }, {passive:true, capture:true});
 window.addEventListener('scroll', ()=>{ if(ctlOpen && !progScrollActive() && Date.now()>ctlGraceUntil) ctlClose(); }, {passive:true});
 document.addEventListener('pointerdown', e=>{
   if(!ctlOpen || !ctlEl) return;
@@ -3892,8 +3967,16 @@ function ctlFill(b, ch){
   const segs=b.segments[S.lang]||[];
   const hasSeg=segs.some(s=>s.chapter===ch);
   ctlPanel.innerHTML=
-    '<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>'
-    +(hasSeg? '<div class="ctlrow"><button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button></div>':'')
+    /* Phase 30: a fixed head — the panel's name, the chapter's
+       Escuchar, and a close of its own — over a scrolling body.
+       Escuchar used to be the body's second row, and a deep scroll
+       of the controls carried it out from under the thumb; in the
+       head it cannot leave. */
+    '<div class="ctlhead"><span class="ctltitle">'+esc(t().ctlLabel)+'</span>'
+    +(hasSeg? '<button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button>':'')
+    +'<button class="ctlx" id="ctlCloseBtn" type="button" aria-label="Cerrar / Close">✕</button></div>'
+    +'<div class="ctlbody">'
+    +'<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>'
     +'<div class="ctlrow raset"><span class="ralabel">🎧 '+esc(t().readalong)+'</span><div class="ratoggles">'
     +'<button type="button" class="ratoggle" data-ratoggle="word" role="switch" aria-checked="'+(S.raWord?'true':'false')+'"><span class="swdot"></span>'+esc(t().raWord)+'</button>'
     +'<button type="button" class="ratoggle" data-ratoggle="sent" role="switch" aria-checked="'+(S.raSent?'true':'false')+'"><span class="swdot"></span>'+esc(t().raSent)+'</button></div></div>'
@@ -3909,7 +3992,13 @@ function ctlFill(b, ch){
     +[['pergamino',t().themeParch],['noche',t().themeNight]].map(o=>'<button type="button" class="segbtn'+(S.rtheme===o[0]?' on':'')+'" data-ctheme="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
     +'<div class="ctlrow"><button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button></div>'
     +'<div class="ctlrow"><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
-    +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="160" step="1" value="'+Math.round(S.bookVol*100)+'" aria-label="'+esc(t().volumeLabel)+'"></span>'
+    /* Phase 30: the volume reads as a clean percent — 0–100% of
+       the 0..1.6 gain — so the raw gain (the old slider's "135")
+       never faces the reader; and the letter size is its own
+       five-step row beneath it, the A−/A+ pair kept at its side. */
+    +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="100" step="1" value="'+volPct()+'" aria-label="'+esc(t().volumeLabel)+'"><span class="volpct" id="pVolPct">'+volPct()+'%</span></span></div>'
+    +'<div class="ctlrow"><span class="ralabel">'+esc(t().fontSize)+'</span><div class="seg5" role="group" aria-label="'+esc(t().fontSize)+'">'
+    +FONTLABELS.map((l,i)=>'<button type="button" class="segbtn'+(S.font===i?' on':'')+'" data-cfs="'+i+'" role="radio" aria-checked="'+(S.font===i?'true':'false')+'">'+l+'</button>').join('')+'</div>'
     +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
     /* Phase 26: the listening speed — all six rates as a segmented
        row in the comfort pills' family, under the volume it keeps
@@ -3927,11 +4016,32 @@ function ctlFill(b, ch){
        by renderLT) — opening it presents the shared sheet, never
        a second copy of the panel. */
     +'<div class="ctlgroup">'+esc(t().ltTitle)+'</div>'
-    +'<div class="ltbox ltstatbox" data-ltstat></div>';
-  document.getElementById('bkChap').onchange=e=>{ setChapter(b, parseInt(e.target.value,10)); };
-  document.getElementById('fDown').onclick=()=>{ S.font=Math.max(0,S.font-1); save(); renderReader(b.id,false); };
-  document.getElementById('fUp').onclick=()=>{ S.font=Math.min(FONTSTEPS.length-1,S.font+1); save(); renderReader(b.id,false); };
-  const ls=document.getElementById('bkListen'); if(ls) ls.onclick=()=>{ const i=segs.findIndex(s=>s.chapter===ch); if(i>=0) startPlayback(b, i, 0); };
+    +'<div class="ltbox ltstatbox" data-ltstat></div></div>';
+  document.getElementById('bkChap').onchange=e=>{
+    const n=parseInt(e.target.value,10);
+    setChapter(b, n);
+    /* Phase 30: the orb's chapter choice drives the voice too —
+       Victor's sync rule (every Read lands on the voice) read the
+       other way: the panel that names the chapter moves the
+       player to the same chapter of the same book and language.
+       Playing stays playing, paused stays paused; an empty player
+       loads the chapter paused; a Listen Together GUEST's voice
+       belongs to the room, so the select moves only their page. */
+    if(!(typeof LT!=='undefined' && LT && LT.mode==='guest')){
+      const q=segs.slice().sort((x,y)=> x.chapter-y.chapter || (x.index-y.index));
+      const i=q.findIndex(s=>s.chapter===n);
+      if(i>=0){
+        if(P.book && P.book.id===b.id){ loadSegment(i, 0, !audio.paused && !audio.ended); }
+        else { P.book=b; P.queue=q; loadSegment(i, 0, false); }
+        armManualFollow();
+      }
+    }
+  };
+  document.getElementById('ctlCloseBtn').onclick=()=>{ ctlClose(); };
+  document.getElementById('fDown').onclick=()=>{ setFontStep(S.font-1); };
+  document.getElementById('fUp').onclick=()=>{ setFontStep(S.font+1); };
+  ctlPanel.querySelectorAll('[data-cfs]').forEach(x=>x.onclick=()=>{ setFontStep(parseInt(x.getAttribute('data-cfs'),10)); });
+  const ls=document.getElementById('bkListen'); if(ls) ls.onclick=()=>{ const i=segs.findIndex(s=>s.chapter===ch); if(i>=0){ resetFoldForFreshListen(); startPlayback(b, i, 0); } };
   /* Phase 15 (Part C corrective): the read-along control is TWO
      independent switches (word / sentence), each lit from its own
      persisted boolean — both may be on at once. */
@@ -3955,11 +4065,44 @@ function ctlFill(b, ch){
   const ambV=document.getElementById('ambVol');
   if(ambV) ambV.addEventListener('input', ()=>{ S.ambVol=(parseInt(ambV.value,10)||0)/100; save(); applyAmbVolume(); });
   const pV=document.getElementById('pVol');
-  if(pV) pV.addEventListener('input', ()=>{ S.bookVol=(parseInt(pV.value,10)||0)/100; ensureGain(); applyBookVolume(); save(); });
+  if(pV) pV.addEventListener('input', ()=>{ setBookVolPct(parseInt(pV.value,10)||0); });
+  volSync(); fontSync();
   /* Phase 26: the orb's speed pills — setSpeed persists, applies to
      #audio at once, and re-lights both controls via speedSync. */
   ctlPanel.querySelectorAll('[data-speed]').forEach(x=>x.onclick=()=>{ setSpeed(parseFloat(x.getAttribute('data-speed'))); });
   refreshAmbienceButton();
+}
+
+/* ---------- Phase 30: the letter size, five steps ----------
+   S.font indexes FONTSTEPS (S · M · L · XL · XXL); the sheet's
+   --fs is 1.06 × the step, exactly as renderReader paints it.
+   A step change applies LIVE — the custom property is re-set on
+   the open sheet in place: no re-render, no lost scroll, and the
+   read-along's word spans are never rebuilt, so the wrapped text
+   stays byte-identical at every size. The A−/A+ pair walks the
+   same steps. */
+function fontFs(){ return (1.06*FONTSTEPS[S.font])+'rem'; }
+function applyFontStep(){
+  const body=document.querySelector('.chapter-body'); if(!body) return;
+  body.style.setProperty('--fs', fontFs());
+}
+function setFontStep(i){
+  const n=Math.max(0, Math.min(FONTSTEPS.length-1, i|0));
+  if(n===S.font){ fontSync(); return; }
+  S.font=n; save();
+  applyFontStep();
+  fontSync();
+}
+function fontSync(){
+  if(!ctlPanel) return;
+  ctlPanel.querySelectorAll('[data-cfs]').forEach(x=>{
+    const on=parseInt(x.getAttribute('data-cfs'),10)===S.font;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-checked', on? 'true':'false');
+  });
+  const fd=document.getElementById('fDown'), fu=document.getElementById('fUp');
+  if(fd) fd.disabled=S.font<=0;
+  if(fu) fu.disabled=S.font>=FONTSTEPS.length-1;
 }
 
 /* ---------- Phase 16: reader comfort pack ----------
@@ -4574,6 +4717,16 @@ window.__p29Test={
          state:()=>({book:P.book? P.book.id : null, idx:P.idx, ch:(P.queue[P.idx]||{}).chapter||null,
                      paused:audio.paused, ended:audio.ended, t:audio.currentTime||0}) }
 };
+/* Test hooks (Phase 30): the polish round — the percent volume,
+   the five letter steps, the ±30 skips and the fresh-listen fold
+   reset, exposed the same way as the earlier phases' hooks. Not
+   used by the page itself. */
+window.__p30Test={
+  vol:{ pct:volPct, set:setBookVolPct, sync:volSync, gain:()=>S.bookVol },
+  font:{ steps:()=>FONTSTEPS.slice(), labels:()=>FONTLABELS.slice(), idx:()=>S.font, set:setFontStep, fs:fontFs },
+  skip:{ by:skipBy },
+  fresh:{ reset:resetFoldForFreshListen }
+};
 
 function renderShelf(){
   view={name:'shelf', bookId:null};
@@ -4603,7 +4756,7 @@ function renderShelf(){
   app.querySelectorAll('button[data-act]').forEach(btn=>btn.onclick=()=>{
     const b=LIB.find(x=>x.id===btn.dataset.id); if(!b) return;
     if(btn.dataset.act==='read') openReader(b.id);
-    if(btn.dataset.act==='listen') startPlayback(b, 0, 0);
+    if(btn.dataset.act==='listen'){ resetFoldForFreshListen(); startPlayback(b, 0, 0); }
     if(btn.dataset.act==='resume'){ const p=listenPos(b.id); startPlayback(b, p.seg||0, p.time||0); }
   });
   markNav();
@@ -4755,6 +4908,10 @@ function syncChrome(){
      nothing. */
   if(chromeAway) chrome=(playerOpen && (pFoldCls==='mini' || (S.pfold && pFoldCls==='full')))? (playerEl.offsetHeight||0) : 0;
   document.documentElement.style.setProperty('--chrome-h', chrome+'px');
+  /* Phase 30: the tab bar's own height, published on its own so
+     the pill's seat (max(--chrome-h, --tab-h)) keeps its inset
+     even while the chrome is away and --chrome-h reads 0. */
+  document.documentElement.style.setProperty('--tab-h', (window.innerWidth<720? (mb.offsetHeight||0) : 0)+'px');
 }
 window.addEventListener('resize', syncChrome);
 /* Phase 10 (Priority 0): the nav's dock is only as good as the LAST
@@ -4902,9 +5059,26 @@ document.addEventListener('pointerdown', e=>{
      reader orb is THEIR tap — the pill floats inside the bottom
      edge zone, and pressing it (to play, or to unfold) must not
      also restore the chrome as a side effect. The player and
-     the orb carry their own expand paths. */
-  if(e.target && e.target.closest && e.target.closest('#player, #readerCtl')) return;
-  if(e.clientY<28 || e.clientY>window.innerHeight-28) chromeShow();
+     the orb carry their own expand paths.
+     Phase 30 (the live audit's second miss): the zones were a
+     28px sliver, but the vacated top bar stands ~90px tall on a
+     phone and the first line of text a reader can actually tap
+     sits well below 28px — a deliberate tap "at the top edge"
+     landed outside the zone and nothing restored. The zones now
+     measure the furniture they replace (the top bar's own
+     height, the tab bar's own height, with sane floors), and the
+     discrimination is by TARGET: a tap on anything interactive
+     (a button, a link, a field, the tavern canvas, the player,
+     the orb, an open sheet or dialog) is that thing's tap, never
+     a chrome restore; a tap on plain content inside a zone is
+     the deliberate edge tap and restores on the first touch. */
+  const tg=e.target;
+  if(tg && tg.closest && tg.closest('#player, #readerCtl, #ltSheetWrap, #welcome, #lightbox, button, a, input, select, textarea, canvas, [contenteditable="true"]')) return;
+  const tw=document.querySelector('.topwrap');
+  const topZone=Math.max(64, tw? (tw.offsetHeight||0) : 0);
+  const mb=document.getElementById('mainMenu');
+  const botZone=Math.max(56, (window.innerWidth<720 && mb)? (mb.offsetHeight||0) : 0);
+  if(e.clientY<topZone || e.clientY>window.innerHeight-botZone) chromeShow();
 }, true);
 playerEl.addEventListener('click', e=>{
   const onBtn=e.target && e.target.closest && e.target.closest('button');
@@ -4945,11 +5119,12 @@ audio.addEventListener('ended', ()=>chromeApply());
      badge on its outer top corner. A tap on the badge, or
      anywhere on the bubble that is not the play button,
      unfolds one step back to MINI.
-   The cycle by hand: FULL —chevron→ MINI —chevron→ PILL
-   —tap→ MINI —strip tap→ FULL. In MINI the strip's own taps
-   divide the work: the TITLE is the Find-me door (addition 1,
-   below), the rest of the strip expands, exactly as Phase 22
-   taught it.
+   The cycle by hand (Phase 30 grammar): FULL —chevron→ MINI
+   —chevron→ PILL —chevron/badge→ FULL; the bubble's own tap
+   steps back to MINI, and in MINI the strip tap also restores
+   FULL. In MINI the strip's own taps divide the work: the
+   TITLE is the Find-me door (addition 1, below), the rest of
+   the strip expands, exactly as Phase 22 taught it.
    MANUAL BEATS AUTOMATIC: S.pfold holds the hand's choice
    ('full'|'mini'|'pill'); while it is set, the Phase 22/23
    machinery keeps governing the top/bottom CHROME bars but
@@ -4963,9 +5138,27 @@ audio.addEventListener('ended', ()=>chromeApply());
    first touch of the chevron is what switches to manual. */
 function foldEffective(){
   if(S.pfold) return S.pfold;
-  const playerOpen=!playerEl.classList.contains('hidden');
-  const playing=playerOpen && !audio.paused && !audio.ended;
-  return (chromeAway && playing)? 'mini' : 'full';
+  /* Phase 30: in AUTO the chrome stepping aside folds the player
+     to its MINI strip — docked and visible — whether the voice
+     is playing or paused. (Phase 22 let a paused FULL player
+     slide away with the chrome; the live audit found a listener
+     who scrolled to read had NO controls left at all. The strip
+     is the resting state now; the slide-away rule in the CSS is
+     left with only the manual cases it can no longer reach.) */
+  return chromeAway? 'mini' : 'full';
+}
+/* Phase 30: a FRESH listen — the shelf's Escuchar, the orb's
+   "Escuchar este capítulo" — is a new beginning, and a persisted
+   fold must never greet it folded: the manual fold is handed
+   back to the automatic rule (whose resting face is FULL), so
+   the player stands open for the new listen. Resume/continue
+   paths do NOT call this: the fold a listener chose is theirs
+   until they change it or start something fresh. */
+function resetFoldForFreshListen(){
+  if(S.pfold===null){ playerFoldRender(); return; }
+  S.pfold=null; save();
+  playerFoldRender();
+  syncChrome();
 }
 function playerFoldRender(){
   const f=foldEffective();
@@ -4981,7 +5174,9 @@ function playerFoldRender(){
     const folded=f!=='full';
     fb.textContent= f==='pill'? '⌃' : '⌄';
     fb.setAttribute('aria-expanded', folded? 'false':'true');
-    fb.setAttribute('aria-label', folded? t().unfoldLbl : t().foldLbl);
+    /* Phase 30: the label names the NEXT step — on the pill the
+       chevron unfolds (to FULL); in FULL and MINI it folds on. */
+    fb.setAttribute('aria-label', f==='pill'? t().unfoldLbl : t().foldLbl);
   }
   findSync();
 }
@@ -5075,6 +5270,7 @@ function findInBook(){
   raUpdate(true);
 }
 playerFoldRender(); /* the fold button's first face, and Find-me inert until a book loads */
+volSync(); /* Phase 30: the player's volume row opens telling the truth about the stored gain */
 function startPlayback(book, segIdx, atTime){
   unmuteForPlay(); /* Part D: every caller is a deliberate listen press */
   P.book=book;
@@ -5197,16 +5393,37 @@ function saveListenPos(){
   FB.pushSoon();
 }
 document.getElementById('pPlay').onclick=()=>{ if(ltGuestPlayPress()) return; if(audio.paused){ unmuteForPlay(); audio.play().catch(()=>{}); } else audio.pause(); };
+/* Phase 30: the ±30-second skips — one motion, four buttons (the
+   seek row's pair for FULL, the row's .skipm pair for MINI; the
+   pill keeps play/pause only). Clamped to the segment's ends;
+   with the duration unknown only the floor holds. */
+function skipBy(d){
+  let t=(audio.currentTime||0)+d;
+  if(t<0) t=0;
+  const dur=audio.duration;
+  if(isFinite(dur) && dur>0 && t>dur) t=dur;
+  try{ audio.currentTime=t; }catch(e){}
+}
+document.getElementById('pBack30').onclick=()=>{ skipBy(-30); };
+document.getElementById('pFwd30').onclick=()=>{ skipBy(30); };
+document.getElementById('pBack30m').onclick=()=>{ skipBy(-30); };
+document.getElementById('pFwd30m').onclick=()=>{ skipBy(30); };
+/* Phase 30: the player's own volume slider writes the same
+   percent setter as the orb panel's (volSync keeps both true). */
+document.getElementById('plVol').addEventListener('input', e=>{ setBookVolPct(parseInt(e.target.value,10)||0); });
 document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else { unmuteForPlay(); loadSegment(P.idx-1, 0, true); armManualFollow(); } };
 document.getElementById('pNext').onclick=()=>{ unmuteForPlay(); loadSegment(P.idx+1, 0, true); armManualFollow(); };
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
 /* Phase 29: the fold chevron walks the cycle one step at a
-   time — FULL → MINI → PILL — and on the pill (where it rides
-   as the bubble's badge) one step back to MINI. Every press is
-   a manual choice: it writes S.pfold, and from that press on
-   the automatic fold stands down for the player. */
+   time. Phase 30 (the live audit's trap): the cycle now CLOSES —
+   FULL → MINI → PILL → FULL — because the shipped grammar cycled
+   MINI ↔ PILL forever and left FULL reachable only by a strip
+   tap whose real hit area proved vestigial (see the fold module
+   above). The bubble's own tap still steps back one, to MINI.
+   Every press is a manual choice: it writes S.pfold, and from
+   that press on the automatic fold stands down for the player. */
 document.getElementById('pFold').onclick=()=>{
-  if(playerEl.classList.contains('pill')) setFold('mini');
+  if(playerEl.classList.contains('pill')) setFold('full');
   else if(foldEffective()==='mini') setFold('pill');
   else setFold('mini');
 };
@@ -5247,6 +5464,11 @@ function setSpeed(r){
   S.speed=r; save();
   audio.playbackRate=r; /* immediate, mid-playback included — #audio only */
   speedSync();
+  /* Phase 30: the read-along ticker's cadence is denominated in
+     MEDIA time (see raTickMs) — a rate change re-arms a live
+     ticker at the new cadence, so the light's granularity in
+     media seconds never coarsens as the voice speeds up. */
+  if(raTicker){ clearInterval(raTicker); raTicker=setInterval(()=>raUpdate(false), raTickMs()); }
 }
 function speedCycle(){
   const i=SPEED_RATES.indexOf(speedBase());
@@ -5263,6 +5485,29 @@ function speedSync(){
 }
 document.getElementById('pRate').onclick=()=>{ speedCycle(); };
 speedSync(); /* the pill's first label is the stored rate, not the markup's 1× */
+/* ---------- Phase 30: the volume speaks percent ----------
+   S.bookVol stores the WebAudio GAIN (0..1.6, Phase 10), but no
+   reader should ever meet the raw number (the orb slider once
+   showed "135"). Both sliders — the player's own new row and the
+   orb panel's — present a clean 0–100% of that gain and write
+   through the one setter, so the two faces can never disagree. */
+function volPct(){ return Math.round((S.bookVol/1.6)*100); }
+function setBookVolPct(p){
+  const pct=Math.max(0, Math.min(100, p|0));
+  S.bookVol=pct/100*1.6;
+  ensureGain(); applyBookVolume(); save();
+  volSync();
+}
+function volSync(){
+  const p=volPct();
+  const pv=document.getElementById('pVol');
+  if(pv && document.activeElement!==pv) pv.value=p;
+  const pp=document.getElementById('pVolPct'); if(pp) pp.textContent=p+'%';
+  const lv=document.getElementById('plVol');
+  if(lv && document.activeElement!==lv) lv.value=p;
+  const lp=document.getElementById('plVolPct'); if(lp) lp.textContent=p+'%';
+}
+
 /* ---------- Narration loudness (Phase 10) ----------
    Victor: "make the audiobook louder by default so it stands out
    cleanly from the ambience." An element's volume caps at 1.0, so
@@ -6283,9 +6528,20 @@ function raUpdate(force){
   }
 }
 /* Word-level light wants a finer clock than timeupdate's ~4 Hz: a
-   light ticker runs only while the audiobook is actually playing. */
+   light ticker runs only while the audiobook is actually playing.
+   Phase 30 (Victor: "the read along must match the speed of the
+   audiobook selected by the user — is that considered?"): the
+   light itself is keyed to the audio element's currentTime —
+   MEDIA time — so the word lit at a given media timestamp is the
+   same word at 1×, 1.5× and 2× by construction (the suite proves
+   it). What the rate DOES change is the ticker's granularity in
+   media seconds: a fixed 120ms wall tick spans 120ms of media at
+   1× but 240ms at 2×, so the cadence is rate-aware — the tick is
+   120ms of MEDIA at any rate (120 wall at 1×, 80 at 1.5×, 60 at
+   2×, floored at 50ms) — and setSpeed re-arms a live ticker. */
+function raTickMs(){ const r=audio.playbackRate||1; return Math.max(50, Math.round(120/r)); }
 let raTicker=0;
-audio.addEventListener('play', ()=>{ if(!raTicker) raTicker=setInterval(()=>raUpdate(false), 120); });
+audio.addEventListener('play', ()=>{ if(!raTicker) raTicker=setInterval(()=>raUpdate(false), raTickMs()); });
 audio.addEventListener('pause', ()=>{ if(raTicker){ clearInterval(raTicker); raTicker=0; } });
 audio.addEventListener('ended', ()=>{ if(raTicker){ clearInterval(raTicker); raTicker=0; } });
 /* Test hooks: the jsdom harness reaches the read-along's internals
@@ -6295,7 +6551,9 @@ window.__raTest={ split:raSplitSentences, eff:raEffMode, setMode:setRaMode, setu
   setWord:setRaWord, setSent:setRaSent,
   state:()=>({ word:!!S.raWord, sent:!!S.raSent, readalong:!!S.readalong, ambOn:!!S.ambOn }),
   words:()=>raWordList, sents:()=>raSentList, cache:()=>raWordCache, key:raViewKey,
-  land:()=>raLastLand, paraFor:raParaFor };
+  land:()=>raLastLand, paraFor:raParaFor,
+  /* Phase 30: the speed proofs reach the ticker itself. */
+  update:raUpdate, tickMs:raTickMs, ticker:()=>raTicker, ctx:()=>raCtxP, cur:()=>({w:raCurW, s:raCurS, p:raCur}) };
 window.addEventListener('scroll', ()=>{ if(!progScrollActive() && S.readalong) raHoldUntil=Date.now()+10000; }, {passive:true});
 window.addEventListener('wheel', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});
 window.addEventListener('touchmove', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});
@@ -7904,7 +8162,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=36;
+const SHELL_VERSION=37;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

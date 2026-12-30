@@ -2,7 +2,7 @@
    CACHE name, version.json's {"shell": N} and index.html's baked
    SHELL_VERSION are three faces of one number — bump all three
    together, every phase, or the self-update check lies. */
-const CACHE = 'liga-biblioteca-v44';
+const CACHE = 'liga-biblioteca-v45';
 /* Phase 31: the downloads live in their own cache, deliberately
    NOT shell-versioned — a shell update must never evict the
    party's saved chapters, so the activate sweep below spares
@@ -32,7 +32,15 @@ const AUDIO_CACHE = 'liga-audio-v1';
    below fetches CORE with cache:'no-store', so a stale copy
    sitting in the browser's HTTP cache can no longer be baked
    into a brand-new SW cache at install time. */
-const CORE = ['./', 'index.html', 'library.json', 'campaign.json', 'readalong.json', 'voices.json', 'manifest.webmanifest', 'bienvenida.book.json', 'firebase-config.js'];
+/* Phase 38: readalong.json LEFT the precache. It is content data
+   (the isContentData branch below has network-firsted it since
+   Phase 28), and at 258 KB it was the second-heaviest thing every
+   install carried — for timings only an open reader ever reads.
+   It now travels like the book JSONs always have (la-torre.book.json
+   was never in CORE): fetched on first need, kept by the
+   content-data branch as the offline fallback. Install weight of
+   CORE dropped from ~822 KB to ~564 KB raw. */
+const CORE = ['./', 'index.html', 'library.json', 'campaign.json', 'voices.json', 'manifest.webmanifest', 'bienvenida.book.json', 'firebase-config.js'];
 
 /* Phase 28: the content-data set — campaign facts, the shelf list,
    the cast, the read-along maps and the books themselves. These

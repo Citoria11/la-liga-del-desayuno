@@ -6590,3 +6590,194 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. (The harness/ folder is local tooling
 and is not part of the site.)
+
+---
+
+# Phase 38 — Route 4: the performance diet + the install kit (shell v45)
+
+Horizon 2's third road, and the first phase that began by
+MEASURING instead of building: the roadmap's audit was eleven
+shells old (it weighed a 437 KB page; the page had since grown
+to 520 KB), so every number below was taken off the CURRENT
+v44 build before anything was touched, and the diet was aimed
+only at what the measurements indicted.
+
+## The measurements (v44, before)
+
+| Measure | Value |
+|---|---|
+| index.html | 520,463 B raw / 161,455 B gzip — inline JS 408,480 · inline CSS 101,459 · markup ~10,524 |
+| CORE precache (unique) | **821,956 B raw / ~197,526 B gzip** — index 520,463 · readalong.json 257,991 · campaign.json 37,046 · voices.json 3,227 · bienvenida.book.json 2,219 · manifest 465 · firebase-config.js 419 · library.json 126 |
+| Boot chain | `load()` awaited FIVE JSON fetches IN SERIES — campaign → readalong (258 KB) → voices → library → each book in turn (la-torre 185 KB) ≈ **486 KB parsed before `setLang`'s render** |
+| First-paint pulls | index.html + render-blocking Google Fonts CSS; the 3 Firebase compat SDKs all `defer` ✓ (verified, not assumed); firebase-config.js 419 B |
+| Heaviest same-origin | covers 854,813 / 821,921 B · art portraits 441–603 KB · readalong.json 257,991 · icon-512.jpg 251,509 · la-torre.book.json 185,427 · tinsel.jpg 170,168 |
+| Images | char art / voices / quotes / NPC portraits `loading="lazy"` ✓ — **shelf covers eager** (822–855 KB each); word files lazy ✓; music 36 MB never precached, streamed ✓ |
+
+## The diet (only what the numbers indicted)
+
+1. **readalong.json left the precache AND the boot chain.**
+   It was the second-heaviest install item and pure reader
+   data: every consumer null-guards it (`raParaAt`, the
+   language-switch capture, `raEffMode` all fall back to the
+   paragraph estimation or to nothing). It is out of CORE —
+   the content-data branch (Phase 28) network-firsts it and
+   keeps it as the offline fallback, exactly the treatment
+   la-torre.book.json always had — and `load()` no longer
+   awaits it: the new `loadReadalong()` starts the fetch
+   beside the others and, when it lands, nudges an open
+   reader through `raSetup()` (the word files' own arrival
+   path). A failed/offline fetch leaves RA null — the old
+   failure shape, word for word.
+2. **The books fetch in parallel.** The `for…await` queue
+   became a `Promise.all` map over library.json's entries:
+   order preserved by construction, a missing file still
+   just stays off the shelf. The awaited critical path is
+   now campaign → voices → the SLOWEST single book, not the
+   sum of all five fetches.
+3. **The shelf covers went lazy.** `<img class="cover">`
+   gained `loading="lazy" decoding="async"` (822–855 KB no
+   longer pulled before the shelf is even looked at), and
+   the four already-lazy content images (char art, voices,
+   quotes, NPCs) gained `decoding="async"`. The mantel cover
+   stays eager — it IS the first paint.
+4. **Dead CSS from retired phases, trimmed by hand** after
+   proving each class unemitted: the Phase 6 hearth-strip
+   family (`.hearth`, `.hearth-figs/-cover/-poster/-main/
+   -title/-side`, `.hearth-cd …` — Phase 22's mantel carries
+   its own live `.cd-*` rules, verified before the cut), the
+   Phase 6 `.ringcard` family, `.hero-kicker`, `.hero-tag`,
+   `.an-lock`, and `#player.mini .sleeprow-note`. CSS
+   101,459 → 99,416 B (−2,043). Small — recorded as small.
+
+### Measured and deliberately LEFT ALONE
+
+- **The page itself grew** (+5,392 B raw): the install kit
+  below costs ~7.4 KB of JS/CSS/strings, more than the CSS
+  trim saved. The diet's wins are the install weight and
+  the boot path, and they are counted there, not hidden.
+- **`#amb`'s eager src + `preload="metadata"`**: the boot
+  does fetch the ambience bed's metadata (a small range
+  request against a 5.2 MB file) before any gesture.
+  Deferring the src would save that and risk the Phase
+  7/36 ambience state machine, which has already broken
+  once this week. Not worth it; recorded, not done.
+- **Google Fonts CSS** stays a render-blocking stylesheet
+  link (with preconnect + `display=swap`): self-hosting
+  means new font binaries, which a text-only push cannot
+  carry. A parent binary pass could close it.
+- **Image WebP/srcset** — the roadmap's biggest remaining
+  lever (covers ~855 KB → ~120 KB) — is likewise binaries:
+  flagged for the parent's browser upload, not invented
+  here. Lazy shelf covers capture the first-visit half of
+  that win today.
+- **The single-file page** (416 KB of inline JS after this
+  phase) stays: it is the wrapper-ready house architecture
+  (ROADMAP §3.5); splitting it is a Horizon 3 conversation,
+  not a diet.
+
+## The install kit
+
+One card in **Comunidad**, after the account board —
+`installSectionHTML()` + `renderInstall()` filling `#instSlot`,
+the account strip's own pattern. Four states, three of them
+visible:
+
+- **Prompt** (a `beforeinstallprompt` was captured — the
+  listener is registered at script eval and stashes the
+  event): the house button spends the captured prompt on the
+  PLATFORM's dialog. Acceptance is the platform's answer
+  (`userChoice`), never assumed; a declined dialog drops the
+  card back to the menu steps, truthfully, and a spent
+  prompt cannot be spent twice. `appinstalled` also retires
+  the card for the session.
+- **iOS** (UA sniff, including the iPad-in-Mac-clothing
+  case): no prompt API exists, so the card teaches — Share
+  → «Añadir a pantalla de inicio» → «Añadir», three steps in
+  house words, no fake button.
+- **Generic** (every other browser): the same journey
+  through the browser's own menu, three steps.
+- **Absent**: standalone display-mode (or `navigator.
+  standalone`) — the card is never rendered; or dismissed
+  (`S.installOff`, persisted in liga-biblio-v1) — it shows
+  once, is told "not now" once, and never knocks again.
+  It lives ONLY in Comunidad: no banner, no popup, no
+  timed ambush. On iOS this card is also the storage-safety
+  fix the roadmap named — a home-screen install is what
+  lifts a player's progress out of the Safari tab's
+  eviction clock.
+
+## After (v45)
+
+| Measure | Before | After |
+|---|---|---|
+| CORE precache (unique) | 821,956 B raw / ~197,526 B gzip | **570,036 B raw / 177,988 B gzip** (−251,920 raw, −30.6%) |
+| index.html | 520,463 / 161,455 | 525,855 / 163,828 (install kit aboard; CSS −2,043 inside it) |
+| Boot critical path | 5 serial JSON rounds, ~486 KB, RA awaited | campaign → voices → slowest book in parallel; RA off the path |
+| Install guidance in-app | none (0 matches) | one card, 4 states, Comunidad |
+| Shelf covers | eager | lazy + async decode |
+
+test38 pins the budgets so the diet cannot quietly
+re-inflate: CORE ≤ 585,000 B unique with readalong.json
+absent, index.html ≤ 535,000 B.
+
+## Verification (each suite run twice, identical results)
+
+- **test38.js (Phase 38, NEW): 66 pass / 0 fail** — P: CORE
+  parsed from the shipped sw.js (readalong out, the other
+  seven in), its weight summed from the repo files against
+  the budget, the awaited-readalong fetch GONE from the
+  source (the mechanism, pinned), the parallel books, the
+  cover template's hints, the dead rules' absence, the
+  SDKs' defer (16). D: the live boot — library order
+  preserved under parallel fetch, the deferred timings
+  landed after the render, both shelf cards with the real
+  cover lazy+async in the DOM (Bienvenida's no-cover card
+  as shipped), the reader opening onto its chapter, no
+  page errors (9). I: the kit's five boots — generic steps
+  with no fake button, dismissal persisted to
+  liga-biblio-v1 and the card gone, a remembered dismissal,
+  the captured prompt (button → platform dialog spent →
+  acceptance recorded → card retired), the iPhone UA's
+  Share-sheet steps, and standalone swallowing the card
+  even with a prompt in hand (24). V: the trio at 45 (5).
+- **Regressions, identical on both runs:** test37 175/0,
+  test36 45/0, test35 64/0, test34 104/0, test33 79/0,
+  test32 66/0, test31 69/0, test30 44/0, test29 18/0,
+  sw-sim 24/0. The version pins in test32 (G8–G12, G12's
+  note text now the v45 line), test34 (V1–V5), test35
+  (A2, B5), test37 (V1–V5) and sw-sim (V1–V3, I1–I2)
+  advanced 44 → 45 with the trio, as each phase does;
+  nothing else in the older suites was touched.
+- Inline script + sw.js `node --check` clean; campaign.json
+  diff is exactly the v45 changelog insert (round-trip
+  verified before the insert).
+
+## Version
+
+Trio → 45 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v45`, version.json `{"shell": 45}`) with
+the bilingual v45 changelog entry in campaign.json in the
+same change: the tavern opens lighter, and Comunidad keeps
+«Instala la taberna».
+
+## The model's honesty
+
+jsdom proves the fetch graph, the states and the weights —
+the weights are the repo's own bytes, and the boot claim is
+a source fact (the await is gone), not a stopwatch. It
+cannot prove a cold load on a throttled mid-range phone, a
+real Chrome install dialog, or the iOS Share sheet's exact
+wording on Victor's iOS version. **The parent's live
+fingerprint owes**: a timed cold load; Comunidad on an
+Android (the button, the real dialog, the home-screen icon)
+and on an iPhone (the steps against the real Share sheet);
+and a glance at the installed app opening full-screen.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. (The harness/ folder is local tooling
+and is not part of the site.) Flagged for a future parent
+binary pass, unchanged by this phase: WebP covers/portraits
+and a padded maskable icon (Phase 35's note stands).

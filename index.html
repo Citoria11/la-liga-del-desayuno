@@ -122,28 +122,16 @@ nav.menu .menu-inner{max-width:760px;margin:0 auto;padding:.45rem 1rem;display:f
 main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
 #app.vin{animation:vin .28s ease both}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-/* Inicio hearth strip (Phase 6): hero + countdown + progress ring + continue
-   merged into ONE compact band — small cover + poster thumbs, the countdown,
-   and a side column with the ring card and the tavern-music button. */
-.hearth{margin-top:.4rem;background:radial-gradient(620px 300px at 50% 118%, rgba(201,106,36,.34), transparent 62%),radial-gradient(620px 260px at 50% -60px, rgba(217,164,65,.22), transparent 65%),linear-gradient(180deg,var(--wood-hi),var(--wood2));border:1px solid var(--gold);border-radius:14px;box-shadow:var(--shadow), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);padding:1rem 1.05rem;color:var(--wood-ink);display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start}
-.hearth-figs{display:flex;gap:.55rem;flex:none}
-.hearth-cover{width:64px;height:88px;object-fit:cover;object-position:top center;border:3px solid #170d06;outline:1px solid var(--gold);border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
-.hearth-poster{width:48px;height:88px;object-fit:cover;border:3px solid #170d06;outline:1px solid var(--gold);border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
-.hearth-main{flex:1 1 170px;min-width:165px}
-.hearth-title{margin:.15rem 0 .05rem;font-size:1.32rem;line-height:1.15;color:#f2cf7e;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-.hearth .hero-tag{margin:0 0 .5rem}
-.hearth-cd{margin-top:.3rem}
-.hearth-cd .cd-label{display:block}
-.hearth-cd .cd-camp{display:block;font-size:.92rem;margin-top:.1rem}
-.hearth-cd .cd-time{font-size:1.18rem;margin:.05rem 0}
-.hearth-side{flex:1 1 250px;display:flex;flex-direction:column;gap:.6rem;min-width:230px}
-@media (max-width:560px){ .hearth-side{flex-basis:100%}
+/* Phase 38: the Phase 6 hearth-strip rules (.hearth, .hearth-figs,
+   .hearth-cover/-poster/-main/-title/-side, .hearth-cd …) were retired
+   here — Phase 22's mantel replaced that layout and no renderer has
+   emitted those classes since; the mantel carries its own .cd-* rules
+   below. Only the still-live phone rules remain in this media block. */
+@media (max-width:560px){
   .chars,.npcs{grid-template-columns:1fr}
   .charcard .pwrap{aspect-ratio:4/3.4} }
 /* Overflow guards (Phase 8): flex/grid children may not force the page
    wider than the phone — shrink at the component, never the page. */
-.hearth-main,.hearth-side{min-width:0}
-.ringcard .ct{min-width:0}
 .panels>*{min-width:0}
 .deck{min-width:0}
 .deck-chips{max-width:100%}
@@ -152,7 +140,7 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
    width-capped at its own box, so no single component — hearth, deck,
    panels, board, or any image — can stretch the page past the
    viewport and drag the fixed welcome sheet off-centre with it. */
-.hearth,.deck,.panels,.board,.gbpeek,.tavernstage,.quests,.gradepanel,.mantel,.stack,.footrow{max-width:100%}
+.deck,.panels,.board,.gbpeek,.tavernstage,.quests,.gradepanel,.mantel,.stack,.footrow{max-width:100%}
 .tavernstage,.quests,.gradepanel,.mantel,.stack,.footrow{min-width:0}
 main img{max-width:100%}
 /* Phase 9 phone layout: the hearth stops squeezing into two columns —
@@ -160,11 +148,7 @@ main img{max-width:100%}
    countdown in one clean line) — and La partida's portraits are capped
    so a card is about one screen, not a tower. */
 @media (max-width:560px){
-  .hearth{flex-direction:column;gap:.75rem}
   .ghint{margin-left:0}
-  .hearth-figs{flex:none}
-  .hearth-main,.hearth-side{flex:none;width:100%}
-  .hearth-cd .cd-time{white-space:nowrap}
   .charcard .pwrap,.npc .pwrap{max-height:340px}
   .charcard img.portrait,.npc img.portrait{object-position:top center}
   .qthumb{width:64px;height:48px}
@@ -228,8 +212,6 @@ main img{max-width:100%}
   .mnav{flex:1 1 0;min-width:0;font-size:clamp(.54rem, 2.4vw, .78rem);padding:.45rem .05rem;text-align:center;letter-spacing:0}
 }
 #progress{position:fixed;top:0;left:0;height:3px;background:var(--gold-hi);width:0;z-index:60;transition:width .1s linear}
-.hero-kicker{font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-hi)}
-.hero-tag{margin:0 0 1rem;font-style:italic;color:var(--wood-muted)}
 .hero-music-t{margin-top:.35rem;font-size:.92rem;font-style:italic;color:var(--wood-muted)}
 /* The tavern-music button lives WITH the jukebox deck now (Phase 8):
    one row — button + its track title beside it, never orphaned. */
@@ -559,7 +541,6 @@ main img{max-width:100%}
 .analysis summary::after{content:"▾";margin-left:auto;color:var(--gold-text);font-size:1rem}
 .analysis[open ] summary::after{content:"▴"}
 .analysis .insight{background:transparent;border:none;padding:.2rem 0 0;margin:0}
-.an-lock{margin:.15rem 0 .3rem;font-size:.92rem;color:var(--muted);font-style:italic}
 .an-arc{margin:.55rem 0 0;font-size:.97rem}
 .an-lbl{display:block;font-family:Cinzel,serif;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.15rem}
 .an-edge{margin:.65rem 0 .1rem;font-size:.95rem;font-style:italic;border-top:1px dashed var(--gold-soft);padding-top:.55rem}
@@ -734,12 +715,6 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 @media (min-width:720px){ .panels{grid-template-columns:1fr 1fr} }
 .panels .board{margin-top:0}
 .panels .gbpeek .secttl{margin-top:0}
-.ringcard{background:var(--surface);color:var(--ink);border:1px solid var(--gold);border-radius:12px;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);padding:.85rem 1.05rem;display:flex;gap:.95rem;align-items:center;flex-wrap:wrap}
-.ringcard .ca{display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-start}
-.ringcard .ct{flex:1;min-width:160px}
-.ringcard .ck{font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.ringcard .cb{font-size:1.08rem;font-weight:600;line-height:1.25}
-.ringcard .cs{color:var(--muted);font-size:.93rem;font-style:italic}
 .ring{flex:none;display:block}
 .ring circle{fill:none;stroke-width:7}
 .ring .ring-bg{stroke:var(--border)}
@@ -819,6 +794,13 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 .acct .anm{font-family:Cinzel,serif;color:#f2cf7e;font-size:1rem}
 .acct .aem{color:var(--wood-muted);font-size:.9rem}
 .acct .anote{flex:1 1 100%;color:var(--wood-muted);font-size:.92rem}
+/* Phase 38: the install card — the account board's quiet neighbour.
+   Same wood, same note voice; the steps are a short numbered list,
+   the actions a row that wraps on a phone. */
+.inst p{margin:.2rem 0 .6rem;color:var(--wood-muted);font-size:.95rem}
+.inststeps{margin:.2rem 0 .7rem;padding-left:1.35rem;color:var(--wood-ink);font-size:.95rem}
+.inststeps li{margin:.28rem 0}
+.instrow{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
 /* Phase 20: the sign-in error, shown not swallowed — a warm alert
    card inside the account board, code in small type for diagnosis. */
 .aerr{flex:1 1 100%;border:1px solid #b4552d;background:rgba(180,85,45,.14);border-radius:10px;padding:.6rem .8rem;margin-bottom:.6rem}
@@ -1238,7 +1220,6 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
 #player .pbtn.find.off{opacity:.45}
 #player .pbtn.sleep{width:auto;height:40px;border-radius:999px;padding:0 .6rem;font-size:.78rem;letter-spacing:.02em;white-space:nowrap}
 #player .pbtn.sleep.on{background:rgba(212,175,55,.25);border-color:var(--gold);color:#f3d98b}
-#player.mini .sleeprow-note{display:none}
 .seg6{display:flex;flex-wrap:wrap;gap:.4rem;flex:1 1 auto;min-width:0}
 .seg6 .segbtn{flex:1 1 30%}
 .dlnote{font-size:.82rem;opacity:.8}
@@ -1552,6 +1533,10 @@ const STR = {
       dmImport:'Importar análisis', dmImportDone:'Análisis importados a los rincones.',
       dmImportFail:'No se pudo importar el análisis.',
       acctTitle:'Tu cuenta', acctIn:'Entrar con Google', acctOut:'Salir',
+      instTitle:'Instala la taberna', instBody:'La biblioteca puede vivir en tu pantalla de inicio, con su icono y todo: se abre como una app, a pantalla completa y sin barra del navegador.',
+      instBtn:'Instalar la taberna', instNotNow:'Ahora no',
+      instIos1:'Toca el botón Compartir (el cuadrado con la flecha hacia arriba).', instIos2:'Elige «Añadir a pantalla de inicio».', instIos3:'Toca «Añadir»: la taberna queda en tu pantalla, con su icono.',
+      instGen1:'Abre el menú de tu navegador (los tres puntos o las rayitas).', instGen2:'Elige «Instalar app» o «Añadir a pantalla de inicio».', instGen3:'Confirma: la taberna queda en tu pantalla, con su icono.',
       acctAnon:'Estás de visita, sin cuenta: todo se guarda en este aparato.',
       acctNote:'Tu cuenta es la llave de tu rincón: tu análisis, tu diario y tus marcadores, solo para ti.',
       acctOffline:'Las cuentas necesitan conexión.',
@@ -1708,6 +1693,10 @@ const STR = {
       dmImport:'Import insights', dmImportDone:'Insights imported into the corners.',
       dmImportFail:'The insights could not be imported.',
       acctTitle:'Your account', acctIn:'Sign in with Google', acctOut:'Sign out',
+      instTitle:'Install the tavern', instBody:'The library can live on your home screen, icon and all: it opens like an app, full screen, with no browser bar.',
+      instBtn:'Install the tavern', instNotNow:'Not now',
+      instIos1:'Tap the Share button (the square with the arrow pointing up).', instIos2:'Choose “Add to Home Screen”.', instIos3:'Tap “Add”: the tavern is on your home screen, with its icon.',
+      instGen1:'Open your browser menu (the three dots or lines).', instGen2:'Choose “Install app” or “Add to Home Screen”.', instGen3:'Confirm: the tavern is on your home screen, with its icon.',
       acctAnon:'You are visiting without an account: everything is kept on this device.',
       acctNote:'Your account is the key to your corner: your analysis, your diary and your bookmarks, yours alone.',
       acctOffline:'Accounts need a connection.',
@@ -1753,7 +1742,7 @@ const STR = {
 };
 const KEY='liga-biblio-v1';
 let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false, speed:1,
-  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0, pfold:null, ctlSecs:null};
+  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0, pfold:null, ctlSecs:null, installOff:false};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
 /* Phase 26: the narration's listening speeds — the one list both
@@ -1815,6 +1804,11 @@ if(!S.bmGone || typeof S.bmGone!=='object' || Array.isArray(S.bmGone)) S.bmGone=
    state predating it simply lacks the key (the default 0 fills in:
    the card shows once, is dismissed once, and is done). */
 if(typeof S.newsSeen!=='number' || !(S.newsSeen>=0)) S.newsSeen=0;
+/* Phase 38: S.installOff is the install card's dismissal, remembered —
+   the card in Comunidad offers once and, told "not now", never nags
+   again. A stored state predating it lacks the key (the default false
+   fills in: the card shows once, is dismissed once, and is done). */
+S.installOff=!!S.installOff;
 /* Phase 29: S.pfold is the listener's MANUAL player fold —
    'full' | 'mini' | 'pill' once they have folded by hand, null
    while the fold has never been touched (the Phase 22 automatic
@@ -1953,7 +1947,24 @@ function langSwitchApply(sw){
   audio.addEventListener('loadedmetadata', sv);
 }
 
+/* Phase 38: the read-along timings are READER data, not first-paint
+   data — every consumer null-guards RA (raParaAt, the language-switch
+   capture, raEffMode all degrade to the paragraph estimation or to
+   nothing), so the 258 KB file no longer holds the first render
+   hostage. Its fetch STARTS with load() (the network runs it beside
+   the campaign and book fetches) but is never awaited: when it lands,
+   an open reader is nudged through raSetup(), the same arrival path
+   the word files use. Offline or failed: RA stays null and the
+   read-along simply runs on its estimation, exactly the old failure
+   shape. */
+function loadReadalong(){
+  fetch('readalong.json').then(r=>r.json()).then(d=>{
+    RA=d;
+    if(view.name==='reader') raSetup();
+  }).catch(()=>{ RA=null; });
+}
 async function load(){
+  loadReadalong();
   try{ CAMP=await (await fetch('campaign.json')).json(); }catch(e){ CAMP=null; try{ FB.reportError('data', 'campaign.json failed to load'); }catch(e2){} }
   /* Phase 28: the moment campaign data exists, repair the two
      Inicio slots that render from it. A render can beat load() to
@@ -1969,13 +1980,17 @@ async function load(){
      the active window after CAMP is set — a Comunidad landing is
      re-rendered whole, archive included. */
   if(CAMP && curTab()==='inicio'){ newsRefresh(); fvRefresh(); }
-  try{ RA=await (await fetch('readalong.json')).json(); }catch(e){ RA=null; }
   try{ VOICES=await (await fetch('voices.json')).json(); }catch(e){ VOICES=null; }
   try{
     const lib=await (await fetch('library.json')).json();
-    for(const entry of lib.books){
-      try{ const b=await (await fetch(entry.data)).json(); LIB.push(b); }catch(e){ /* a book whose file is not there yet stays off the shelf */ }
-    }
+    /* Phase 38: the books fetch in PARALLEL (they used to queue one
+       behind another); library.json's order is preserved by mapping
+       over the entries, and a book whose file is not there yet still
+       stays off the shelf. */
+    const fetched=await Promise.all((lib.books||[]).map(async entry=>{
+      try{ return await (await fetch(entry.data)).json(); }catch(e){ return null; }
+    }));
+    fetched.forEach(b=>{ if(b) LIB.push(b); });
   }catch(e){}
   setLang(S.lang);
   showWelcome();
@@ -2458,7 +2473,7 @@ function voicesHTML(b){
   if(!VOICES || !VOICES.books || !VOICES.books[b.id]) return '';
   let h=secHead(t().voices, t().voicesSub)+'<div class="voices">';
   h+=VOICES.books[b.id].map(v=>{
-    const visual=v.portrait? '<img class="portrait" src="'+esc(v.portrait)+'" alt="'+esc(voiceName(v))+'" loading="lazy">'
+    const visual=v.portrait? '<img class="portrait" src="'+esc(v.portrait)+'" alt="'+esc(voiceName(v))+'" loading="lazy" decoding="async">'
                            : '<div class="initial">'+esc(v.initial||voiceName(v).charAt(0))+'</div>';
     let inner='<article class="voicecard"><div class="pwrap">'+visual+'</div><div class="cinfo"><h3>'+esc(voiceName(v))+'</h3>'
       +'<div class="vname">'+esc(v.voice[S.lang])+'</div>';
@@ -3891,9 +3906,10 @@ function renderComunidad(){
      introduce it. Phase 27: the What's New archive stands just
      before the DM's Corner — the record of what each version
      brought, re-readable after the Inicio card is dismissed. */
-  app.innerHTML=identityHTML()+accountHTML()+cornerSectionHTML()+ltSectionHTML()+newsArchiveHTML()+dmCornerSectionHTML()+guestbookHTML();
+  app.innerHTML=identityHTML()+accountHTML()+installSectionHTML()+cornerSectionHTML()+ltSectionHTML()+newsArchiveHTML()+dmCornerSectionHTML()+guestbookHTML();
   bindIdentity();
   bindAccount();
+  renderInstall(); /* Phase 38: the install card fills its slot (or stays absent) */
   bindCorner();
   renderLT(); /* the room controls' full home lives here now */
   bindDM();
@@ -3965,7 +3981,7 @@ function charsHTML(){
   if(!CAMP || !CAMP.characters || !CAMP.characters.length) return '';
   return secHead(t().company, t().companySub)+'<div class="chars">'+CAMP.characters.map(c=>{
     const mainImg=c.art||c.portrait;
-    return '<article class="charcard" data-char="'+esc(c.id)+'"><div class="pwrap"><img class="portrait" src="'+esc(mainImg)+'" alt="'+esc(c.name)+'" loading="lazy">'
+    return '<article class="charcard" data-char="'+esc(c.id)+'"><div class="pwrap"><img class="portrait" src="'+esc(mainImg)+'" alt="'+esc(c.name)+'" loading="lazy" decoding="async">'
       +'</div>'
       +'<div class="cinfo"><h3>'+esc(c.name)+'</h3><div class="role">'+esc(c.role[S.lang])+'</div>'
       +'<div class="tag">'+esc(c.tagline[S.lang])+'</div>'
@@ -3995,7 +4011,7 @@ function questsHTML(){
    thumbnail (and the same lightbox) there. */
 function quoteThumbHTML(q, qi){
   if(!q || !q.img) return '';
-  return '<button type="button" class="qthumb" data-qimg="'+qi+'" aria-label="'+esc(t().viewImage)+'"><img src="'+esc(q.img)+'" alt="" loading="lazy"></button>';
+  return '<button type="button" class="qthumb" data-qimg="'+qi+'" aria-label="'+esc(t().viewImage)+'"><img src="'+esc(q.img)+'" alt="" loading="lazy" decoding="async"></button>';
 }
 function bindQuoteThumbs(root){
   (root||document).querySelectorAll('[data-qimg]').forEach(b=>{
@@ -4067,7 +4083,7 @@ if(lbEl){
 function npcsHTML(){
   if(!CAMP || !CAMP.npcs || !CAMP.npcs.length) return '';
   return secHead(t().npcs, t().npcsSub)+'<div class="npcs">'+CAMP.npcs.map(n=>{
-    const visual=n.portrait? '<img class="portrait" src="'+esc(n.portrait)+'" alt="'+esc(n.name)+'" loading="lazy">'
+    const visual=n.portrait? '<img class="portrait" src="'+esc(n.portrait)+'" alt="'+esc(n.name)+'" loading="lazy" decoding="async">'
                            : '<div class="silhouette">?</div>';
     return '<article class="npc'+(n.locked?' locked':'')+'"><div class="pwrap">'+visual+'</div>'
       +'<div class="cinfo"><h3>'+esc(n.name)+'</h3><div class="role">'+esc(n.role[S.lang])+'</div>'
@@ -5207,7 +5223,7 @@ function renderShelf(){
     const segs=(b.segments[S.lang]||[]).length;
     const pos=listenPos(b.id);
     return '<article class="card">'
-      +'<div class="coverwrap'+(coverOf(b)? '' : ' short')+'">'+(coverOf(b)? '<img class="cover" src="'+coverOf(b)+'" alt="">' : '<div class="nocover">'+esc(b.title[S.lang])+'</div>')+'</div>'
+      +'<div class="coverwrap'+(coverOf(b)? '' : ' short')+'">'+(coverOf(b)? '<img class="cover" src="'+coverOf(b)+'" alt="" loading="lazy" decoding="async">' : '<div class="nocover">'+esc(b.title[S.lang])+'</div>')+'</div>'
       +'<div class="info"><h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div>'
       +'<div class="meta">'+(b.chapters[S.lang]||[]).length+' '+esc(t().chapters)+(segs? ' · ♪':'')+'</div>'
       +shelfRecapHTML(b)
@@ -8451,6 +8467,96 @@ function renderDiaryMirrors(){
    listening, the guestbook, the polls — everything the anonymous
    flow ever did — keeps working signed out; the account exists so
    a Player Corner can belong to a person instead of a device. */
+/* ---------- Phase 38: the install kit ----------
+   Installing the tavern used to be folklore: the manifest was
+   always installable, but nothing in the app ever SAID so, and on
+   iOS — where there is no install prompt to catch — a player could
+   never have guessed the Share-sheet path. The kit is one honest
+   card in Comunidad, in three states and a fourth absence:
+   · a captured beforeinstallprompt → the browser's own install
+     dialog behind one house button (the dialog is the platform's;
+     the card never fakes an install it cannot perform);
+   · iOS (no prompt API) → the three Share-sheet steps, in words;
+   · every other browser → the same journey through its own menu;
+   · already installed (standalone) or told "not now" → the card
+     does not exist. The dismissal is S.installOff, remembered; the
+     card lives ONLY in Comunidad, never as a banner or a popup —
+     an offer on a shelf, not a knock on the door. Wrapper-ready
+     per the roadmap: same-origin manifest, self-hosted icons
+     (Phase 35), nothing a native shell would have to unlearn. */
+let bipEvent=null;        /* the captured beforeinstallprompt, or null */
+let instAccepted=false;   /* this session only: an install was accepted */
+let instChoice=null;      /* the last prompt outcome (the house's tests read it) */
+function installStandalone(){
+  try{ if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; }catch(e){}
+  return navigator.standalone===true;
+}
+function installIsIOS(){
+  const ua=navigator.userAgent||'';
+  if(/iphone|ipad|ipod/i.test(ua)) return true;
+  return navigator.platform==='MacIntel' && (navigator.maxTouchPoints||0)>1; /* an iPad wearing a Mac's user agent */
+}
+function installPlatform(){
+  if(installStandalone()) return 'standalone';
+  if(bipEvent) return 'prompt';
+  if(installIsIOS()) return 'ios';
+  return 'generic';
+}
+function installCapture(e){
+  if(e && e.preventDefault) e.preventDefault();
+  bipEvent=e||null;
+  renderInstall();
+}
+window.addEventListener('beforeinstallprompt', installCapture);
+window.addEventListener('appinstalled', ()=>{ bipEvent=null; instAccepted=true; renderInstall(); });
+function installSectionHTML(){
+  if(installStandalone() || S.installOff || instAccepted) return '';
+  return '<section class="board instboard" id="instBoard"><h2 class="board-ttl">'+esc(t().instTitle)+'</h2><div id="instSlot"></div></section>';
+}
+function renderInstall(){
+  const slot=document.getElementById('instSlot'); if(!slot) return;
+  const plat=installPlatform();
+  let h='<div class="inst"><p>'+esc(t().instBody)+'</p>';
+  if(plat==='prompt'){
+    h+='<div class="instrow"><button class="btn primary" id="instGo" type="button">'+esc(t().instBtn)+'</button>'
+      +'<button class="btn" id="instNo" type="button">'+esc(t().instNotNow)+'</button></div>';
+  }else{
+    const steps=(plat==='ios'? [t().instIos1, t().instIos2, t().instIos3] : [t().instGen1, t().instGen2, t().instGen3]);
+    h+='<ol class="inststeps">'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
+      +'<div class="instrow"><button class="btn" id="instNo" type="button">'+esc(t().instNotNow)+'</button></div>';
+  }
+  slot.innerHTML=h+'</div>';
+  const go=slot.querySelector('#instGo');
+  if(go) go.onclick=installPrompt;
+  const no=slot.querySelector('#instNo');
+  if(no) no.onclick=installDismiss;
+}
+function installDismiss(){
+  S.installOff=true; save();
+  const b=document.getElementById('instBoard'); if(b) b.remove();
+}
+async function installPrompt(){
+  const e=bipEvent;
+  if(!e){ renderInstall(); return; }
+  bipEvent=null; /* a captured prompt can be spent only once */
+  try{ e.prompt(); instChoice=await e.userChoice; }catch(err){ instChoice=null; }
+  if(instChoice && instChoice.outcome==='accepted'){
+    instAccepted=true;
+    const b=document.getElementById('instBoard'); if(b) b.remove();
+  }else renderInstall(); /* declined at the platform dialog: the card falls back to the menu steps, truthfully */
+}
+let fakeBIP=null;
+function installSimulateBIP(){
+  fakeBIP={ prompted:false, preventDefault(){}, prompt(){ this.prompted=true; }, userChoice:Promise.resolve({outcome:'accepted'}) };
+  installCapture(fakeBIP);
+}
+window.__p38Test={
+  platform:installPlatform, standalone:installStandalone, ios:installIsIOS,
+  bip:()=>!!bipEvent, choice:()=>instChoice, accepted:()=>instAccepted,
+  off:()=>!!S.installOff, dismiss:installDismiss, render:renderInstall,
+  simulateBIP:installSimulateBIP, fakePrompted:()=>!!(fakeBIP && fakeBIP.prompted),
+  raLoaded:()=>!!RA, libOrder:()=>LIB.map(b=>b.id)
+};
 function accountHTML(){
   return '<section class="board acctboard"><h2 class="board-ttl">'+esc(t().acctTitle)+'</h2><div id="acctSlot"></div></section>';
 }
@@ -9068,7 +9174,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=44;
+const SHELL_VERSION=45;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 45,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "La taberna abre más ligera: el equipaje de la primera visita adelgazó y las portadas ya no pesan al entrar. Y en Comunidad vive ahora «Instala la taberna»: la biblioteca puede mudarse a tu pantalla de inicio, con su icono y todo, y abrirse como una app de verdad."
+        ],
+        "en": [
+          "The tavern opens lighter: the first visit’s luggage slimmed down and the covers no longer weigh it down at the door. And Comunidad now keeps “Install the tavern”: the library can move onto your home screen, icon and all, and open like a real app."
+        ]
+      }
+    },
+    {
       "v": 44,
       "date": "2026-12-30",
       "notes": {

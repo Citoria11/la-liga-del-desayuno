@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 46,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "Arreglado: tras una actualización, la estantería podía quedarse vacía; ahora los libros vuelven solos y, si algo falla, la estantería te ofrece reintentar."
+        ],
+        "en": [
+          "Fixed: after an update, the shelf could come up empty; now the books come back on their own and, if anything fails, the shelf offers you a retry."
+        ]
+      }
+    },
+    {
       "v": 45,
       "date": "2026-12-30",
       "notes": {

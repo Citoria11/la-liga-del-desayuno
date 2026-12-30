@@ -6781,3 +6781,225 @@ changes, no binaries. (The harness/ folder is local tooling
 and is not part of the site.) Flagged for a future parent
 binary pass, unchanged by this phase: WebP covers/portraits
 and a padded maskable icon (Phase 35's note stands).
+
+# Phase 39 — The empty shelf: a hotfix for the v45 update incident (shell v46)
+
+## The incident
+
+2026-12-30, ~12:22 CST. Victor was LISTENING to the audiobook
+on his phone, on the road with a working connection, when shell
+v45 landed. The app's self-update refreshed the page — and the
+bookshelf came up EMPTY: "no books on the shelf." The server
+was verified healthy at that moment (library.json listed both
+books; campaign.json and both book JSONs served fine). Worse,
+the failure PERSISTED: he fully closed Chrome, reopened through
+the shared link, and the shelf was still empty. His whole party
+uses that link. This phase is the investigation and the fix;
+it supersedes the planned chapter-map phase number.
+
+## The investigation
+
+**The boot, traced end to end (v45 code).** `load()` fetched
+campaign (isolated, reported on failure), voices (isolated),
+then library.json inside a try whose catch was `catch(e){}` —
+a SILENT SWALLOW — and then the books in Phase 38's parallel
+`Promise.all`, each book individually caught to null. So the
+shelf had exactly one single point of failure: **library.json
+itself**. If that one fetch failed, LIB stayed empty and
+`renderShelf()` painted the bare `t().empty` line — no note,
+no retry, no recovery path short of a manual reload. And the
+page kept NO fallback of its own: the only cached copies of
+the data lived in the service worker's cache, behind the
+worker's fetch handler.
+
+**The update window removed the safety net at the worst
+moment.** The v44→v45 sequence on a live phone: the running
+v44 page probes version.json, sees 45, calls
+`registration.update()` and reloads on a 1,500 ms timer that
+does NOT wait for the new worker to finish installing. The
+v45 worker's install fetches CORE (~570 KB, no-store); its
+ACTIVATE then deletes every old cache — including
+`liga-biblioteca-v44`, which held the only cached copy of
+la-torre.book.json (never in CORE) plus the runtime data
+copies the Phase 28 branch had stored there. A data fetch
+that failed anywhere inside that window — a tower handoff on
+the road is enough — met an empty fallback, and the failure
+was then LOCKED IN for the session: nothing in the app ever
+re-ran the data load.
+
+**The worker itself, put on trial (experiment, real v45
+sw.js in a vm, FakeCaches, scripted network).** With a healthy
+network the v45 worker served all five boot data files as
+parseable JSON, and offline it fell back correctly to cached
+copies (la-torre included, once the new shell had fetched it
+once). The data branch is NOT broken in its normal case. But
+the trial found the poison path, and it is real:
+
+- Asked for library.json through a network that answers
+  **200 + an HTML page** (a captive portal / carrier middlebox
+  on the road — the class of answer a phone can get while
+  messaging apps on the same connection work fine), the v45
+  branch returned the HTML to the page — where `.json()`
+  throws and the book dies — AND **cached the HTML under
+  library.json** (`res.ok` was the only gate). Poison, written.
+- With the network then down, the fallback SERVED the poison:
+  status 200, body `<html>…`, unparseable forever.
+- The poison only sleeps while the network answers honestly
+  (the branch is network-first), which is why the mechanism
+  needs the bad answer to persist on the network path — but
+  while it persists, EVERY load fails at parse time, across
+  cold restarts, on a healthy server, with a working
+  connection. That is the only mechanism the investigation
+  found that fits all three of Victor's facts at once:
+  persistent, restart-proof, server-healthy. (Which exact
+  middlebox or edge answer his phone met cannot be proven
+  from here; the class is proven, and the fix closes the
+  class, not the instance.)
+
+**A second proven bug in the same neighborhood.** The
+reproduction harness (test39, below) crashed the v45 boot
+outright in the partial-failure case: with La Torre's fetch
+dead and Bienvenida loaded, `hearthHTML()` ran
+`esc(coverOf(feat))` on a book with NO cover — `esc(null)`
+threw, `setLang` died mid-render, and `load()` never
+completed. A partial shelf plus a landing on Inicio was a
+dead boot. (With both books missing the same function is
+guarded — the mantel's countdown-only path — which is why
+the full incident showed an empty shelf instead of a corpse.)
+
+## Root cause, stated once
+
+The shelf could empty — and stay empty — because three
+weaknesses met: (1) library.json was a single point of
+failure whose rejection was swallowed into a bare,
+retry-less empty shelf; (2) the page had no data fallback of
+its own, and the shell update's activate-sweep deleted the
+worker's cached copies (la-torre's only copy among them) in
+the same window the self-update reload raced the install;
+(3) neither the page nor the worker validated that a body
+was JSON before accepting or STORING it as data, so a
+200-with-HTML answer could kill every load and be cached
+as poison for later fallbacks. Phase 38 did not write any
+of the three — the swallow and the SPOF predate it, the
+validation gap is as old as the data branch — but v45's
+arrival was the trigger: its update performed the reload,
+the sweep and the race on a phone in motion.
+
+## The fix
+
+**Page (index.html):**
+- `fetchJSON(url)` — one JSON, two doors. Network first
+  (a non-ok status is a miss), then the page's OWN read of
+  Cache Storage (`caches.match` — the copies the worker's
+  Phase 28 branch stored are the page's to read too). A body
+  counts at either door only if it parses as JSON and lands
+  as an object; anything else is a miss, and a total miss is
+  an honest `null`.
+- `loadData()` — the data load is now its own step, called
+  by `load()` and re-runnable without it. Campaign, voices,
+  library and each book travel through `fetchJSON` and fail
+  independently; LIB is REBUILT from whatever arrived (a
+  retry can never stack duplicates). Phase 38's wins stay:
+  parallel book fetches, readalong off the boot chain, lazy
+  covers.
+- NO SILENT EMPTY SHELF: an empty shelf now renders the
+  empty line, an honest note (the signal may have blinked —
+  it happens right after an update; your books are still in
+  the tavern), and a **Reintentar / Try again** button that
+  re-runs `loadData()` in place and repaints — no page
+  reload. While it works, the button disables itself and
+  says so.
+- `hearthHTML()` — the mantel cover is conditional now; a
+  coverless featured book wears the shelf's no-cover card
+  instead of throwing the boot away.
+
+**Worker (sw.js):**
+- The data branch PARSES before it stores: a network body
+  that does not parse as JSON is answered but never cached.
+  A cached copy that no longer parses is DELETED on sight
+  and the branch answers an honest 504 — poison is never
+  served as a fallback again.
+- Install applies the same rule to CORE's .json entries: a
+  data file that is not JSON FAILS the install, the previous
+  worker stays in charge, and a later update can land on a
+  healthier network.
+- Healing, guaranteed and harness-proven: a client stuck on
+  the v45 state recovers purely by v46 arriving. The update
+  path never touches the data branch — the version probe is
+  never intercepted by any shell's worker (the bypass is
+  Phase 15's and was audited in v45's sw.js too), the SW
+  script itself is fetched by the browser, and navigations
+  are network-first — so the broken worker cannot sabotage
+  its own replacement. On arrival, v46's version-named
+  cache sweep deletes the v45 cache WHOLESALE, poisoned
+  entries included, and the two-door page loader plus the
+  retry cover the rest. No manual clearing, ever.
+
+## Verification (each suite run twice, identical results)
+
+- **test39.js (Phase 39, NEW): 39 pass / 0 fail** — R the
+  incident reproduced (all data fetches dead in the update
+  window: bare empty shelf pre-fix; post-fix the empty state
+  carries the note + retry, and the retry heals the shelf in
+  place when the network returns) · U the second door
+  (library, campaign and La Torre render from seeded cache
+  copies while their fetches fail) · P one book down (the
+  other never notices; no false empty state) · C the
+  campaign down (both books render; the boot survives
+  without page errors — the hearthHTML crash's grave) ·
+  L library.json down alone (the old SPOF: empty state +
+  retry, healed on retry) · X the road answer (200 + HTML
+  for every .json: no books, no crash, retry heals) · H the
+  healing at the worker layer (poisoned v45 cache purged
+  wholesale by v46's activate; fallback serves the good
+  copy, never the poison; a poisoned entry in the v46 cache
+  is refused with 504 and deleted; a poisoned install fails
+  safe) · S the shipped shape · V the trio at 46.
+  Run against the v45 code first, the suite failed exactly
+  where the incident said it would (R3–R5, U1–U3) and then
+  crashed the boot in group P on the esc(null) throw.
+- **Regressions, identical on both runs:** test38 66/0,
+  test37 175/0, test36 45/0, test35 64/0, test34 104/0,
+  test33 79/0, test32 66/0, test31 69/0, test30 44/0,
+  test29 18/0, sw-sim 24/0. Version pins in test32
+  (G8–G12), test34 (V1–V5), test35 (A2, B5), test37
+  (V1–V5), test38 (V1–V5) and sw-sim (V1–V3, I1–I2)
+  advanced 45 → 46 with the trio, as each phase does;
+  nothing else in the older suites was touched. Harness:
+  boot.js gained `opts.fetchFactory` (a suite wraps the
+  repo stub with its own network), `opts.seedCache` +
+  FakeCache.seed (copies placed before any page script
+  runs), and the fetchStub export — all backward-compatible.
+- Inline script + sw.js parse clean; campaign.json diff is
+  exactly the v46 changelog insert (round-trip verified).
+
+## Version
+
+Trio → 46 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v46`, version.json `{"shell": 46}`) with
+the bilingual v46 changelog entry in campaign.json in the
+same change: the shelf story, told plainly — tras una
+actualización la estantería podía quedarse vacía; ahora los
+libros vuelven solos y, si algo falla, la estantería te
+ofrece reintentar.
+
+## The model's honesty
+
+The harness proves the fetch graph, the failure algebra and
+the worker's cache discipline against the REAL shipped
+files — the reproduction failed pre-fix in the incident's
+own shape, which is the strongest evidence a model can
+offer. It cannot prove which middlebox or edge answer
+Victor's phone actually met on the road, and it cannot
+prove a cold update on his phone heals untouched — the
+parent's live fingerprint owes: open the biblioteca on the
+phone that failed, let v46 land, and watch the shelf fill;
+then (for cruelty's sake) airplane-mode it and confirm the
+cached books still stand.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. (The harness/ folder is local tooling
+and is not part of the site.)

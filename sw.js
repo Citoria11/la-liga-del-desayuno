@@ -2,7 +2,7 @@
    CACHE name, version.json's {"shell": N} and index.html's baked
    SHELL_VERSION are three faces of one number — bump all three
    together, every phase, or the self-update check lies. */
-const CACHE = 'liga-biblioteca-v45';
+const CACHE = 'liga-biblioteca-v46';
 /* Phase 31: the downloads live in their own cache, deliberately
    NOT shell-versioned — a shell update must never evict the
    party's saved chapters, so the activate sweep below spares
@@ -72,6 +72,16 @@ self.addEventListener('install', (e) => {
       const fetched = await Promise.all(CORE.map(async (u) => {
         const res = await fetch(new Request(u, { cache: 'no-store' }));
         if (!res || !res.ok) throw new Error('CORE fetch failed: ' + u);
+        if (u.endsWith('.json')) {
+          /* Phase 39: a data file that is not JSON — a middlebox's
+             HTML answer wearing a 200, seen on the road — must
+             never be baked into a new shell. Fail the install
+             instead: the previous worker stays in charge, and a
+             later update can land on a healthier network. */
+          const probe = res.clone();
+          try { JSON.parse(await probe.text()); }
+          catch (err) { throw new Error('CORE entry is not JSON: ' + u); }
+        }
         return [u, res];
       }));
       await Promise.all(fetched.map(([u, res]) => c.put(u, res)));
@@ -168,16 +178,52 @@ self.addEventListener('fetch', (e) => {
        only the offline fallback. The fetch itself is no-store, so
        the browser's HTTP cache cannot hand back a copy older than
        the network's (the same poison as the install's, one door
-       over). A shell can now never outrun its data. */
-    e.respondWith(
-      fetch(new Request(e.request, { cache: 'no-store' })).then((res) => {
+       over). A shell can now never outrun its data.
+       Phase 39: a 200 is not a book. The old branch stored ANY
+       ok body — and on the road a middlebox can answer a .json
+       URL with an HTML page at 200, which the old branch then
+       cached under library.json: poison with a shelf life,
+       served again at every later fallback (reproduced against
+       this very worker in the Phase 39 experiment). Now a body
+       is parsed before it is stored — unparseable bodies are
+       answered but never kept — and a cached copy that no longer
+       parses is DELETED on sight, never served: the branch
+       answers an honest 504 and the page's own two-door loader
+       plus the shelf's retry become the way back. The activate
+       sweep above already guarantees the other half of the
+       healing: this cache is version-named, so the previous
+       shell's cache — poisoned entries included — is deleted
+       wholesale the moment a new shell takes over. */
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(new Request(e.request, { cache: 'no-store' }));
         if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
+          const probe = res.clone();
+          let valid = true;
+          try { JSON.parse(await probe.text()); } catch (err) { valid = false; }
+          if (valid) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(e.request, copy));
+          }
         }
         return res;
-      }).catch(() => caches.match(e.request))
-    );
+      } catch (err) {
+        const hit = await caches.match(e.request);
+        if (hit) {
+          let valid = true;
+          try { JSON.parse(await (hit.clone()).text()); } catch (e2) { valid = false; }
+          if (valid) return hit;
+          const names = await caches.keys();
+          for (const name of names) {
+            const c = await caches.open(name);
+            await c.delete(e.request);
+          }
+        }
+        return new Response(JSON.stringify({ error: 'data unavailable offline' }), {
+          status: 504, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    })());
     return;
   }
   e.respondWith(

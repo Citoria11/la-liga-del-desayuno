@@ -413,6 +413,8 @@ main img{max-width:100%}
 #player .pbtn.rate{width:auto;height:40px;border-radius:999px;padding:0 .65rem;font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.03em}
 .hidden{display:none !important}
 .empty{color:var(--muted);font-style:italic;margin-top:2rem;text-align:center}
+.shelfempty{text-align:center;padding-bottom:1rem}
+.shelfempty .emptynote{color:var(--muted);max-width:34rem;margin:.6rem auto 1.1rem;line-height:1.55}
 .secttl{font-size:1.45rem;margin:2.4rem 0 .2rem;padding-bottom:.4rem;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--gold),transparent 78%) 1}
 .secttl::before{content:"◆";color:var(--gold);font-size:.6em;margin-right:.45em;vertical-align:.22em}
 .secsub{color:var(--muted);font-style:italic;margin:0 0 1rem}
@@ -1423,6 +1425,8 @@ const STR = {
       library:'Biblioteca de campaña', read:'Leer', listen:'Escuchar', continueListening:'Seguir escuchando',
       chapters:'capítulos', back:'← Estante', chapter:'Capítulo', listenChapter:'Escuchar',
       prev:'← Anterior', next:'Siguiente →', empty:'Todavía no hay libros en el estante.', foot:'Nadie come solo.',
+      emptyNote:'Puede que la señal haya fallado un instante — pasa a veces justo después de una actualización. Tus libros siguen en la taberna: vuelve a intentarlo.',
+      shelfRetry:'Reintentar', shelfRetrying:'Buscando tus libros…',
       company:'La compañía', companySub:'Los cinco de la Liga — y un invitado.', quests:'Hilos abiertos',
       questsSub:'Lo que la noche dejó sin cerrar.', quotes:'Frases de la noche', quotesSub:'Palabras textuales del libro.',
       npcs:'Gente del pantano', npcsSub:'Amigos, anfitriones y sombras de Hither.', lost:'Perdió', gift:'Su regalo',
@@ -1583,6 +1587,8 @@ const STR = {
       library:'Campaign library', read:'Read', listen:'Listen', continueListening:'Continue listening',
       chapters:'chapters', back:'← Shelf', chapter:'Chapter', listenChapter:'Listen',
       prev:'← Previous', next:'Next →', empty:'No books on the shelf yet.', foot:'Nobody eats alone.',
+      emptyNote:'The signal may have blinked for a moment — it happens sometimes right after an update. Your books are still in the tavern: try again.',
+      shelfRetry:'Try again', shelfRetrying:'Fetching your books…',
       company:'The Company', companySub:"The League's five — and one guest.", quests:'Open Threads',
       questsSub:'What the night left unfinished.', quotes:'Lines of the Night', quotesSub:'Words taken verbatim from the book.',
       npcs:'People of the Marsh', npcsSub:'Friends, hosts and shadows of Hither.', lost:'Lost', gift:'The gift',
@@ -1963,9 +1969,50 @@ function loadReadalong(){
     if(view.name==='reader') raSetup();
   }).catch(()=>{ RA=null; });
 }
-async function load(){
-  loadReadalong();
-  try{ CAMP=await (await fetch('campaign.json')).json(); }catch(e){ CAMP=null; try{ FB.reportError('data', 'campaign.json failed to load'); }catch(e2){} }
+/* Phase 39: one JSON, TWO DOORS — the network first, and the
+   Phase 28 cache behind it. The empty-shelf incident (below, at
+   loadData) taught the house that the page may not outsource its
+   only fallback to the service worker: in the update window the
+   worker is mid-swap, its old cache already swept, its new one
+   still filling, and a fetch that fails in that window used to
+   fail for the whole session. Cache Storage is the page's to
+   read too — the copies the worker's data branch stored are
+   right there — so every data fetch now falls back to its own
+   cached copy before it gives up. A body counts as data only if
+   it PARSES as JSON and lands as an object: on the road, a
+   middlebox can answer 200 with an HTML page for a .json URL
+   (the experiment in BUILD-NOTES Phase 39 watched the worker
+   cache exactly such a body under library.json), and a 200 is
+   not a book. Anything else is a miss, at both doors alike. */
+async function fetchJSON(url){
+  try{
+    const res=await fetch(url);
+    if(!res || !res.ok) throw new Error('fetch failed: '+url);
+    const d=await res.json();
+    if(d===null || typeof d!=='object') throw new Error('not JSON data: '+url);
+    return d;
+  }catch(e){
+    try{
+      if(window.caches){
+        const hit=await caches.match(url);
+        if(hit){
+          const d=await hit.json();
+          if(d!==null && typeof d==='object') return d;
+        }
+      }
+    }catch(e2){}
+    return null;
+  }
+}
+/* Phase 39: the data load is its own step, separable from the
+   boot, because the shelf's retry runs it again in place. Every
+   file fails ALONE: the campaign, the cast, the shelf list and
+   each book are fetched through fetchJSON and land — or don't —
+   independently, and LIB is rebuilt from whatever arrived, so a
+   retry can never stack duplicates on a partial shelf. */
+async function loadData(){
+  CAMP=await fetchJSON('campaign.json');
+  if(!CAMP){ try{ FB.reportError('data', 'campaign.json failed to load'); }catch(e){} }
   /* Phase 28: the moment campaign data exists, repair the two
      Inicio slots that render from it. A render can beat load() to
      the screen — a Firebase callback paints the restored window
@@ -1980,18 +2027,38 @@ async function load(){
      the active window after CAMP is set — a Comunidad landing is
      re-rendered whole, archive included. */
   if(CAMP && curTab()==='inicio'){ newsRefresh(); fvRefresh(); }
-  try{ VOICES=await (await fetch('voices.json')).json(); }catch(e){ VOICES=null; }
-  try{
-    const lib=await (await fetch('library.json')).json();
+  VOICES=await fetchJSON('voices.json');
+  const lib=await fetchJSON('library.json');
+  const books=[];
+  if(lib){
     /* Phase 38: the books fetch in PARALLEL (they used to queue one
        behind another); library.json's order is preserved by mapping
        over the entries, and a book whose file is not there yet still
-       stays off the shelf. */
+       stays off the shelf. Phase 39: each book travels through
+       fetchJSON, so one book's dead fetch — or dead cache — costs
+       that book only, never the shelf. */
     const fetched=await Promise.all((lib.books||[]).map(async entry=>{
-      try{ return await (await fetch(entry.data)).json(); }catch(e){ return null; }
+      try{ return await fetchJSON(entry.data); }catch(e){ return null; }
     }));
-    fetched.forEach(b=>{ if(b) LIB.push(b); });
-  }catch(e){}
+    fetched.forEach(b=>{ if(b) books.push(b); });
+  }
+  LIB=books;
+}
+/* Phase 39: the empty shelf's way back — re-run the data load in
+   place and repaint; the page itself never reloads. The button
+   disables itself and says what it is doing while it works. */
+let dataRetrying=false;
+async function retryData(btn){
+  if(dataRetrying) return;
+  dataRetrying=true;
+  if(btn){ btn.disabled=true; btn.textContent=t().shelfRetrying; }
+  try{ await loadData(); }catch(e){}
+  dataRetrying=false;
+  setLang(S.lang);
+}
+async function load(){
+  loadReadalong();
+  await loadData();
   setLang(S.lang);
   showWelcome();
   maybeAutoHome();
@@ -2685,7 +2752,12 @@ function hearthHTML(){
   const pos=listenPos(feat.id);
   const R=25, C=2*Math.PI*R, off=(C*(1-pr.pct/100)).toFixed(1);
   let h='<div class="mantel">'
-    +'<img class="mantel-cover" src="'+esc(coverOf(feat))+'" alt="'+esc(feat.title[S.lang])+'">'
+    /* Phase 39: a featured book without a cover (Bienvenida, when
+       it stands alone) must not take the whole boot down with it —
+       esc(null) threw here and load() died mid-render, leaving a
+       half-painted app. The shelf's no-cover card, mantel-sized. */
+    +(coverOf(feat)? '<img class="mantel-cover" src="'+esc(coverOf(feat))+'" alt="'+esc(feat.title[S.lang])+'">'
+                   : '<div class="nocover mantel-cover">'+esc(feat.title[S.lang])+'</div>')
     +'<div class="mantel-main">';
   if(CAMP && CAMP.nextSession){
     h+='<div class="mantel-cd"><span class="cd-label">'+esc(t().nextSession)+'</span>'
@@ -5216,7 +5288,14 @@ function renderShelf(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
   let html='';
-  if(!LIB.length){ html+='<p class="empty">'+esc(t().empty)+'</p>'; }
+  if(!LIB.length){
+    /* Phase 39: an empty shelf is a DIAGNOSIS, not a dead end —
+       it says what may have happened and offers the way back in
+       place (retryData re-runs the data load; no page reload). */
+    html+='<div class="shelfempty"><p class="empty">'+esc(t().empty)+'</p>'
+      +'<p class="emptynote">'+esc(t().emptyNote)+'</p>'
+      +'<button class="btn primary" type="button" data-retry>'+esc(t().shelfRetry)+'</button></div>';
+  }
   else{
     html+=chronHTML(); /* Phase 16: Ask the chronicler crowns the shelf */
     html+='<div class="shelf">'+LIB.map(b=>{
@@ -5234,6 +5313,8 @@ function renderShelf(){
     }).join('')+'</div>';
   }
   app.innerHTML=html;
+  const retryBtn=app.querySelector('[data-retry]');
+  if(retryBtn) retryBtn.onclick=()=>retryData(retryBtn);
   bindChron();
   app.querySelectorAll('button[data-act]').forEach(btn=>btn.onclick=()=>{
     const b=LIB.find(x=>x.id===btn.dataset.id); if(!b) return;
@@ -8557,6 +8638,15 @@ window.__p38Test={
   simulateBIP:installSimulateBIP, fakePrompted:()=>!!(fakeBIP && fakeBIP.prompted),
   raLoaded:()=>!!RA, libOrder:()=>LIB.map(b=>b.id)
 };
+/* Test hooks (Phase 39): the two-door data load — what the shelf
+   actually holds, whether the campaign and the cast arrived, and
+   the retry itself, so the suite can watch the shelf heal in
+   place. Not used by the page itself. */
+window.__p39Test={
+  libIds:()=>LIB.map(b=>b.id),
+  camp:()=>!!CAMP, voices:()=>!!VOICES,
+  retry:(btn)=>retryData(btn), loadData:()=>loadData()
+};
 function accountHTML(){
   return '<section class="board acctboard"><h2 class="board-ttl">'+esc(t().acctTitle)+'</h2><div id="acctSlot"></div></section>';
 }
@@ -9174,7 +9264,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=45;
+const SHELL_VERSION=46;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

@@ -441,6 +441,7 @@ main img{max-width:100%}
 /* Phase 15 (Part B): the shell version tag in the footer — small,
    quiet, and always the version the phone is ACTUALLY running. */
 .vtag{opacity:.6;font-size:.76rem;letter-spacing:.05em}
+button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .chapter-body p{transition:background-color .35s ease, box-shadow .35s ease}
 .chapter-body p.ra-hl{background:rgba(212,175,55,.32);box-shadow:0 0 0 .38em rgba(212,175,55,.32);border-radius:4px}
 /* Phase 11 read-along: in word/sentence modes the narrated paragraph
@@ -991,6 +992,19 @@ html.lb-open, body.lb-open{overflow:hidden}
 .fvcongrats{display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:1rem}
 .fvpulse{animation:fvpulse 1.6s ease}
 @keyframes fvpulse{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--gold), 0 0 22px rgba(217,164,65,.55)}}
+/* Phase 27: What's New — the Inicio card is cut from the same
+   wood-and-gold cloth as the mantel and the first-visit strip;
+   the Comunidad archive is a plain board list. */
+.newscard{max-width:720px;margin:1rem auto 0;background:radial-gradient(520px 160px at 50% -30%, rgba(201,106,36,.30), transparent 62%),linear-gradient(180deg,var(--wood-hi),var(--wood2));border:1px solid var(--gold);border-radius:12px;box-shadow:var(--shadow), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);padding:.6rem .95rem;color:var(--wood-ink)}
+@media (max-width:719px){ .newscard{width:calc(100% + 2rem);margin-left:-1rem;margin-right:-1rem;border-radius:0;border-left:0;border-right:0;max-width:none} }
+.newslist{margin:.15rem 0 .1rem;padding-left:1.15rem}
+.newslist li{margin:.18rem 0;line-height:1.45}
+.newsentry{padding:.55rem 0}
+.newsentry + .newsentry{border-top:1px solid var(--border)}
+.newsmeta{display:flex;gap:.6rem;align-items:baseline;margin-bottom:.15rem}
+.newsver{font-family:Cinzel,serif;font-weight:700;color:var(--accent)}
+.newsdate{color:var(--muted);font-size:.85rem}
+.newsarchive .newslist{color:var(--ink)}
 .tavernstage.hero .ltentry{max-width:720px;margin:.7rem auto 0}
 .stack{margin-top:1.6rem;background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--gold-soft);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
 .stack-part{padding:1rem 1.1rem}
@@ -1205,6 +1219,7 @@ const STR = {
       fvTitle:'Tu primera noche en la taberna', fvVoice:'Escucha tu voz',
       fvWall:'Tu frase está en el muro', fvVote:'Vota antes del domingo',
       fvDone:'¡Primera noche cumplida! La taberna ya es tu casa.',
+      newsTitle:'Novedades',
       diaryTitle:'Diario de campaña', diarySub:'Tres líneas de cada quien, en la voz de su personaje.',
       diaryPh:'Escribe como tu personaje…', diaryPost:'Dejar la entrada', diaryAs:'como',
       diaryEmpty:'El diario está en blanco: la primera entrada espera una voz.',
@@ -1335,6 +1350,7 @@ const STR = {
       fvTitle:'Your first night at the tavern', fvVoice:'Hear your voice',
       fvWall:'Your line is on the wall', fvVote:'Vote before Sunday',
       fvDone:'First night complete! The tavern is already home.',
+      newsTitle:"What's new",
       diaryTitle:'Campaign diary', diarySub:'A few lines from each of them, in their character’s voice.',
       diaryPh:'Write as your character…', diaryPost:'Leave the entry', diaryAs:'as',
       diaryEmpty:'The diary is blank: its first entry is waiting for a voice.',
@@ -1425,7 +1441,7 @@ const STR = {
 };
 const KEY='liga-biblio-v1';
 let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false, speed:1,
-  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}};
+  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
 /* Phase 26: the narration's listening speeds — the one list both
@@ -1481,6 +1497,12 @@ if(['c','n','w'].indexOf(S.rlh)<0) S.rlh='n';
 if(['pergamino','noche'].indexOf(S.rtheme)<0) S.rtheme='pergamino';
 if(!Array.isArray(S.bookmarks)) S.bookmarks=[];
 if(!S.bmGone || typeof S.bmGone!=='object' || Array.isArray(S.bmGone)) S.bmGone={};
+/* Phase 27: S.newsSeen is the newest changelog version this device
+   has dismissed — the What's New card shows only while the newest
+   entry in campaign.json's changelog is newer than it. A stored
+   state predating it simply lacks the key (the default 0 fills in:
+   the card shows once, is dismissed once, and is done). */
+if(typeof S.newsSeen!=='number' || !(S.newsSeen>=0)) S.newsSeen=0;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 save(); /* persist the migration (and the fresh defaults) exactly once settled */
 const FONTSTEPS=[1.0,1.15,1.3];
@@ -1527,7 +1549,7 @@ function setLang(l){
   const orbEl=document.getElementById('ctlOrb'); if(orbEl) orbEl.setAttribute('aria-label', t().ctlLabel);
   /* Phase 15: the footer carries the shell version this phone is
      actually running — the fastest way to SEE a stale shell. */
-  document.getElementById('footNote').innerHTML=esc(t().foot)+' <span class="vtag">v'+SHELL_VERSION+'</span>';
+  document.getElementById('footNote').innerHTML=esc(t().foot)+' <button type="button" class="vtag" data-vtag aria-label="'+esc(t().newsTitle)+'">v'+SHELL_VERSION+'</button>';
   applyMuteBtn(); /* the mute button's aria-label speaks the UI language too */
   const pvl=document.getElementById('pVolLbl'); if(pvl) pvl.textContent=t().volumeLabel;
   speedSync(); /* Phase 26: the speed pill's aria-label speaks the UI language too (its label is a bare rate, but the aria carries the word) */
@@ -2054,6 +2076,7 @@ function dismissWelcome(){
     setTimeout(()=>{ try{ el.remove(); }catch(e){} }, 500);
   }
   welcomeGesture();
+  newsRefresh(); /* Phase 27: the What's New card likewise waits behind the welcome card, refreshed for whoever just walked in */
   fvRefresh(); /* Phase 24: an identity picked at the welcome door finds its first-night strip waiting on the Inicio already rendered behind the card */
 }
 /* The dismissal gesture: exactly one music start per page load, and only
@@ -3360,6 +3383,77 @@ function fvGo(step){
   }
 }
 
+/* ---------- Phase 27: What's New ("Novedades") ----------
+   The library changes fast; the players deserve a note from the
+   tavern saying what the new version brought, in their language,
+   in plain words. The data is campaign.json's `changelog` (newest
+   first: {v, date, notes:{es:[], en:[]}} — player-facing, warm,
+   never dev-speak; standing rule in BUILD-NOTES: a version
+   without notes doesn't ship). Inicio shows ONE slim card — the
+   mantel's wood-and-gold family — carrying only the NEWEST entry,
+   and only while that entry is newer than S.newsSeen, the version
+   this device has dismissed. The ✕ writes the newest version into
+   S.newsSeen: this version never shows the card again here, and
+   when a later version ships the card returns with its notes.
+   The full run of entries lives permanently in Comunidad's
+   archive (newsArchiveHTML), and the footer's version tag jumps
+   straight to it. */
+function newsEntries(){ return (CAMP && Array.isArray(CAMP.changelog))? CAMP.changelog : []; }
+function newsLatest(){ const l=newsEntries(); return l.length? l[0] : null; }
+function newsNotes(e){ return (e && e.notes && (e.notes[S.lang] || e.notes.es)) || []; }
+function newsCardHTML(){
+  const e=newsLatest(); if(!e) return '';
+  if(!(e.v > (S.newsSeen||0))) return '';
+  return '<div class="newscard"><div class="fvhead"><span class="fvtitle">'+esc(t().newsTitle)+' · v'+e.v+'</span>'
+    +'<button type="button" class="fvx" data-newsx aria-label="'+esc(t().closeLbl)+'">✕</button></div>'
+    +'<ul class="newslist">'+newsNotes(e).map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>';
+}
+function newsBind(root){
+  (root||document).querySelectorAll('[data-newsx]').forEach(b=>{
+    b.onclick=()=>{
+      const e=newsLatest(); if(!e) return;
+      S.newsSeen=e.v; save();
+      newsRefresh();
+    };
+  });
+}
+function newsRefresh(){
+  const slot=document.getElementById('newsSlot'); if(!slot) return;
+  slot.innerHTML=newsCardHTML();
+  newsBind(slot);
+}
+function newsArchiveHTML(){
+  const list=newsEntries(); if(!list.length) return '';
+  let h='<section class="board newsarchive" id="newsArchive"><h2 class="board-ttl">'+esc(t().newsTitle)+'</h2>';
+  list.forEach(e=>{
+    h+='<div class="newsentry"><div class="newsmeta"><span class="newsver">v'+e.v+'</span>'
+      +'<span class="newsdate">'+esc(e.date||'')+'</span></div>'
+      +'<ul class="newslist">'+newsNotes(e).map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>';
+  });
+  return h+'</section>';
+}
+/* Test hooks (Phase 27): the What's New entries, the newest, and
+   this device's dismissed version — exposed the same way as the
+   earlier phases' hooks. Not used by the page itself. */
+window.__p27Test={
+  news:{ entries:newsEntries, latest:newsLatest, seen:()=>S.newsSeen,
+         card:newsCardHTML, archive:newsArchiveHTML, refresh:newsRefresh, go:goNewsArchive }
+};
+/* The footer's version tag is a door: it lands on the archive in
+   Comunidad. The double rAF runs after goTab's own scroll restore,
+   so the archive — not the remembered scroll — wins the landing. */
+function goNewsArchive(){
+  goTab('comunidad');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const el=document.getElementById('newsArchive'); if(!el) return;
+    markProgScroll(700); /* the house's own scroll: the chrome stands down for it */
+    if(typeof el.scrollIntoView==='function'){
+      try{ el.scrollIntoView({behavior:'smooth', block:'start'}); }
+      catch(e){ try{ el.scrollIntoView(); }catch(e2){} }
+    }
+  }));
+}
+
 function renderInicio(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
@@ -3371,9 +3465,10 @@ function renderInicio(){
      deck (slimmed), the DM grading section (Phase 13, visually
      demoted to a quiet plaque), and a FOOTER ROW (roadmap compact
      + guestbook peek). Navigation lives solely in the chrome. */
-  let html=tavernHTML()+'<div id="fvSlot">'+fvHTML()+'</div>'+eveningStackHTML()+deckHTML()+gradeSectionHTML()
+  let html=tavernHTML()+'<div id="newsSlot">'+newsCardHTML()+'</div>'+'<div id="fvSlot">'+fvHTML()+'</div>'+eveningStackHTML()+deckHTML()+gradeSectionHTML()
     +'<div class="footrow">'+roadmapHTML(true)+gbPeekHTML()+'</div>';
   app.innerHTML=html;
+  newsBind(app);
   fvBind(app);
   renderLT(); /* fills the room's faces (sheet, Comunidad board, status lines) + the entry icon's live state */
   renderPrediction(); /* Phase 19 (Addition A): the Inicio instance of the one prediction component */
@@ -3430,8 +3525,10 @@ function renderComunidad(){
      Together's full panel ARRIVED from Inicio — the room's home is
      here now, beside the identity and accounts it brings together.
      The DM's Corner stands on its own where the roadmap used to
-     introduce it. */
-  app.innerHTML=identityHTML()+accountHTML()+cornerSectionHTML()+ltSectionHTML()+dmCornerSectionHTML()+guestbookHTML();
+     introduce it. Phase 27: the What's New archive stands just
+     before the DM's Corner — the record of what each version
+     brought, re-readable after the Inicio card is dismissed. */
+  app.innerHTML=identityHTML()+accountHTML()+cornerSectionHTML()+ltSectionHTML()+newsArchiveHTML()+dmCornerSectionHTML()+guestbookHTML();
   bindIdentity();
   bindAccount();
   bindCorner();
@@ -7494,6 +7591,15 @@ audio.addEventListener('play', ()=>{ settleAutoHome(); if(!music.paused) music.p
 /* Main-menu wiring (Phase 5): the nav lives in the static chrome, outside #app. */
 document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.getAttribute('data-navtab')); });
 
+/* Phase 27: the footer's version tag is a button that jumps to the
+   What's New archive. The delegation lives on the footer element
+   itself — setLang rewrites its innerHTML on every language
+   switch, so a binding on the button would die with the render. */
+document.getElementById('footNote').addEventListener('click', e=>{
+  const b=(e.target && e.target.closest)? e.target.closest('[data-vtag]') : null;
+  if(b) goNewsArchive();
+});
+
 /* ---------- Phase 15 (Part B): the shell updates ITSELF ----------
    Victor kept seeing the old shell long after new versions were
    pushed: the SW's stale-while-revalidate shell + a long-lived
@@ -7506,7 +7612,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=33;
+const SHELL_VERSION=34;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

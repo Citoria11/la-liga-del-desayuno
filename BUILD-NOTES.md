@@ -4703,3 +4703,126 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`. No data files, no rules
 changes, no binaries. Nothing has been pushed from this phase
 yet.
+
+# Phase 27 — What's New: the tavern tells you what the version brought (built locally 2026-12-30)
+
+On top of Phase 26 (one shell bump, v33 → v34 — the trio moved
+together, per the standing rule). Victor's ask (2026-12-30):
+"We are pushing a lot of changes, we need a section that tells
+what the new version brought, simple but effective, it can be
+hid for next logins by the user." Nothing pushed.
+
+## Standing rule (new, from this phase)
+
+**Every future version bump adds its changelog entry in the
+same change — player-facing, bilingual (ES + EN), warm and
+concrete, never dev-speak. A version without notes doesn't
+ship.** The entry goes at the TOP of `changelog` in
+campaign.json: `{v: <the new shell number>, date: "YYYY-MM-DD",
+notes: {es: [...], en: [...]}}`, one short line per bullet,
+saying what the change means for the person holding the phone
+(no "hysteresis", no "refactor", no phase numbers).
+
+## What was built
+
+- **The data.** `campaign.json` gained `changelog`, newest
+  first, seeded with the honest history of the shell: v29 (the
+  tavern grew), v30 (the bars stopped blinking), v31 (full
+  English + the guided first visit), v32 (Listen Together
+  became a line and a sheet), v33 (playback speed), and v34 —
+  this phase's own entry, written about itself.
+- **The card (Inicio).** While the newest entry is newer than
+  `S.newsSeen` (the version this device has dismissed,
+  persisted in liga-biblio-v1 beside everything else), Inicio
+  carries ONE slim card in the mantel's wood-and-gold family —
+  the same cut as the first-visit strip — directly under the
+  tavern/mantel unit and above the evening stack: a
+  "Novedades / What's new · v34" plaque line, the newest
+  entry's bullets in the UI language, and a ✕. It shows only
+  the NEWEST entry; older news is the archive's job. The ✕
+  writes the newest version into `S.newsSeen`: this version
+  never shows the card again on that device, and when a later
+  version ships, the card returns carrying its notes. No card
+  when the changelog is empty or `newsSeen` has caught up.
+  Like the first-visit strip it renders behind the welcome
+  overlay and is refreshed by `dismissWelcome()`, so it never
+  fights the greeting; when both the card and the strip would
+  show, the card goes first (above), the strip below — both
+  slim, neither stacked absurdly.
+- **The archive (Comunidad).** A permanent "Novedades /
+  What's new" board listing EVERY entry — version, date,
+  bullets in the current language — standing just before the
+  DM's Corner, which keeps its place. Dismissing the card
+  never erases the record; anyone can re-read what any
+  version brought.
+- **The footer is a door.** The discreet version tag is now a
+  real button (same quiet styling, a dotted underline as the
+  only hint) that jumps to Comunidad and lands on the
+  archive — "v34" → what v34 brought. The binding is a
+  delegation on the footer element itself, because `setLang`
+  rewrites its innerHTML on every language switch; the
+  landing reuses the house-scroll discipline (`markProgScroll`
+  + a double rAF after `goTab`'s own scroll restore, so the
+  archive wins the landing).
+- **Test hooks.** `window.__p27Test.news` exposes the
+  entries, the newest, the dismissed version and the two
+  renders, in the earlier phases' style.
+
+## Verification (all green, twice)
+
+Harness REBUILT at `/tmp/harness27` — /tmp had been wiped
+again, taking the Phase 26 tree with it (the recurring loss,
+recorded here once more). The rebuild is the established
+pattern: jsdom, a disk-backed fetch stub over the real files,
+media fakes, no Firebase SDK (the page's local-only mode).
+**TOTAL: 63 pass / 0 fail, run twice:**
+
+- **P27 (38):** a fresh profile sees the v34 card (title,
+  version, its ES bullet) and only the newest entry; ✕
+  dismisses it, records `newsSeen` 34, persists it, and the
+  card stays gone across a reload; a device that dismissed
+  v33 sees the v34 card; a synthetic v35 entry served over a
+  `newsSeen` of 34 revives the card with the new notes and
+  dismisses to 35; EN renders its own title and bullets with
+  no Spanish leaking; the archive lists all six entries
+  newest-first with dates and bullets, standing before the
+  DM corner; the footer tag is a button reading "v34" whose
+  click lands on Comunidad and scrolls to the archive; with a
+  fresh PC identity the card and the first-visit strip
+  coexist, card above strip; an empty changelog yields no
+  card, no archive, and no crash; a `newsSeen` ahead of the
+  newest entry shows nothing; the version trio stands at 34
+  in all three faces (baked, version.json, CACHE).
+- **Lite regressions** for the suites the wipe took,
+  re-proving the invariants this phase could touch —
+  **SMOKE (4):** a no-Firebase boot walks Inicio, La partida,
+  Crónica and El libro. **P26-lite (6):** the rate list exact,
+  fresh base 1×, set 1.5 reaches the narration element,
+  off-list rejected, the player pill present, music and
+  ambience pinned at 1. **P25-lite (7):** no in-player panel,
+  the status line in the player, the sheet starting hidden,
+  opening from the line, and closing by its ✕ (the `.win`
+  class drops at once; `hidden` settles after the sheet's
+  own 300ms close animation — the suite waits it out).
+  **P24-lite (3):** the EN title and brand bar name The
+  Breakfast League; switching back restores La Liga del
+  Desayuno. **P23-lite (5):** chrome present at rest, a
+  committed down-scroll hides it, the dwell holds against an
+  instant reversal, a committed up-scroll after the dwell
+  restores, ±5px jitter never toggles.
+- Inline script + sw.js `node --check` clean; campaign.json
+  parses, its changelog reading [34, 33, 32, 31, 30, 29].
+- NOT verified (no headless browser on this VM): the card's
+  real pixels at phone width beside the strip, and the
+  footer's dotted underline at a glance. The parent's live
+  fingerprint should: open the library fresh (footer v34),
+  see the Novedades card on Inicio, dismiss it, reload and
+  confirm it stays gone, then tap the footer's v34 and land
+  on the archive in Comunidad.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. Nothing has been pushed from this phase
+yet.

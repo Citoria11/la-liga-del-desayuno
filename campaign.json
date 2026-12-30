@@ -840,5 +840,83 @@
       "en": "New portraits with every book",
       "status": "always"
     }
+  ],
+  "changelog": [
+    {
+      "v": 34,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "Ahora la taberna te cuenta qué hay de nuevo con cada versión — y puedes esconder el aviso hasta la próxima."
+        ],
+        "en": [
+          "The tavern now tells you what's new in each version — and you can hide the note until the next one."
+        ]
+      }
+    },
+    {
+      "v": 33,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "La narración ahora puede escucharse de 0.75× a 2× — el control está en el reproductor y en el panel del libro; el resaltado sigue tu velocidad.",
+          "Escuchar en grupo respeta la velocidad de cada quien."
+        ],
+        "en": [
+          "The narration now plays from 0.75× to 2× — the control lives in the player and the book panel; the read-along keeps up with your speed.",
+          "Listen Together respects each listener's own speed."
+        ]
+      }
+    },
+    {
+      "v": 32,
+      "date": "2026-12-29",
+      "notes": {
+        "es": [
+          "Escuchar juntos ahora es una línea discreta y una hoja que se abre solo cuando la necesitas — ya no tapa la pantalla."
+        ],
+        "en": [
+          "Listen Together is now a quiet one-line status with a sheet that opens only when you need it — no more covering the screen."
+        ]
+      }
+    },
+    {
+      "v": 31,
+      "date": "2026-12-29",
+      "notes": {
+        "es": [
+          "La biblioteca habla inglés completo: en inglés todo se llama The Breakfast League.",
+          "¿Primera visita? La taberna te guía: escucha tu voz, encuentra tu frase en el muro y vota la predicción."
+        ],
+        "en": [
+          "The library speaks full English now: in English everything is The Breakfast League.",
+          "First visit? The tavern walks you in: hear your voice, find your line on the wall, and vote the prediction."
+        ]
+      }
+    },
+    {
+      "v": 30,
+      "date": "2026-12-29",
+      "notes": {
+        "es": [
+          "Las barras de arriba y abajo dejaron de parpadear: se quedan quietas mientras lees y escuchas."
+        ],
+        "en": [
+          "The top and bottom bars stopped blinking: they hold still while you read and listen."
+        ]
+      }
+    },
+    {
+      "v": 29,
+      "date": "2026-12-29",
+      "notes": {
+        "es": [
+          "La taberna creció: escenario más grande, predicción bajo la chimenea y las barras que se esconden al bajar y vuelven al subir."
+        ],
+        "en": [
+          "The tavern grew: a bigger stage, the prediction under the mantel, and bars that hide as you scroll down and return as you scroll up."
+        ]
+      }
+    }
   ]
 }

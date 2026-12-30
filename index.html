@@ -657,6 +657,31 @@ main img{max-width:100%}
 .dmnext{color:var(--wood-ink);font-size:1rem}
 .dmnext b{color:#f2cf7e}
 .dmrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+/* ---------- Phase 19: account + Player Corners (Comunidad) ----------
+   The account strip and a player's own corner ride the board clothes
+   of the roadmap / DM corner. The corner's contents are fetched only
+   after the claim gate opens — nothing of them exists in the DOM
+   before that. */
+.acct{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.acct img{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);object-fit:cover}
+.acct .anm{font-family:Cinzel,serif;color:#f2cf7e;font-size:1rem}
+.acct .aem{color:var(--wood-muted);font-size:.9rem}
+.acct .anote{flex:1 1 100%;color:var(--wood-muted);font-size:.92rem}
+.corner .cnsec{font-family:Cinzel,serif;color:#f2cf7e;font-size:1.02rem;margin:1.1rem 0 .5rem;letter-spacing:.03em}
+.corner .cnsec:first-of-type{margin-top:0}
+.corner .insight{color:var(--wood-ink)}
+.corner .insight ul{margin:.4rem 0 .4rem 1.1rem}
+.corner .an-arc,.corner .an-edge{color:var(--wood-ink)}
+.cnchips{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.8rem}
+.cnclaims .cncl{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border-top:1px solid rgba(217,164,65,.25);padding:.45rem 0;color:var(--wood-ink)}
+.cnclaims .cncl:first-of-type{border-top:0}
+.dshare{display:inline-flex;gap:.4rem;align-items:center;font-size:.88rem;color:var(--muted);margin-top:.3rem;cursor:pointer}
+.an-ptr{margin-top:.6rem;border-top:1px dashed var(--border);padding-top:.5rem;font-size:.88rem;font-style:italic;color:var(--muted)}
+/* Phase 19 (Addition A): the prediction's Inicio panel wears board
+   clothes (it sits in the panels grid beside El tablón). */
+.prediction.compact .secsub{color:var(--wood-muted)}
+.prediction.compact .gbnote{color:var(--wood-muted)}
+.prediction.compact .pollrow{color:var(--wood-ink)}
 /* The footer is the last thing on every window: its bottom padding IS
    the end-of-page clearance, sized from the measured chrome (--chrome-h)
    so the footer line always scrolls fully above the fixed tab bar +
@@ -911,7 +936,7 @@ const STR = {
       gradeAtHome:'¿Ya calificaste al DM? Está en Inicio',
       dmHints:{pacing:'¿La sesión avanzó siempre, sin tramos muertos?', improv:'Cuando los planes se rompieron, ¿el mundo se dobló sin romperse?', agency:'¿Tus decisiones cambiaron de verdad lo que pasó?', npcs:'¿La gente se sintió viva y distinta entre sí?', desc:'¿Pudiste ver, oír y oler los lugares?', mech:'¿Las reglas fueron justas, claras y rápidas?', emo:'¿Te hizo sentir algo de verdad?', table:'¿Todos tuvieron su momento y se sintieron bienvenidos?'},
       yourChar:'¿Qué personaje es el tuyo?', comment:'Comentario (opcional)', submitGrade:'Enviar y desbloquear',
-      gradeDone:'¡Gracias! Tu análisis te espera en La partida, en tu tarjeta.', insightTitle:'Tu personaje en esta campaña',
+      gradeDone:'¡Gracias! Tu análisis te espera en tu rincón, en Comunidad.', insightTitle:'Tu personaje en esta campaña',
       analysis:'Análisis', analysisLocked:'Se desbloquea calificando al DM en Inicio.', arcLabel:'Su arco', edgeLabel:'Hacia dónde va',
       readalong:'Leer con audio', raOff:'Apagado', raSent:'Por frases', raWord:'Palabra por palabra',
       reading:'Lectura', fontSerif:'Serif', fontSans:'Lectura clara', fontDys:'Dislexia',
@@ -974,6 +999,24 @@ const STR = {
       dmAvg:'Promedios de la mesa', dmAvgNote:'Son las calificaciones de los jugadores, no el diagnóstico del DM.',
       dmPrep:'Tu preparación', dmPrepWitch:'Carpeta de la campaña (Drive)', dmPrepShelf:'El estante de libros (Drive)',
       dmNext:'Próxima sesión', dmRefresh:'Actualizar', dmLock:'Cerrar el rincón',
+      dmClaims:'Rincones reclamados', dmClaimsEmpty:'Nadie ha reclamado su rincón todavía.',
+      dmRelease:'Liberar', dmReleased:'Rincón liberado.',
+      dmImport:'Importar análisis', dmImportDone:'Análisis importados a los rincones.',
+      dmImportFail:'No se pudo importar el análisis.',
+      acctTitle:'Tu cuenta', acctIn:'Entrar con Google', acctOut:'Salir',
+      acctAnon:'Estás de visita, sin cuenta: todo se guarda en este aparato.',
+      acctNote:'Tu cuenta es la llave de tu rincón: tu análisis, tu diario y tus marcadores, solo para ti.',
+      acctOffline:'Las cuentas necesitan conexión.',
+      cornerTitle:'Mi rincón', cornerSub:'Tu espacio en la taberna: tu análisis, tu diario y tus marcadores. Solo tú entras aquí.',
+      cornerPick:'¿De quién es este rincón?', cornerNeedGoogle:'Para abrir tu rincón, entra con Google primero: la cuenta es la llave.',
+      cornerClaim:'Reclamar este rincón', cornerClaimTxt:'Este rincón aún no tiene dueño. Si este personaje es el tuyo, reclámalo con tu cuenta.',
+      cornerTaken:'Este rincón ya tiene dueño.', cornerNotYours:'Este rincón no es de esta cuenta.',
+      cornerNeedConn:'Tu rincón necesita conexión para abrirse.', cornerLoading:'Abriendo tu rincón…',
+      cornerAnalysis:'Tu análisis', cornerLockedBook:'Se abre cuando califiques al DM por este libro.',
+      cornerGraded:'Ya calificaste al DM por este libro.', cornerNotGraded:'Aún no calificas al DM por este libro.',
+      cornerDiary:'Mi diario', cornerBookmarks:'Mis marcadores', cornerNoBookmarks:'Todavía no marcas ningún párrafo.',
+      diaryShare:'Mostrar en mi tarjeta', diaryMine:'Tus entradas', diaryEmptyMine:'Tu diario está en blanco: la primera entrada espera tu voz.',
+      analysisInCorner:'Su análisis vive en su rincón.',
       tavern:'La taberna', tavernHint:'Toca a un personaje para oírle', forReading:'Para leer', fanfareOwner:'Al desbloquear una carta',
       deckPrev:'Anterior / Previous', deckNext:'Siguiente / Next', deckPlay:'Reproducir / Play', deckPause:'Pausar / Pause',
       nav:{inicio:'Inicio', partida:'La partida', libro:'El libro', cronica:'Crónica', comunidad:'Comunidad'},
@@ -1001,7 +1044,7 @@ const STR = {
       gradeAtHome:"Already graded the DM? It's on Home",
       dmHints:{pacing:'Did the session keep moving, with no dead stretches?', improv:'When plans broke, did the world bend without breaking?', agency:'Did your choices actually change what happened?', npcs:'Did the people feel alive and distinct?', desc:'Could you see, hear and smell the places?', mech:'Were the rules fair, clear and quick?', emo:'Did it make you feel something real?', table:'Did everyone get their moment and feel welcome?'},
       yourChar:'Which character is yours?', comment:'Comment (optional)', submitGrade:'Submit & unlock',
-      gradeDone:'Thank you! Your analysis waits in La partida, on your card.', insightTitle:'Your character in this campaign',
+      gradeDone:'Thank you! Your analysis waits in your corner, in Community.', insightTitle:'Your character in this campaign',
       analysis:'Analysis', analysisLocked:'Unlocks by grading the DM on Home.', arcLabel:'Their arc', edgeLabel:'Where the story pulls them',
       readalong:'Read along', raOff:'Off', raSent:'By sentence', raWord:'Word by word',
       reading:'Reading', fontSerif:'Serif', fontSans:'Clear reading', fontDys:'Dyslexia',
@@ -1064,6 +1107,24 @@ const STR = {
       dmAvg:'Table averages', dmAvgNote:"These are the players' grades, not the DM diagnosis.",
       dmPrep:'Your prep', dmPrepWitch:'Campaign folder (Drive)', dmPrepShelf:'The book shelf (Drive)',
       dmNext:'Next session', dmRefresh:'Refresh', dmLock:'Lock the corner',
+      dmClaims:'Claimed corners', dmClaimsEmpty:'Nobody has claimed their corner yet.',
+      dmRelease:'Release', dmReleased:'Corner released.',
+      dmImport:'Import insights', dmImportDone:'Insights imported into the corners.',
+      dmImportFail:'The insights could not be imported.',
+      acctTitle:'Your account', acctIn:'Sign in with Google', acctOut:'Sign out',
+      acctAnon:'You are visiting without an account: everything is kept on this device.',
+      acctNote:'Your account is the key to your corner: your analysis, your diary and your bookmarks, yours alone.',
+      acctOffline:'Accounts need a connection.',
+      cornerTitle:'My corner', cornerSub:'Your place in the tavern: your analysis, your diary and your bookmarks. Only you come in here.',
+      cornerPick:'Whose corner is this?', cornerNeedGoogle:'To open your corner, sign in with Google first: the account is the key.',
+      cornerClaim:'Claim this corner', cornerClaimTxt:'This corner has no owner yet. If this character is yours, claim it with your account.',
+      cornerTaken:'This corner already has an owner.', cornerNotYours:'This corner does not belong to this account.',
+      cornerNeedConn:'Your corner needs a connection to open.', cornerLoading:'Opening your corner…',
+      cornerAnalysis:'Your analysis', cornerLockedBook:'It opens once you grade the DM for this book.',
+      cornerGraded:'You have graded the DM for this book.', cornerNotGraded:'You have not graded the DM for this book yet.',
+      cornerDiary:'My diary', cornerBookmarks:'My bookmarks', cornerNoBookmarks:'You have not bookmarked any paragraph yet.',
+      diaryShare:'Show on my card', diaryMine:'Your entries', diaryEmptyMine:'Your diary is blank: its first entry waits for your voice.',
+      analysisInCorner:'Their analysis lives in their corner.',
       tavern:'The tavern', tavernHint:'Tap a character to hear them', forReading:'For reading', fanfareOwner:'On unlocking a card',
       deckPrev:'Anterior / Previous', deckNext:'Siguiente / Next', deckPlay:'Reproducir / Play', deckPause:'Pausar / Pause',
       nav:{inicio:'Home', partida:'The Party', libro:'The Book', cronica:'Chronicle', comunidad:'Community'},
@@ -2765,9 +2826,10 @@ function renderInicio(){
      section (Phase 13, moved here from El libro) → jukebox deck →
      panels grid. Navigation lives solely in the chrome menu. */
   let html=hearthHTML()+ltSectionHTML()+tavernHTML()+questsHTML()+gradeSectionHTML()+deckHTML()
-    +'<div class="panels">'+boardHTML()+gbPeekHTML()+'</div>';
+    +'<div class="panels">'+boardHTML()+gbPeekHTML()+predictionHTML(true)+'</div>';
   app.innerHTML=html;
   renderLT(); /* Phase 17: the room controls live here too — a guest arriving by link lands on Inicio */
+  renderPrediction(); /* Phase 19 (Addition A): the Inicio instance of the one prediction component */
   bindQuoteThumbs(app);
   app.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.getAttribute('data-goto')));
   app.querySelectorAll('[data-cont]').forEach(btn=>btn.onclick=()=>{
@@ -2789,11 +2851,15 @@ function renderPartida(){
   document.getElementById('progress').style.width='0';
   /* Phase 10: the open-threads board moved to Inicio, under the
      tavern stage (its lines now also feed the tavern's bubbles);
-     La partida keeps the company and the NPC gallery. */
-  app.innerHTML=charsHTML()+npcsHTML()+diaryHTML();
+     La partida keeps the company and the NPC gallery. Phase 19:
+     the campaign diary LEFT this window for the owner's Player
+     Corner — all that remains here is the shared-entry mirror on
+     each card (renderDiaryMirrors, fed by the shared stream). */
+  app.innerHTML=charsHTML()+npcsHTML();
   bindTrackButtons(app);
   bindVoiceButtons(app);
-  bindDiary();
+  FB.startDiary();
+  renderDiaryMirrors();
   animIn();
 }
 function renderCronica(){
@@ -2808,8 +2874,10 @@ function renderCronica(){
 function renderComunidad(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  app.innerHTML=identityHTML()+roadmapHTML()+dmCornerSectionHTML()+guestbookHTML();
+  app.innerHTML=identityHTML()+accountHTML()+cornerSectionHTML()+roadmapHTML()+dmCornerSectionHTML()+guestbookHTML();
   bindIdentity();
+  bindAccount();
+  bindCorner();
   bindDM();
   bindGuestbook();
   animIn();
@@ -2886,7 +2954,7 @@ function charsHTML(){
       +themeBtn(charTheme(c), c.name)+'</div>'
       +charActionsHTML(c)
       +'<div class="diarylatest hidden" data-diary-for="'+esc(c.id)+'"></div>'
-      +(c.guest? '' : analysisHTML(c))
+      +(c.guest? '' : analysisPointerHTML(c))
       +'</div></article>';
   }).join('')+'</div>';
 }
@@ -3409,7 +3477,7 @@ window.__p17Test={
        expected:ltExpected },
   pred:{ phase:predPhase, setNow:ts=>{ P17_NOW=ts; renderPrediction(); }, state:()=>PRED,
          setVerdict:v=>{ if(CAMP&&CAMP.prediction){ CAMP.prediction.verdict=v; renderPrediction(); } } },
-  diary:{ entries:()=>DIARY.entries, char:diaryChar },
+  diary:{ entries:()=>DIARY.entries, shared:()=>DIARY.entries },
   share:{ draw:drawShareCard, wrap:shareWrap, quote:shareQuote }
 };
 
@@ -3429,7 +3497,7 @@ window.__p17Test={
    vault: the Firebase console remains Victor's fallback, and the
    PIN's only job is keeping the corner closed to the players'
    curious taps. */
-const DM={cfg:null, load:'idle', open:false, grades:null, err:''};
+const DM={cfg:null, load:'idle', open:false, grades:null, err:'', claims:null, importMsg:''};
 function dmHash(pin, uid){
   if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(null);
   try{
@@ -3453,7 +3521,20 @@ function dmEnsureCfg(){
 function dmLoadGrades(){
   FB.dmFetchGrades(list=>{ DM.grades=list; if(DM.open) renderDM(); });
 }
-function dmLock(){ DM.open=false; DM.grades=null; DM.err=''; renderDM(); }
+/* Phase 19: the corner claims admin rides the same load cycle as
+   the inbox — fetched only once the gate is open, never before. */
+function dmLoadClaims(){
+  FB.cnAllClaims(list=>{ DM.claims=list; if(DM.open) renderDM(); });
+}
+function dmImportInsights(btn){
+  fetch('insights-seed.json').then(r=>r.json()).then(seed=>{
+    Object.keys(seed||{}).forEach(bookId=>{
+      Object.keys(seed[bookId]||{}).forEach(charId=>{ FB.cnSetInsight(bookId, charId, seed[bookId][charId]); });
+    });
+    DM.importMsg=t().dmImportDone; renderDM();
+  }).catch(()=>{ DM.importMsg=t().dmImportFail; renderDM(); });
+}
+function dmLock(){ DM.open=false; DM.grades=null; DM.claims=null; DM.err=''; renderDM(); }
 function dmCornerSectionHTML(){
   if(S.identity!=='dm') return '';
   return '<section class="board dmcorner"><h2 class="board-ttl">'+esc(t().dmTitle)+'</h2>'
@@ -3496,9 +3577,14 @@ function renderDM(){
   }
   slot.innerHTML=dmContentsHTML();
   const rf=document.getElementById('dmRefresh');
-  if(rf) rf.onclick=()=>{ DM.grades=null; renderDM(); dmLoadGrades(); };
+  if(rf) rf.onclick=()=>{ DM.grades=null; DM.claims=null; renderDM(); dmLoadGrades(); dmLoadClaims(); };
   const lk=document.getElementById('dmLockBtn');
   if(lk) lk.onclick=dmLock;
+  const im=document.getElementById('dmImport');
+  if(im) im.onclick=()=>dmImportInsights(im);
+  slot.querySelectorAll('[data-dmrelease]').forEach(btn=>{
+    btn.onclick=()=>{ FB.cnRelease(btn.getAttribute('data-dmrelease')); DM.claims=null; renderDM(); dmLoadClaims(); };
+  });
 }
 function dmDoClaim(){
   const p1=(document.getElementById('dmPin1')||{}).value||'';
@@ -3510,14 +3596,14 @@ function dmDoClaim(){
     DM.err='';
     FB.dmClaim(h);
     DM.cfg={pinHash:h, uid:FB.uid, claimedAt:Date.now()};
-    DM.open=true; DM.grades=null;
-    renderDM(); dmLoadGrades();
+    DM.open=true; DM.grades=null; DM.claims=null;
+    renderDM(); dmLoadGrades(); dmLoadClaims();
   });
 }
 function dmDoOpen(){
   const p=(document.getElementById('dmPin')||{}).value||'';
   dmHash(p, FB.uid).then(h=>{
-    if(h && DM.cfg && h===DM.cfg.pinHash){ DM.err=''; DM.open=true; DM.grades=null; dmLoadGrades(); }
+    if(h && DM.cfg && h===DM.cfg.pinHash){ DM.err=''; DM.open=true; DM.grades=null; DM.claims=null; dmLoadGrades(); dmLoadClaims(); }
     else DM.err=t().dmWrongPin;
     renderDM();
   });
@@ -3571,6 +3657,21 @@ function dmContentsHTML(){
     h+='<h3 class="dmsec">'+esc(t().dmNext)+'</h3><div class="dmnext"><b>'+esc(ns.campaign[S.lang]||'')+'</b> — '+esc(when)
       +'<br>'+esc(ns.note[S.lang]||'')+'</div>';
   }
+  /* Phase 19: the Player-Corner claims admin — who holds which
+     corner, a release for mistakes, and the one-time import that
+     moves the deep analyses from insights-seed.json into the
+     (DM-writable, claimant-readable) insights collection. */
+  h+='<h3 class="dmsec">'+esc(t().dmClaims)+'</h3><div class="cnclaims">';
+  if(DM.claims===null){ h+='<p class="gbnote">'+esc(t().dmLoading)+'</p>'; }
+  else if(!DM.claims.length){ h+='<p class="gbnote">'+esc(t().dmClaimsEmpty)+'</p>'; }
+  else{
+    DM.claims.slice().sort((a,b)=>(a.claimedAt||0)-(b.claimedAt||0)).forEach(cl=>{
+      h+='<div class="cncl"><span><b>'+esc(charName(cl.charId))+'</b> · '+esc(cl.name||'')+' · '+esc(gbTime(cl.claimedAt))+'</span>'
+        +'<button class="btn" type="button" data-dmrelease="'+esc(cl.charId)+'">'+esc(t().dmRelease)+'</button></div>';
+    });
+  }
+  h+='</div><div class="dmrow"><button class="btn" id="dmImport" type="button">'+esc(t().dmImport)+'</button></div>'
+    +(DM.importMsg? '<p class="gbnote">'+esc(DM.importMsg)+'</p>':'');
   h+='<div class="dmrow"><button class="btn" id="dmRefresh" type="button">'+esc(t().dmRefresh)+'</button>'
     +'<button class="btn" id="dmLockBtn" type="button">'+esc(t().dmLock)+'</button></div>';
   return h;
@@ -3593,6 +3694,18 @@ window.__p18Test={
          reset:()=>{ raSelfScrollUntil=0; raSelfScroll=false; if(raSelfTimer){ clearTimeout(raSelfTimer); raSelfTimer=0; } raHoldUntil=0; } },
   ctl:{ open:()=>ctlOpen, expand:ctlExpand, collapse:ctlCollapse },
   ra:{ maybeScroll:raMaybeScroll, landOn:raLandOnPara }
+};
+/* Test hooks (Phase 19): the scroll fence, the auth state, and the
+   corner's gate machine, exposed the same way as the earlier
+   phases' hooks. Not used by the page itself. */
+window.__p19Test={
+  fence:{ open:progScrollFence, maybeScroll:raMaybeScroll, landOn:raLandOnPara },
+  auth:{ state:()=>({uid:FB.uid, isGoogle:FB.isGoogle, user:FB.user? {displayName:FB.user.displayName||'', email:FB.user.email||''} : null}),
+         signIn:()=>FB.signInGoogle(), signOut:()=>FB.signOutUser() },
+  cn:{ state:()=>({char:CN.char, claim:CN.claim, load:CN.load, insights:CN.insights, marks:CN.marks, diary:CN.diary}),
+       pick:id=>{ CN.char=id; CN.claim=undefined; CN.load='idle'; CN.insights={}; CN.marks={}; CN.diary=null; renderCorner(); },
+       render:renderCorner },
+  acct:{ render:renderAccount }
 };
 
 function renderShelf(){
@@ -3705,8 +3818,8 @@ function renderReader(bookId, scrollTop){
   /* A followed landing goes to the narrated paragraph, not the top —
      and it lands even if the reader recently scrolled by hand (a
      chapter change is the one move that always re-seats them). */
-  if(landPara>=0){ raLastLand={bookId, ch, para:landPara}; followLanded=true; raLandOnPara(landPara); bmPulse(landPara); }
-  else if(scrollTop){ markProgScroll(); window.scrollTo(0,0); }
+  if(landPara>=0){ raLastLand={bookId, ch, para:landPara}; if(progScrollFence()) followLanded=true; raLandOnPara(landPara); bmPulse(landPara); }
+  else if(scrollTop && progScrollFence()){ markProgScroll(); window.scrollTo(0,0); }
 }
 function setChapter(b, ch){ S.read[b.id]=S.read[b.id]||{}; S.read[b.id][S.lang]={ch}; S.pts=S.pts||{}; S.pts[b.id]=Date.now(); save(); FB.pushSoon(); renderReader(b.id, true); }
 
@@ -4619,8 +4732,23 @@ function raLandOnPara(pIdx){
   raMaybeScroll(el);
   raHoldUntil=hold;
 }
+/* Phase 19 (Part 0): the auto-scroll FENCE. The screen moves on its
+   own ONLY inside the book window. Every automatic scroll the app
+   performs — the read-along's keep-in-view glide and, through
+   raLandOnPara, every followed landing (followTarget, tab returns,
+   segment advances, language switches, bookmark and chronicler
+   jumps, Continue) — funnels through raMaybeScroll, so the fence
+   lives here, at the one choke point. In any other window the
+   tracking itself keeps running silently (the light is computed
+   against the live DOM-or-nothing exactly as before, positions
+   keep saving), nothing scrolls, and entering El libro lands once
+   at the narrated spot through the Phase 16 return machinery.
+   Deliberate taps are not fenced: they are the reader's own
+   navigation, not the screen moving on its own. */
+function progScrollFence(){ return curTab()==='libro'; }
 function raMaybeScroll(el){
   if(!el || Date.now()<raHoldUntil) return;
+  if(!progScrollFence()) return;
   const r=el.getBoundingClientRect(), vh=window.innerHeight||0;
   const safeTop=raSafeTop(), safeBot=raSafeBottom();
   const inView=r.bottom>safeTop && r.top<vh-safeBot;
@@ -4761,6 +4889,10 @@ function ostHTML(b){
 const FB={
   ok:false, uid:null, db:null, _booted:false, _readyCbs:[], _pushTimer:null,
   _reactUnsub:null, _gradeQueue:[], _gbOn:false, _pollOn:false,
+  /* Phase 19: the signed-in user object (null until auth resolves)
+     and whether it is a Google account rather than the anonymous
+     visitor. Browsing never requires the Google one. */
+  user:null, isGoogle:false, _markQueue:[],
   ready(cb){ if(this.ok){ try{ cb(); }catch(e){} } else this._readyCbs.push(cb); },
   boot(){
     if(this._booted) return; this._booted=true;
@@ -4773,8 +4905,27 @@ const FB={
       this.startPred();
       this.startDiary();
       firebase.auth().onAuthStateChanged(user=>{
-        if(user){ FB.uid=user.uid; FB._onReady(); }
-        else { firebase.auth().signInAnonymously().catch(()=>{}); }
+        if(user){
+          /* Phase 19: TWO kinds of user now — the anonymous visitor
+             (the Phase 3 default, unchanged) and a Google account
+             (the key to a Player Corner). The uid CAN CHANGE under a
+             running page: anonymous → Google on sign-in, Google →
+             a fresh anonymous uid on sign-out. When it does, the
+             owner-keyed syncs (progress, bookmarks) re-run under
+             the new uid — local state is the source both merges
+             start from, so nothing local is ever lost in the move —
+             and the corner re-gates itself against the new uid. */
+          const prevUid=FB.uid, wasReady=FB.ok;
+          FB.user=user; FB.uid=user.uid; FB.isGoogle=!!(user && user.isAnonymous===false);
+          if(wasReady && prevUid && prevUid!==user.uid){
+            FB.syncProgress(); FB.syncBookmarks();
+            if(typeof CN!=='undefined' && CN.onUidChange) CN.onUidChange();
+            if(typeof DM!=='undefined'){ DM.cfg=null; DM.load='idle'; DM.open=false; DM.grades=null; }
+          }
+          FB._onReady();
+          renderAccount(); renderCorner();
+        }
+        else { FB.user=null; FB.isGoogle=false; firebase.auth().signInAnonymously().catch(()=>{}); }
       });
     }catch(e){ /* silent: local-only mode */ }
   },
@@ -4788,7 +4939,9 @@ const FB={
     this.startPred();
     this.startDiary();
     this._gradeQueue.splice(0).forEach(g=>this.postGrade(g.bookId, g.entry));
+    this._markQueue.splice(0).forEach(m=>this.markGraded(m.bookId, m.character));
     renderGBList(); renderPoll(); /* both no-op when their window is not on screen */
+    renderAccount(); renderCorner();
   },
   /* --- progress sync: progress/{uid}, owner-only per firestore.rules --- */
   progressDoc(){
@@ -4991,9 +5144,14 @@ const FB={
   startDiary(){
     if(this._diaryOn || !this.db) return; this._diaryOn=true;
     try{
-      this.db.collection('diary').orderBy('ts','desc').limit(20).onSnapshot(snap=>{
-        const entries=[]; snap.forEach(d=>entries.push(d.data()));
-        DIARY.entries=entries; renderDiary(); renderDiaryMirrors();
+      /* Phase 19: the public stream is now only the entries their
+         owners chose to share (shared==true) — the card mirrors
+         read from it. The diary itself lives in the owner's
+         corner (cnDiaryMine); pre-Phase-19 entries carry no
+         shared flag and no longer surface here. */
+      this.db.collection('diary').where('shared','==',true).orderBy('ts','desc').limit(20).onSnapshot(snap=>{
+        const entries=[]; snap.forEach(d=>entries.push(Object.assign({id:d.id}, d.data()||{})));
+        DIARY.entries=entries; renderDiaryMirrors();
       }, ()=>{});
     }catch(e){}
   },
@@ -5031,6 +5189,117 @@ const FB={
         .then(snap=>{ const out=[]; snap.forEach(d=>out.push(d.data())); cb(out); })
         .catch(()=>cb(null));
     }catch(e){ cb(null); }
+  },
+  /* --- Google sign-in (Phase 19): the account is the key to a
+     Player Corner. Popup first (the normal path on phones and
+     desktop alike); if the popup cannot open (blocked, or the
+     webview refuses), fall back to the full-page redirect. Signing
+     out returns the visitor to the anonymous flow — onAuthStateChanged
+     above re-runs the owner-keyed syncs under whichever uid is
+     current, so local progress and bookmarks follow the person,
+     not the login. --- */
+  signInGoogle(){
+    if(typeof firebase==='undefined' || !firebase.auth) return;
+    try{
+      const provider=new firebase.auth.GoogleAuthProvider();
+      firebase.auth().signInWithPopup(provider).catch(()=>{
+        try{ firebase.auth().signInWithRedirect(provider); }catch(e){}
+      });
+    }catch(e){}
+  },
+  signOutUser(){
+    try{ if(typeof firebase!=='undefined' && firebase.auth) firebase.auth().signOut().catch(()=>{}); }catch(e){}
+  },
+  /* --- gradedMarks (Phase 19): gradedMarks/{uid}_{bookId}, written
+     by the grader at submit time (alongside the DM-only grade doc).
+     The mark is how a corner knows its owner graded a book: grades
+     themselves stay DM-readable only, so the unlock proof needed a
+     doc the owner is allowed to read back. --- */
+  markGraded(bookId, character){
+    if(!this.ok || !this.db || !this.uid){ this._markQueue.push({bookId, character}); return; }
+    try{
+      this.db.collection('gradedMarks').doc(this.uid+'_'+bookId)
+        .set({uid:this.uid, bookId, character:character||'', ts:Date.now()}).catch(()=>{});
+    }catch(e){}
+  },
+  getMark(bookId, cb){
+    if(!this.db || !this.uid){ cb(undefined); return; }
+    try{
+      this.db.collection('gradedMarks').doc(this.uid+'_'+bookId).get()
+        .then(snap=>cb(snap.exists? (snap.data()||{}) : null))
+        .catch(()=>cb(undefined));
+    }catch(e){ cb(undefined); }
+  },
+  /* --- Player Corners (Phase 19): corners/{charId} is the claim
+     {uid, name, claimedAt} — the name is the Google display name
+     (party-known anyway); the email is NOT stored here, it lives
+     only in the account's own auth profile. Claims are readable by
+     any signed-in party member so a corner can honestly say it has
+     an owner; the CONTENTS behind a claim are separate collections
+     with their own, stricter rules. --- */
+  cnGetClaim(charId, cb){
+    if(!this.db){ cb(undefined); return; }
+    try{
+      this.db.collection('corners').doc(charId).get()
+        .then(snap=>cb(snap.exists? (snap.data()||null) : null))
+        .catch(()=>cb(undefined));
+    }catch(e){ cb(undefined); }
+  },
+  cnClaim(charId){
+    if(!this.db || !this.uid) return;
+    const u=this.user||{};
+    try{
+      this.db.collection('corners').doc(charId)
+        .set({uid:this.uid, name:u.displayName||'', claimedAt:Date.now()}).catch(()=>{});
+    }catch(e){}
+  },
+  cnAllClaims(cb){
+    if(!this.db){ cb(null); return; }
+    try{
+      this.db.collection('corners').get()
+        .then(snap=>{ const out=[]; snap.forEach(d=>out.push(Object.assign({charId:d.id}, d.data()||{}))); cb(out); })
+        .catch(()=>cb(null));
+    }catch(e){ cb(null); }
+  },
+  cnRelease(charId){
+    if(!this.db) return;
+    try{ this.db.collection('corners').doc(charId).delete().catch(()=>{}); }catch(e){}
+  },
+  /* --- insights (Phase 19): insights/{bookId}__{charId} holds the
+     deep analysis {bookId, charId, scores, arc, lines, edge} —
+     readable only by that character's claimant and the DM uid
+     (firestore.rules), writable only by the DM (the import in his
+     corner). The public book JSON no longer carries them at all. --- */
+  cnGetInsight(bookId, charId, cb){
+    if(!this.db){ cb(undefined); return; }
+    try{
+      this.db.collection('insights').doc(bookId+'__'+charId).get()
+        .then(snap=>cb(snap.exists? (snap.data()||null) : null))
+        .catch(()=>cb(undefined));
+    }catch(e){ cb(undefined); }
+  },
+  cnSetInsight(bookId, charId, data){
+    if(!this.db) return;
+    try{
+      this.db.collection('insights').doc(bookId+'__'+charId)
+        .set(Object.assign({bookId, charId}, data||{})).catch(()=>{});
+    }catch(e){}
+  },
+  /* --- the diary, owner side (Phase 19): the corner reads and
+     writes the owner's OWN entries (uid-stamped at post time);
+     the public card mirror reads only shared==true entries (see
+     startDiary below). --- */
+  cnDiaryMine(cb){
+    if(!this.db || !this.uid){ cb(null); return; }
+    try{
+      this.db.collection('diary').where('uid','==',this.uid).orderBy('ts','desc').limit(50).get()
+        .then(snap=>{ const out=[]; snap.forEach(d=>out.push(Object.assign({id:d.id}, d.data()||{}))); cb(out); })
+        .catch(()=>cb(null));
+    }catch(e){ cb(null); }
+  },
+  diarySetShared(id, shared){
+    if(!this.db || !id) return;
+    try{ this.db.collection('diary').doc(id).update({shared:!!shared}).catch(()=>{}); }catch(e){}
   }
 };
 function fbBoot(){ FB.boot(); }
@@ -5195,31 +5464,32 @@ function predPhase(){
   if(p.closesAt && now>=new Date(p.closesAt).getTime()) return 'locked';
   return 'open';
 }
-function predictionHTML(){
+/* Phase 19 (Addition A): the prediction renders in TWO homes —
+   the full section in Crónica and a compact panel in Inicio's
+   panels grid — but it is ONE component: predictionHTML emits a
+   [data-predbody] slot wherever it is placed, renderPrediction
+   fills EVERY slot from the same PRED tallies + S.predVote store,
+   and a vote cast in either home re-renders both. There is no
+   second vote store and no teaser copy to diverge. */
+function predictionHTML(compact){
   if(!CAMP || !CAMP.prediction) return '';
+  if(compact){
+    return '<section class="board prediction compact"><h2 class="board-ttl">'+esc(t().predTitle)+'</h2>'
+      +'<p class="secsub">'+esc(CAMP.prediction.question[S.lang])+'</p>'
+      +'<div data-predbody><p class="gbnote">'+esc(t().pollLoading)+'</p></div></section>';
+  }
   return '<section class="prediction"><h2 class="secttl">'+esc(t().predTitle)+'</h2>'
     +'<p class="secsub">'+esc(CAMP.prediction.question[S.lang])+'</p>'
-    +'<div id="predBody"><p class="gbnote">'+esc(t().pollLoading)+'</p></div></section>';
+    +'<div data-predbody><p class="gbnote">'+esc(t().pollLoading)+'</p></div></section>';
 }
-function renderPrediction(){
-  const el=document.getElementById('predBody');
-  if(!el || !CAMP || !CAMP.prediction) return;
+function predBodyHTML(){
   const p=CAMP.prediction, phase=predPhase();
   const mine=(S.predVote && S.predVote.id===p.id)? S.predVote.option : null;
   const opt=id=>p.options.find(x=>x.id===id);
   if(phase==='open' && !mine){
-    el.innerHTML=p.options.map(o=>'<button type="button" class="btn pollopt" data-predopt="'+esc(o.id)+'">'+esc(o.label[S.lang])+'</button>').join('')
+    return p.options.map(o=>'<button type="button" class="btn pollopt" data-predopt="'+esc(o.id)+'">'+esc(o.label[S.lang])+'</button>').join('')
       +'<p class="gbnote">'+esc(t().predCloses)+'</p>'
       +(!FB.ok? '<p class="gbnote">'+esc(t().pollNeedConn)+'</p>':'');
-    el.querySelectorAll('[data-predopt]').forEach(btn=>{
-      btn.onclick=()=>{
-        S.predVote={id:p.id, option:btn.getAttribute('data-predopt')};
-        save();
-        FB.predVote(S.predVote.option);
-        renderPrediction();
-      };
-    });
-    return;
   }
   let h='';
   if(phase==='open'){
@@ -5245,37 +5515,34 @@ function renderPrediction(){
       if(v) h+='<div class="predverdict"><span class="pv-lbl">'+esc(t().predVerdict)+'</span>'+esc(v)+'</div>';
     }
   }
-  el.innerHTML=h;
+  return h;
+}
+function renderPrediction(){
+  if(!CAMP || !CAMP.prediction) return;
+  const h=predBodyHTML();
+  document.querySelectorAll('[data-predbody]').forEach(el=>{
+    el.innerHTML=h;
+    el.querySelectorAll('[data-predopt]').forEach(btn=>{
+      btn.onclick=()=>{
+        S.predVote={id:CAMP.prediction.id, option:btn.getAttribute('data-predopt')};
+        save();
+        FB.predVote(S.predVote.option);
+        renderPrediction();
+      };
+    });
+  });
 }
 function bindPrediction(){ FB.startPred(); renderPrediction(); }
 
-/* ---------- The campaign diary (Phase 17; La partida) ----------
-   Short entries written AS a character, by whoever holds that
-   identity on this device. Firestore-backed (the diary collection:
-   public read, signed-in create), newest first, latest 20, each
-   stamped with the featured book it belongs to. The latest entry
-   per character also mirrors onto their card ("Su última entrada").
-   Guests read; only a character writes. Entries are the players'
-   own words — rendered escaped, and v1 carries no moderation
-   machinery (noted in BUILD-NOTES). */
+/* ---------- The campaign diary (Phase 17 → Phase 19) ----------
+   The diary itself now lives in the owner's Player Corner (the CN
+   module below): entries are uid-stamped, private by default, and
+   read back only by their owner. What remains in the open is the
+   MIRROR: entries whose owner flipped "Mostrar en mi tarjeta /
+   Show on my card" (shared==true) stream in through FB.startDiary
+   and the latest shared entry per character shows on their card —
+   the Phase 17 mirror, restored as the owner's choice. */
 const DIARY={entries:null};
-function diaryChar(){
-  const id=S.identity;
-  if(!id || id==='guest') return null;
-  return ltCharOf(id);
-}
-function diaryHTML(){
-  const c=diaryChar();
-  let h='<section class="diary"><h2 class="secttl">'+esc(t().diaryTitle)+'</h2><p class="secsub">'+esc(t().diarySub)+'</p>';
-  if(c){
-    h+='<div class="dform"><div class="das">'+esc(t().diaryAs)+' '+esc(c.name)+'</div>'
-      +'<textarea id="diaryText" maxlength="400" rows="3" placeholder="'+esc(t().diaryPh)+'"></textarea>'
-      +'<button class="btn primary" id="diaryPost" type="button">'+esc(t().diaryPost)+'</button></div>';
-  } else {
-    h+='<p class="gbnote">'+esc(t().diaryNeedId)+'</p>';
-  }
-  return h+'<div id="diaryList"><p class="gbnote">'+esc(t().diaryOffline)+'</p></div></section>';
-}
 function diaryEntryHTML(e){
   const c=ltCharOf(e.who);
   const book=LIB.find(b=>b.id===e.book);
@@ -5286,12 +5553,6 @@ function diaryEntryHTML(e){
     +(book? '<div class="dbook">'+esc(book.title[S.lang])+'</div>':'')
     +'</div></div>';
 }
-function renderDiary(){
-  const el=document.getElementById('diaryList'); if(!el) return;
-  if(!DIARY.entries){ el.innerHTML='<p class="gbnote">'+esc(t().diaryOffline)+'</p>'; return; }
-  if(!DIARY.entries.length){ el.innerHTML='<p class="gbnote">'+esc(t().diaryEmpty)+'</p>'; return; }
-  el.innerHTML=DIARY.entries.map(diaryEntryHTML).join('');
-}
 function renderDiaryMirrors(){
   document.querySelectorAll('[data-diary-for]').forEach(el=>{
     const e=(DIARY.entries||[]).find(x=>x.who===el.getAttribute('data-diary-for'));
@@ -5300,20 +5561,200 @@ function renderDiaryMirrors(){
     el.innerHTML='<span class="dl-lbl">'+esc(t().diaryLatest)+'</span><span class="dl-text">'+esc(e.text||'')+'</span>';
   });
 }
-function bindDiary(){
-  FB.startDiary();
-  renderDiary();
-  renderDiaryMirrors();
-  const btn=document.getElementById('diaryPost'); if(!btn) return;
-  btn.onclick=()=>{
-    const ta=document.getElementById('diaryText');
-    const text=((ta&&ta.value)||'').trim().slice(0,400);
-    const c=diaryChar(); if(!text || !c) return;
-    const feat=featuredBook();
-    FB.diaryPost({who:c.id, text:text, ts:Date.now(), book:feat? feat.id : ''});
-    if(ta) ta.value='';
-  };
+
+/* ---------- Your account (Phase 19; Comunidad) ----------
+   Google sign-in, shown for what it is: an OPTIONAL key. Browsing,
+   listening, the guestbook, the polls — everything the anonymous
+   flow ever did — keeps working signed out; the account exists so
+   a Player Corner can belong to a person instead of a device. */
+function accountHTML(){
+  return '<section class="board acctboard"><h2 class="board-ttl">'+esc(t().acctTitle)+'</h2><div id="acctSlot"></div></section>';
 }
+function renderAccount(){
+  const slot=document.getElementById('acctSlot'); if(!slot) return;
+  if(!FB.ok){ slot.innerHTML='<p class="gbnote">'+esc(t().acctOffline)+'</p>'; return; }
+  if(FB.isGoogle && FB.user){
+    const u=FB.user;
+    slot.innerHTML='<div class="acct">'
+      +(u.photoURL? '<img src="'+esc(u.photoURL)+'" alt="">':'')
+      +'<div><div class="anm">'+esc(u.displayName||'')+'</div><div class="aem">'+esc(u.email||'')+'</div></div>'
+      +'<button class="btn" id="acctOut" type="button">'+esc(t().acctOut)+'</button>'
+      +'<p class="anote">'+esc(t().acctNote)+'</p></div>';
+    document.getElementById('acctOut').onclick=()=>{ FB.signOutUser(); };
+  } else {
+    slot.innerHTML='<div class="acct"><button class="btn primary" id="acctIn" type="button">'+esc(t().acctIn)+'</button>'
+      +'<p class="anote">'+esc(t().acctAnon)+' '+esc(t().acctNote)+'</p></div>';
+    document.getElementById('acctIn').onclick=()=>{ FB.signInGoogle(); };
+  }
+}
+function bindAccount(){ renderAccount(); }
+
+/* ---------- Player Corners (Phase 19; Comunidad) ----------
+   "Mi rincón / My corner" — a Comunidad sub-view (the sixth-window
+   question is answered in the Phase 19 notes: the tab bar's label
+   fit was proven for five at 1.3x text scaling, and the corner
+   belongs with identity + account anyway).
+
+   THE GATE: pick your character → sign in with Google → the first
+   account to claim writes corners/{charId} {uid, name, claimedAt};
+   firestore.rules makes that binding real (a second account's
+   write is an update, and updates are the claimant's or the DM's
+   alone). The page mirrors the rule: a non-claimant is told the
+   corner has an owner and NO corner data is fetched for them —
+   the analysis, the diary and the marks are only ever requested
+   once the claim checks out as the visitor's own. The DM can
+   release a claim from his corner (mistakes happen at real tables).
+
+   CONTENTS (owner only, fetched after the gate):
+   (a) the deep analysis per book, from the insights collection —
+       it is NOT in the public book JSON anymore; inside the corner
+       it still waits for the grade: the owner's gradedMarks doc
+       (or this device's local grade) is the key;
+   (b) the campaign diary — composer + the owner's own entries,
+       each with its "show on my card" switch;
+   (c) the owner's bookmarks (the Phase 16 store) and their grade
+       status per book. */
+const CN={ char:null, claim:undefined, load:'idle', insights:{}, marks:{}, diary:null, err:'',
+  onUidChange(){ this.char=null; this.claim=undefined; this.load='idle'; this.insights={}; this.marks={}; this.diary=null; this.err=''; } };
+function cornerChars(){ return ((CAMP&&CAMP.characters)||[]); }
+function cornerSectionHTML(){
+  let h='<section class="board corner"><h2 class="board-ttl">'+esc(t().cornerTitle)+'</h2>'
+    +'<p class="dmsub">'+esc(t().cornerSub)+'</p>'
+    +'<div class="cnchips" role="group">'
+    +cornerChars().map(c=>'<button type="button" class="idchip'+(CN.char===c.id?' on':'')+'" data-cnchar="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')
+    +'</div><div id="cnSlot"></div></section>';
+  return h;
+}
+function renderCorner(){
+  const slot=document.getElementById('cnSlot'); if(!slot) return;
+  document.querySelectorAll('[data-cnchar]').forEach(b=>b.classList.toggle('on', b.getAttribute('data-cnchar')===CN.char));
+  if(!CN.char){ slot.innerHTML='<p class="gbnote">'+esc(t().cornerPick)+'</p>'; return; }
+  if(!FB.ok){ slot.innerHTML='<p class="gbnote">'+esc(t().cornerNeedConn)+'</p>'; return; }
+  if(!FB.isGoogle){ slot.innerHTML='<p class="gbnote">'+esc(t().cornerNeedGoogle)+'</p>'; return; }
+  if(CN.load==='idle' || CN.load==='loading'){
+    if(CN.load==='idle'){ CN.load='loading'; FB.cnGetClaim(CN.char, claim=>{
+      if(claim===undefined){ CN.load='error'; }
+      else { CN.claim=claim; CN.load='ready'; if(claim && claim.uid===FB.uid) cnLoadContents(); }
+      renderCorner();
+    }); }
+    slot.innerHTML='<p class="gbnote">'+esc(t().cornerLoading)+'</p>'; return;
+  }
+  if(CN.load==='error'){ slot.innerHTML='<p class="gbnote">'+esc(t().cornerNeedConn)+'</p>'; return; }
+  const claim=CN.claim;
+  if(claim===null){
+    slot.innerHTML='<p class="gbnote">'+esc(t().cornerClaimTxt)+'</p>'
+      +'<div class="dmrow"><button class="btn primary" id="cnClaim" type="button">'+esc(t().cornerClaim)+'</button></div>';
+    document.getElementById('cnClaim').onclick=()=>{
+      FB.cnClaim(CN.char);
+      CN.claim={uid:FB.uid, name:(FB.user&&FB.user.displayName)||'', claimedAt:Date.now()};
+      cnLoadContents(); renderCorner();
+    };
+    return;
+  }
+  if(!claim || claim.uid!==FB.uid){
+    /* Claimed by someone else: the honest sentence, and nothing —
+       no insight, diary or mark is fetched for this visitor. */
+    slot.innerHTML='<p class="gbnote">'+esc(t().cornerTaken)+'</p>';
+    return;
+  }
+  slot.innerHTML=cnContentsHTML();
+  cnBindContents(slot);
+}
+function cnLoadContents(){
+  LIB.forEach(b=>{
+    if(CN.insights[b.id]===undefined){ CN.insights[b.id]='…';
+      FB.cnGetInsight(b.id, CN.char, ins=>{ CN.insights[b.id]=(ins===undefined? null : ins); if(CN.char) renderCorner(); });
+    }
+    if(CN.marks[b.id]===undefined){ CN.marks[b.id]='…';
+      FB.getMark(b.id, mk=>{ CN.marks[b.id]=(mk===undefined? null : mk); if(CN.char) renderCorner(); });
+    }
+  });
+  if(CN.diary===null){ CN.diary='…'; FB.cnDiaryMine(list=>{ CN.diary=list; if(CN.char) renderCorner(); }); }
+}
+function cnGraded(b){
+  const mk=CN.marks[b.id];
+  if(mk && mk!=='…') return true;
+  const g=gradeFor(b.id);
+  return !!(g && g.character===CN.char);
+}
+function cnContentsHTML(){
+  const c=cornerChars().find(x=>x.id===CN.char);
+  let h='';
+  /* (a) the analysis, per book — spider + arc + lines + edge,
+     behind the grade, exactly as it always was; the data now
+     arrives from the insights collection, never the book file. */
+  h+='<h3 class="cnsec">'+esc(t().cornerAnalysis)+'</h3>';
+  LIB.forEach(b=>{
+    const ins=CN.insights[b.id];
+    h+='<div class="cnbook"><div class="dmghead"><span class="dmgwho">'+esc(b.title[S.lang])+'</span>'
+      +'<span class="dmgbook">'+esc(cnGraded(b)? t().cornerGraded : t().cornerNotGraded)+'</span></div>';
+    if(!cnGraded(b)) h+='<p class="gbnote">'+esc(t().cornerLockedBook)+'</p>';
+    else if(ins==='…' || ins===undefined) h+='<p class="gbnote">'+esc(t().cornerLoading)+'</p>';
+    else if(!ins) h+='<p class="gbnote">'+esc(t().cornerLoading)+'</p>';
+    else h+=insightProfileHTML(ins, CN.char);
+    h+='</div>';
+  });
+  /* (b) the diary: composer + own entries + the share switch */
+  h+='<h3 class="cnsec">'+esc(t().cornerDiary)+'</h3>'
+    +'<div class="dform"><div class="das">'+esc(t().diaryAs)+' '+esc(c? c.name : CN.char)+'</div>'
+    +'<textarea id="cnDiaryText" maxlength="400" rows="3" placeholder="'+esc(t().diaryPh)+'"></textarea>'
+    +'<button class="btn primary" id="cnDiaryPost" type="button">'+esc(t().diaryPost)+'</button></div>'
+    +'<div id="cnDiaryList">';
+  if(CN.diary==='…' || CN.diary===null) h+='<p class="gbnote">'+esc(t().cornerLoading)+'</p>';
+  else if(!CN.diary.length) h+='<p class="gbnote">'+esc(t().diaryEmptyMine)+'</p>';
+  else h+=CN.diary.map(e=>'<div class="dentry"><div class="dmain"><div class="dhead"><span class="dname">'+esc(c? c.name : e.who)+'</span>'
+      +'<span class="dtime">'+esc(gbTime(e.ts))+'</span></div><div class="dtext">'+esc(e.text||'')+'</div>'
+      +'<label class="dshare"><input type="checkbox" data-dshare="'+esc(e.id)+'"'+(e.shared? ' checked':'')+'> '+esc(t().diaryShare)+'</label>'
+      +'</div></div>').join('');
+  h+='</div>';
+  /* (c) bookmarks + grade status (the status rides each book's
+     analysis block above; the bookmarks are the Phase 16 store) */
+  h+='<h3 class="cnsec">'+esc(t().cornerBookmarks)+'</h3>';
+  const mine=(S.bookmarks||[]);
+  if(!mine.length) h+='<p class="gbnote">'+esc(t().cornerNoBookmarks)+'</p>';
+  else h+=mine.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).map(bm=>{
+    const bk=LIB.find(x=>x.id===bm.book);
+    return '<div class="bkitem"><div class="bkex">'+esc(bm.excerpt||'')+'</div>'
+      +'<div class="bkmeta">'+esc(bk? bk.title[bm.lang||S.lang]||bk.title.es : bm.book)+' · '+esc(t().chapter+' '+bm.chapter)+'</div>'
+      +(bm.note? '<div class="bknote">'+esc(bm.note)+'</div>':'')
+      +'<div class="bkacts"><button type="button" class="btn" data-cnbmgo="'+esc(bm.id)+'">'+esc(t().bmGo)+'</button></div></div>';
+  }).join('');
+  return h;
+}
+function cnBindContents(slot){
+  const post=slot.querySelector('#cnDiaryPost');
+  if(post) post.onclick=()=>{
+    const ta=slot.querySelector('#cnDiaryText');
+    const text=((ta&&ta.value)||'').trim().slice(0,400);
+    if(!text || !CN.char) return;
+    const feat=featuredBook();
+    FB.diaryPost({who:CN.char, uid:FB.uid, text:text, ts:Date.now(), book:feat? feat.id : '', shared:false});
+    CN.diary=null; cnLoadContents();
+    if(ta) ta.value='';
+    setTimeout(()=>renderCorner(), 350);
+  };
+  slot.querySelectorAll('[data-dshare]').forEach(cb=>{
+    cb.onchange=()=>{ FB.diarySetShared(cb.getAttribute('data-dshare'), cb.checked);
+      const e=(CN.diary||[]).find(x=>x.id===cb.getAttribute('data-dshare')); if(e) e.shared=cb.checked; };
+  });
+  slot.querySelectorAll('[data-cnbmgo]').forEach(btn=>{
+    btn.onclick=()=>bmJump(btn.getAttribute('data-cnbmgo'));
+  });
+}
+function bindCorner(){
+  document.querySelectorAll('[data-cnchar]').forEach(btn=>{
+    btn.onclick=()=>{ CN.char=btn.getAttribute('data-cnchar'); CN.claim=undefined; CN.load='idle';
+      CN.insights={}; CN.marks={}; CN.diary=null; renderCorner(); };
+  });
+  renderCorner();
+}
+/* First paint deferred like the other modules: FB is only safe to
+   touch once the whole script has been evaluated. */
+function cnInit(){ FB.ready(()=>{ renderAccount(); renderCorner(); }); }
+try{
+  if(document.readyState!=='loading') cnInit();
+  document.addEventListener('DOMContentLoaded', cnInit);
+}catch(e){}
 
 /* ---------- Shareable quote cards (Phase 17) ----------
    A WhatsApp-ready portrait card (1080×1350), painted entirely on
@@ -5444,12 +5885,22 @@ function persistGrade(bookId, entry){
   const all=loadGrades(); all[bookId]=entry;
   try{ localStorage.setItem(GRADES_KEY, JSON.stringify(all)); }catch(e){}
   FB.postGrade(bookId, entry);
+  /* Phase 19: the owner's own unlock proof, readable back by the
+     owner (gradedMarks) — the grade doc itself stays DM-only. */
+  FB.markGraded(bookId, entry.character);
+}
+/* The characters a book can be graded as: the party's PCs. (Before
+   Phase 19 this list came from the book's characterInsights keys;
+   the analysis data now lives in Firestore, and the picker must
+   not depend on it.) */
+function gradeableChars(){
+  return ((CAMP&&CAMP.characters)||[]).filter(c=>!c.guest).map(c=>c.id);
 }
 function gradeFor(bookId){ return loadGrades()[bookId]||null; }
 
 function gradeHTML(b){
-  if(!b.characterInsights) return '';
-  const chars=Object.keys(b.characterInsights);
+  const chars=gradeableChars();
+  if(!chars.length) return '';
   let h='<section class="gradepanel" id="gradeSection"><h3>'+esc(t().gradeTitle)+'</h3><p class="gsub">'+esc(t().gradeSub)+'</p>';
   /* Phase 13 (Part C): how the grading is measured — the scale bands
      in one compact expander, open on a first visit (no grade stored
@@ -5525,7 +5976,6 @@ function gradeSectionHTML(){
 /* What El libro keeps in the panel's place: ONE discreet line on the
    book's reader page, jumping home to the grading section. */
 function gradeJumpHTML(b){
-  if(!b.characterInsights) return '';
   return '<p class="gradejump"><button type="button" class="gradejump-link" id="gradeJump">'+esc(t().gradeAtHome)+'</button></p>';
 }
 function gotoGrade(){
@@ -5556,30 +6006,23 @@ function spiderSVG(scores, labels){
   });
   return s+'</svg>';
 }
-/* Phase 15 (Part A): the analysis moved to La partida. The unlock
-   is the grade itself, exactly as it always persisted: the stored
-   entry's character (liga-grades-v1, via gradeFor) is the one whose
-   card opens. Everyone else's card — and every card on a device
-   that has not graded — shows the locked note. */
-function unlockedCharId(){
-  const b=featuredBook(); if(!b || !b.characterInsights) return null;
-  const g=gradeFor(b.id);
-  return (g && g.character && b.characterInsights[g.character]) ? g.character : null;
+/* Phase 19: the deep analysis LEFT the public cards entirely. It
+   lives in Firestore now (the insights collection), readable only
+   by the character's claimant and the DM, and it renders only
+   inside the owner's Player Corner (see the CN module). The card
+   keeps exactly one honest line: where the analysis lives. The
+   renderer for the profile itself (insightProfileHTML) is shared
+   by the corner. */
+function analysisPointerHTML(c){
+  return '<p class="an-ptr">'+esc(t().analysisInCorner)+'</p>';
 }
-function analysisHTML(c){
-  const b=featuredBook(); if(!b || !b.characterInsights) return '';
-  const ins=b.characterInsights[c.id]; if(!ins) return '';
-  if(unlockedCharId()!==c.id){
-    return '<details class="analysis locked"><summary>'+esc(t().analysis)+'</summary>'
-      +'<p class="an-lock">'+esc(t().analysisLocked)+'</p></details>';
-  }
-  let h='<details class="analysis"><summary>'+esc(t().analysis)+'</summary>'
-    +'<section class="insight"><h3>'+esc(t().insightTitle)+' · '+esc(charName(c.id))+'</h3>'
+function insightProfileHTML(ins, charId){
+  let h='<section class="insight"><h3>'+esc(t().insightTitle)+' · '+esc(charName(charId))+'</h3>'
     +'<div class="spiderwrap">'+spiderSVG(ins.scores, t().spider)+'</div>';
   if(ins.arc) h+='<p class="an-arc"><span class="an-lbl">'+esc(t().arcLabel)+'</span>'+esc(ins.arc[S.lang]||ins.arc.es||'')+'</p>';
   h+='<ul>'+(ins.lines[S.lang]||[]).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>';
   if(ins.edge) h+='<p class="an-edge"><span class="an-lbl">'+esc(t().edgeLabel)+'</span>'+esc(ins.edge[S.lang]||ins.edge.es||'')+'</p>';
-  return h+'</section></details>';
+  return h+'</section>';
 }
 
 /* Audiobook and soundtrack never play at once: starting one pauses the other.
@@ -5601,7 +6044,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=25;
+const SHELL_VERSION=26;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

@@ -3208,3 +3208,262 @@ correct behavior, not against the fix.
 Pending uploads unchanged: `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`,
 `firestore.rules` — nothing pushed.
+
+---
+
+# Phase 19 — Player Corners with Google sign-in + the scroll fence + Addition A (prediction on Inicio) + Addition B (placement audit) (built locally 2026-12-29)
+
+On top of Phase 18 (one shell bump, v25 → v26 — the trio moved
+together, per the standing rule). Victor chose REAL accounts:
+browsing stays open and anonymous-friendly; a corner requires
+Google sign-in. Nothing pushed.
+
+## Part 0 — The auto-scroll fence (Victor's directive)
+
+The screen moves on its own ONLY inside the book window. Every
+automatic scroll the app performs funnels through ONE choke
+point — `raMaybeScroll` (the read-along's keep-in-view glide,
+and through `raLandOnPara` every followed landing: followTarget,
+tab returns, segment advances, language switches, bookmark and
+chronicler jumps, Continue) — so the fence lives there:
+`progScrollFence()` (curTab()==='libro') stands the scroll down
+in every other window. `renderReader`'s top reset is fenced the
+same way, and `followLanded` is only armed inside the fence.
+Tracking itself is untouched: in other windows the light keeps
+computing, positions keep saving, and entering El libro lands
+ONCE at the narrated spot through the Phase 16 return machinery.
+Deliberate taps are not fenced — they are the reader's own
+navigation, not the screen moving on its own. Regression (Run Y):
+the same out-of-view paragraph scrolls in El libro, scrolls
+NOTHING on Inicio / La partida / Crónica, and scrolls again on
+return. (Harness note: the tab switch's own rAF restore is a
+navigation scroll; the run re-zeros its counter after each
+switch before measuring, which is the honest isolation.)
+
+## Part 1 — Google sign-in
+
+Firebase Auth's Google provider rides the compat SDK the site
+already loads: `FB.signInGoogle()` (popup, redirect fallback),
+`FB.signOutUser()`. The anonymous flow is UNCHANGED as the
+default — every Phase 3–18 feature works signed out, and the
+harness proves a signed-out guest still signs the guestbook and
+votes. The account strip lives in Comunidad (identity → account
+→ corner, in that order): signed out it offers the button and
+says what the account is FOR; signed in it shows the Google
+photo, name and email, and a sign-out.
+
+THE UID CHANGE, handled honestly: signing in swaps the uid
+(anonymous → Google), signing out swaps back to a fresh
+anonymous one. `onAuthStateChanged` detects the change under a
+running page and re-runs the owner-keyed syncs (progress,
+bookmarks) under the new uid — both merges start from LOCAL
+state, so the person's data follows them into the account's
+docs (Run AB proves a pre-account bookmark lands in the
+account's bookmarks doc). The corner re-gates; the DM corner
+resets its claim state (see the caveat in Part 2).
+
+## Part 2 — Player Corners ("Mi rincón")
+
+**Placement choice:** a Comunidad sub-view, NOT a sixth window.
+The tab bar's label fit was proven in Phase 14 for five labels
+at 360px AND 1.3× device text scaling; a sixth label breaks
+that proof, and the corner thematically belongs with identity
+and account anyway. It sits directly under the account strip.
+
+**The gate:** pick your character (the five PCs + Velken) →
+sign in with Google → CLAIM: the first account writes
+`corners/{charId}` {uid, name, claimedAt} (the Google display
+name — party-known; NO email is stored in the claim). The rules
+make it binding: a second account's set() on an existing doc is
+an UPDATE, and updates belong to the claimant or the DM. The
+page mirrors it: a non-claimant reads "Este rincón ya tiene
+dueño" and NO corner data is fetched for them — Run Z proves
+the second account's corner state never loads the insight.
+Victor's DM corner gained the claims admin: the claims list
+and a per-claim Release (rules: corners delete is DM-only),
+for the mistakes real tables make.
+
+**Contents (owner only, fetched after the gate):**
+- **(a) The deep analysis — migrated OUT of the public file.**
+  `characterInsights` no longer exists in la-torre.book.json
+  (the harness asserts its absence). The exact content ships as
+  `insights-seed.json`; the DM corner's "Importar análisis"
+  writes it into the `insights` collection ({bookId, charId,
+  scores, arc, lines, edge} per doc), readable ONLY by that
+  character's claimant or the DM uid, writable only by the DM.
+  Inside the corner the grade-to-unlock survives: grades stay
+  DM-readable only, so the unlock proof is a new owner doc —
+  `gradedMarks/{uid}_{bookId}`, written at grade submit
+  alongside the grade (FB.markGraded), read back by the corner
+  (this device's local grade is accepted as a fallback key).
+  The La partida cards keep one line: "Su análisis vive en su
+  rincón."
+- **(b) The diary — moved here from La partida.** Entries are
+  uid-stamped at post time, shared=false by default; the corner
+  lists the owner's own (diary rules: owner reads own, anyone
+  reads shared==true). The per-entry "Mostrar en mi tarjeta"
+  switch flips `shared`; only flagged entries feed the card
+  mirror (FB.startDiary now streams shared==true only) — the
+  Phase 17 mirror, restored as the owner's choice. The public
+  diary section on La partida is REMOVED. Pre-Phase-19 entries
+  (no uid, no shared flag) match neither read branch and rest
+  in the console's care — they were public-by-design v1 words,
+  and the migration chooses privacy over surfacing them.
+- **(c) Bookmarks + grade status:** the corner lists the
+  owner's Phase 16 bookmarks (jump rides bmJump as always) and
+  each book's analysis block carries its graded/not-graded
+  status from the same marks.
+
+**Caveat (DM corner × accounts):** the DM corner's claim is
+bound to the uid that claimed it — Victor's was made under an
+ANONYMOUS uid. If he signs into Google on that device, the uid
+changes and the corner will (honestly) show its other-device
+message. The Firebase console remains the fallback, and a
+re-claim path can be built if he wants one; it is NOT silently
+worked around here.
+
+**Rules (firestore.rules):** corners (signed-in read; create
+binds the claimant uid; update claimant-or-DM; delete DM-only),
+insights (read: that character's claimant or DM; write: DM
+only), gradedMarks (owner writes/reads own; DM reads),
+diary (owner CRUD own; public read only where shared==true).
+All previous rules preserved verbatim, including config/dm and
+the grades clauses. ⚠️ Console steps the parent must do:
+(1) Firebase console → Authentication → enable the GOOGLE
+provider; (2) Authentication → Settings → Authorized domains →
+add the site's GitHub Pages domain (popup sign-in refuses
+unauthorized domains); (3) publish firestore.rules (now
+carrying bookmarks, rooms, predictions, diary, config/dm,
+corners, insights, gradedMarks). Until (1)–(3) land, corners
+show their connection note and everything else degrades as
+before.
+
+## Part 4 — Roadmap truth
+
+The "profile pictures once accounts arrive" item is now DONE,
+rewritten honestly: "Cuentas de Google y tu rincón: tu
+análisis, tu diario y tu foto, solo para ti" — accounts HAVE
+arrived, the Google photo shows in the account strip and the
+corner, and no `soon` promises remain on the board (Run W was
+adapted to assert exactly that).
+
+## Addition A — The prediction on Inicio too (Victor, 19:03)
+
+ONE component, two homes. `predictionHTML(compact)` emits a
+`[data-predbody]` slot wherever it is placed — the full section
+in Crónica, a compact board-clothed panel inside Inicio's
+panels grid (beside El tablón and the guestbook peek; no new
+full section, Inicio's length discipline kept). renderPrediction
+fills EVERY slot from the same PRED tallies + S.predVote, and a
+vote in either home re-renders both — there is no second store
+and no teaser copy to diverge (the Phase 17 poll teaser pattern
+was deliberately NOT reused: this is the component itself).
+Run PA: vote cast in the Inicio instance → the pick + the one
+predictions doc exist once → Crónica shows the same state →
+the stubbed clock locks BOTH homes at the session's start.
+
+## Addition B — Feature placement audit (Victor, 19:03)
+
+Every feature's home, judged against its purpose and the flow.
+Victor's explicit placements were hard constraints and did not
+move (grading on Inicio, threads on Inicio, quote wall + full
+polls in Crónica, DM corner in Comunidad, analysis+diary into
+the corners).
+
+| Feature | Window | Verdict | Reason |
+|---|---|---|---|
+| Hearth, countdown, continue card | Inicio | keep | Home's whole job: where you are, what's next. |
+| Tavern diorama + jukebox deck | Inicio | keep | The house's music and life belong at the hearth; the ambience BED's controls live with reading (orb) and its plaque rides the jukebox with the same loop semantics — two questions, two homes, one machinery. |
+| Open-threads board | Inicio | keep | Victor's placement; its lines also feed the tavern. |
+| Grading panel | Inicio | keep | Victor's placement (Phase 13). |
+| El tablón (quote of the day + poll teaser) | Inicio panels | keep | Teaser pattern: the day's line at home, the wall in Crónica. |
+| Guestbook peek | Inicio panels | keep | Same teaser pattern; the full book is Comunidad's. |
+| Prediction (compact) | Inicio panels | ADDED (Addition A) | The table's live bet belongs where the countdown is; the full component, not a teaser. |
+| Listen Together section | Inicio | keep | Deliberate (Phase 17): a guest arriving by room link lands here and the Join tap must be here. Player-bar + orb homes unchanged. |
+| Character cards + NPC gallery | La partida | keep | The company and the marsh's people are one subject. |
+| Diary (public section) | La partida → Corner | MOVED (this phase) | A diary is the owner's, not the window's; only owner-flagged entries mirror back to the cards. |
+| Deep analysis | Cards → Corner | MOVED (this phase) | It was never truly private in a public JSON; now it is. |
+| Shelf + Ask the Chronicler + recap expander | El libro | keep | The recap is shelf furniture (Phase 9's decision, still right); the chronicler searches the shelf it crowns. |
+| Reader, orb, read-along, bookmark ribbons | El libro | keep | The reading room and its tools. |
+| Las voces (cast) | Inside the reader | keep | The cast is a property of each book's production (voices.json is per-book); La partida's card buttons already reuse the same clips for the company view. |
+| Book OST listing | Inside the reader | keep | The book's own tracks, credited to the book; the jukebox is the all-tracks view — deliberate, different questions. |
+| Quote wall + full poll + full prediction | Crónica | keep | Victor's placement; the wall is the chronicle's heart. |
+| Shareable quote cards | Crónica + lightbox | keep | Born from the wall's paintings. |
+| Identity picker | Comunidad (+ welcome chips) | keep | Identity is community furniture; the welcome chips are the same control at the door. |
+| Account strip | Comunidad | NEW here | Sits between identity and the corner it unlocks — the dependency reads top-down. |
+| Player Corner | Comunidad sub-view | NEW here | See Part 2's placement choice. |
+| Roadmap | Comunidad | keep | The promises board is meta/community information. (Judgment call below.) |
+| DM's Corner | Comunidad | keep | Victor's placement (Phase 18). |
+| Guestbook (full) | Comunidad | keep | Signing the book is a community act; the peek is its teaser. |
+| Welcome window | (overlay, any landing) | keep | Still the door: identity in one tap, tavern music on entry. (Judgment call below.) |
+
+**Judgment calls left for Victor (NOT moved silently):**
+1. **Welcome window × accounts** — should the door now offer
+   "Entrar con Google" beside the identity chips, or does
+   sign-in stay a Comunidad errand? The door is faster; it also
+   makes the tavern's entrance feel more like a login screen.
+2. **Roadmap** — it is news ("what has arrived / what's
+   coming"); Inicio's board zone could carry it, at the cost
+   of Inicio's length. It stays in Comunidad until he says.
+3. **Las voces** — a cast home in La partida (the company and
+   their voices together) vs. book-bound in the reader only.
+4. **Listen Together's Inicio section** — a third home for the
+   room controls is generous; if Inicio's length ever bites,
+   this is the first candidate to fold back to player + orb.
+
+## Verification done locally (2026-12-29)
+
+- Harness in /tmp/harness19 (the Phase 18 suite copied; the
+  fake auth grew a Google state machine — popup/redirect switch
+  the boot's user, sign-out returns to the anonymous flow).
+  Standard adaptations: version trio 25 → 26 (Runs A + L);
+  Run T's prediction selectors moved from #predBody to the
+  [data-predbody] slot; Run U superseded by a stub (the real
+  diary suite is U19); Run I superseded by I19; Run W's roadmap
+  assertions updated for the accounts item landing.
+- **TOTAL: 493 pass / 0 fail** — the full base (Runs A–H, J–O,
+  P4, P5, R, S, T, U-stub, V, W, X) plus:
+  - **I19:** book JSON carries NO characterInsights; the seed
+    holds the five profiles with spider numbers byte-identical
+    to Phase 15's (9/5/9/7/8/3 …) and six lines each; grading
+    still works end to end (picker = the five PCs); cards show
+    the pointer line and NO analysis; spoiler quarantine holds
+    across page + seed.
+  - **Y (fence):** see Part 0.
+  - **Z (claims):** DM import writes the insight docs; account
+    A claims Groto (claim doc binds uid, stores name, NO email);
+    analysis locked until her gradedMark lands, then renders
+    (spider + six lines) in HER corner; account B is told the
+    corner has an owner, gets no claim button, and its corner
+    state provably never loads the insight; DM releases; B
+    re-claims.
+  - **AA:** corner bookmarks list renders the seeded mark;
+    diary post is uid-stamped + shared=false; the card mirror
+    stays dark; the share flip updates the doc and the mirror
+    lights with the line.
+  - **AB:** anonymous bookmarks sync under the anon uid; Google
+    sign-in changes the uid and the local bookmarks merge into
+    the ACCOUNT's doc; photo + name render; sign-out returns to
+    the anonymous flow; a signed-out guest still signs the
+    guestbook and votes in the poll.
+  - **W2:** static asserts over the new rules (corners,
+    insights, gradedMarks, diary clauses).
+  - **PA:** see Addition A.
+- Inline script + sw.js `node --check` clean; version trio
+  asserted in-step at 26 (Runs A + L); la-torre.book.json and
+  campaign.json parse in their established formats.
+- NOT verified (no headless browser on this VM): the real
+  Google popup on a phone, the rules against the live project,
+  two-device corner claims. The parent re-fingerprints live
+  after the push + the console steps above.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`,
+`firestore.rules`, `la-torre.book.json` (insights stripped),
+`insights-seed.json` (NEW — the DM import fetches it from the
+site root). No binaries. Plus the console steps in Part 2
+(Google provider ON, authorized domain, rules publish) —
+without them the corners wait at their connection note.
+Nothing has been pushed from this phase yet.

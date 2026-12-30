@@ -44,6 +44,66 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Graded marks (Phase 19): gradedMarks/{uid}_{bookId} — the
+    // grader's OWN proof that they graded a book, written at submit
+    // time. The grade itself stays DM-only (above); this mark is
+    // how a Player Corner knows its owner may open the analysis.
+    // Owner writes and reads their own marks; the DM (the config/dm
+    // uid) may read all of them.
+    match /gradedMarks/{doc} {
+      allow create, update: if request.auth != null
+                            && request.resource.data.uid == request.auth.uid;
+      allow read: if request.auth != null
+                  && (resource.data.uid == request.auth.uid
+                      || (exists(/databases/$(database)/documents/config/dm)
+                          && get(/databases/$(database)/documents/config/dm).data.uid
+                             == request.auth.uid));
+      allow delete: if false;
+    }
+
+    // Player Corner claims (Phase 19): corners/{charId} =
+    // {uid, name, claimedAt} — the name is the claimant's Google
+    // display name (party-known anyway); NO email is stored here.
+    // Any signed-in party member may READ a claim, so a corner can
+    // honestly say it has an owner. The binding is the write side:
+    // a claim can only be CREATED while the doc does not exist —
+    // a second account's set() on an existing doc is an UPDATE,
+    // and updates belong to the claimant or the DM alone. Only
+    // the DM may DELETE (release) a claim, for table mistakes.
+    match /corners/{charId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid;
+      allow update: if request.auth != null
+                    && (resource.data.uid == request.auth.uid
+                        || (exists(/databases/$(database)/documents/config/dm)
+                            && get(/databases/$(database)/documents/config/dm).data.uid
+                               == request.auth.uid));
+      allow delete: if request.auth != null
+                    && exists(/databases/$(database)/documents/config/dm)
+                    && get(/databases/$(database)/documents/config/dm).data.uid
+                       == request.auth.uid;
+    }
+
+    // Deep character analyses (Phase 19): insights/{bookId}__{charId}.
+    // These LEFT the public book JSON in this phase — Firestore is
+    // now their only home. READ: the claimant of that character
+    // (per corners/{charId}) or the DM. WRITE: the DM only (his
+    // corner's import). Everyone else is denied, full stop.
+    match /insights/{doc} {
+      allow read: if request.auth != null
+                  && ((exists(/databases/$(database)/documents/corners/$(resource.data.charId))
+                       && get(/databases/$(database)/documents/corners/$(resource.data.charId)).data.uid
+                          == request.auth.uid)
+                      || (exists(/databases/$(database)/documents/config/dm)
+                          && get(/databases/$(database)/documents/config/dm).data.uid
+                             == request.auth.uid));
+      allow write: if request.auth != null
+                   && exists(/databases/$(database)/documents/config/dm)
+                   && get(/databases/$(database)/documents/config/dm).data.uid
+                      == request.auth.uid;
+    }
+
     // Guestbook: public to read, signed-in (anonymous) users can post, no edits.
     match /guestbook/{doc} {
       allow read: if true;
@@ -90,13 +150,24 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Campaign diary (Phase 17): the players' own in-character
-    // words. Public to read, signed-in to post, no edits or deletes
-    // through the site (v1 carries no moderation machinery).
+    // Campaign diary (Phase 17 → Phase 19): the diary moved into
+    // the Player Corners. Entries are uid-stamped at post time.
+    // READ: your own entries (any shared flag), plus anyone's
+    // entries they chose to share (shared == true — those feed the
+    // public card mirrors). WRITE: create your own (the doc's uid
+    // must be yours); update only your own, and only to flip the
+    // shared flag in practice (the rule binds ownership, the page
+    // only ever sends {shared}); no deletes through the site.
+    // Pre-Phase-19 entries carry no uid and no shared flag: they
+    // match neither read branch and rest in the console's care.
     match /diary/{doc} {
-      allow read: if true;
-      allow create: if request.auth != null;
-      allow update, delete: if false;
+      allow read: if resource.data.uid == request.auth.uid
+                  || resource.data.shared == true;
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid;
+      allow update: if request.auth != null
+                    && resource.data.uid == request.auth.uid;
+      allow delete: if false;
     }
   }
 }

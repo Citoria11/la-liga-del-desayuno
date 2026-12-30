@@ -758,14 +758,44 @@
   },
   "roadmap": [
     {
+      "es": "Lectura palabra por palabra",
+      "en": "Word-by-word read-along",
+      "status": "done"
+    },
+    {
+      "es": "Escuchar juntos — la misma historia, al mismo tiempo, en dos casas",
+      "en": "Listen together — the same story, at the same time, in two homes",
+      "status": "done"
+    },
+    {
+      "es": "Marcadores y notas al margen",
+      "en": "Bookmarks and margin notes",
+      "status": "done"
+    },
+    {
+      "es": "Pregúntale al cronista — busca una frase en todos los libros",
+      "en": "Ask the chronicler — search a phrase across every book",
+      "status": "done"
+    },
+    {
+      "es": "Tarjetas de frases para compartir",
+      "en": "Shareable quote cards",
+      "status": "done"
+    },
+    {
+      "es": "Diario de campaña, en la voz de tu personaje",
+      "en": "Campaign diary, in your character's voice",
+      "status": "done"
+    },
+    {
+      "es": "La predicción de la mesa, antes de cada sesión",
+      "en": "The table's prediction, before every session",
+      "status": "done"
+    },
+    {
       "es": "Foto de perfil a tu elección — cuando lleguen las cuentas, podrás cambiar tu retrato",
       "en": "Your own profile picture — once accounts arrive, you'll be able to switch your portrait",
       "status": "soon"
-    },
-    {
-      "es": "Lectura palabra por palabra",
-      "en": "Word-by-word read-along",
-      "status": "progress"
     },
     {
       "es": "Retratos nuevos con cada libro",

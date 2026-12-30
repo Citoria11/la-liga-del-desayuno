@@ -628,6 +628,35 @@ main img{max-width:100%}
 .roadmap .rm-item:first-of-type{border-top:0;padding-top:0}
 .roadmap .rm-text{flex:1;min-width:0;font-size:1rem;line-height:1.4}
 .roadmap .rm-status{flex:none;font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-hi);border:1px solid var(--gold-soft);border-radius:999px;padding:.18rem .6rem;margin-top:.15rem;white-space:nowrap}
+.roadmap .rm-status.done{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#2a1a12;border-color:var(--gold)}
+/* ---------- DM's Corner (Comunidad, Phase 18) ----------
+   A board in the roadmap's clothes, shown ONLY when the visitor's
+   identity is the DM's. The gate (PIN + device claim) is a
+   convenience lock for a party site — see the Phase 18 notes. */
+.idchip.dm{border-color:var(--gold);color:var(--accent);font-family:Cinzel,serif;font-size:.88rem;letter-spacing:.03em}
+.idchip.dm.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dmcorner .dmsub{color:var(--wood-muted);font-size:.98rem;margin:-.3rem 0 .9rem}
+.dmcorner .gbnote{color:var(--wood-muted)}
+.dmform{display:flex;flex-direction:column;gap:.5rem;max-width:340px}
+.dmform input{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.45rem .6rem;width:100%}
+.dmerr{color:#ffb59d;font-size:.95rem;margin:.2rem 0 0}
+.dmsec{font-family:Cinzel,serif;color:#f2cf7e;font-size:1.02rem;margin:1.1rem 0 .5rem;letter-spacing:.03em}
+.dmsec:first-of-type{margin-top:0}
+.dmgentry{border-top:1px solid rgba(217,164,65,.25);padding:.55rem 0;color:var(--wood-ink)}
+.dmgentry:first-of-type{border-top:0}
+.dmghead{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;flex-wrap:wrap}
+.dmgwho{font-weight:600;color:#f2cf7e}
+.dmgbook{color:var(--wood-muted);font-size:.9rem}
+.dmgaxes{display:flex;flex-wrap:wrap;gap:.3rem .8rem;font-size:.92rem;color:var(--wood-muted);margin-top:.2rem}
+.dmgaxes b{color:var(--wood-ink);font-weight:600}
+.dmgcomment{white-space:pre-wrap;overflow-wrap:break-word;font-style:italic;margin-top:.25rem}
+.dmavg{display:flex;flex-wrap:wrap;gap:.3rem .9rem;color:var(--wood-ink);font-size:.98rem}
+.dmavg b{color:#f2cf7e;font-weight:600}
+.dmnote{color:var(--wood-muted);font-size:.9rem;font-style:italic;margin-top:.4rem}
+.dmlinks{display:flex;flex-direction:column;gap:.45rem;align-items:flex-start}
+.dmnext{color:var(--wood-ink);font-size:1rem}
+.dmnext b{color:#f2cf7e}
+.dmrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
 /* The footer is the last thing on every window: its bottom padding IS
    the end-of-page clearance, sized from the measured chrome (--chrome-h)
    so the footer line always scrolls fully above the fixed tab bar +
@@ -930,6 +959,21 @@ const STR = {
       board:'El tablón', quoteDay:'La frase del día', vote:'Votar', seeResults:'Ver resultados',
       gbPeek:'Últimas firmas', progressKicker:'Tu avance', ofText:'de', startStory:'Empieza la historia',
       roadmap:'En camino', roadmapSoon:'Próximamente', roadmapProgress:'En curso', roadmapAlways:'Siempre',
+      roadmapDone:'Ya llegó',
+      dmName:'Victor (DM)', dmTitle:'Rincón del DM',
+      dmSub:'Solo para tus ojos: las calificaciones de la mesa, tus enlaces de preparación y la próxima sesión.',
+      dmNeedConn:'El rincón necesita conexión para abrirse.', dmLoading:'Abriendo el rincón…', dmRetry:'Reintentar',
+      dmClaimTxt:'Primera vez aquí: elige un PIN para reclamar este rincón en este dispositivo. El rincón vivirá en este aparato.',
+      dmPinPh:'PIN (4 o más caracteres)', dmPin2Ph:'Repite el PIN', dmClaimBtn:'Reclamar este rincón',
+      dmPinShort:'El PIN necesita al menos 4 caracteres.', dmPinMismatch:'Los dos PIN no coinciden.',
+      dmNoCrypto:'Este navegador no puede sellar el PIN aquí.',
+      dmEnterPin:'Escribe tu PIN para abrir el rincón.', dmOpenBtn:'Abrir el rincón',
+      dmWrongPin:'Ese PIN no abre este rincón.',
+      dmOtherDevice:'Este rincón vive en el dispositivo del DM.',
+      dmInbox:'Calificaciones de la mesa', dmInboxEmpty:'Todavía no llega ninguna calificación.',
+      dmAvg:'Promedios de la mesa', dmAvgNote:'Son las calificaciones de los jugadores, no el diagnóstico del DM.',
+      dmPrep:'Tu preparación', dmPrepWitch:'Carpeta de la campaña (Drive)', dmPrepShelf:'El estante de libros (Drive)',
+      dmNext:'Próxima sesión', dmRefresh:'Actualizar', dmLock:'Cerrar el rincón',
       tavern:'La taberna', tavernHint:'Toca a un personaje para oírle', forReading:'Para leer', fanfareOwner:'Al desbloquear una carta',
       deckPrev:'Anterior / Previous', deckNext:'Siguiente / Next', deckPlay:'Reproducir / Play', deckPause:'Pausar / Pause',
       nav:{inicio:'Inicio', partida:'La partida', libro:'El libro', cronica:'Crónica', comunidad:'Comunidad'},
@@ -1005,6 +1049,21 @@ const STR = {
       board:'The notice board', quoteDay:'Line of the day', vote:'Vote', seeResults:'See results',
       gbPeek:'Latest signatures', progressKicker:'Your progress', ofText:'of', startStory:'Start the story',
       roadmap:'On the way', roadmapSoon:'Coming soon', roadmapProgress:'In progress', roadmapAlways:'Always',
+      roadmapDone:'Already here',
+      dmName:'Victor (DM)', dmTitle:"DM's Corner",
+      dmSub:"For your eyes only: the table's grades, your prep links and the next session.",
+      dmNeedConn:'The corner needs a connection to open.', dmLoading:'Opening the corner…', dmRetry:'Try again',
+      dmClaimTxt:'First time here: choose a PIN to claim this corner on this device. The corner will live on this device.',
+      dmPinPh:'PIN (4+ characters)', dmPin2Ph:'Repeat the PIN', dmClaimBtn:'Claim this corner',
+      dmPinShort:'The PIN needs at least 4 characters.', dmPinMismatch:'The two PINs do not match.',
+      dmNoCrypto:'This browser cannot seal the PIN here.',
+      dmEnterPin:'Enter your PIN to open the corner.', dmOpenBtn:'Open the corner',
+      dmWrongPin:'That PIN does not open this corner.',
+      dmOtherDevice:"This corner lives on the DM's device.",
+      dmInbox:'Grades from the table', dmInboxEmpty:'No grades have arrived yet.',
+      dmAvg:'Table averages', dmAvgNote:"These are the players' grades, not the DM diagnosis.",
+      dmPrep:'Your prep', dmPrepWitch:'Campaign folder (Drive)', dmPrepShelf:'The book shelf (Drive)',
+      dmNext:'Next session', dmRefresh:'Refresh', dmLock:'Lock the corner',
       tavern:'The tavern', tavernHint:'Tap a character to hear them', forReading:'For reading', fanfareOwner:'On unlocking a card',
       deckPrev:'Anterior / Previous', deckNext:'Siguiente / Next', deckPlay:'Reproducir / Play', deckPause:'Pausar / Pause',
       nav:{inicio:'Home', partida:'The Party', libro:'The Book', cronica:'Chronicle', comunidad:'Community'},
@@ -2749,24 +2808,27 @@ function renderCronica(){
 function renderComunidad(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  app.innerHTML=identityHTML()+roadmapHTML()+guestbookHTML();
+  app.innerHTML=identityHTML()+roadmapHTML()+dmCornerSectionHTML()+guestbookHTML();
   bindIdentity();
+  bindDM();
   bindGuestbook();
   animIn();
 }
 /* ---------- Roadmap: "En camino / On the way" (data: campaign.json) ----------
    The incoming-changes board for the players: what is coming to the
    library, each item with its standing (Próximamente / En curso /
-   Siempre). Data-driven from CAMP.roadmap — {es, en, status} with
-   status soon | progress | always — so new promises are data edits. */
+   Siempre / Ya llegó). Data-driven from CAMP.roadmap — {es, en,
+   status} with status soon | progress | always | done (Phase 18:
+   `done` wears a filled-gold pill — promises kept, on the record) —
+   so new promises are data edits. */
 function roadmapHTML(){
   const items=(CAMP&&CAMP.roadmap)||[];
   if(!items.length) return '';
-  const stKey={soon:'roadmapSoon', progress:'roadmapProgress', always:'roadmapAlways'};
+  const stKey={soon:'roadmapSoon', progress:'roadmapProgress', always:'roadmapAlways', done:'roadmapDone'};
   let h='<section class="board roadmap"><h2 class="board-ttl">'+esc(t().roadmap)+'</h2>';
   items.forEach(it=>{
     h+='<div class="rm-item"><span class="rm-text">'+esc(it[S.lang]||it.es||'')+'</span>'
-      +'<span class="rm-status">'+esc(t()[stKey[it.status]||'roadmapSoon'])+'</span></div>';
+      +'<span class="rm-status'+(it.status==='done'?' done':'')+'">'+esc(t()[stKey[it.status]||'roadmapSoon'])+'</span></div>';
   });
   return h+'</section>';
 }
@@ -2928,10 +2990,12 @@ function npcsHTML(){
    narration volume (moved here from the player bar) and A−/A+ — with
    the same ids and behaviour as the old bar; only the container
    changed. Collapsed is the default on every chapter open; the panel
-   auto-collapses when the reader scrolls the text (read-along's own
-   scrolls are exempt via raSelfScroll, and fresh panel interactions
-   get a short grace), taps outside it, presses Esc, or leaves it
-   alone for ~6 s. */
+   auto-collapses when the reader scrolls the text (the code's OWN
+   scrolls — read-along glides, landings, jumps — are exempt via the
+   programmatic-scroll mark, markProgScroll/progScrollActive, and
+   fresh panel interactions get a short grace), taps outside it,
+   presses Esc, or leaves it alone for ~6 s. A human scroll still
+   collapses it exactly as it always has (Phase 18). */
 const ctlEl=document.getElementById('readerCtl');
 const ctlOrb=document.getElementById('ctlOrb');
 const ctlPanel=document.getElementById('ctlPanel');
@@ -2966,7 +3030,7 @@ function ctlBump(){
 }
 if(ctlOrb) ctlOrb.onclick=()=>{ if(ctlOpen) ctlCollapse(); else ctlExpand(); };
 if(ctlPanel) ['pointerdown','input','click'].forEach(ev=>ctlPanel.addEventListener(ev, ()=>{ ctlGraceUntil=Date.now()+600; ctlBump(); }, {passive:true}));
-window.addEventListener('scroll', ()=>{ if(ctlOpen && !raSelfScroll && Date.now()>ctlGraceUntil) ctlCollapse(); }, {passive:true});
+window.addEventListener('scroll', ()=>{ if(ctlOpen && !progScrollActive() && Date.now()>ctlGraceUntil) ctlCollapse(); }, {passive:true});
 document.addEventListener('pointerdown', e=>{ if(ctlOpen && ctlEl && !ctlEl.contains(e.target)) ctlCollapse(); }, {passive:true});
 document.addEventListener('keydown', e=>{ if(ctlOpen && (e.key==='Escape' || e.key==='Esc')) ctlCollapse(); });
 /* Fill the panel for the chapter being opened and bind its controls.
@@ -3349,6 +3413,188 @@ window.__p17Test={
   share:{ draw:drawShareCard, wrap:shareWrap, quote:shareQuote }
 };
 
+/* ---------- DM's Corner (Phase 18) ----------
+   A Victor-only block in Comunidad, under the roadmap. It renders
+   ONLY when the visitor's identity is the DM chip ('dm'); for every
+   other identity the section does not exist in the DOM at all, and
+   NO grades data is fetched until the gate has opened — the inbox
+   is pulled once, after the PIN checks out, never before.
+
+   THE GATE, honestly: the claim lives in the cloud doc config/dm
+   as {pinHash, uid} — a SHA-256 of PIN + claiming uid, never the
+   PIN itself. The first device to claim becomes "the DM device";
+   only that device's uid + the right PIN opens the corner, and
+   firestore.rules lets only that uid READ the grades collection.
+   It is a convenience gate for a six-person party site, not a
+   vault: the Firebase console remains Victor's fallback, and the
+   PIN's only job is keeping the corner closed to the players'
+   curious taps. */
+const DM={cfg:null, load:'idle', open:false, grades:null, err:''};
+function dmHash(pin, uid){
+  if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(null);
+  try{
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pin)+'::'+String(uid)))
+      .then(buf=>{ const b=new Uint8Array(buf); let s='';
+        for(let i=0;i<b.length;i++) s+=('0'+b[i].toString(16)).slice(-2);
+        return s; })
+      .catch(()=>null);
+  }catch(e){ return Promise.resolve(null); }
+}
+function dmEnsureCfg(){
+  if(DM.load==='loading' || DM.load==='ready') return;
+  if(!FB.ok) return; /* renderDM shows the connection note; dmInit's FB.ready hook retries */
+  DM.load='loading';
+  FB.dmGetCfg(cfg=>{
+    if(cfg===undefined){ DM.load='error'; }
+    else { DM.cfg=cfg; DM.load='ready'; }
+    renderDM();
+  });
+}
+function dmLoadGrades(){
+  FB.dmFetchGrades(list=>{ DM.grades=list; if(DM.open) renderDM(); });
+}
+function dmLock(){ DM.open=false; DM.grades=null; DM.err=''; renderDM(); }
+function dmCornerSectionHTML(){
+  if(S.identity!=='dm') return '';
+  return '<section class="board dmcorner"><h2 class="board-ttl">'+esc(t().dmTitle)+'</h2>'
+    +'<p class="dmsub">'+esc(t().dmSub)+'</p><div id="dmSlot"></div></section>';
+}
+function renderDM(){
+  const slot=document.getElementById('dmSlot'); if(!slot) return;
+  if(S.identity!=='dm'){ slot.innerHTML=''; return; }
+  if(!FB.ok){ slot.innerHTML='<p class="gbnote">'+esc(t().dmNeedConn)+'</p>'; return; }
+  if(DM.load==='idle' || DM.load==='loading'){
+    dmEnsureCfg();
+    slot.innerHTML='<p class="gbnote">'+esc(t().dmLoading)+'</p>'; return;
+  }
+  if(DM.load==='error'){
+    slot.innerHTML='<p class="gbnote">'+esc(t().dmNeedConn)+'</p>'
+      +'<div class="dmrow"><button class="btn" id="dmRetry" type="button">'+esc(t().dmRetry)+'</button></div>';
+    document.getElementById('dmRetry').onclick=()=>{ DM.load='idle'; renderDM(); };
+    return;
+  }
+  if(DM.cfg===null){
+    slot.innerHTML='<p class="gbnote">'+esc(t().dmClaimTxt)+'</p>'
+      +'<div class="dmform"><input id="dmPin1" type="password" autocomplete="off" placeholder="'+esc(t().dmPinPh)+'">'
+      +'<input id="dmPin2" type="password" autocomplete="off" placeholder="'+esc(t().dmPin2Ph)+'">'
+      +'<button class="btn primary" id="dmClaim" type="button">'+esc(t().dmClaimBtn)+'</button></div>'
+      +(DM.err? '<p class="dmerr">'+esc(DM.err)+'</p>':'');
+    document.getElementById('dmClaim').onclick=dmDoClaim;
+    return;
+  }
+  if(DM.cfg.uid!==FB.uid){
+    slot.innerHTML='<p class="gbnote">'+esc(t().dmOtherDevice)+'</p>';
+    return;
+  }
+  if(!DM.open){
+    slot.innerHTML='<p class="gbnote">'+esc(t().dmEnterPin)+'</p>'
+      +'<div class="dmform"><input id="dmPin" type="password" autocomplete="off" placeholder="'+esc(t().dmPinPh)+'">'
+      +'<button class="btn primary" id="dmOpen" type="button">'+esc(t().dmOpenBtn)+'</button></div>'
+      +(DM.err? '<p class="dmerr">'+esc(DM.err)+'</p>':'');
+    document.getElementById('dmOpen').onclick=dmDoOpen;
+    return;
+  }
+  slot.innerHTML=dmContentsHTML();
+  const rf=document.getElementById('dmRefresh');
+  if(rf) rf.onclick=()=>{ DM.grades=null; renderDM(); dmLoadGrades(); };
+  const lk=document.getElementById('dmLockBtn');
+  if(lk) lk.onclick=dmLock;
+}
+function dmDoClaim(){
+  const p1=(document.getElementById('dmPin1')||{}).value||'';
+  const p2=(document.getElementById('dmPin2')||{}).value||'';
+  if(p1.length<4){ DM.err=t().dmPinShort; renderDM(); return; }
+  if(p1!==p2){ DM.err=t().dmPinMismatch; renderDM(); return; }
+  dmHash(p1, FB.uid).then(h=>{
+    if(!h){ DM.err=t().dmNoCrypto; renderDM(); return; }
+    DM.err='';
+    FB.dmClaim(h);
+    DM.cfg={pinHash:h, uid:FB.uid, claimedAt:Date.now()};
+    DM.open=true; DM.grades=null;
+    renderDM(); dmLoadGrades();
+  });
+}
+function dmDoOpen(){
+  const p=(document.getElementById('dmPin')||{}).value||'';
+  dmHash(p, FB.uid).then(h=>{
+    if(h && DM.cfg && h===DM.cfg.pinHash){ DM.err=''; DM.open=true; DM.grades=null; dmLoadGrades(); }
+    else DM.err=t().dmWrongPin;
+    renderDM();
+  });
+}
+function dmBookTitle(id){
+  const b=LIB.find(x=>x.id===id);
+  return b? (typeof b.title==='object'? (b.title[S.lang]||b.title.es||id) : (b.title||id)) : (id||'');
+}
+function dmContentsHTML(){
+  let h='';
+  /* (a) the grades inbox — the docs themselves, newest first */
+  h+='<h3 class="dmsec">'+esc(t().dmInbox)+'</h3>';
+  if(DM.grades===null){ h+='<p class="gbnote">'+esc(t().dmLoading)+'</p>'; }
+  else if(!DM.grades.length){ h+='<p class="gbnote">'+esc(t().dmInboxEmpty)+'</p>'; }
+  else{
+    DM.grades.forEach(g=>{
+      h+='<div class="dmgentry"><div class="dmghead"><span class="dmgwho">'+esc(charName(g.character||''))+'</span>'
+        +'<span class="dmgbook">'+esc(dmBookTitle(g.bookId))+' · '+esc(gbTime(g.ts))+'</span></div>'
+        +'<div class="dmgaxes">'+DM_AXES.map(k=>'<span>'+esc(t().dmAxes[k])+' <b>'+esc(String((g.axes||{})[k]||'–'))+'</b></span>').join('')+'</div>'
+        +(g.comment? '<div class="dmgcomment">«'+esc(g.comment)+'»</div>':'')
+        +'</div>';
+    });
+    /* (b) the table's averages for the featured book — the
+       PLAYERS' grades summarised, labelled as exactly that; the
+       DM diagnosis lives in its own Space and is not this. */
+    const feat=featuredBook();
+    if(feat){
+      const rows=DM.grades.filter(g=>g.bookId===feat.id && g.axes);
+      if(rows.length){
+        h+='<h3 class="dmsec">'+esc(t().dmAvg)+' — '+esc(dmBookTitle(feat.id))+'</h3><div class="dmavg">'
+          +DM_AXES.map(k=>{
+            const vs=rows.map(r=>r.axes[k]).filter(v=>typeof v==='number');
+            const avg=vs.length? (vs.reduce((a,v)=>a+v,0)/vs.length) : null;
+            return '<span>'+esc(t().dmAxes[k])+' <b>'+(avg===null?'–':avg.toFixed(1))+'</b></span>';
+          }).join('')+'</div><p class="dmnote">'+esc(t().dmAvgNote)+'</p>';
+      }
+    }
+  }
+  /* (c) Victor's own prep links — bare Drive folders, nothing of
+     their contents (the spoiler quarantine covers this corner too) */
+  h+='<h3 class="dmsec">'+esc(t().dmPrep)+'</h3><div class="dmlinks">'
+    +'<a class="btn" href="https://drive.google.com/drive/folders/10SxpaA9H4kaL4ZeQTqB3GPjtjbRaBi0l" target="_blank" rel="noopener">'+esc(t().dmPrepWitch)+' ↗</a>'
+    +'<a class="btn" href="https://drive.google.com/drive/folders/1qfR86XGfrQGJuOyE_SjbFsk2d-yRwzku" target="_blank" rel="noopener">'+esc(t().dmPrepShelf)+' ↗</a>'
+    +'</div>';
+  /* (d) next session, straight from campaign.json */
+  if(CAMP && CAMP.nextSession){
+    const ns=CAMP.nextSession;
+    let when='';
+    try{ when=new Date(ns.date).toLocaleString(S.lang==='es'?'es-MX':'en-US',
+      {weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'}); }catch(e){}
+    h+='<h3 class="dmsec">'+esc(t().dmNext)+'</h3><div class="dmnext"><b>'+esc(ns.campaign[S.lang]||'')+'</b> — '+esc(when)
+      +'<br>'+esc(ns.note[S.lang]||'')+'</div>';
+  }
+  h+='<div class="dmrow"><button class="btn" id="dmRefresh" type="button">'+esc(t().dmRefresh)+'</button>'
+    +'<button class="btn" id="dmLockBtn" type="button">'+esc(t().dmLock)+'</button></div>';
+  return h;
+}
+function bindDM(){ renderDM(); }
+/* First paint deferred to DOMContentLoaded, exactly like ltInit:
+   this module sits above the FB declaration in the file, and FB is
+   only safe to touch once the whole script has been evaluated. */
+function dmInit(){ FB.ready(()=>{ if(S.identity==='dm') renderDM(); }); }
+try{
+  if(document.readyState!=='loading') dmInit();
+  document.addEventListener('DOMContentLoaded', dmInit);
+}catch(e){}
+/* Test hooks (Phase 18): the gate's state machine + the hash,
+   exposed the same way as the Phase 16/17 hooks. */
+window.__p18Test={
+  dm:{ state:()=>({cfg:DM.cfg, load:DM.load, open:DM.open, grades:DM.grades, err:DM.err}),
+       hash:dmHash, ensure:dmEnsureCfg, claim:dmDoClaim, enter:dmDoOpen, lock:dmLock },
+  prog:{ active:progScrollActive, mark:markProgScroll, until:()=>raSelfScrollUntil,
+         reset:()=>{ raSelfScrollUntil=0; raSelfScroll=false; if(raSelfTimer){ clearTimeout(raSelfTimer); raSelfTimer=0; } raHoldUntil=0; } },
+  ctl:{ open:()=>ctlOpen, expand:ctlExpand, collapse:ctlCollapse },
+  ra:{ maybeScroll:raMaybeScroll, landOn:raLandOnPara }
+};
+
 function renderShelf(){
   view={name:'shelf', bookId:null};
   ctlHide();
@@ -3460,7 +3706,7 @@ function renderReader(bookId, scrollTop){
      and it lands even if the reader recently scrolled by hand (a
      chapter change is the one move that always re-seats them). */
   if(landPara>=0){ raLastLand={bookId, ch, para:landPara}; followLanded=true; raLandOnPara(landPara); bmPulse(landPara); }
-  else if(scrollTop) window.scrollTo(0,0);
+  else if(scrollTop){ markProgScroll(); window.scrollTo(0,0); }
 }
 function setChapter(b, ch){ S.read[b.id]=S.read[b.id]||{}; S.read[b.id][S.lang]={ch}; S.pts=S.pts||{}; S.pts[b.id]=Date.now(); save(); FB.pushSoon(); renderReader(b.id, true); }
 
@@ -4049,7 +4295,38 @@ let libroReturn=false; // Phase 16 (Part 4): goTab sets this when the user reall
 let followLanded=false; // Phase 16 (Part 4): renderReader sets this when a follow landing just seated the scroll; goTab's per-tab scroll restore must not yank it back
 let raLastLand=null;   // Phase 13 (Part B): the last followed landing {bookId, ch, para} (also the harness's witness)
 let raHoldUntil=0;     // auto-scroll suspended until this timestamp (the reader scrolled by hand)
-let raSelfScroll=false;
+/* Programmatic-scroll suppression (Phase 18, Victor's live report):
+   the reader's own code scrolls the page — the read-along's
+   keep-in-view glide, followTarget landings, chronicler/bookmark
+   jumps — and those scrolls are NOT the reader's hand. Every such
+   scroll marks itself through markProgScroll() BEFORE moving: the
+   mark is a TIMESTAMP (raSelfScrollUntil), held for the whole
+   smooth-scroll animation plus a grace window, and re-marking
+   EXTENDS it (never shortens), so a glide that outlasts one mark
+   — or a stream of glides during playback — stays covered until
+   it truly ends. The orb panel's collapse-on-scroll and the
+   read-along's manual-scroll hold both consult progScrollActive()
+   (the timestamp is the source of truth; raSelfScroll mirrors it
+   for the timer's bookkeeping). A scroll with no live mark is the
+   reader's own and behaves exactly as it always has. This
+   replaces the old fixed 900 ms boolean, which a long smooth
+   glide could outrun — the panel then collapsed mid-animation,
+   on the code's own scroll, which is the bug Victor reported. */
+const RA_PROG_SCROLL_MS=1600; // smooth-glide duration + grace
+let raSelfScroll=false, raSelfScrollUntil=0, raSelfTimer=0;
+function markProgScroll(holdMs){
+  raSelfScroll=true;
+  const until=Date.now()+((typeof holdMs==='number' && holdMs>0)? holdMs : RA_PROG_SCROLL_MS);
+  if(until>raSelfScrollUntil) raSelfScrollUntil=until;
+  if(raSelfTimer) clearTimeout(raSelfTimer);
+  const arm=()=>{
+    const left=raSelfScrollUntil-Date.now();
+    if(left<=0){ raSelfScroll=false; raSelfTimer=0; }
+    else raSelfTimer=setTimeout(arm, left);
+  };
+  raSelfTimer=setTimeout(arm, Math.max(0, raSelfScrollUntil-Date.now()));
+}
+function progScrollActive(){ return raSelfScroll && Date.now()<raSelfScrollUntil; }
 let raWordCache={};    // "book|lang|ch" -> {state:'loading'|'ok'|'fail', data}
 let raBuiltKey=null;   // the key the DOM word-wrapping was built for (null = DOM pristine)
 let raWordList=[];     // word mode: [{el,t,p}] across the open chapter, in order
@@ -4348,10 +4625,15 @@ function raMaybeScroll(el){
   const safeTop=raSafeTop(), safeBot=raSafeBottom();
   const inView=r.bottom>safeTop && r.top<vh-safeBot;
   if(!inView){
-    raSelfScroll=true;
+    /* Mark BEFORE moving (Phase 18): this one choke point carries
+       the read-along's keep-in-view glide AND every landing —
+       raLandOnPara funnels followTarget, the tab-return follow,
+       segment advances, language-switch landings, bookmark jumps
+       and chronicler jumps through here — so marking here marks
+       them all. */
+    markProgScroll();
     const y=Math.max(0, (window.scrollY||0) + r.top - safeTop);
     window.scrollTo({top:y, behavior:'smooth'});
-    setTimeout(()=>{ raSelfScroll=false; }, 900);
   }
 }
 function raBisect(list, tNow){
@@ -4434,7 +4716,7 @@ window.__raTest={ split:raSplitSentences, eff:raEffMode, setMode:setRaMode, setu
   state:()=>({ word:!!S.raWord, sent:!!S.raSent, readalong:!!S.readalong, ambOn:!!S.ambOn }),
   words:()=>raWordList, sents:()=>raSentList, cache:()=>raWordCache, key:raViewKey,
   land:()=>raLastLand, paraFor:raParaFor };
-window.addEventListener('scroll', ()=>{ if(!raSelfScroll && S.readalong) raHoldUntil=Date.now()+10000; }, {passive:true});
+window.addEventListener('scroll', ()=>{ if(!progScrollActive() && S.readalong) raHoldUntil=Date.now()+10000; }, {passive:true});
 window.addEventListener('wheel', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});
 window.addEventListener('touchmove', ()=>{ raHoldUntil=Date.now()+10000; }, {passive:true});
 
@@ -4575,7 +4857,9 @@ const FB={
       this.pushBmNow();
     }).catch(()=>{ this.pushBmNow(); });
   },
-  /* --- grades: create-only in the cloud; the site NEVER reads them back --- */
+  /* --- grades: create-only in the cloud from the players' side.
+     The ONE read-back is the DM's Corner inbox (Phase 18, below),
+     which the rules open only to the claiming DM device's uid. --- */
   postGrade(bookId, entry){
     if(!this.ok || !this.db){ this._gradeQueue.push({bookId, entry}); return; }
     try{
@@ -4716,6 +5000,37 @@ const FB={
   diaryPost(entry){
     if(!this.db || !this.uid) return;
     try{ this.db.collection('diary').add(entry).catch(()=>{}); }catch(e){}
+  },
+  /* --- DM's Corner (Phase 18): the claim doc config/dm and the
+     one place the site ever READS grades back. dmGetCfg's callback
+     distinguishes the three answers the gate needs: a doc (claimed),
+     null (unclaimed), undefined (could not load — the gate shows its
+     connection note and offers a retry rather than a claim form
+     over someone else's claim). The rules let only the claiming
+     uid read grades, so dmFetchGrades simply fails closed (null)
+     on any other device. --- */
+  dmGetCfg(cb){
+    if(!this.db){ cb(undefined); return; }
+    try{
+      this.db.collection('config').doc('dm').get()
+        .then(snap=>cb(snap.exists? (snap.data()||null) : null))
+        .catch(()=>cb(undefined));
+    }catch(e){ cb(undefined); }
+  },
+  dmClaim(pinHash){
+    if(!this.db || !this.uid) return;
+    try{
+      this.db.collection('config').doc('dm')
+        .set({pinHash, uid:this.uid, claimedAt:Date.now()}).catch(()=>{});
+    }catch(e){}
+  },
+  dmFetchGrades(cb){
+    if(!this.db){ cb(null); return; }
+    try{
+      this.db.collection('grades').orderBy('ts','desc').limit(100).get()
+        .then(snap=>{ const out=[]; snap.forEach(d=>out.push(d.data())); cb(out); })
+        .catch(()=>cb(null));
+    }catch(e){ cb(null); }
   }
 };
 function fbBoot(){ FB.boot(); }
@@ -4728,6 +5043,7 @@ setTimeout(fbBoot, 2500);
 
 /* ---------- Identity: "¿Quién eres?" (display name only, zero friction) ---------- */
 function identityName(){
+  if(S.identity==='dm') return t().dmName;
   if(S.identity){
     const c=((CAMP&&CAMP.characters)||[]).find(x=>x.id===S.identity);
     if(c) return c.name;
@@ -4738,6 +5054,10 @@ function identityHTML(){
   const chars=(CAMP&&CAMP.characters)||[];
   let h='<section class="idbar"><div class="idq">'+esc(t().whoTitle)+'</div><div class="idchips">';
   chars.forEach(c=>{ h+='<button type="button" class="idchip'+(S.identity===c.id?' on':'')+'" data-idchip="'+esc(c.id)+'">'+esc(c.name)+'</button>'; });
+  /* Phase 18: the DM's own chip — picking it only REVEALS the
+     corner's gate in Comunidad; the PIN + device claim behind it
+     (config/dm) are what actually open it. */
+  h+='<button type="button" class="idchip dm'+(S.identity==='dm'?' on':'')+'" data-idchip="dm">'+esc(t().dmName)+'</button>';
   h+='<button type="button" class="idchip'+(!S.identity||S.identity==='guest'?' on':'')+'" data-idchip="guest">'+esc(t().guestName)+'</button>';
   return h+'</div></section>';
 }
@@ -4752,8 +5072,15 @@ function setIdentity(id){
 function bindIdentity(){
   document.querySelectorAll('[data-idchip]').forEach(btn=>{
     btn.onclick=()=>{
-      setIdentity(btn.getAttribute('data-idchip'));
+      const prev=S.identity, next=btn.getAttribute('data-idchip');
+      setIdentity(next);
       document.querySelectorAll('[data-idchip]').forEach(b=>b.classList.toggle('on', b===btn));
+      /* Phase 18: the DM's Corner lives in Comunidad and keys off
+         the identity — re-render the window so picking (or leaving)
+         the DM chip shows/hides the corner at once, and leaving the
+         DM identity locks the corner behind it. */
+      if(prev==='dm' && next!=='dm'){ DM.open=false; DM.grades=null; }
+      if(curTab()==='comunidad' && (prev==='dm' || next==='dm')) renderComunidad();
     };
   });
 }
@@ -5109,8 +5436,10 @@ const GRADES_KEY='liga-grades-v1';
 const DM_AXES=['pacing','improv','agency','npcs','desc','mech','emo','table'];
 function loadGrades(){ try{ return JSON.parse(localStorage.getItem(GRADES_KEY))||{}; }catch(e){ return {}; } }
 // Single persistence point for DM grades: localStorage (drives the insight
-// unlock) + a create-only copy in Firestore via FB (the site never reads
-// grades back; Victor reads them in the Firebase console).
+// unlock) + a create-only copy in Firestore via FB. Players never read
+// grades back; since Phase 18 the DM's Corner (the claiming device only,
+// behind its PIN) reads them in-site, and the Firebase console remains
+// Victor's fallback.
 function persistGrade(bookId, entry){
   const all=loadGrades(); all[bookId]=entry;
   try{ localStorage.setItem(GRADES_KEY, JSON.stringify(all)); }catch(e){}
@@ -5272,7 +5601,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=24;
+const SHELL_VERSION=25;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

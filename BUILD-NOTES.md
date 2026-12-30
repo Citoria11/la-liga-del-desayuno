@@ -2940,3 +2940,271 @@ diary paths) — pushing it to the repo does not deploy it; until
 then the site degrades to its offline notes for the new features,
 exactly as it does for bookmarks. Nothing has been pushed from
 this phase yet.
+
+---
+
+# Phase 18 — DM's Corner + roadmap refresh (built locally 2026-12-29)
+
+Final brainstorm phase, on top of Phase 17 (one shell bump,
+v24 → v25 — the trio moved together, per the standing rule).
+Nothing pushed.
+
+## Part 1 — The DM's Corner ("Rincón del DM")
+
+A Victor-only block in **Comunidad, under the roadmap**. It does
+not exist in the DOM for any other identity, and no grades data
+is fetched until the gate has opened — the inbox is pulled once,
+after the PIN checks out, never before (the harness proves the
+seeded grades are absent from the DOM and from the module state
+at every earlier step).
+
+### The access model (pragmatic, and stated honestly)
+
+- The identity picker gains a seventh chip, **"Victor (DM)"**
+  (id `dm`, gold-rimmed). Picking it only REVEALS the gate —
+  it opens nothing. The welcome window's chips are untouched.
+- The claim lives in one cloud doc, **`config/dm`**, holding
+  `{pinHash, uid, claimedAt}`: `pinHash` is a SHA-256 of
+  `PIN + "::" + uid` — the PIN itself is never stored, sent or
+  logged, and the salt-by-uid means the same PIN on another
+  device hashes differently.
+- **First use claims the corner:** PIN typed twice (≥4 chars)
+  → the doc is written with THIS device's anonymous uid, and
+  the corner opens (the claimer just proved the PIN twice).
+- **Later visits on the claiming device:** one PIN prompt;
+  wrong PIN → an honest error, nothing fetched; right PIN →
+  the corner opens for the session (module state only — the
+  open state is never persisted, and leaving the DM identity
+  locks it again).
+- **Any other device** (a different anonymous uid) is told the
+  truth — *"Este rincón vive en el dispositivo del DM"* — and
+  gets no form and no data. Device-bound BY DESIGN: the corner
+  lives where Victor actually reads, his phone.
+- **What this gate is and is not:** it is a convenience lock
+  for a six-person party site, sized to keep the players'
+  curious taps out — not bank security. The hash is readable
+  by any signed-in user (the rules say so), which is safe
+  because a salted SHA-256 of a PIN is not the PIN; but a
+  determined attacker with the hash and a weak PIN could
+  brute-force it offline. Victor should pick a PIN he doesn't
+  reuse elsewhere. **The Firebase console remains the
+  fallback** and bypasses all of it, exactly as before.
+- **Rules (firestore.rules):** `match /config/dm` — read for
+  signed-in users; create while unclaimed; update only when
+  `resource.data.uid == request.auth.uid`; never delete.
+  `match /grades/{doc}` — create stays open to signed-in
+  players; READ now requires the caller's uid to equal the
+  `config/dm` uid (via `get(...)`), so the DM device — and
+  only it — can read the inbox in-site. All other rules
+  unchanged. ⚠️ As with Phases 16–17, the rules file must be
+  PUBLISHED in the Firebase console for this to take effect;
+  the repo push alone does not deploy it.
+
+### Contents (all behind the open gate)
+
+1. **Grades inbox** — every `grades` doc, newest first:
+   who (character name), which book, when, the eight axes,
+   and the comment in «». This replaces the console trips.
+2. **Table averages** — per-axis means over the inbox for
+   the FEATURED book only, labelled in both languages as the
+   PLAYERS' grades ("no el diagnóstico del DM") — the DM
+   Progress diagnosis lives in its own Space and is not
+   reproduced here.
+3. **Prep links** — two bare Drive folder links (the
+   campaign folder, the book shelf). Links only: NOTHING
+   from any prep doc's contents — the spoiler quarantine
+   covers this corner too, and the phase's grep sweep over
+   the shipped files found zero forbidden terms in the new
+   content (the only pattern hits anywhere are pre-existing
+   false positives: `toggleAmbience` and Divad's "Duelist's
+   Strut" track title / duelist tagline).
+4. **Next session card** — campaign name, localised date and
+   the note line, straight from `campaign.json.nextSession`.
+
+### Code shape
+
+- One module beside the Phase 16/17 ones: `DM` state
+  (`cfg`, `load` idle|loading|ready|error, `open`, `grades`),
+  `dmCornerSectionHTML()` (empty string unless identity is
+  `dm`), and `renderDM()` filling `#dmSlot` — the same
+  slot-render pattern as `renderLT`/`renderPoll`. A failed
+  cfg load lands on an `error` state with a retry button
+  rather than offering a claim form over an existing claim.
+- FB transport, grouped with the rest: `FB.dmGetCfg`
+  (doc / null-unclaimed / undefined-couldn't-load),
+  `FB.dmClaim`, `FB.dmFetchGrades` (one-shot `get()`,
+  ts desc, limit 100; fails closed to `null`).
+- First paint deferred to DOMContentLoaded (`dmInit`), the
+  Phase 17 lesson — the module sits above the FB declaration
+  and only touches it at call time. The FB.ready hook
+  re-renders the slot when the backend lands while the DM
+  identity is showing.
+- Offline: the corner shows its connection note; the rest of
+  Comunidad (identity, roadmap, guestbook) is untouched.
+
+## Part 2 — Roadmap refresh (campaign.json data only)
+
+The board's promises, brought up to date with what has
+actually shipped. New status **`done`** ("Ya llegó / Already
+here", a filled-gold pill — the only renderer change, one CSS
+class + one status-map entry):
+
+- **Done:** word-by-word read-along (was "En curso" — stale
+  since Phase 11), Listen Together, bookmarks & margin
+  notes, Ask the Chronicler, shareable quote cards, the
+  campaign diary, the table's prediction.
+- **Still `soon`:** your own profile picture — once accounts
+  arrive (unchanged, still true).
+- **Still `always`:** new portraits with every book
+  (unchanged, still the standing promise).
+
+campaign.json was edited programmatically in its established
+format (`json.dumps(..., ensure_ascii=False, indent=2)`, no
+trailing newline — round-trip verified byte-identical before
+the edit; the diff touches only the roadmap array).
+
+## Verification done locally (2026-12-29)
+
+- Harness in /tmp/harness18 (the Phase 17 suite copied; two
+  standard adaptations: version trio 24 → 25, and Run M's
+  chip count 7 → 8 for the new DM chip). Two jsdom gaps
+  stood in by the harness, both universal in real browsers
+  and noted here so nobody re-diagnoses them: `crypto.subtle`
+  (backed by Node's crypto, realm-safe byte copy) and
+  `TextEncoder`/`TextDecoder` (Node's util). The page code
+  itself is untouched by either.
+- **TOTAL: 414 pass / 0 fail** — the full base (Runs A–U)
+  plus:
+  - **Run V (the gate):** no corner for a player identity;
+    picking the DM chip reveals the shell (offline → the
+    connection note, no forms); first use — mismatched PINs
+    and a short PIN each rejected with NOTHING written;
+    a proper claim writes config/dm with exactly
+    {pinHash, uid, claimedAt}, the hash a 64-hex SHA-256
+    equal to the page's own `dmHash(PIN, uid)` and different
+    under another uid, the PIN nowhere in the doc; the
+    corner opens and the inbox renders all three seeded
+    grades newest-first, the averages count ONLY the
+    featured book (Ritmo 9.0, excluding the other book's 2),
+    labelled as player grades; both prep links are the
+    Drive folders; the next-session card renders from
+    campaign.json; Lock drops the grades from the DOM.
+    Return visit, same device: PIN form (no claim form),
+    grades hidden; wrong PIN → honest error, still closed,
+    nothing fetched; right PIN → inbox. Second device:
+    the device-bound message, no form, no grades.
+    (One harness bug of mine en route: cached input nodes
+    across an error re-render — the page re-renders the
+    form on rejection, as a real user's retype expects;
+    the run now re-queries, as a user would.)
+  - **Run W (roadmap + rules):** every status in the data
+    asserted individually (six `done`, profile pictures
+    `soon`, portraits `always`, no unknown statuses); the
+    rendered board's filled-gold `done` pills count-match
+    the data, with `soon`/`always` pills still rendering;
+    static asserts on firestore.rules — the config/dm
+    match, its signed-in read, the claiming-uid update
+    binding, and the grades read clause keyed to the
+    config/dm uid, with grades create untouched.
+- Inline script + sw.js `node --check` clean; version trio
+  asserted in-step at 25 (Runs A + L); campaign.json parses
+  in its established format.
+- NOT verified (no headless browser on this VM): the corner
+  on a real phone, and the rules against the live project —
+  the rules are proven as text and as the page's behaviour
+  against the fake; the live check belongs to the post-push
+  fingerprint, and the console publish of firestore.rules
+  is a required step before the corner can open live.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`,
+`firestore.rules`. No binaries. `firestore.rules` must ALSO
+be published in the Firebase console (now carrying the
+bookmarks, rooms, predictions, diary AND config/dm paths) —
+pushing it to the repo does not deploy it; until then the
+new features degrade to their offline notes. Nothing has
+been pushed from this phase yet.
+
+---
+
+# Phase 18 addendum — the orb panel vs the code's own scrolls (Victor's live report, 2026-12-29 18:50)
+
+Victor, live on his phone: with the reader orb's panel open, the
+read-along's auto-scroll was COLLAPSING the panel — the collapse
+logic could not tell the code's scrolling from the reader's hand.
+He loves both behaviors and forbade changing the menu's behavior
+for human scrolling. The fix therefore lives entirely in how
+programmatic scrolls identify themselves.
+
+## The old mechanism, and why it leaked
+
+`raMaybeScroll` carried a bare boolean, `raSelfScroll`, set true
+before its `window.scrollTo({behavior:'smooth'})` and cleared by
+a FIXED 900 ms timeout. Both scroll consumers (the orb panel's
+collapse handler, the read-along's manual-scroll hold) exempted
+scrolls while it stood. But a smooth glide is asynchronous: its
+scroll events keep arriving for the whole animation, and a long
+glide (a follow landing across a chapter, a slow phone) outruns
+900 ms — the flag fell mid-animation and the next scroll event,
+still the code's own, collapsed the panel. A second glide started
+inside the first one's window made it worse: the FIRST call's
+timeout could clear the flag under the SECOND call's animation.
+
+## The mechanism now
+
+- **One choke point.** Every code-initiated scroll in the reader
+  funnels through `raMaybeScroll`: the read-along's keep-in-view
+  glide in all modes, and — via `raLandOnPara` — every landing:
+  followTarget (Continue, segment advances), the tab-return
+  follow, language-switch landings, bookmark jumps and
+  chronicler jumps. Marking there marks them all. The reader's
+  one other programmatic scroll, `renderReader`'s top reset,
+  marks itself too.
+- **`markProgScroll()`** runs BEFORE the scroll moves. The mark
+  is a timestamp, `raSelfScrollUntil = now + RA_PROG_SCROLL_MS`
+  (1600 ms — the glide plus a grace window), and re-marking only
+  ever EXTENDS it. A single self-rescheduling timer keeps the
+  mirrored boolean honest until the final deadline passes, so
+  back-to-back glides during playback hold one continuous mark.
+- **`progScrollActive()`** — `raSelfScroll && Date.now() <
+  raSelfScrollUntil`, the timestamp being the source of truth —
+  is what both scroll handlers now consult: the orb panel's
+  collapse handler and the read-along's manual-hold handler.
+  A scroll arriving with no live mark is the reader's own and
+  behaves EXACTLY as before: it collapses the panel and engages
+  the 10 s hold. Human scrolling's behavior is untouched, per
+  Victor's instruction.
+
+## Verification (same harness, Run X — new)
+
+Four required checks plus their scaffolding, all against the
+page's own code paths (jsdom's scrollTo is a stub, so scroll
+events are dispatched by hand, as a browser fires them during a
+glide; jsdom's zero rects put every paragraph "out of view", so
+each `raMaybeScroll` call really takes its scroll branch):
+
+1. Panel open + a read-along programmatic scroll (via
+   `raMaybeScroll`, and again via a `raLandOnPara` landing) →
+   the mark is live and the panel STAYS OPEN, across repeated
+   scroll events as the glide runs on.
+2. Panel open + an unmarked scroll → the panel COLLAPSES
+   (behavior unchanged).
+3. Playback-shaped traffic — five repeated glides, each
+   re-marking, scroll events between → the panel never
+   collapses.
+4. Expiry — a short mark through the test seam is active,
+   protects a scroll inside its window, expires on schedule,
+   and the next unmarked scroll collapses the panel again.
+
+One harness lesson recorded: the checks run programmatic-first
+because an unmarked scroll legitimately engages the 10 s
+manual-scroll hold, under which `raMaybeScroll` rightly stands
+down — the first ordering of this run "failed" against that
+correct behavior, not against the fix.
+
+**New TOTAL: 426 pass / 0 fail** (Runs A–U base + V + W + X).
+Pending uploads unchanged: `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`,
+`firestore.rules` — nothing pushed.

@@ -3677,3 +3677,151 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json` (prediction
 bubbleLines added). No binaries, no rules changes this phase.
 Nothing has been pushed from this phase yet.
+
+# Phase 21 — Email-link sign-in: the webview-proof door (built locally 2026-12-29)
+
+On top of Phase 20 (one shell bump, v27 → v28 — the trio moved
+together, per the standing rule). Victor approved adding
+EMAIL-LINK (passwordless) sign-in after his live report on v27:
+he signed in at Google, came back, and NOTHING changed — no
+session, no error. The Phase 20 redirect flow was doing its job;
+the webview was eating the hand-off. Nothing pushed.
+
+## Why a second door, and why this one survives
+
+The Google redirect's return leg hands the session over through
+the auth handler's domain (la-liga-del-desayuno.firebaseapp.com),
+whose storage in-app webviews partition away — the returning page
+asks "did anyone just sign in?" and honestly finds no trace. An
+email link carries its credential IN the URL and completes ON
+THIS ORIGIN: `sendSignInLinkToEmail` mails the link,
+`isSignInWithEmailLink` recognises its return, and
+`signInWithEmailLink` trades it for a session right here, on
+citoria11.github.io's own storage. No cross-domain handshake
+exists to lose — in webviews, in Chrome, everywhere.
+
+## What was built
+
+- **The door, in both places sign-in is asked for.** The
+  Comunidad account strip AND the Player Corner's gate now render
+  the same two methods from one shared builder
+  (`signInMethodsHTML` / `bindSignInMethods`): the Google button
+  and the email block (address input + "Enviarme el enlace /
+  Email me the link"). The corner's prompt text is now
+  method-neutral ("entra con tu cuenta… (Google o enlace por
+  correo)"). The DM corner is untouched (its key is the PIN).
+- **Honest ordering.** Where `authPrefersRedirect()` smells a
+  webview / mobile / standalone PWA, the EMAIL door goes first
+  and wears a gold "Recomendado aquí / Recommended here" badge —
+  there, it is the one that works. On desktop Google keeps its
+  Phase 19 place at the front and no badge shows.
+- **Send.** `FB.sendMailLink` validates the address (a malformed
+  one earns `auth/invalid-email` without ever reaching the SDK),
+  shows its busy state from the tap, and calls
+  `sendSignInLinkToEmail` with `actionCodeSettings {url:
+  https://citoria11.github.io/la-liga-del-desayuno/,
+  handleCodeInApp: true}`. On success the address is stored in
+  localStorage (`liga-mail-email`) and the strip becomes the
+  "Revisa tu correo / Check your inbox" state naming the
+  address, with a resend that stays disabled for a 60 s cooldown
+  (a light tick keeps the countdown honest) and a "Usar otro
+  correo / Use another email" reset that clears the stored
+  address too.
+- **Return.** EVERY load, `FB.boot` runs `FB.checkMailLink()`
+  before the redirect probe: a link URL with a stored address
+  completes at once (`FB.finishMailLink`); with none — the link
+  was opened on another device — `FB.mailNeedsEmail` makes the
+  strip (and the corner gate) ask for the address inline and
+  finish from the answer. Completion strips the auth params
+  (`oobCode`, `mode`, `apiKey`, `lang`, `continueUrl`) from the
+  URL via `history.replaceState` — on failure too, so a dead
+  link never lingers in the address bar — and the stored address
+  is retired. The session itself arrives through the existing
+  `onAuthStateChanged`: the uid-keyed syncs, the account strip
+  and the corner gate all reuse the Phase 19/20 paths unchanged
+  (an email-link user is a full account, `isAnonymous === false`,
+  so `FB.isGoogle` — read "a real account" — takes them in; a
+  completed sign-in also clears the mail state).
+  The redirect probe learned one courtesy: while a mail
+  completion is in flight (`FB.mailCompleting`) it no longer
+  clears `authReturning` out from under it.
+- **Errors, same discipline as Phase 20.** Every mail failure
+  lands in `FB.mailFail` → `FB.authErr` stamped `method:'mail'`,
+  rendered by the shared `authErrHTML()`: the mail wording, the
+  raw code in small type, never silence. A dead link
+  (`auth/invalid-action-code` / `auth/expired-action-code`) gets
+  its own plain sentence — "ese enlace ya no sirve… pide uno
+  nuevo" — above the new-link form. Google errors render exactly
+  as before (the Phase 20 messages, the `both` Chrome hint, the
+  popup-closed note).
+
+## Account identity (for the record)
+
+The same email via Google or via link is the SAME Firebase
+account: Google is a trusted provider, so the identities merge
+by email — a player who claims their corner through one door
+opens it through the other, and no claim, mark or bookmark forks.
+(If a link is ever sent to an address that only has an anonymous
+history, nothing merges and nothing breaks: the link simply
+creates that address's account.)
+
+## Console step the parent must run (one time)
+
+In the Firebase console → Authentication → Sign-in method:
+enable the **Email/Password** provider AND its **"Email link
+(passwordless sign-in)"** toggle. Until that is on,
+`sendSignInLinkToEmail` rejects with
+`auth/operation-not-allowed` — which now SURFACES in the strip
+with its code, per the Phase 20 discipline, instead of failing
+silently. The authorized domain (citoria11.github.io) is already
+in place from Phase 19/20. No rules changes this phase.
+
+## Verification done locally (2026-12-29)
+
+- Harness REBUILT at /tmp/harness21 — /tmp had been wiped, taking
+  the Phase 19/20 suites with it (recorded here so the loss is
+  not a mystery later). The rebuild is focused: a behavior-
+  scripted fake auth (call counting), an in-memory Firestore,
+  the disk-backed fetch stub, UA/matchMedia stand-ins as before.
+  **TOTAL: 51 pass / 0 fail, twice in a row:**
+  - **ML (new, 9 scenarios):** send stores the address + names
+    it in the inbox state, actionCodeSettings exact, resend
+    blocked inside the cooldown, "another email" resets fully;
+    webview order (email first + badge) vs desktop order (Google
+    first, no badge); same-device return completes unasked from
+    the stored address and strips the URL; cross-device return
+    asks inline and completes from the typed address; a dead
+    link shows the plain-language message + code, cleans the
+    URL, and leaves the visitor a guest; a failed send surfaces
+    its code and re-enables the button; a malformed address
+    never reaches the SDK; a corner claim end-to-end on a
+    mail-link session writes corners/{charId} under the mail
+    uid and opens the contents; the corner gate offers (and
+    sends from) its own mail door.
+  - **AUTH (Phase 20's Google suite, rebuilt):** desktop popup;
+    mobile redirect-only; blocked popup → redirect fallback, not
+    an error; config error surfaces with code, no fallback;
+    user-closed popup earns the gentle note; a pending redirect
+    return shows the completing state and then the session; a
+    hung popup holds the busy state.
+  - **SMOKE:** the version trio at 28 in-step; no sign-in offer
+    anywhere outside Comunidad; a no-Firebase boot still lands on
+    the offline note.
+- Inline script + sw.js `node --check` clean.
+- Harness note: the first combined run flaked once on ML4's
+  URL-clean assertion and a torn-down window's late callback
+  crashed the process — standalone, ML4 is exact, and the
+  assertion is a poll now; the suite logs (never dies on) late
+  callbacks from closed windows, a jsdom artifact real browsers
+  do not have. Two clean full runs followed.
+- NOT verified (no headless browser on this VM): a REAL email
+  arriving and its link completing in Victor's Android webview —
+  that needs the console toggle above plus the push, and is the
+  parent's live fingerprint to run.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`. No binaries, no rules changes,
+no data changes this phase. Nothing has been pushed from this
+phase yet.

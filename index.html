@@ -686,6 +686,18 @@ main img{max-width:100%}
 .aerr .aerrmsg{margin:0;color:var(--wood-ink);font-size:.95rem}
 .aerr .aerrhint{margin:.35rem 0 0;color:var(--wood-ink);font-size:.9rem}
 .aerr .aerrcode{margin:.35rem 0 0;color:var(--wood-muted);font-size:.72rem;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
+/* Phase 21: the email-link door — the second sign-in method, in the
+   same board clothes. Two methods stack in .acctmethods; the mail
+   block is a quiet sub-panel with its own title row, and the
+   "recommended here" badge is a small gold pill shown only where
+   the redirect handshake is unreliable (webviews / mobile). */
+.acctmethods{display:flex;flex-direction:column;gap:.8rem;flex:1 1 100%}
+.mailbox{border:1px solid rgba(217,164,65,.3);border-radius:10px;padding:.6rem .7rem}
+.mailttl{font-family:Cinzel,serif;color:#f2cf7e;font-size:.95rem;margin-bottom:.5rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.mailrec{font-family:inherit;font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;color:#241610;background:var(--gold);border-radius:99px;padding:.12rem .5rem}
+.mailrow{display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch}
+.mailrow input[type=email]{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.45rem .6rem;flex:1 1 12rem;min-width:0}
+.mailbox .anote{margin-top:.45rem}
 .corner .cnsec{font-family:Cinzel,serif;color:#f2cf7e;font-size:1.02rem;margin:1.1rem 0 .5rem;letter-spacing:.03em}
 .corner .cnsec:first-of-type{margin-top:0}
 .corner .insight{color:var(--wood-ink)}
@@ -1046,8 +1058,17 @@ const STR = {
       acctErrMsg:'No pudimos completar la entrada con Google en este aparato.',
       acctErrChrome:'Si sigue fallando, abre la biblioteca en Chrome y entra desde ahí.',
       acctClosed:'La ventana de Google se cerró antes de terminar. Toca el botón para intentarlo de nuevo.',
+      acctInMail:'Entrar con un enlace por correo', acctMailRec:'Recomendado aquí',
+      acctMailNote:'Sin contraseña: te enviamos un enlace a tu correo y entras con un toque. También funciona dentro de navegadores de apps, donde la entrada con Google a veces se pierde.',
+      acctMailPh:'tu@correo.com', acctMailSend:'Enviarme el enlace', acctMailSending:'Enviando…',
+      acctMailSent:'Revisa tu correo: enviamos un enlace de entrada a {mail}. Ábrelo en este aparato y entras directo.',
+      acctMailResend:'Reenviar el enlace', acctMailAgain:'Usar otro correo',
+      acctMailAsk:'Llegaste con un enlace de entrada, pero este aparato no guarda el correo al que llegó. Escríbelo aquí para terminar de entrar.',
+      acctMailFinish:'Terminar de entrar',
+      acctMailErrMsg:'No pudimos completar la entrada por correo en este aparato.',
+      acctMailBad:'Ese enlace ya no sirve: caducó o ya se usó. Pide uno nuevo aquí abajo.',
       cornerTitle:'Mi rincón', cornerSub:'Tu espacio en la taberna: tu análisis, tu diario y tus marcadores. Solo tú entras aquí.',
-      cornerPick:'¿De quién es este rincón?', cornerNeedGoogle:'Para abrir tu rincón, entra con Google primero: la cuenta es la llave.',
+      cornerPick:'¿De quién es este rincón?', cornerNeedGoogle:'Para abrir tu rincón, entra con tu cuenta primero (Google o enlace por correo): la cuenta es la llave.',
       cornerClaim:'Reclamar este rincón', cornerClaimTxt:'Este rincón aún no tiene dueño. Si este personaje es el tuyo, reclámalo con tu cuenta.',
       cornerTaken:'Este rincón ya tiene dueño.', cornerNotYours:'Este rincón no es de esta cuenta.',
       cornerNeedConn:'Tu rincón necesita conexión para abrirse.', cornerLoading:'Abriendo tu rincón…',
@@ -1158,8 +1179,17 @@ const STR = {
       acctErrMsg:"We couldn't complete the Google sign-in on this device.",
       acctErrChrome:'If it keeps failing, open the library in Chrome itself and sign in there.',
       acctClosed:'The Google window closed before finishing. Tap the button to try again.',
+      acctInMail:'Sign in with an email link', acctMailRec:'Recommended here',
+      acctMailNote:'No password: we email you a link and one tap signs you in. It also works inside in-app browsers, where the Google sign-in sometimes gets lost.',
+      acctMailPh:'you@email.com', acctMailSend:'Email me the link', acctMailSending:'Sending…',
+      acctMailSent:'Check your inbox: we sent a sign-in link to {mail}. Open it on this device and you are in.',
+      acctMailResend:'Resend the link', acctMailAgain:'Use another email',
+      acctMailAsk:'You arrived with a sign-in link, but this device does not have the email it went to. Type it here to finish signing in.',
+      acctMailFinish:'Finish signing in',
+      acctMailErrMsg:"We couldn't complete the email-link sign-in on this device.",
+      acctMailBad:'That link no longer works: it expired or was already used. Ask for a new one below.',
       cornerTitle:'My corner', cornerSub:'Your place in the tavern: your analysis, your diary and your bookmarks. Only you come in here.',
-      cornerPick:'Whose corner is this?', cornerNeedGoogle:'To open your corner, sign in with Google first: the account is the key.',
+      cornerPick:'Whose corner is this?', cornerNeedGoogle:'To open your corner, sign in with your account first (Google or email link): the account is the key.',
       cornerClaim:'Claim this corner', cornerClaimTxt:'This corner has no owner yet. If this character is yours, claim it with your account.',
       cornerTaken:'This corner already has an owner.', cornerNotYours:'This corner does not belong to this account.',
       cornerNeedConn:'Your corner needs a connection to open.', cornerLoading:'Opening your corner…',
@@ -3875,6 +3905,19 @@ window.__p20Test={
         setPred:p=>{ if(CAMP) CAMP.prediction=p; }, pred:()=>CAMP&&CAMP.prediction },
   ctl:{ wanted:()=>ctlWanted, book:()=>ctlBook }
 };
+/* Test hooks (Phase 21): the email-link door — its state, its
+   stored address, and its three verbs (send, finish, start over),
+   exposed the same way as the earlier phases' hooks. */
+window.__p21Test={
+  mail:{ state:()=>({busy:FB.mailBusy, sentTo:FB.mailSentTo, needsEmail:FB.mailNeedsEmail,
+                     completing:FB.mailCompleting, draft:FB.mailDraft, resendAt:FB.mailResendAt,
+                     stored:(()=>{ try{ return localStorage.getItem(MAIL_EMAIL_KEY); }catch(e){ return null; } })(),
+                     err:FB.authErr }),
+         send:em=>FB.sendMailLink(em), finish:em=>FB.finishMailLink(em),
+         resend:()=>FB.mailResend(), another:()=>FB.mailUseAnother(),
+         check:()=>FB.checkMailLink() },
+  acct:{ render:renderAccount }
+};
 
 function renderShelf(){
   view={name:'shelf', bookId:null};
@@ -5106,6 +5149,14 @@ function authPrefersRedirect(){
     return false;
   }catch(e){ return false; }
 }
+/* Phase 21: the email-link door's fixed points — the canonical
+   site URL the link returns to (actionCodeSettings.url), and the
+   localStorage key that remembers WHICH inbox the link went to,
+   so its return leg on this same device can complete without
+   asking again. Cross-device returns have no stored email: the
+   strip asks for it inline (FB.mailNeedsEmail). */
+const SITE_URL='https://citoria11.github.io/la-liga-del-desayuno/';
+const MAIL_EMAIL_KEY='liga-mail-email';
 const FB={
   ok:false, uid:null, db:null, _booted:false, _readyCbs:[], _pushTimer:null,
   _reactUnsub:null, _gradeQueue:[], _gbOn:false, _pollOn:false,
@@ -5120,6 +5171,16 @@ const FB={
      where it is shown to the player in human words (code in small
      type) instead of being swallowed. */
   authBusy:false, authReturning:false, authErr:null,
+  /* Phase 21: the email-link flow's state, mirroring the Google
+     flow's visibility rules — mailBusy drives its button,
+     mailSentTo is the "check your inbox" state (the address the
+     link went to), mailNeedsEmail is the cross-device return
+     asking for the address inline, mailCompleting marks the
+     return leg in flight (the Google redirect's authReturning
+     covers its UI), mailDraft keeps a typed address alive across
+     re-renders, mailResendAt is the resend cooldown's end. */
+  mailBusy:false, mailSentTo:null, mailNeedsEmail:false, mailCompleting:false,
+  mailDraft:'', mailResendAt:0, _mailTick:null,
   ready(cb){ if(this.ok){ try{ cb(); }catch(e){} } else this._readyCbs.push(cb); },
   boot(){
     if(this._booted) return; this._booted=true;
@@ -5134,12 +5195,22 @@ const FB={
          rejected result is a real error and surfaces like any other
          (authFail), never a silent dead end. A resolved user arrives
          through onAuthStateChanged below, as always. */
+      /* Phase 21: EVERY load also asks whether this URL is the
+         return leg of an EMAIL LINK (isSignInWithEmailLink). The
+         check runs before the redirect probe: a mail return with
+         a stored email starts completing at once (finishMailLink
+         owns authReturning while it flies); without one, the
+         strip will ask for the address inline. A mail URL is not
+         a redirect result, so the probe below still resolves —
+         it just must not clear the completing state out from
+         under the mail leg. */
+      this.checkMailLink();
       this.authReturning=true;
       try{
         firebase.auth().getRedirectResult()
-          .then(()=>{ FB.authReturning=false; renderAccount(); })
-          .catch(err=>{ FB.authReturning=false; FB.authFail(err); });
-      }catch(e){ this.authReturning=false; }
+          .then(()=>{ if(!FB.mailCompleting) FB.authReturning=false; renderAccount(); })
+          .catch(err=>{ if(!FB.mailCompleting) FB.authReturning=false; FB.authFail(err); });
+      }catch(e){ if(!this.mailCompleting) this.authReturning=false; }
       this.startGuestbook();
       this.startPoll();
       this.startPred();
@@ -5160,6 +5231,11 @@ const FB={
           if(FB.isGoogle){ /* a completed sign-in retires every trace of the attempts */
             FB.authErr=null; FB.authBusy=false; FB.authReturning=false;
             try{ sessionStorage.removeItem('liga-auth-tried'); }catch(e){}
+            /* Phase 21: …and of the mail door's, whichever door
+               the account actually came through. The stored
+               address has done its job once a session exists. */
+            FB.mailBusy=false; FB.mailSentTo=null; FB.mailNeedsEmail=false; FB.mailCompleting=false;
+            try{ localStorage.removeItem(MAIL_EMAIL_KEY); }catch(e){}
           }
           if(wasReady && prevUid && prevUid!==user.uid){
             FB.syncProgress(); FB.syncBookmarks();
@@ -5519,6 +5595,111 @@ const FB={
   },
   signOutUser(){
     try{ if(typeof firebase!=='undefined' && firebase.auth) firebase.auth().signOut().catch(()=>{}); }catch(e){}
+  },
+  /* --- Email-link sign-in (Phase 21) ---
+     The webview-proof door on the SAME accounts. Why it survives
+     where the Google redirect does not: the Google return leg
+     hands the session over through the auth handler's domain,
+     whose storage in-app webviews partition away — Victor signed
+     in at Google, came back, and the site found no trace of it
+     (no error, no session). An email link carries its credential
+     IN the URL and completes ON THIS ORIGIN: sendSignInLinkToEmail
+     mails the link, isSignInWithEmailLink recognises its return,
+     signInWithEmailLink trades it for a session right here. The
+     only cross-device wrinkle is that Firebase wants the address
+     again to finish — same-device returns read it from
+     localStorage (MAIL_EMAIL_KEY, written at send time); a link
+     opened on another device has none, so the strip asks inline
+     (mailNeedsEmail) instead of failing. Identity note: the same
+     email via Google or via link is the SAME account — Google is
+     a trusted provider, so Firebase merges by email — and an
+     email-link user is a full account (isAnonymous false), so
+     FB.isGoogle above (read: "a real account, not the anonymous
+     visitor") and every Phase 19/20 path — corner claims, the
+     uid-keyed syncs — take them in unchanged.
+     Visibility rules mirror the Google flow's: a busy button from
+     the first tap, and every failure lands in mailFail → the same
+     visible alert, with the mail wording and the raw code. --- */
+  mailStoredEmail(){
+    try{ return localStorage.getItem(MAIL_EMAIL_KEY)||null; }catch(e){ return null; }
+  },
+  mailFail(err){
+    this.authErr={code:(err&&err.code)||'auth/unknown', method:'mail', both:false};
+    this.mailBusy=false;
+    renderAccount(); renderCorner();
+  },
+  sendMailLink(email){
+    if(typeof firebase==='undefined' || !firebase.auth){ this.mailFail({code:'auth/sdk-unavailable'}); return; }
+    email=String(email||'').trim();
+    if(!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ this.mailFail({code:'auth/invalid-email'}); return; }
+    this.authErr=null; this.mailBusy=true; this.mailDraft=email; renderAccount(); renderCorner();
+    let p;
+    try{ p=firebase.auth().sendSignInLinkToEmail(email, {url:SITE_URL, handleCodeInApp:true}); }
+    catch(e){ this.mailFail(e); return; }
+    Promise.resolve(p).then(()=>{
+      FB.mailBusy=false; FB.mailSentTo=email;
+      try{ localStorage.setItem(MAIL_EMAIL_KEY, email); }catch(e){}
+      FB.mailResendAt=Date.now()+60000;
+      FB.mailTickStart();
+      renderAccount(); renderCorner();
+    }).catch(err=>{ FB.mailFail(err); });
+  },
+  mailResend(){
+    if(Date.now()<this.mailResendAt || this.mailBusy) return;
+    const to=this.mailSentTo || this.mailStoredEmail();
+    if(to) this.sendMailLink(to);
+  },
+  mailUseAnother(){
+    this.mailSentTo=null; this.mailResendAt=0; this.authErr=null;
+    try{ localStorage.removeItem(MAIL_EMAIL_KEY); }catch(e){}
+    renderAccount(); renderCorner();
+  },
+  mailTickStart(){
+    if(this._mailTick) clearTimeout(this._mailTick);
+    const step=()=>{
+      this._mailTick=null;
+      if(!this.mailSentTo) return;
+      renderAccount(); renderCorner();
+      if(Date.now()<this.mailResendAt) this._mailTick=setTimeout(step, 5000);
+    };
+    this._mailTick=setTimeout(step, 5000);
+  },
+  checkMailLink(){
+    try{
+      if(typeof firebase==='undefined' || !firebase.auth) return false;
+      if(!firebase.auth().isSignInWithEmailLink(window.location.href)) return false;
+      const stored=this.mailStoredEmail();
+      if(stored){ this.finishMailLink(stored); }
+      else { this.mailNeedsEmail=true; renderAccount(); renderCorner(); }
+      return true;
+    }catch(e){ return false; }
+  },
+  finishMailLink(email){
+    email=String(email||'').trim();
+    if(!email){ this.mailNeedsEmail=true; renderAccount(); renderCorner(); return; }
+    this.mailNeedsEmail=false; this.mailCompleting=true; this.authReturning=true;
+    renderAccount(); renderCorner();
+    let p;
+    try{ p=firebase.auth().signInWithEmailLink(email, window.location.href); }
+    catch(e){ this.mailCompleting=false; this.authReturning=false; this.cleanMailUrl(); this.mailFail(e); return; }
+    Promise.resolve(p).then(()=>{
+      FB.mailCompleting=false; FB.authReturning=false; FB.mailSentTo=null;
+      try{ localStorage.removeItem(MAIL_EMAIL_KEY); }catch(e){}
+      FB.cleanMailUrl();
+      renderAccount(); renderCorner();
+    }).catch(err=>{
+      FB.mailCompleting=false; FB.authReturning=false;
+      FB.cleanMailUrl();
+      FB.mailFail(err);
+    });
+  },
+  cleanMailUrl(){
+    try{
+      const u=new URL(window.location.href);
+      ['oobCode','mode','apiKey','lang','continueUrl'].forEach(k=>u.searchParams.delete(k));
+      const qs=u.searchParams.toString();
+      history.replaceState(null,'',u.pathname+(qs? '?'+qs:'')+u.hash);
+    }catch(e){}
   },
   /* --- gradedMarks (Phase 19): gradedMarks/{uid}_{bookId}, written
      by the grader at submit time (alongside the DM-only grade doc).
@@ -5883,18 +6064,86 @@ function renderDiaryMirrors(){
 function accountHTML(){
   return '<section class="board acctboard"><h2 class="board-ttl">'+esc(t().acctTitle)+'</h2><div id="acctSlot"></div></section>';
 }
+/* Phase 20: a failed sign-in is SHOWN, never swallowed — a human
+   sentence, the practical Chrome fallback when both Google methods
+   were tried on this device, and the raw code in small type so a
+   screenshot can diagnose it. It renders above whichever state the
+   strip is in until the next attempt or a success. Phase 21: the
+   wording follows the door that failed (FB.authErr.method) — the
+   mail door has its own sentence, and a dead link (expired or
+   already used) says so plainly and points at the new-link form. */
+function authErrHTML(){
+  const e=FB.authErr; if(!e) return '';
+  const msg=e.closed? t().acctClosed
+    : e.method==='mail'
+      ? ((e.code==='auth/invalid-action-code'||e.code==='auth/expired-action-code')? t().acctMailBad : t().acctMailErrMsg)
+      : t().acctErrMsg;
+  return '<div class="aerr" role="alert"><p class="aerrmsg">'+esc(msg)+'</p>'
+    +(e.both? '<p class="aerrhint">'+esc(t().acctErrChrome)+'</p>':'')
+    +'<p class="aerrcode">'+esc(e.code||'auth/unknown')+'</p></div>';
+}
+/* The two doors, shared verbatim by the account strip and the
+   corner's gate (Phase 21): Google, and the email link. ORDER IS
+   HONEST, not decorative: where the redirect handshake is
+   unreliable (authPrefersRedirect — webviews, mobile, standalone)
+   the email door goes FIRST and wears the "recommended here"
+   badge, because there it is the one that works; on desktop
+   Google keeps its Phase 19 place at the front. The prefix keeps
+   element ids unique when both surfaces exist in the DOM. */
+function signInMethodsHTML(pfx){
+  const mailFirst=authPrefersRedirect();
+  const gBlock='<button class="btn primary" id="'+pfx+'Google" type="button"'
+    +(FB.authBusy? ' disabled aria-busy="true"':'')+'>'
+    +esc(FB.authBusy? t().acctBusy : t().acctIn)+'</button>';
+  const mBlock='<div class="mailbox">'
+    +'<div class="mailttl">'+esc(t().acctInMail)
+    +(mailFirst? ' <span class="mailrec">'+esc(t().acctMailRec)+'</span>':'')+'</div>'
+    +'<div class="mailrow"><input type="email" id="'+pfx+'Mail" inputmode="email" autocomplete="email" placeholder="'+esc(t().acctMailPh)+'" value="'+esc(FB.mailDraft||'')+'">'
+    +'<button class="btn" id="'+pfx+'MailSend" type="button"'+(FB.mailBusy? ' disabled aria-busy="true"':'')+'>'
+    +esc(FB.mailBusy? t().acctMailSending : t().acctMailSend)+'</button></div>'
+    +'<p class="anote">'+esc(t().acctMailNote)+'</p></div>';
+  return '<div class="acctmethods">'+(mailFirst? mBlock+gBlock : gBlock+mBlock)+'</div>';
+}
+function bindSignInMethods(root, pfx){
+  const g=root.querySelector('#'+pfx+'Google');
+  if(g) g.onclick=()=>{ FB.signInGoogle(); };
+  const inp=root.querySelector('#'+pfx+'Mail');
+  if(inp) inp.oninput=()=>{ FB.mailDraft=inp.value; };
+  const send=root.querySelector('#'+pfx+'MailSend');
+  if(send) send.onclick=()=>{ FB.sendMailLink(inp? inp.value : FB.mailDraft); };
+}
+/* The mail door's two follow-up states, likewise shared: the link
+   is on its way (with a cooldown-bound resend), and the return leg
+   opened on a device that never stored the address. */
+function mailSentHTML(){
+  const left=Math.max(0, Math.ceil((FB.mailResendAt-Date.now())/1000));
+  return '<div class="acct"><p class="anote" aria-live="polite">'
+    +esc(t().acctMailSent.replace('{mail}', FB.mailSentTo||''))+'</p>'
+    +'<div class="mailrow"><button class="btn" id="mailResend" type="button"'
+    +(left>0||FB.mailBusy? ' disabled':'')+'>'
+    +esc(FB.mailBusy? t().acctMailSending : (left>0? t().acctMailResend+' ('+left+')' : t().acctMailResend))+'</button>'
+    +'<button class="btn" id="mailAgain" type="button">'+esc(t().acctMailAgain)+'</button></div></div>';
+}
+function bindMailSent(root){
+  const r=root.querySelector('#mailResend'); if(r) r.onclick=()=>{ FB.mailResend(); };
+  const a=root.querySelector('#mailAgain'); if(a) a.onclick=()=>{ FB.mailUseAnother(); };
+}
+function mailAskHTML(){
+  return '<div class="acct"><p class="anote">'+esc(t().acctMailAsk)+'</p>'
+    +'<div class="mailrow"><input type="email" id="mailAskIn" inputmode="email" autocomplete="email" placeholder="'+esc(t().acctMailPh)+'" value="'+esc(FB.mailDraft||'')+'">'
+    +'<button class="btn primary" id="mailAskGo" type="button"'+(FB.mailCompleting? ' disabled aria-busy="true"':'')+'>'
+    +esc(t().acctMailFinish)+'</button></div></div>';
+}
+function bindMailAsk(root){
+  const inp=root.querySelector('#mailAskIn');
+  if(inp) inp.oninput=()=>{ FB.mailDraft=inp.value; };
+  const go=root.querySelector('#mailAskGo');
+  if(go) go.onclick=()=>{ FB.finishMailLink(inp? inp.value : FB.mailDraft); };
+}
 function renderAccount(){
   const slot=document.getElementById('acctSlot'); if(!slot) return;
   if(!FB.ok){ slot.innerHTML='<p class="gbnote">'+esc(t().acctOffline)+'</p>'; return; }
-  /* Phase 20: a failed sign-in is SHOWN, never swallowed — a human
-     sentence, the practical Chrome fallback when both methods were
-     tried on this device, and the raw code in small type so a
-     screenshot can diagnose it. It renders above whichever state
-     the strip is in until the next attempt or a success. */
-  const errHTML=FB.authErr? '<div class="aerr" role="alert"><p class="aerrmsg">'
-    +esc(FB.authErr.closed? t().acctClosed : t().acctErrMsg)+'</p>'
-    +(FB.authErr.both? '<p class="aerrhint">'+esc(t().acctErrChrome)+'</p>':'')
-    +'<p class="aerrcode">'+esc(FB.authErr.code||'auth/unknown')+'</p></div>' : '';
+  const errHTML=authErrHTML();
   if(FB.isGoogle && FB.user){
     const u=FB.user;
     slot.innerHTML='<div class="acct">'
@@ -5903,16 +6152,24 @@ function renderAccount(){
       +'<button class="btn" id="acctOut" type="button">'+esc(t().acctOut)+'</button>'
       +'<p class="anote">'+esc(t().acctNote)+'</p></div>';
     document.getElementById('acctOut').onclick=()=>{ FB.signOutUser(); };
+  } else if(FB.mailNeedsEmail){
+    /* Phase 21: a mail link opened on a device that never stored
+       the address — ask for it inline, above the doors, with any
+       error from a first attempt shown over the form. */
+    slot.innerHTML=errHTML+mailAskHTML();
+    bindMailAsk(slot);
   } else if(FB.authReturning && !FB.authErr){
-    /* The return leg of a redirect sign-in is resolving: say so,
-       briefly, instead of flashing the signed-out button. */
+    /* The return leg of a redirect (or mail-link) sign-in is
+       resolving: say so, briefly, instead of flashing the
+       signed-out buttons. */
     slot.innerHTML=errHTML+'<div class="acct"><p class="anote" aria-live="polite">'+esc(t().acctReturning)+'</p></div>';
+  } else if(FB.mailSentTo){
+    slot.innerHTML=errHTML+mailSentHTML();
+    bindMailSent(slot);
   } else {
-    slot.innerHTML=errHTML+'<div class="acct"><button class="btn primary" id="acctIn" type="button"'
-      +(FB.authBusy? ' disabled aria-busy="true"':'')+'>'
-      +esc(FB.authBusy? t().acctBusy : t().acctIn)+'</button>'
+    slot.innerHTML=errHTML+'<div class="acct">'+signInMethodsHTML('acct')
       +'<p class="anote">'+esc(t().acctAnon)+' '+esc(t().acctNote)+'</p></div>';
-    document.getElementById('acctIn').onclick=()=>{ FB.signInGoogle(); };
+    bindSignInMethods(slot, 'acct');
   }
 }
 function bindAccount(){ renderAccount(); }
@@ -5958,7 +6215,20 @@ function renderCorner(){
   document.querySelectorAll('[data-cnchar]').forEach(b=>b.classList.toggle('on', b.getAttribute('data-cnchar')===CN.char));
   if(!CN.char){ slot.innerHTML='<p class="gbnote">'+esc(t().cornerPick)+'</p>'; return; }
   if(!FB.ok){ slot.innerHTML='<p class="gbnote">'+esc(t().cornerNeedConn)+'</p>'; return; }
-  if(!FB.isGoogle){ slot.innerHTML='<p class="gbnote">'+esc(t().cornerNeedGoogle)+'</p>'; return; }
+  if(!FB.isGoogle){
+    /* Phase 21: the gate offers BOTH doors right here — Google
+       and the email link — in the same states as the account
+       strip (a link on its way, a cross-device return asking for
+       its address), so nobody has to leave the corner to find
+       the key. A completed sign-in re-renders through
+       onAuthStateChanged and the gate proceeds on its own. */
+    let h='<p class="gbnote">'+esc(t().cornerNeedGoogle)+'</p>'+authErrHTML();
+    if(FB.mailNeedsEmail){ slot.innerHTML=h+mailAskHTML(); bindMailAsk(slot); return; }
+    if(FB.mailSentTo){ slot.innerHTML=h+mailSentHTML(); bindMailSent(slot); return; }
+    slot.innerHTML=h+'<div class="acct">'+signInMethodsHTML('cn')+'</div>';
+    bindSignInMethods(slot, 'cn');
+    return;
+  }
   if(CN.load==='idle' || CN.load==='loading'){
     if(CN.load==='idle'){ CN.load='loading'; FB.cnGetClaim(CN.char, claim=>{
       if(claim===undefined){ CN.load='error'; }
@@ -6372,7 +6642,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=27;
+const SHELL_VERSION=28;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

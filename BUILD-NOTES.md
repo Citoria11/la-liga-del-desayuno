@@ -2559,3 +2559,215 @@ audio while muted; the mute button is the only way back").
 Text (push via the connector): `index.html`, `sw.js`,
 `BUILD-NOTES.md`, `la-torre.book.json`, `version.json` (new).
 No binaries. Nothing has been pushed from this phase yet.
+
+# Phase 16 — Reader cluster: comfort pack, bookmarks & margin notes, Ask the Chronicler, the leave-and-return read-along defect, seamless language switch (built locally 2026-12-29)
+
+First of three phases building Victor's approved brainstorm list,
+on top of Phase 15 (one shell bump, v22 → v23). Parts 1–3 are the
+reader cluster proper; Part 4 began as a refinement (land on the
+voice when returning to El libro) and became a defect fix when
+Victor reported read-along actually BREAKS on leave-and-return;
+Part 5 (Victor, live) makes the language switch seamless
+mid-playback.
+
+**STANDING RULE (from this phase on): the shell version is one
+number in three places — the sw.js CACHE name, version.json's
+`shell`, and the baked SHELL_VERSION in index.html. They move
+together or not at all; the harness asserts the trio.**
+
+## Part 1 — Comfort pack (orb panel, "Lectura / Reading")
+
+Three segmented controls above the ambience row, all persisted in
+liga-biblio-v1 (`rfont`, `rlh`, `rtheme`), defaults = the shipped
+look, applied by class toggles on `.chapter-body` only (no
+re-render, so a mid-chapter change never disturbs the wrap):
+
+- **Font:** Pergamino (serif, current) / Lectura clara (system
+  sans stack) / Dislexia ('Comic Sans MS', 'Segoe UI', system
+  fallback — deliberately NO webfont download).
+- **Line spacing:** Compacta / Normal / Amplia = 1.5 / 1.75 /
+  2.05. Honesty note: the base `.chapter-body` line-height was
+  1.82 before this phase; it is now 1.75 so that "Normal" IS the
+  default look the control claims to restore.
+- **Page theme:** Pergamino (current) / Noche — a true dark
+  parchment for the reading sheet only (deep brown sheet, cream
+  text), in both app colour schemes, with the read-along washes
+  re-tuned for it.
+
+Read-along legibility is asserted at the CSS level in the harness
+(Run F): every wash/text pair in both themes composites to ≥ 4.5:1
+(light body 13.63, light word wash 5.45, night body 13.15, night
+word wash 4.76, night sentence 8.35, night paragraph 6.91, night
+epigraph 7.31 — computed from the shipped rules, not eyeballed).
+
+## Part 2 — Bookmarks & margin notes
+
+Bookmark = `{id, book, lang, chapter, para, excerpt (~90 chars),
+note, ts, upd}`. Two affordances, one store:
+
+- **Per-paragraph ribbons (the chosen pattern):** every reader
+  paragraph carries a small always-visible, low-opacity 30px
+  ribbon button at its top-right (gold-filled when set). Chosen
+  over long-press (fights text selection and scroll on mobile)
+  and over hover (does not exist on touch). The ribbon is an
+  inline SVG with NO text nodes, hung after the read-along wrap,
+  so the word stream the alignment verifies stays byte-identical.
+- **Orb panel:** a "Marcar aquí / Bookmark here" toggle for the
+  paragraph the voice (or the context light) is currently on,
+  plus the "Marcadores / Bookmarks" list for the current book:
+  tap → jump (rides followTarget: opens the chapter, lands,
+  pulses), edit note inline, delete.
+
+Persistence is local-first (liga-biblio-v1) AND synced through
+the FB module to a new owner-only doc `bookmarks/{uid}` holding
+`{items, gone, updatedAt}`; merge = union by id, newer `upd`
+wins, a tombstone at least as new as the item deletes it.
+firestore.rules gained the matching owner-only
+`match /bookmarks/{uid}` (rules file must also be published in
+the Firebase console). With Firebase absent everything works
+offline/locally, exactly like progress.
+
+## Part 3 — Ask the Chronicler ("Pregúntale al cronista")
+
+A search box crowning the El libro shelf. It searches ALL
+finalized books' chapter texts in the current UI language —
+substring, case- and accent-insensitive (NFD decomposition with
+combining marks stripped, plus an index map back to the original
+characters so snippets and bolding stay verbatim). Minimum 3
+characters; at most 30 hits; each hit shows book + chapter + a
+~140-char snippet with the match bolded; tapping a hit rides
+followTarget into that book/chapter/paragraph with a pulse. The
+index is built lazily, client-side, from the book JSONs already
+fetched — no new data files. Empty and no-result states are
+bilingual and kind. (Worth knowing: "Nadie come solo" lives in
+TWO books — the Bienvenida states the house rule in its ch.1;
+La Torre speaks it in ch.4 and ch.6. The harness asserts the
+La Torre hits are present and attributed, not exclusive.)
+
+## Part 4 — THE DEFECT: read-along breaks on leave-and-return (Victor's report)
+
+**Root cause (state layer, not a rendering glitch).**
+`renderReader()` rebuilds the chapter DOM from scratch on every
+render (`app.innerHTML = …`), discarding every wrapped `.rw`
+span. But `raSetup()` trusted `raBuiltKey === raViewKey()` as
+proof the wrap existed, and `raWordList` / `raSentList` kept
+pointing at the discarded spans. On return to the same chapter:
+no re-wrap, `raUpdate()` happily bisecting a list of detached
+nodes, the 120 ms ticker lighting a DOM nobody can see — in word
+mode AND sentence mode alike (the sentence wash paints word
+spans too), and even the paragraph fallback never engaged,
+because `raEffMode()` trusts the same stale key. The break
+persisted until the chapter changed (new key → real re-wrap) or
+both switches were cycled off and on. A second latent bug of the
+same family: a word file whose fetch resolved while ANOTHER
+window was showing ran `raSetup()` against a document with no
+`.chapter-body`, scored a zero-paragraph "mismatch", and marked
+the entry `fail` — that chapter degraded to paragraph mode for
+the rest of the session.
+
+**The fix lives in `raSetup()`, the single place that owns the
+invariant** ("if a toggle is on, the open chapter is wrapped in
+the live DOM"): (1) no `.chapter-body` in the document → do
+nothing (the wrap waits for the next reader render; the entry is
+never poisoned); (2) a built key whose first span is no longer
+`isConnected` is NOT built — drop the stale state and wrap the
+fresh DOM; (3) while a word file loads, `raUpdate(true)` now
+runs so the paragraph light engages immediately instead of
+waiting for the fetch.
+
+**The landing (the original Part 4 ask), in renderApp/goTab:**
+`goTab` flags a genuine switch INTO El libro (`libroReturn`);
+on a return, with the player playing, the landing is driven by
+the PLAYER's live segment — followTarget to its chapter and
+narrated paragraph — whether the reader was left open on another
+chapter, on the same chapter (the saved read position no longer
+snaps it back), or closed to the shelf (the reader opens on the
+voice). A paused player never hijacks the shelf. After the
+render: the manual-scroll hold is cleared, `raUpdate(true)`
+re-engages the light at the current clock immediately (not on
+the next tick), and `goTab`'s per-tab scroll restore stands
+down when a follow landing just seated the scroll
+(`followLanded`). Ordinary re-renders while already in El libro
+keep Phase 13's gentler chapter-change-only follow.
+
+**Regression (Run P4) reproduces the failure shape first:**
+pre-fix, after a mid-chapter-2 leave-and-return, the live DOM
+held ZERO wrapped spans and the pickup/advance checks failed in
+all three modes (word / sentence / both). Post-fix the same
+checks assert: pickup lit at the same position with NO clock
+advance, then the clock advances and the lit word/sentence
+MOVES to the new position, matching the word file — plus the
+different-chapter return, the shelf return, and the
+paused-stays-on-shelf guard.
+
+## Part 5 — Language switch while playing is seamless (Victor, live)
+
+Before this phase, `setLang()` re-rendered the UI in the new
+language but left the player untouched: the queue, the segment
+and the voice stayed in the old language. Now `setLang()`
+captures the position in the OLD language first
+(`langSwitchCapture`) and re-loads after the flip
+(`langSwitchApply`):
+
+- **Mapping is by paragraph, not raw seconds** (segment
+  durations differ per language — ES ch.3 is 637s, EN 614s):
+  the paragraph being narrated in language A (readalong.json
+  timings, the same offset convention as `raParaFor`), plus the
+  intra-paragraph fraction elapsed, lands at that paragraph's
+  start in language B plus the same fraction of its B window.
+  Fallback, when timing data is missing on either side:
+  chapter-progress fraction onto the new segment's duration.
+- Playing → the new segment loads and plays on its own (no
+  manual press). Paused → segment + position switch silently;
+  pressing play continues in the new language.
+- The reader, if open on the book, switches with it: lands on
+  the mapped paragraph (followTarget), the read position is
+  written under the new language, read-along re-wraps and
+  re-lights in the new language at the mapped position, and the
+  listen position is saved under the new language as soon as
+  the seek lands (a one-shot `loadedmetadata` save), so
+  progress follows the language from the switch itself.
+
+Regression (Run P5): playing ES ch.3 at the midpoint of
+paragraph 12 → switch to EN → EN segment loaded
+(`segKey …:en:2`), still playing, position inside paragraph
+12's EN window with the fraction preserved (< 1.2s), reader
+showing EN ch.3, read-along keyed EN ch.3 with the lit word in
+paragraph 12, progress saved under EN. Then paused → switch
+back to ES → segment switched, audio did NOT start, position
+mapped back; pressing play continues in ES.
+
+## Verification done locally (2026-12-29)
+
+- The jsdom harness was completed for this phase (Runs A–H from
+  the Parts 1–3 build, I–O as a condensed rebuild of the base
+  suites — grading/analysis relocation, mute semantics, follow,
+  tavern sprite source-parse, windows, shell self-update,
+  ambience/player — plus P4 and P5). **Pre-fix run: 216 pass /
+  31 fail**, with P4 failing in exactly the reported shape
+  (live `.rw` count = 0 after return, in all three modes) and
+  P5 failing on the un-switched segment — the reproduction is
+  on record. **Post-fix run: 267 pass / 0 fail.**
+- Harness bugs of my own found and fixed along the way (the
+  page was right in each): Run A's shelf checks ran before
+  navigating to El libro; Run D checked the effective mode
+  before playback started; Run H expected "Nadie come solo" to
+  live only in La Torre (the Bienvenida states it too — the
+  chronicler was correct); Run I compared spider scores as
+  arrays (they are axis-keyed objects; values unchanged);
+  Run J assumed a cold player (the welcome's auto-home means
+  the home theme is already playing at boot in the stub).
+- Inline script `node --check` clean; sw.js `node --check`
+  clean; version trio asserted in-step at 23 by the harness.
+- NOT verified (no headless browser on this VM): the fixes on
+  Victor's actual phone — the parent re-fingerprints live after
+  the push (leave-and-return during playback in all three
+  modes; ES→EN switch mid-chapter).
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `firestore.rules`.
+No binaries. `firestore.rules` must ALSO be published in the
+Firebase console (the bookmarks path) — pushing it to the repo
+does not deploy it. Nothing has been pushed from this phase yet.

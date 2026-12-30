@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Per-user reading/listening progress: only its owner (anonymous uid) can read/write it.
+    match /progress/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Per-user bookmarks & margin notes (Phase 16): one doc per owner,
+    // holding their bookmark list + deletion tombstones. Owner-only,
+    // exactly like progress — nobody else can read someone's margins.
+    match /bookmarks/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // DM grades: players can submit; nobody can read them through the site.
+    // Victor reads them in the Firebase console (console access bypasses rules).
+    match /grades/{doc} {
+      allow create: if request.auth != null;
+      allow read, update, delete: if false;
+    }
+
+    // Guestbook: public to read, signed-in (anonymous) users can post, no edits.
+    match /guestbook/{doc} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if false;
+    }
+
+    // Chapter reactions: public counts, signed-in users can set their reaction.
+    match /reactions/{doc} {
+      allow read: if true;
+      allow create, update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    // Poll votes: public tallies are computed from votes; one doc per user per poll.
+    match /pollVotes/{doc} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if false;
+    }
+  }
+}

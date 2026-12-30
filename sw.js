@@ -1,4 +1,8 @@
-const CACHE = 'liga-biblioteca-v22';
+/* Shell versions move as a PAIR (Phase 16, standing rule): this
+   CACHE name, version.json's {"shell": N} and index.html's baked
+   SHELL_VERSION are three faces of one number — bump all three
+   together, every phase, or the self-update check lies. */
+const CACHE = 'liga-biblioteca-v23';
 /* Phase 11: the word-level read-along files (readalong-words/*.json) and
    the quote illustrations (img/quotes/*.jpg) are deliberately NOT in
    CORE — they are runtime-fetched and kept by the cache-first handler

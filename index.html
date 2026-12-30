@@ -235,7 +235,11 @@ main img{max-width:100%}
 .ctlpanel{position:absolute;right:0;bottom:60px;width:min(324px,calc(100vw - 28px));
   background:linear-gradient(180deg,var(--surface),var(--surface2));color:var(--ink);
   border:1px solid var(--gold);border-radius:12px;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);
-  padding:.7rem .75rem;display:flex;flex-direction:column;gap:.55rem}
+  padding:.7rem .75rem;display:flex;flex-direction:column;gap:.55rem;
+  /* Phase 16: the panel now also carries the comfort group and the
+     bookmarks list — it scrolls internally instead of outgrowing
+     the phone. */
+  max-height:min(74vh,620px);overflow-y:auto}
 .ctlpanel[hidden]{display:none}
 .ctlrow{display:flex;gap:.45rem;align-items:center}
 .ctlrow .btn{flex:1 1 0;min-width:0}
@@ -260,7 +264,7 @@ main img{max-width:100%}
 .ratoggle.on .swdot{background:var(--gold)}
 .fontctl{display:flex;gap:.3rem}
 .fontctl button{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:.25rem .6rem;font-size:.95rem;min-width:44px}
-.chapter-body{font-size:var(--fs);line-height:1.82;background:linear-gradient(180deg,var(--page),var(--page2));color:var(--page-ink);border:1px solid var(--gold-soft);border-radius:12px;padding:1.5rem 1.35rem;box-shadow:var(--shadow), inset 0 0 46px rgba(160,110,40,.16)}
+.chapter-body{font-size:var(--fs);line-height:1.75;background:linear-gradient(180deg,var(--page),var(--page2));color:var(--page-ink);border:1px solid var(--gold-soft);border-radius:12px;padding:1.5rem 1.35rem;box-shadow:var(--shadow), inset 0 0 46px rgba(160,110,40,.16)}
 .chapter-body p{margin:0 0 1.05em}
 .chapter-body > p:first-of-type::first-letter{font-family:Cinzel,serif;font-size:3.1em;float:left;line-height:.85;padding:.06em .12em 0 0;color:var(--accent)}
 .chapter-body h3{font-size:1.25em;margin:1.5em 0 .6em}
@@ -455,6 +459,75 @@ main img{max-width:100%}
 .chapter-body .rw{border-radius:3px;transition:background-color .18s ease, box-shadow .18s ease, color .18s ease}
 .chapter-body .rw.ra-s{background:rgba(212,175,55,.18)}
 .chapter-body .rw.ra-w{background:rgba(236,183,62,.38);box-shadow:0 0 0 .05em rgba(236,183,62,.38);color:#6e4f0d}
+/* ---------- Phase 16: reader comfort pack + bookmarks + chronicler ----------
+   The comfort choices (S.rfont / S.rlh / S.rtheme) ride CLASSES on
+   .chapter-body, so they apply live — no re-render, no lost scroll,
+   no read-along unwrap — and only ever touch the reading sheet,
+   in both app colour schemes. */
+/* (a) Typeface: the parchment serif is the base look (EB Garamond via
+   body inheritance); the other two are stacks, no webfont downloads. */
+.chapter-body.rf-sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.chapter-body.rf-dys{font-family:"Comic Sans MS","Comic Neue","Segoe UI",Verdana,Geneva,sans-serif;letter-spacing:.02em;word-spacing:.07em}
+/* (b) Line spacing: Compacta / Normal / Amplia. Normal (1.75) is the
+   shipped base above, so a fresh state looks exactly as it did. */
+.chapter-body.rlh-c{line-height:1.5}
+.chapter-body.rlh-w{line-height:2.05}
+/* (c) Noche: a true dark parchment for the sheet only — deep brown
+   paper, cream ink, and the read-along washes re-tuned to stay soft
+   (the word's text goes bright cream-gold; the deepened brown of the
+   daylight wash would vanish on a dark sheet). */
+.chapter-body.night{background:linear-gradient(180deg,#2b1a10,#1d110a);color:#f2e3c2;border-color:rgba(217,164,65,.4);
+  box-shadow:var(--shadow), inset 0 0 46px rgba(0,0,0,.5)}
+.chapter-body.night > p:first-of-type::first-letter{color:var(--gold-hi)}
+.chapter-body.night .epigraph{color:#c2a87e}
+.chapter-body.night hr.scene::after{color:var(--gold-hi)}
+.chapter-body.night p.ra-hl{background:rgba(212,175,55,.30);box-shadow:0 0 0 .38em rgba(212,175,55,.30)}
+.chapter-body.night p.ra-ctx{background:rgba(212,175,55,.15);box-shadow:0 0 0 .38em rgba(212,175,55,.15)}
+.chapter-body.night .rw.ra-s{background:rgba(212,175,55,.22)}
+.chapter-body.night .rw.ra-w{background:rgba(236,183,62,.45);box-shadow:0 0 0 .05em rgba(236,183,62,.45);color:#ffe9b0}
+/* The comfort segmented controls in the orb panel (same pill family
+   as the read-along switches, state carried by .on). */
+.seg3{display:flex;gap:.4rem;flex:1 1 auto;min-width:0}
+.segbtn{flex:1 1 0;min-width:0;border:1px solid var(--gold-soft);border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink);
+  font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.02em;padding:.42rem .25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.segbtn.on{background:rgba(212,175,55,.22);border-color:var(--gold)}
+.ctlgroup{font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.04em;color:var(--accent);margin-top:.15rem}
+/* Paragraph ribbons: the bookmark affordance. A small, quiet button
+   riding the paragraph's top-right corner (30px tap target, low
+   opacity until it matters); a bookmarked paragraph's ribbon is
+   solid gold. It carries an SVG with no text nodes, so the
+   read-along's word stream never sees it. */
+.chapter-body p{position:relative}
+.bmrib{position:absolute;top:.05rem;right:-.35rem;width:30px;height:30px;padding:0;border:0;background:transparent;
+  color:var(--gold);opacity:.34;cursor:pointer;display:flex;align-items:flex-start;justify-content:center}
+.bmrib svg{width:15px;height:19px;display:block}
+.bmrib.on{opacity:1}
+.bmrib.on svg path{fill:var(--gold)}
+/* The landing pulse: a followed arrival (Continue reading, a
+   bookmark jump, a chronicler hit) breathes gold over its paragraph
+   once, so the eye finds where it landed. */
+@keyframes bmpulse{0%{background:rgba(212,175,55,.42);box-shadow:0 0 0 .38em rgba(212,175,55,.42)}100%{background:transparent;box-shadow:0 0 0 .38em transparent}}
+.chapter-body p.bm-pulse{animation:bmpulse 2.2s ease-out;border-radius:4px}
+/* The panel's bookmarks list (current book, current language). */
+.bkmarks{display:flex;flex-direction:column;gap:.45rem}
+.bkempty{color:var(--muted);font-style:italic;font-size:.92rem;margin:0}
+.bkitem{border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:10px;padding:.45rem .55rem;background:rgba(0,0,0,.04)}
+.bkitem .bkex{font-size:.94rem;line-height:1.35}
+.bkitem .bkmeta{color:var(--muted);font-size:.8rem;font-family:Cinzel,serif;letter-spacing:.04em;margin-top:.15rem}
+.bkitem .bknote{font-style:italic;color:var(--muted);font-size:.9rem;margin-top:.2rem;white-space:pre-wrap;overflow-wrap:break-word}
+.bkitem .bkacts{display:flex;gap:.35rem;margin-top:.4rem}
+.bkitem .bkacts .btn{flex:0 0 auto;padding:.28rem .6rem;font-size:.78rem;min-height:36px}
+.bkitem textarea{font-family:inherit;font-size:.95rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:.4rem .5rem;width:100%;margin-top:.35rem;resize:vertical}
+/* Ask the chronicler: the search at the top of El libro. */
+.chron{margin:0 0 1.4rem}
+.chron input{font-family:inherit;font-size:1.05rem;background:var(--surface);color:var(--ink);border:1px solid var(--gold);border-radius:10px;padding:.55rem .7rem;width:100%;box-shadow:inset 0 1px 0 rgba(255,246,220,.55)}
+.chronres{display:flex;flex-direction:column;gap:.5rem;margin-top:.7rem}
+.chronnote{color:var(--muted);font-style:italic;margin:0}
+.chronhit{display:block;width:100%;text-align:left;border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:10px;
+  background:var(--surface);color:var(--ink);padding:.55rem .7rem;cursor:pointer;font-family:inherit;box-shadow:0 2px 5px rgba(46,26,12,.14)}
+.chronhit .chmeta{font-family:Cinzel,serif;font-size:.76rem;letter-spacing:.05em;color:var(--accent);margin-bottom:.2rem}
+.chronhit .chsnip{font-size:.98rem;line-height:1.45}
+.chronhit .chsnip b{color:var(--accent)}
 .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1.1rem;margin:0 0 1.2rem}
 .voicecard{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
@@ -742,6 +815,14 @@ const STR = {
       gradeDone:'¡Gracias! Tu análisis te espera en La partida, en tu tarjeta.', insightTitle:'Tu personaje en esta campaña',
       analysis:'Análisis', analysisLocked:'Se desbloquea calificando al DM en Inicio.', arcLabel:'Su arco', edgeLabel:'Hacia dónde va',
       readalong:'Leer con audio', raOff:'Apagado', raSent:'Por frases', raWord:'Palabra por palabra',
+      reading:'Lectura', fontSerif:'Serif', fontSans:'Lectura clara', fontDys:'Dislexia',
+      lhCompact:'Compacta', lhNormal:'Normal', lhWide:'Amplia', themeParch:'Pergamino', themeNight:'Noche',
+      bmMark:'Marcar este párrafo', bmUnmark:'Quitar el marcador', bmTitle:'Marcadores',
+      bmEmpty:'Todavía no marcas ningún párrafo de este libro.', bmNotePh:'Nota al margen…',
+      bmEdit:'Editar nota', bmSave:'Guardar', bmCancel:'Cancelar', bmDelete:'Borrar', bmGo:'Ir al marcador',
+      chronTitle:'Pregúntale al cronista', chronSub:'Busca cualquier frase en todos los libros del estante.',
+      chronPh:'Escribe una frase…', chronShort:'Escribe al menos 3 letras para buscar.',
+      chronNone:'Nada en las crónicas coincide con eso.',
       viewImage:'Ver ilustración', closeLbl:'Cerrar',
       voices:'Las voces', voicesSub:'El reparto que da voz al audiolibro.', hearVoice:'Escuchar su voz',
       whoTitle:'¿Quién eres?', guestName:'Invitado/a',
@@ -792,6 +873,14 @@ const STR = {
       gradeDone:'Thank you! Your analysis waits in La partida, on your card.', insightTitle:'Your character in this campaign',
       analysis:'Analysis', analysisLocked:'Unlocks by grading the DM on Home.', arcLabel:'Their arc', edgeLabel:'Where the story pulls them',
       readalong:'Read along', raOff:'Off', raSent:'By sentence', raWord:'Word by word',
+      reading:'Reading', fontSerif:'Serif', fontSans:'Clear reading', fontDys:'Dyslexia',
+      lhCompact:'Compact', lhNormal:'Normal', lhWide:'Wide', themeParch:'Parchment', themeNight:'Night',
+      bmMark:'Bookmark this paragraph', bmUnmark:'Remove the bookmark', bmTitle:'Bookmarks',
+      bmEmpty:'You have not bookmarked any paragraph in this book yet.', bmNotePh:'A margin note…',
+      bmEdit:'Edit note', bmSave:'Save', bmCancel:'Cancel', bmDelete:'Delete', bmGo:'Go to the bookmark',
+      chronTitle:'Ask the chronicler', chronSub:'Search any phrase across every book on the shelf.',
+      chronPh:'Type a phrase…', chronShort:'Type at least 3 letters to search.',
+      chronNone:'Nothing in the chronicles matches that.',
       viewImage:'View illustration', closeLbl:'Close',
       voices:'The Voices', voicesSub:'The cast behind the audiobook.', hearVoice:'Hear their voice',
       whoTitle:'Who are you?', guestName:'Guest',
@@ -827,7 +916,8 @@ const STR = {
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false};
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false,
+  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
 /* Phase 15 (Part C corrective): the read-along is TWO independent
@@ -867,6 +957,16 @@ if(S.volV!==2){
 if(typeof S.bookVol!=='number' || !(S.bookVol>=0 && S.bookVol<=1.6)) S.bookVol=1.35;
 if(typeof S.ambVol!=='number' || !(S.ambVol>=0 && S.ambVol<=1)) S.ambVol=0.6;
 S.muted=!!S.muted; /* Phase 12: the master mute rides the same state (see the mute block at the player) */
+/* Phase 16: the reader comfort pack + bookmarks ride the same state.
+   A stored state predating them simply lacks the keys — the defaults
+   above (the current look; an empty bookmark shelf) fill in, and
+   anything out of range falls back to the default rather than
+   breaking the sheet. */
+if(['serif','sans','dys'].indexOf(S.rfont)<0) S.rfont='serif';
+if(['c','n','w'].indexOf(S.rlh)<0) S.rlh='n';
+if(['pergamino','noche'].indexOf(S.rtheme)<0) S.rtheme='pergamino';
+if(!Array.isArray(S.bookmarks)) S.bookmarks=[];
+if(!S.bmGone || typeof S.bmGone!=='object' || Array.isArray(S.bmGone)) S.bmGone={};
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 save(); /* persist the migration (and the fresh defaults) exactly once settled */
 const FONTSTEPS=[1.0,1.15,1.3];
@@ -884,7 +984,14 @@ const esc=s=>s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&q
 const fmt=s=>{ s=Math.max(0,Math.floor(s||0)); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
   return (h>0? h+':':'') + String(m).padStart(h>0?2:1,'0') + ':' + String(ss).padStart(2,'0'); };
 
-function setLang(l){ S.lang=l; save(); document.documentElement.lang=l;
+function setLang(l){
+  /* Phase 16 (Part 5): a language switch mid-playback is seamless —
+     capture the narration position in the OLD language before
+     S.lang flips (the mapping is by paragraph, not raw seconds:
+     segment durations differ per language), then re-load the same
+     chapter in the new language at the mapped position. */
+  const sw=(l!==S.lang && P.book && P.queue.length)? langSwitchCapture(l) : null;
+  S.lang=l; save(); document.documentElement.lang=l;
   document.getElementById('langEs').classList.toggle('on', l==='es');
   document.getElementById('langEn').classList.toggle('on', l==='en');
   document.getElementById('brandSub').textContent=t().library;
@@ -896,9 +1003,66 @@ function setLang(l){ S.lang=l; save(); document.documentElement.lang=l;
   document.querySelectorAll('[data-nl]').forEach(el=>{ const k=el.getAttribute('data-nl'); if(t().nav[k]) el.textContent=t().nav[k]; });
   renderApp();
   if(P.book) updatePlayerMeta();
+  if(sw) langSwitchApply(sw);
 }
 document.getElementById('langEs').onclick=()=>setLang('es');
 document.getElementById('langEn').onclick=()=>setLang('en');
+
+/* Part 5: where is the voice, in the language about to be left?
+   The paragraph being narrated (readalong.json's timings, the same
+   convention raParaFor uses) and the fraction elapsed inside it.
+   Returns everything langSwitchApply needs after the flip, or null
+   when the book has no matching segment in the new language. */
+function langSwitchCapture(newLang){
+  const segA=P.queue[P.idx]; if(!segA) return null;
+  const book=P.book, ch=segA.chapter, t=audio.currentTime||0;
+  const playing=!audio.paused && !audio.ended;
+  const qB=(book.segments[newLang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
+  const segB=qB.find(s=>s.chapter===ch && s.index===segA.index) || qB.find(s=>s.chapter===ch);
+  if(!segB) return null;
+  const sdA=raSegData(); /* reads the OLD S.lang — capture runs pre-flip */
+  const chDataB=RA && RA.books && ((RA.books[book.id]||{})[newLang]||{})[String(ch)];
+  const sdB=chDataB? chDataB.segments.find(s=>s.index===segB.index) : null;
+  const tNow=t-READALONG_OFFSET_S;
+  if(sdA && sdA.paras && sdA.paras.length && sdB && sdB.paras && sdB.paras.length){
+    let i=0;
+    for(let k=0;k<sdA.paras.length;k++){ if(sdA.paras[k].start<=tNow) i=k; else break; }
+    const pa=sdA.paras[i];
+    const frac=Math.min(1, Math.max(0, (tNow-pa.start)/Math.max(0.01, pa.end-pa.start)));
+    if(i<sdB.paras.length){
+      const pb=sdB.paras[i];
+      return { ch, index:segB.index, para:pb.p, tB:(pb.start+frac*(pb.end-pb.start))+READALONG_OFFSET_S, playing };
+    }
+  }
+  /* Fallback: chapter-progress fraction onto the new segment. */
+  const durA=segA.duration || audio.duration || 0;
+  const frac=durA>0? Math.min(1, Math.max(0, t/durA)) : 0;
+  let para=0;
+  if(sdB && sdB.paras && sdB.paras.length) para=sdB.paras[Math.min(sdB.paras.length-1, Math.floor(frac*sdB.paras.length))].p;
+  return { ch, index:segB.index, para, tB:frac*(segB.duration||0), playing };
+}
+/* Part 5: after the flip — rebuild the queue in the new language,
+   load the same chapter at the mapped position (playing resumes on
+   its own when it was playing; a paused player just re-arms), land
+   the open reader on the mapped paragraph, re-engage the light, and
+   let progress saving follow the new language from the switch. */
+function langSwitchApply(sw){
+  const book=P.book; if(!book) return;
+  const q=(book.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
+  const idxB=q.findIndex(s=>s.chapter===sw.ch && s.index===sw.index);
+  if(idxB<0) return;
+  P.queue=q;
+  if(view.name==='reader' && view.bookId===book.id){
+    followTarget={bookId:book.id, ch:sw.ch, para:sw.para};
+    S.read[book.id]=S.read[book.id]||{}; S.read[book.id][S.lang]={ch:sw.ch};
+    S.pts=S.pts||{}; S.pts[book.id]=Date.now(); save(); FB.pushSoon();
+  }
+  loadSegment(idxB, sw.tB, sw.playing);
+  if(followTarget && followTarget.bookId===book.id && view.name==='reader' && view.bookId===book.id) renderReader(book.id, false);
+  raHoldUntil=0; raUpdate(true);
+  const sv=()=>{ saveListenPos(); audio.removeEventListener('loadedmetadata', sv); };
+  audio.addEventListener('loadedmetadata', sv);
+}
 
 async function load(){
   try{ CAMP=await (await fetch('campaign.json')).json(); }catch(e){ CAMP=null; }
@@ -1434,8 +1598,15 @@ function markNav(){
 function animIn(){ app.classList.remove('vin'); void app.offsetWidth; app.classList.add('vin'); }
 function goTab(tab){
   if(!TABS.includes(tab)) return;
-  tabScroll[curTab()]=window.scrollY;
+  const prev=curTab();
+  tabScroll[prev]=window.scrollY;
   S.tab=tab; save();
+  /* Phase 16 (Part 4): a genuine switch INTO El libro arms the voice
+     landing in renderApp (libroReturn); when a follow landing just
+     seated the scroll, the per-tab scroll restore stands down — the
+     voice's paragraph outranks the remembered scroll. */
+  followLanded=false;
+  if(tab==='libro' && prev!=='libro') libroReturn=true;
   /* Phase 10 (Priority 0): leaving the reader via ANY tab keeps the
      reader alive — book, chapter, scroll and read-along state intact
      (the Phase 7 teardown here destroyed the reading session and left
@@ -1444,7 +1615,7 @@ function goTab(tab){
      is solved in activeTab(), not by killing the view. */
   renderApp();
   const y=tabScroll[tab]||0;
-  requestAnimationFrame(()=>window.scrollTo(0,y));
+  requestAnimationFrame(()=>{ if(followLanded){ followLanded=false; return; } window.scrollTo(0,y); });
 }
 function renderApp(){
   const tab=curTab();
@@ -1455,17 +1626,39 @@ function renderApp(){
   else if(tab==='partida') renderPartida();
   else if(tab==='cronica') renderCronica();
   else if(tab==='comunidad') renderComunidad();
-  else if(view.name==='reader' && view.bookId && LIB.some(b=>b.id===view.bookId)){
-    /* Phase 13 (Part B): coming back to El libro with a reader open
-       while the voice has moved to another chapter — land in the
-       playing chapter, at the narrated paragraph. */
-    if(P.book && P.book.id===view.bookId && P.queue.length){
-      const pseg=P.queue[P.idx];
-      if(pseg && pseg.chapter!==view.ch) followTarget={bookId:view.bookId, ch:pseg.chapter, para:raParaFor(P.book, P.idx, audio.currentTime||0)};
+  else {
+    /* Phase 16 (Part 4): returning to El libro while the audiobook
+       plays — the reader lands on the voice: its chapter and its
+       narrated paragraph, whether the reader was left open on
+       another chapter or closed to the shelf. The landing is driven
+       by the PLAYER's live segment on a real tab return
+       (libroReturn), never by the saved read position alone, and a
+       paused player never hijacks the shelf. Ordinary re-renders
+       while already in El libro keep Phase 13's gentler rule
+       (follow only when the voice crossed a chapter). After the
+       render, the light is re-engaged at the current clock
+       immediately — not on the next ticker tick — the manual-scroll
+       hold is cleared so the follow-scroll resumes, and raSetup
+       (inside renderReader) has already re-wrapped the fresh DOM
+       if the old wrap died with the previous render. */
+    const ret=libroReturn; libroReturn=false;
+    const pseg=(P.book && P.queue.length)? P.queue[P.idx] : null;
+    const playing=!!(pseg && !audio.paused);
+    if(view.name==='reader' && view.bookId && LIB.some(b=>b.id===view.bookId)){
+      if(P.book && P.book.id===view.bookId && pseg){
+        if(ret && playing) followTarget={bookId:view.bookId, ch:pseg.chapter, para:raParaFor(P.book, P.idx, audio.currentTime||0)};
+        else if(pseg.chapter!==view.ch) followTarget={bookId:view.bookId, ch:pseg.chapter, para:raParaFor(P.book, P.idx, audio.currentTime||0)};
+      }
+      renderReader(view.bookId, false);
+      if(ret && playing && P.book && P.book.id===view.bookId){ raHoldUntil=0; raUpdate(true); }
     }
-    renderReader(view.bookId, false);
+    else if(ret && playing && LIB.some(b=>b.id===P.book.id)){
+      followTarget={bookId:P.book.id, ch:pseg.chapter, para:raParaFor(P.book, P.idx, audio.currentTime||0)};
+      renderReader(P.book.id, false);
+      raHoldUntil=0; raUpdate(true);
+    }
+    else renderShelf();
   }
-  else renderShelf();
   markNav();
   syncChrome();
 }
@@ -2629,6 +2822,7 @@ function ctlHide(){
 function ctlExpand(){
   if(!ctlPanel) return;
   ctlOpen=true;
+  bmMarkBtnSync(); /* Phase 16: the bookmark toggle names the paragraph the reader is on NOW */
   ctlPanel.hidden=false;
   if(ctlOrb){ ctlOrb.textContent='✕'; ctlOrb.setAttribute('aria-expanded','true'); }
   ctlBump();
@@ -2663,10 +2857,25 @@ function ctlFill(b, ch){
     +'<div class="ctlrow raset"><span class="ralabel">🎧 '+esc(t().readalong)+'</span><div class="ratoggles">'
     +'<button type="button" class="ratoggle" data-ratoggle="word" role="switch" aria-checked="'+(S.raWord?'true':'false')+'"><span class="swdot"></span>'+esc(t().raWord)+'</button>'
     +'<button type="button" class="ratoggle" data-ratoggle="sent" role="switch" aria-checked="'+(S.raSent?'true':'false')+'"><span class="swdot"></span>'+esc(t().raSent)+'</button></div></div>'
+    /* Phase 16: the Lectura / Reading comfort group — typeface,
+       line spacing and the sheet's own day/night, all segmented
+       pills in the read-along switches' family. */
+    +'<div class="ctlgroup">'+esc(t().reading)+'</div>'
+    +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().reading)+'">'
+    +[['serif',t().fontSerif],['sans',t().fontSans],['dys',t().fontDys]].map(o=>'<button type="button" class="segbtn'+(S.rfont===o[0]?' on':'')+'" data-cfont="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
+    +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().reading)+'">'
+    +[['c',t().lhCompact],['n',t().lhNormal],['w',t().lhWide]].map(o=>'<button type="button" class="segbtn'+(S.rlh===o[0]?' on':'')+'" data-clh="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
+    +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().reading)+'">'
+    +[['pergamino',t().themeParch],['noche',t().themeNight]].map(o=>'<button type="button" class="segbtn'+(S.rtheme===o[0]?' on':'')+'" data-ctheme="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
     +'<div class="ctlrow"><button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button></div>'
     +'<div class="ctlrow"><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
     +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="160" step="1" value="'+Math.round(S.bookVol*100)+'" aria-label="'+esc(t().volumeLabel)+'"></span>'
-    +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>';
+    +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
+    /* Phase 16: bookmarks — one toggle for the paragraph the
+       reader is on, and this book's bookmark shelf beneath it. */
+    +'<div class="ctlrow"><button class="btn" id="bkMarkBtn" type="button">'+esc(t().bmMark)+'</button></div>'
+    +'<div class="ctlgroup">'+esc(t().bmTitle)+'</div>'
+    +'<div class="bkmarks" id="bkMarks"></div>';
   document.getElementById('bkChap').onchange=e=>{ setChapter(b, parseInt(e.target.value,10)); };
   document.getElementById('fDown').onclick=()=>{ S.font=Math.max(0,S.font-1); save(); renderReader(b.id,false); };
   document.getElementById('fUp').onclick=()=>{ S.font=Math.min(FONTSTEPS.length-1,S.font+1); save(); renderReader(b.id,false); };
@@ -2679,6 +2888,15 @@ function ctlFill(b, ch){
     rb.classList.toggle('on', isWord? !!S.raWord : !!S.raSent);
     rb.onclick=()=>{ if(isWord) setRaWord(!S.raWord); else setRaSent(!S.raSent); };
   });
+  /* Phase 16: comfort wiring — persist, apply live to the sheet
+     (classes only: no re-render, no lost scroll, no unwrap), and
+     re-light the pills. */
+  ctlPanel.querySelectorAll('[data-cfont]').forEach(x=>x.onclick=()=>{ S.rfont=x.getAttribute('data-cfont'); save(); applyComfort(); ctlComfortSync(); });
+  ctlPanel.querySelectorAll('[data-clh]').forEach(x=>x.onclick=()=>{ S.rlh=x.getAttribute('data-clh'); save(); applyComfort(); ctlComfortSync(); });
+  ctlPanel.querySelectorAll('[data-ctheme]').forEach(x=>x.onclick=()=>{ S.rtheme=x.getAttribute('data-ctheme'); save(); applyComfort(); ctlComfortSync(); });
+  const mb=document.getElementById('bkMarkBtn');
+  if(mb) mb.onclick=()=>{ const p=bmCurrentPara(); if(p>=0) bmToggleAt(view.bookId, S.lang, view.ch, p); };
+  bmRenderList(); bmMarkBtnSync();
   const ambB=document.getElementById('ambToggle');
   ambB.onclick=()=>toggleAmbience();
   const ambV=document.getElementById('ambVol');
@@ -2688,6 +2906,303 @@ function ctlFill(b, ch){
   refreshAmbienceButton();
 }
 
+/* ---------- Phase 16: reader comfort pack ----------
+   Three choices, all persisted in liga-biblio-v1 (S.rfont / S.rlh /
+   S.rtheme) and all applied as CLASSES on .chapter-body — so a tap
+   in the panel re-dresses the open sheet in place: no re-render, no
+   lost scroll position, no read-along unwrap. The defaults ARE the
+   pre-Phase-16 look (EB Garamond serif, Normal spacing, Pergamino),
+   and the classes touch the reading sheet only, in both app colour
+   schemes (Noche is a class, not a media query). */
+function comfortCls(){
+  return (S.rfont==='sans'?' rf-sans':S.rfont==='dys'?' rf-dys':'')
+       + (S.rlh==='c'?' rlh-c':S.rlh==='w'?' rlh-w':'')
+       + (S.rtheme==='noche'?' night':'');
+}
+function applyComfort(){
+  const body=document.querySelector('.chapter-body'); if(!body) return;
+  body.classList.remove('rf-sans','rf-dys','rlh-c','rlh-w','night');
+  comfortCls().split(' ').forEach(c=>{ if(c) body.classList.add(c); });
+}
+function ctlComfortSync(){
+  if(!ctlPanel) return;
+  const sync=(attr, val)=>ctlPanel.querySelectorAll('['+attr+']').forEach(x=>x.classList.toggle('on', x.getAttribute(attr)===val));
+  sync('data-cfont', S.rfont); sync('data-clh', S.rlh); sync('data-ctheme', S.rtheme);
+}
+
+/* ---------- Phase 16: bookmarks & margin notes ----------
+   A bookmark is {id, book, lang, chapter, para, excerpt, note, ts,
+   upd} — para is the index into the chapter's <p> stream, the same
+   indexing the read-along and the chronicler use, so all three
+   always agree about where a paragraph lives. Bookmarks persist in
+   liga-biblio-v1 (S.bookmarks, with S.bmGone holding deletion
+   tombstones for the merge) and sync through FB to the owner-only
+   bookmarks/{uid} doc when the backend is up; with FB absent they
+   are simply local, and every feature works unchanged.
+   The paragraph affordance is a small RIBBON BUTTON riding each
+   paragraph's top-right corner — chosen over long-press because
+   long-press fights text selection and scroll gestures in mobile
+   webviews, and over a tap on the paragraph because a stray tap
+   while reading must never change state. The orb panel also carries
+   a toggle for the paragraph the reader is currently on. */
+const BM_RIBBON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V21l-5-4.2L7 21z"/></svg>';
+let bmEditId=null;
+function bmId(){ return 'bm'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36); }
+function bmFor(bookId, lang){
+  return (S.bookmarks||[]).filter(b=>b && b.book===bookId && b.lang===lang)
+    .slice().sort((a,b)=>(a.chapter-b.chapter)||(a.para-b.para));
+}
+function bmFind(bookId, lang, ch, para){
+  return (S.bookmarks||[]).find(b=>b && b.book===bookId && b.lang===lang && b.chapter===ch && b.para===para) || null;
+}
+function bmParaText(pIdx){
+  const ps=document.querySelectorAll('.chapter-body p');
+  const el=ps[pIdx]; if(!el) return '';
+  return (el.textContent||'').replace(/\s+/g,' ').trim();
+}
+function bmAdd(bookId, lang, ch, para){
+  const now=Date.now();
+  const bm={id:bmId(), book:bookId, lang:lang, chapter:ch, para:para,
+    excerpt:bmParaText(para).slice(0,90), note:'', ts:now, upd:now};
+  S.bookmarks.push(bm);
+  delete S.bmGone[bm.id];
+  save(); FB.pushBmSoon();
+  return bm;
+}
+function bmRemove(id){
+  const i=(S.bookmarks||[]).findIndex(b=>b.id===id); if(i<0) return;
+  S.bookmarks.splice(i,1);
+  S.bmGone[id]=Date.now();
+  if(bmEditId===id) bmEditId=null;
+  save(); FB.pushBmSoon();
+}
+function bmSetNote(id, note){
+  const bm=(S.bookmarks||[]).find(b=>b.id===id); if(!bm) return;
+  bm.note=note; bm.upd=Date.now();
+  save(); FB.pushBmSoon();
+}
+function bmToggleAt(bookId, lang, ch, para){
+  const ex=bmFind(bookId, lang, ch, para);
+  if(ex) bmRemove(ex.id); else bmAdd(bookId, lang, ch, para);
+  bmDecorate(); bmRenderList(); bmMarkBtnSync();
+}
+/* The paragraph the reader is "on": the lit word's paragraph while
+   the read-along is speaking, else its context paragraph, else the
+   paragraph-mode light, else the first paragraph still reaching
+   into the free band under the brand bar. */
+function bmCurrentPara(){
+  const ps=document.querySelectorAll('.chapter-body p');
+  if(!ps.length) return -1;
+  if(raCurW>=0 && raWordList[raCurW]) return raWordList[raCurW].p;
+  if(raCtxP>=0) return raCtxP;
+  if(raCur>=0) return raCur;
+  const top=raSafeTop();
+  for(let i=0;i<ps.length;i++){ if(ps[i].getBoundingClientRect().bottom>top+4) return i; }
+  return 0;
+}
+/* (Re)hang the ribbons on the open chapter and light the ones whose
+   paragraph is bookmarked. Idempotent; called whenever the chapter
+   DOM settles (render, read-along wrap/unwrap, a toggle). The
+   ribbon is an SVG with no text nodes, so the read-along's word
+   stream and its byte-identity are untouched. */
+function bmDecorate(){
+  if(view.name!=='reader' || !view.bookId) return;
+  document.querySelectorAll('.chapter-body p').forEach((pEl, i)=>{
+    pEl.querySelectorAll('.bmrib').forEach(r=>r.remove());
+    const on=!!bmFind(view.bookId, S.lang, view.ch, i);
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='bmrib'+(on?' on':'');
+    btn.setAttribute('aria-label', on? t().bmUnmark : t().bmMark);
+    btn.setAttribute('aria-pressed', on? 'true':'false');
+    btn.innerHTML=BM_RIBBON;
+    btn.onclick=e=>{ e.stopPropagation(); bmToggleAt(view.bookId, S.lang, view.ch, i); };
+    pEl.appendChild(btn);
+  });
+}
+function bmMarkBtnSync(){
+  const btn=document.getElementById('bkMarkBtn');
+  if(!btn || view.name!=='reader' || !view.bookId) return;
+  const p=bmCurrentPara();
+  const on=p>=0 && !!bmFind(view.bookId, S.lang, view.ch, p);
+  btn.classList.toggle('on', on);
+  btn.textContent= on? t().bmUnmark : t().bmMark;
+}
+function bmRenderList(){
+  const wrap=document.getElementById('bkMarks');
+  if(!wrap || view.name!=='reader' || !view.bookId) return;
+  const list=bmFor(view.bookId, S.lang);
+  if(!list.length){ wrap.innerHTML='<p class="bkempty">'+esc(t().bmEmpty)+'</p>'; return; }
+  const b=LIB.find(x=>x.id===view.bookId);
+  const chaps=b? (b.chapters[S.lang]||[]) : [];
+  wrap.innerHTML=list.map(bm=>{
+    const chT=chaps[bm.chapter-1]? chaps[bm.chapter-1].title : '';
+    let h='<div class="bkitem"><div class="bkex">'+esc(bm.excerpt)+'</div>'
+      +'<div class="bkmeta">'+esc(t().chapter+' '+bm.chapter)+(chT? ' · '+esc(chT) : '')+'</div>';
+    if(bmEditId===bm.id){
+      h+='<textarea id="bkNoteEdit" maxlength="500" placeholder="'+esc(t().bmNotePh)+'">'+esc(bm.note||'')+'</textarea>'
+        +'<div class="bkacts"><button type="button" class="btn primary" data-bmsave="'+esc(bm.id)+'">'+esc(t().bmSave)+'</button>'
+        +'<button type="button" class="btn" data-bmcancel="1">'+esc(t().bmCancel)+'</button></div>';
+    } else {
+      if(bm.note) h+='<div class="bknote">'+esc(bm.note)+'</div>';
+      h+='<div class="bkacts"><button type="button" class="btn primary" data-bmgo="'+esc(bm.id)+'">'+esc(t().bmGo)+'</button>'
+        +'<button type="button" class="btn" data-bmedit="'+esc(bm.id)+'">'+esc(t().bmEdit)+'</button>'
+        +'<button type="button" class="btn" data-bmdel="'+esc(bm.id)+'">'+esc(t().bmDelete)+'</button></div>';
+    }
+    return h+'</div>';
+  }).join('');
+  wrap.querySelectorAll('[data-bmgo]').forEach(x=>x.onclick=()=>bmJump(x.getAttribute('data-bmgo')));
+  wrap.querySelectorAll('[data-bmdel]').forEach(x=>x.onclick=()=>{ bmRemove(x.getAttribute('data-bmdel')); bmDecorate(); bmRenderList(); bmMarkBtnSync(); });
+  wrap.querySelectorAll('[data-bmedit]').forEach(x=>x.onclick=()=>{ bmEditId=x.getAttribute('data-bmedit'); bmRenderList(); const ta=document.getElementById('bkNoteEdit'); if(ta) ta.focus(); });
+  wrap.querySelectorAll('[data-bmsave]').forEach(x=>x.onclick=()=>{ const ta=document.getElementById('bkNoteEdit'); bmSetNote(x.getAttribute('data-bmsave'), ta? ta.value.trim() : ''); bmEditId=null; bmRenderList(); });
+  wrap.querySelectorAll('[data-bmcancel]').forEach(x=>x.onclick=()=>{ bmEditId=null; bmRenderList(); });
+}
+/* A jump rides the Phase 13 follow machinery: followTarget makes
+   renderReader open at the bookmark's chapter and land on its
+   paragraph (with the pulse below), from any window. */
+function bmJump(id){
+  const bm=(S.bookmarks||[]).find(b=>b.id===id); if(!bm) return;
+  followTarget={bookId:bm.book, ch:bm.chapter, para:bm.para};
+  ctlCollapse();
+  if(curTab()!=='libro'){ S.tab='libro'; save(); }
+  openReader(bm.book);
+  markNav(); syncChrome();
+}
+/* The landing pulse: one soft gold breath over the paragraph a
+   followed arrival landed on, so the eye finds it. */
+function bmPulse(pIdx){
+  const ps=document.querySelectorAll('.chapter-body p');
+  const el=ps[pIdx]; if(!el) return;
+  el.classList.remove('bm-pulse'); void el.offsetWidth; el.classList.add('bm-pulse');
+  setTimeout(()=>{ el.classList.remove('bm-pulse'); }, 2300);
+}
+/* Cloud merge for bookmarks (FB.syncBookmarks feeds it the
+   bookmarks/{uid} doc): union by id, the newer upd wins, and a
+   tombstone at least as new as an item deletes it — on either side.
+   Local state is rewritten from the merge and re-painted if the
+   reader is open. */
+function mergeBmCloud(cloud){
+  if(!cloud || typeof cloud!=='object') return;
+  const gone=Object.assign({}, S.bmGone||{});
+  Object.keys(cloud.gone||{}).forEach(id=>{ gone[id]=Math.max(gone[id]||0, cloud.gone[id]||0); });
+  const byId={};
+  (S.bookmarks||[]).forEach(b=>{ if(b && b.id) byId[b.id]=b; });
+  (cloud.items||[]).forEach(cb=>{
+    if(!cb || !cb.id) return;
+    if((gone[cb.id]||0)>=(cb.upd||cb.ts||0) && gone[cb.id]) return;
+    const cur=byId[cb.id];
+    if(!cur || (cb.upd||0)>=(cur.upd||0)) byId[cb.id]=cb;
+  });
+  Object.keys(byId).forEach(id=>{ const b=byId[id]; if((gone[id]||0)>=(b.upd||b.ts||0) && gone[id]) delete byId[id]; });
+  S.bookmarks=Object.keys(byId).map(id=>byId[id]).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  S.bmGone=gone;
+  save();
+  if(view.name==='reader'){ bmDecorate(); bmRenderList(); bmMarkBtnSync(); }
+}
+
+/* ---------- Phase 16: Ask the chronicler ----------
+   A search over every finalized book on the shelf, in the current
+   UI language. The index is built lazily from the book JSONs the
+   shelf already fetched — one entry per paragraph, carrying its
+   plain text plus a diacritic-free, lowercased twin and a map from
+   each normalized character back to its source character, so a
+   query typed without accents ("cancion") finds its accented text
+   ("canción") and the snippet can still bold the ORIGINAL letters.
+   Matching is a plain substring over the normalized twin; a hit
+   opens the book at that chapter and lands on that paragraph. */
+let chronIdx=null, chronIdxLang=null;
+function chronNormMap(s){
+  let n=''; const map=[];
+  for(let i=0;i<s.length;i++){
+    const d=s[i].normalize('NFD');
+    for(const ch of d){
+      const cp=ch.codePointAt(0);
+      if(cp>=0x300 && cp<=0x36f) continue; /* combining marks: the accent itself */
+      const low=ch.toLowerCase();
+      for(const c of low){ n+=c; map.push(i); }
+    }
+  }
+  return {n, map};
+}
+function chronNorm(s){ return chronNormMap(s||'').n; }
+function chronParas(html){
+  const out=[]; const re=/<p[^>]*>([\s\S]*?)<\/p>/g; let m;
+  while((m=re.exec(html||''))){
+    out.push(m[1].replace(/<[^>]+>/g,'')
+      .replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+      .replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&')
+      .replace(/\s+/g,' ').trim());
+  }
+  return out;
+}
+function chronBuild(){
+  if(chronIdx && chronIdxLang===S.lang) return chronIdx;
+  const idx=[];
+  LIB.forEach(b=>{
+    (b.chapters[S.lang]||[]).forEach(c=>{
+      chronParas(c.html).forEach((txt, pi)=>{
+        if(!txt) return;
+        const nm=chronNormMap(txt);
+        idx.push({book:b.id, bookTitle:b.title[S.lang], ch:c.n, chTitle:c.title, para:pi, text:txt, norm:nm.n, map:nm.map});
+      });
+    });
+  });
+  chronIdx=idx; chronIdxLang=S.lang;
+  return idx;
+}
+function chronSearch(q){
+  const nq=chronNorm((q||'').trim());
+  if(nq.length<3) return {hits:[], short:true};
+  const idx=chronBuild(), hits=[];
+  for(const e of idx){
+    const pos=e.norm.indexOf(nq);
+    if(pos<0) continue;
+    const mStart=e.map[pos], mEnd=e.map[pos+nq.length-1]+1;
+    const s=Math.max(0, mStart-68), en=Math.min(e.text.length, mEnd+68);
+    hits.push({book:e.book, bookTitle:e.bookTitle, ch:e.ch, chTitle:e.chTitle, para:e.para,
+      pre:(s>0?'…':'')+e.text.slice(s, mStart), mid:e.text.slice(mStart, mEnd), post:e.text.slice(mEnd, en)+(en<e.text.length?'…':'')});
+    if(hits.length>=30) break;
+  }
+  return {hits, short:false};
+}
+function chronHTML(){
+  return '<section class="chron"><h2 class="secttl">'+esc(t().chronTitle)+'</h2><p class="secsub">'+esc(t().chronSub)+'</p>'
+    +'<input id="chronQ" type="search" autocomplete="off" placeholder="'+esc(t().chronPh)+'" aria-label="'+esc(t().chronTitle)+'">'
+    +'<div class="chronres" id="chronRes"></div></section>';
+}
+function chronRender(q){
+  const el=document.getElementById('chronRes'); if(!el) return;
+  if(!(q||'').trim()){ el.innerHTML=''; return; }
+  const r=chronSearch(q);
+  if(r.short){ el.innerHTML='<p class="chronnote">'+esc(t().chronShort)+'</p>'; return; }
+  if(!r.hits.length){ el.innerHTML='<p class="chronnote">'+esc(t().chronNone)+'</p>'; return; }
+  el.innerHTML=r.hits.map((h,i)=>'<button type="button" class="chronhit" data-chronhit="'+i+'">'
+    +'<div class="chmeta">'+esc(h.bookTitle)+' · '+esc(t().chapter+' '+h.ch)+' · '+esc(h.chTitle)+'</div>'
+    +'<div class="chsnip">'+esc(h.pre)+'<b>'+esc(h.mid)+'</b>'+esc(h.post)+'</div></button>').join('');
+  el.querySelectorAll('[data-chronhit]').forEach(btn=>btn.onclick=()=>{
+    const h=r.hits[parseInt(btn.getAttribute('data-chronhit'),10)]; if(!h) return;
+    followTarget={bookId:h.book, ch:h.ch, para:h.para};
+    if(curTab()!=='libro'){ S.tab='libro'; save(); }
+    openReader(h.book);
+    markNav(); syncChrome();
+  });
+}
+function bindChron(){
+  const cq=document.getElementById('chronQ'); if(!cq) return;
+  let deb=0;
+  cq.addEventListener('input', ()=>{ clearTimeout(deb); deb=setTimeout(()=>chronRender(cq.value), 180); });
+}
+/* Test hooks (Phase 16): the harness reaches the comfort state, the
+   bookmark store/merge and the chronicler the same way it reaches
+   the read-along's internals. Not used by the page itself. */
+window.__p16Test={
+  comfort:()=>({font:S.rfont, lh:S.rlh, theme:S.rtheme}),
+  bm:{ list:()=>S.bookmarks, gone:()=>S.bmGone, forBook:bmFor, find:bmFind, add:bmAdd,
+       remove:bmRemove, setNote:bmSetNote, toggle:bmToggleAt, current:bmCurrentPara,
+       merge:mergeBmCloud, jump:bmJump, decorate:bmDecorate },
+  chron:{ search:chronSearch, norm:chronNorm, paras:chronParas, build:chronBuild }
+};
+
 function renderShelf(){
   view={name:'shelf', bookId:null};
   ctlHide();
@@ -2696,6 +3211,7 @@ function renderShelf(){
   let html='';
   if(!LIB.length){ html+='<p class="empty">'+esc(t().empty)+'</p>'; }
   else{
+    html+=chronHTML(); /* Phase 16: Ask the chronicler crowns the shelf */
     html+='<div class="shelf">'+LIB.map(b=>{
     const segs=(b.segments[S.lang]||[]).length;
     const pos=listenPos(b.id);
@@ -2711,6 +3227,7 @@ function renderShelf(){
     }).join('')+'</div>';
   }
   app.innerHTML=html;
+  bindChron();
   app.querySelectorAll('button[data-act]').forEach(btn=>btn.onclick=()=>{
     const b=LIB.find(x=>x.id===btn.dataset.id); if(!b) return;
     if(btn.dataset.act==='read') openReader(b.id);
@@ -2764,7 +3281,7 @@ function renderReader(bookId, scrollTop){
   const hasSeg=segs.some(s=>s.chapter===ch);
   app.innerHTML='<div class="readerhead"><button class="btn back" id="bkBack">'+esc(t().back)+'</button>'
     +'<h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div></div>'
-    +'<div class="chapter-body" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'
+    +'<div class="chapter-body'+comfortCls()+'" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'
     +((b.previously && b.previously[String(ch)] && b.previously[String(ch)][S.lang])
        ? '<div class="epigraph">'+esc(t().previously)+': '+esc(b.previously[String(ch)][S.lang])+'</div>' : '')
     +c.html+'</div>'
@@ -2786,6 +3303,7 @@ function renderReader(bookId, scrollTop){
      the timings are already cached, and leaves the DOM pristine when
      the mode is off. */
   raSetup();
+  bmDecorate(); /* Phase 16: the ribbons hang once the chapter DOM settles */
   bindTrackButtons(app);
   bindVoiceButtons(app);
   bindReaction(b, ch);
@@ -2795,7 +3313,7 @@ function renderReader(bookId, scrollTop){
   /* A followed landing goes to the narrated paragraph, not the top —
      and it lands even if the reader recently scrolled by hand (a
      chapter change is the one move that always re-seats them). */
-  if(landPara>=0){ raLastLand={bookId, ch, para:landPara}; raLandOnPara(landPara); }
+  if(landPara>=0){ raLastLand={bookId, ch, para:landPara}; followLanded=true; raLandOnPara(landPara); bmPulse(landPara); }
   else if(scrollTop) window.scrollTo(0,0);
 }
 function setChapter(b, ch){ S.read[b.id]=S.read[b.id]||{}; S.read[b.id][S.lang]={ch}; S.pts=S.pts||{}; S.pts[b.id]=Date.now(); save(); FB.pushSoon(); renderReader(b.id, true); }
@@ -3103,6 +3621,8 @@ const READALONG_OFFSET_S=-1.0;  // paragraph-mode calibration only: seconds adde
 const RA_WORD_OFFSET_S=0;       // word/sentence modes: the aligned times are real, so the offset defaults to 0; kept as the same kind of knob
 let raCur=-1;          // paragraph index currently highlighted, paragraph mode (-1 = none)
 let followTarget=null; // Phase 13 (Part B): {bookId, ch, para} the next renderReader of that book must open at — set by Continue reading, the loadSegment follow and the renderApp return; consumed by renderReader
+let libroReturn=false; // Phase 16 (Part 4): goTab sets this when the user really switches INTO El libro from another window; renderApp consumes it — a tab return is what arms the full voice landing (ordinary re-renders while already in El libro keep Phase 13's gentler chapter-change-only follow)
+let followLanded=false; // Phase 16 (Part 4): renderReader sets this when a follow landing just seated the scroll; goTab's per-tab scroll restore must not yank it back
 let raLastLand=null;   // Phase 13 (Part B): the last followed landing {bookId, ch, para} (also the harness's witness)
 let raHoldUntil=0;     // auto-scroll suspended until this timestamp (the reader scrolled by hand)
 let raSelfScroll=false;
@@ -3282,14 +3802,30 @@ function raUnwrapAll(){
 function raAnyOn(){ return !!(S.raWord || S.raSent); }
 function raSetup(){
   if(view.name!=='reader' || !view.bookId) return;
-  if(!raAnyOn()){ if(raBuiltKey) raUnwrapAll(); return; }
+  /* Phase 16 (Part 4): the reader's DOM is rebuilt from scratch on
+     every render — while another window is showing there is no
+     chapter body to build on, and "building" then would only poison
+     the word-file entry (a zero-paragraph mismatch marked failed).
+     The wrap waits for the next reader render. */
+  if(!document.querySelector('.chapter-body')) return;
+  if(!raAnyOn()){ if(raBuiltKey) raUnwrapAll(); bmDecorate(); return; }
   const entry=raEnsureWords();
-  if(!entry || entry.state!=='ok'){ if(raBuiltKey && raBuiltKey!==raViewKey()) raUnwrapAll(); return; }
-  if(raBuiltKey===raViewKey()){ raUpdate(true); return; }
+  if(!entry || entry.state!=='ok'){ if(raBuiltKey && raBuiltKey!==raViewKey()) raUnwrapAll(); raUpdate(true); bmDecorate(); return; }
+  /* The built key alone is NOT proof the wrap exists (Part 4 root
+     cause): renderReader re-assigns innerHTML on every render — tab
+     switches included — discarding every wrapped span, while
+     raBuiltKey and the word/sentence lists keep pointing at the dead
+     DOM. The ticker then lights nodes nobody can see, in word AND
+     sentence modes alike, until the chapter happens to change. The
+     invariant lives here, at the state layer: a built chapter whose
+     spans are no longer connected is not built — drop the stale
+     state and wrap the fresh DOM. */
+  if(raBuiltKey===raViewKey() && raWordList.length && raWordList[0].el.isConnected){ raUpdate(true); bmDecorate(); return; }
   raUnwrapAll();
   if(raWrapChapter(entry.data)) raBuiltKey=raViewKey();
   else entry.state='fail';   // stream mismatch: degrade this chapter to paragraph mode
   raUpdate(true);
+  bmDecorate(); /* Phase 16: the wrap rebuilt the DOM — the ribbons hang again */
 }
 /* The layer combination that actually drives the light right now:
    the chosen real layers only when the word file is loaded,
@@ -3315,7 +3851,7 @@ function raToggleSync(){
     x.classList.toggle('on', on);
     x.setAttribute('aria-checked', on? 'true':'false');
   });
-  if(!raAnyOn()){ raClear(); if(raBuiltKey) raUnwrapAll(); return; }
+  if(!raAnyOn()){ raClear(); if(raBuiltKey) raUnwrapAll(); bmDecorate(); return; }
   raSetup();
   raUpdate(true);
 }
@@ -3538,6 +4074,7 @@ const FB={
     if(this.ok) return; this.ok=true;
     const cbs=this._readyCbs.splice(0); cbs.forEach(cb=>{ try{ cb(); }catch(e){} });
     this.syncProgress();
+    this.syncBookmarks();
     this.startGuestbook();
     this.startPoll();
     this._gradeQueue.splice(0).forEach(g=>this.postGrade(g.bookId, g.entry));
@@ -3586,6 +4123,29 @@ const FB={
     if(!this.ok) return;
     if(this._pushTimer) clearTimeout(this._pushTimer);
     this._pushTimer=setTimeout(()=>{ FB._pushTimer=null; FB.pushNow(); }, 1500);
+  },
+  /* --- bookmarks (Phase 16): one owner-only doc, bookmarks/{uid},
+     holding the full item list + deletion tombstones. The merge
+     itself lives in mergeBmCloud(); this is only its transport,
+     mirroring the progress sync's shape: pull, merge, push back.
+     FB absent → nothing here runs and bookmarks stay local. --- */
+  _bmTimer:null,
+  pushBmSoon(){
+    if(!this.ok) return;
+    if(this._bmTimer) clearTimeout(this._bmTimer);
+    this._bmTimer=setTimeout(()=>{ FB._bmTimer=null; FB.pushBmNow(); }, 1500);
+  },
+  pushBmNow(){
+    if(!this.db || !this.uid) return;
+    try{ this.db.collection('bookmarks').doc(this.uid).set({items:S.bookmarks||[], gone:S.bmGone||{}, updatedAt:Date.now()}).catch(()=>{}); }catch(e){}
+  },
+  syncBookmarks(){
+    if(!this.db || !this.uid) return;
+    const ref=this.db.collection('bookmarks').doc(this.uid);
+    ref.get().then(snap=>{
+      try{ if(snap.exists) mergeBmCloud(snap.data()||{}); }catch(e){}
+      this.pushBmNow();
+    }).catch(()=>{ this.pushBmNow(); });
   },
   /* --- grades: create-only in the cloud; the site NEVER reads them back --- */
   postGrade(bookId, entry){
@@ -3975,7 +4535,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=22;
+const SHELL_VERSION=23;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

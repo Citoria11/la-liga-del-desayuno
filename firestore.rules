@@ -41,5 +41,39 @@ service cloud.firestore {
       allow create: if request.auth != null;
       allow update, delete: if false;
     }
+
+    // Listen Together rooms (Phase 17): PARTY-SCALE TRUST, stated
+    // plainly — any signed-in (anonymous) party member can read a
+    // room and write its shared playback state; that is what lets a
+    // guest's phone follow the host's. The room code is the only
+    // gate (unguessable, shared by the host on purpose). Presence
+    // entries are stricter: a member doc is writable ONLY by its
+    // owner's uid, though anyone at the table can see who's in.
+    match /rooms/{code} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null;
+      allow delete: if false;
+      match /members/{uid} {
+        allow read: if true;
+        allow write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Prediction votes (Phase 17): same shape as pollVotes — public
+    // tallies, one create-only doc per user per prediction.
+    match /predictions/{doc} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if false;
+    }
+
+    // Campaign diary (Phase 17): the players' own in-character
+    // words. Public to read, signed-in to post, no edits or deletes
+    // through the site (v1 carries no moderation machinery).
+    match /diary/{doc} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if false;
+    }
   }
 }

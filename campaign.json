@@ -722,6 +722,40 @@
     ],
     "closes": "2027-01-10"
   },
+  "prediction": {
+    "id": "bavlorna-mirando-2",
+    "book": "la-torre-que-quiso-celebrar",
+    "question": {
+      "es": "¿Estará Bavlorna mirando la próxima sesión?",
+      "en": "Will Bavlorna be watching the next session?"
+    },
+    "options": [
+      {
+        "id": "si-siempre",
+        "label": {
+          "es": "Sí, como siempre",
+          "en": "Yes, as always"
+        }
+      },
+      {
+        "id": "no-esta-vez",
+        "label": {
+          "es": "No, esta vez no",
+          "en": "Not this time"
+        }
+      },
+      {
+        "id": "peor-que-mirar",
+        "label": {
+          "es": "Será peor que mirar",
+          "en": "Worse than watching"
+        }
+      }
+    ],
+    "closesAt": "2027-01-03T18:00:00-06:00",
+    "revealAfter": "2027-01-03T22:00:00-06:00",
+    "verdict": null
+  },
   "roadmap": [
     {
       "es": "Foto de perfil a tu elección — cuando lleguen las cuentas, podrás cambiar tu retrato",

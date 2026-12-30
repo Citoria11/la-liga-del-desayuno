@@ -716,6 +716,68 @@ html.lb-open, body.lb-open{overflow:hidden}
 .ambvol input[type=range]{width:96px;accent-color:var(--gold)}
 /* Phase 10: the narration volume slider moved OUT of the player bar
    into the reader-controls panel (see .ctlpanel .pvol above). */
+
+/* ---------- Phase 17: Listen Together (player bar + orb panel) ---------- */
+#player .ltrow{display:flex;justify-content:center;margin-top:.45rem}
+#player .ltbtn{width:auto;height:34px;border-radius:999px;padding:0 .95rem;font-size:.8rem;font-family:Cinzel,serif;letter-spacing:.04em;gap:.45rem}
+#player .ltbtn.on{border-color:var(--gold-hi);color:#f2cf7e}
+.ltpanel{margin-top:.55rem;border-top:1px solid rgba(217,164,65,.35);padding:.6rem .1rem .1rem;font-size:.92rem;color:var(--wood-ink)}
+.ltpanel .btn{background:linear-gradient(180deg,var(--wood-hi),var(--wood));border-color:var(--gold-soft);color:var(--wood-ink);box-shadow:none}
+.ltpanel .btn.primary{color:#f2cf7e;border-color:var(--gold)}
+.ltpanel .ltnote{color:var(--wood-muted);font-style:italic;margin:.35rem 0}
+.ltpanel .ltcode{font-family:Cinzel,serif;font-size:1.55rem;letter-spacing:.32em;color:#f2cf7e;text-align:center;margin:.25rem 0 .1rem}
+.ltpanel .ltcodelbl{text-align:center;color:var(--wood-muted);font-size:.8rem;letter-spacing:.06em}
+.ltpanel .ltrow2{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem}
+.ltpanel .ltrow2 .btn{flex:0 1 auto;min-height:40px}
+.ltpanel input[type=text]{flex:1 1 130px;min-width:0;background:rgba(0,0,0,.28);border:1px solid var(--gold-soft);border-radius:8px;color:var(--wood-ink);padding:.5rem .7rem;font-size:1rem;letter-spacing:.14em;text-transform:uppercase}
+.ltpanel input[type=text]::placeholder{color:var(--wood-muted);letter-spacing:.02em;text-transform:none}
+.ltpanel .ltlink{display:block;width:100%;text-align:center;color:var(--gold-hi);font-size:.82rem;margin-top:.4rem;word-break:break-all}
+.ltmembers{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin-top:.55rem}
+.ltmember{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--gold-soft);border-radius:999px;padding:.18rem .6rem .18rem .22rem;font-size:.82rem;color:var(--wood-ink)}
+.ltmember img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid var(--gold-soft)}
+.ltmember .lthost{color:#f2cf7e;font-size:.7rem;letter-spacing:.05em}
+/* The orb panel's copy of the room controls (reader) — same markup,
+   parchment surface instead of the player's dark wood. */
+.ltbox{font-size:.92rem}
+.ltbox .ltnote{color:var(--muted);font-style:italic;margin:.35rem 0}
+.ltbox .ltcode{font-family:Cinzel,serif;font-size:1.35rem;letter-spacing:.3em;color:var(--accent);text-align:center;margin:.25rem 0 .1rem}
+.ltbox .ltcodelbl{text-align:center;color:var(--muted);font-size:.78rem;letter-spacing:.06em}
+.ltbox .ltrow2{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.ltbox .ltrow2 .btn{flex:1 1 auto;min-height:40px}
+.ltbox input[type=text]{flex:1 1 120px;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--ink);padding:.5rem .7rem;font-size:1rem;letter-spacing:.14em;text-transform:uppercase}
+.ltbox .ltlink{display:block;text-align:center;color:var(--accent);font-size:.8rem;margin-top:.4rem;word-break:break-all}
+.ltbox .ltmembers{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
+.ltbox .ltmember{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);border-radius:999px;padding:.18rem .6rem .18rem .22rem;font-size:.82rem}
+.ltbox .ltmember img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid var(--border)}
+.ltbox .ltmember .lthost{color:var(--accent);font-size:.7rem;letter-spacing:.05em}
+
+/* ---------- Phase 17: shareable quote cards ---------- */
+.qshare{margin-top:.55rem;font-size:.8rem;padding:.34rem .8rem;min-height:38px}
+.lbshare{margin-top:.8rem}
+
+/* ---------- Phase 17: the prediction (Crónica, above the poll) ---------- */
+.prediction{margin-top:2.4rem}
+.prediction .predlock{color:var(--muted);font-style:italic}
+.prediction .predverdict{margin-top:.8rem;border:1px solid var(--gold);border-radius:10px;background:linear-gradient(180deg,var(--surface),var(--surface2));padding:.7rem .9rem}
+.prediction .predverdict .pv-lbl{font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.07em;color:var(--accent);display:block;margin-bottom:.25rem}
+
+/* ---------- Phase 17: the campaign diary (La partida) ---------- */
+.diary{margin-top:2.4rem}
+.diary .dform{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem}
+.diary .das{font-style:italic;color:var(--muted)}
+.diary textarea{background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--ink);padding:.6rem .75rem;font:inherit;resize:vertical}
+.diary .dform .btn{align-self:stretch}
+.dentry{border-top:1px solid var(--border);padding:.65rem 0;display:flex;gap:.7rem}
+.dentry img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--gold-soft);flex:none}
+.dentry .dmain{flex:1 1 auto;min-width:0}
+.dentry .dhead{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline}
+.dentry .dname{font-family:Cinzel,serif;font-size:.92rem;color:var(--accent)}
+.dentry .dtime{color:var(--muted);font-size:.8rem;white-space:nowrap}
+.dentry .dtext{margin-top:.15rem;white-space:pre-wrap;overflow-wrap:break-word}
+.dentry .dbook{color:var(--muted);font-size:.78rem;font-style:italic;margin-top:.2rem}
+.diarylatest{margin-top:.6rem;border-top:1px dashed var(--border);padding-top:.5rem;font-size:.88rem}
+.diarylatest .dl-lbl{display:block;font-family:Cinzel,serif;font-size:.7rem;letter-spacing:.06em;color:var(--accent);margin-bottom:.15rem}
+.diarylatest .dl-text{font-style:italic;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -759,6 +821,13 @@ html.lb-open, body.lb-open{overflow:hidden}
       <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0">
       <span id="pDur">0:00</span>
     </div>
+    <!-- Listen Together (Phase 17): one quiet row under the seek bar —
+         create or join a synced-listening room. The panel unfolds in
+         place; solo playback never sees it. -->
+    <div class="ltrow">
+      <button class="pbtn ltbtn" id="pTogether" type="button" aria-expanded="false">👥 <span id="pTogetherLbl">Escuchar juntos</span></button>
+    </div>
+    <div id="ltPanel" class="ltpanel hidden"></div>
   </div>
 </div>
 <!-- Reader controls (Phase 10): the old sticky chapter bar is gone from
@@ -785,6 +854,7 @@ html.lb-open, body.lb-open{overflow:hidden}
     <img id="lbImg" alt="">
     <blockquote id="lbQuote"></blockquote>
     <figcaption id="lbAttr"></figcaption>
+    <button class="btn lbshare" id="lbShare" type="button">↗ <span data-lbshare>Compartir</span></button>
   </figure>
 </div>
 <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
@@ -823,6 +893,23 @@ const STR = {
       chronTitle:'Pregúntale al cronista', chronSub:'Busca cualquier frase en todos los libros del estante.',
       chronPh:'Escribe una frase…', chronShort:'Escribe al menos 3 letras para buscar.',
       chronNone:'Nada en las crónicas coincide con eso.',
+      ltTitle:'Escuchar juntos', ltHost:'Crear una sala', ltJoin:'Unirme', ltCodePh:'Código de la sala',
+      ltYourCode:'Tu código de sala', ltCopy:'Copiar enlace', ltCopied:'¡Enlace copiado!',
+      ltEnd:'Terminar sesión', ltLeave:'Salir de la sala', ltRejoin:'Volver al grupo',
+      ltStepped:'Saliste del grupo: tu escucha es tuya otra vez.',
+      ltClosed:'La sesión terminó: el anfitrión cerró la sala.', ltOk:'Entendido',
+      ltDriving:'Estás conduciendo la escucha.', ltFollowing:'La escucha sigue al anfitrión.',
+      ltHostWord:'Anfitrión', ltInRoom:'En la sala', ltWaiting:'Esperando a que el anfitrión ponga algo…',
+      ltNeedConn:'Escuchar juntos necesita conexión.', ltRoomOf:'Sala de',
+      shareQuote:'Compartir', shareFail:'No se pudo compartir la tarjeta.',
+      predTitle:'La predicción de la mesa', predCloses:'Se cierra al empezar la sesión.',
+      predLocked:'La votación se cerró: la sesión ya empezó.', predReveal:'Los resultados se revelan tras la sesión.',
+      predVerdict:'Así fue', predYours:'tu predicción',
+      diaryTitle:'Diario de campaña', diarySub:'Tres líneas de cada quien, en la voz de su personaje.',
+      diaryPh:'Escribe como tu personaje…', diaryPost:'Dejar la entrada', diaryAs:'como',
+      diaryEmpty:'El diario está en blanco: la primera entrada espera una voz.',
+      diaryNeedId:'Elige tu personaje en Comunidad para escribir como él.',
+      diaryLatest:'Su última entrada', diaryOffline:'El diario necesita conexión para abrirse.',
       viewImage:'Ver ilustración', closeLbl:'Cerrar',
       voices:'Las voces', voicesSub:'El reparto que da voz al audiolibro.', hearVoice:'Escuchar su voz',
       whoTitle:'¿Quién eres?', guestName:'Invitado/a',
@@ -881,6 +968,23 @@ const STR = {
       chronTitle:'Ask the chronicler', chronSub:'Search any phrase across every book on the shelf.',
       chronPh:'Type a phrase…', chronShort:'Type at least 3 letters to search.',
       chronNone:'Nothing in the chronicles matches that.',
+      ltTitle:'Listen together', ltHost:'Create a room', ltJoin:'Join', ltCodePh:'Room code',
+      ltYourCode:'Your room code', ltCopy:'Copy link', ltCopied:'Link copied!',
+      ltEnd:'End session', ltLeave:'Leave the room', ltRejoin:'Rejoin the group',
+      ltStepped:'You stepped out: your listening is your own again.',
+      ltClosed:'The session is over: the host closed the room.', ltOk:'Got it',
+      ltDriving:'You are conducting the listening.', ltFollowing:'Your listening follows the host.',
+      ltHostWord:'Host', ltInRoom:'In the room', ltWaiting:'Waiting for the host to play something…',
+      ltNeedConn:'Listen together needs a connection.', ltRoomOf:'Room of',
+      shareQuote:'Share', shareFail:'The card could not be shared.',
+      predTitle:'The table’s prediction', predCloses:'Voting closes when the session starts.',
+      predLocked:'Voting is closed: the session has begun.', predReveal:'Results are revealed after the session.',
+      predVerdict:'How it went', predYours:'your prediction',
+      diaryTitle:'Campaign diary', diarySub:'A few lines from each of them, in their character’s voice.',
+      diaryPh:'Write as your character…', diaryPost:'Leave the entry', diaryAs:'as',
+      diaryEmpty:'The diary is blank: its first entry is waiting for a voice.',
+      diaryNeedId:'Pick your character in Community to write as them.',
+      diaryLatest:'Their latest entry', diaryOffline:'The diary needs a connection to open.',
       viewImage:'View illustration', closeLbl:'Close',
       voices:'The Voices', voicesSub:'The cast behind the audiobook.', hearVoice:'Hear their voice',
       whoTitle:'Who are you?', guestName:'Guest',
@@ -916,7 +1020,7 @@ const STR = {
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false,
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false,
   rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
@@ -979,6 +1083,16 @@ let RA=null;          // readalong.json (per-paragraph narration timings)
 let VOICES=null;      // voices.json (audiobook cast + sample clips)
 let view={name:'shelf', bookId:null, ch:1};
 let P={book:null, queue:[], idx:0};  // player state
+/* Listen Together state (Phase 17) — declared with the player state
+   because saveListenPos() consults it: a guest following a room
+   never writes their own progress from the room's playback. The
+   room logic itself lives in the LT module at the player. */
+const LT={mode:null, code:null, open:false, room:null, members:{}, steppedOut:false,
+  closedSeen:false, pendingCode:null, appliedKey:null, unsub:null, unsubMembers:null,
+  beat:null, drift:null};
+try{ const rc=new URLSearchParams(location.search).get('room');
+  if(rc) LT.pendingCode=rc.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||null;
+}catch(e){}
 const t=()=>STR[S.lang];
 const esc=s=>s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>{ s=Math.max(0,Math.floor(s||0)); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
@@ -1004,6 +1118,7 @@ function setLang(l){
   renderApp();
   if(P.book) updatePlayerMeta();
   if(sw) langSwitchApply(sw);
+  ltAfterLang(); /* Phase 17: the room controls speak the new language too; a host's room follows the switch */
 }
 document.getElementById('langEs').onclick=()=>setLang('es');
 document.getElementById('langEn').onclick=()=>setLang('en');
@@ -2590,9 +2705,10 @@ function renderInicio(){
      partida — its lines feed the tavern bubbles) → the DM grading
      section (Phase 13, moved here from El libro) → jukebox deck →
      panels grid. Navigation lives solely in the chrome menu. */
-  let html=hearthHTML()+tavernHTML()+questsHTML()+gradeSectionHTML()+deckHTML()
+  let html=hearthHTML()+ltSectionHTML()+tavernHTML()+questsHTML()+gradeSectionHTML()+deckHTML()
     +'<div class="panels">'+boardHTML()+gbPeekHTML()+'</div>';
   app.innerHTML=html;
+  renderLT(); /* Phase 17: the room controls live here too — a guest arriving by link lands on Inicio */
   bindQuoteThumbs(app);
   app.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.getAttribute('data-goto')));
   app.querySelectorAll('[data-cont]').forEach(btn=>btn.onclick=()=>{
@@ -2615,16 +2731,18 @@ function renderPartida(){
   /* Phase 10: the open-threads board moved to Inicio, under the
      tavern stage (its lines now also feed the tavern's bubbles);
      La partida keeps the company and the NPC gallery. */
-  app.innerHTML=charsHTML()+npcsHTML();
+  app.innerHTML=charsHTML()+npcsHTML()+diaryHTML();
   bindTrackButtons(app);
   bindVoiceButtons(app);
+  bindDiary();
   animIn();
 }
 function renderCronica(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  app.innerHTML=quotesHTML()+pollHTML();
+  app.innerHTML=quotesHTML()+predictionHTML()+pollHTML();
   bindQuoteThumbs(app);
+  bindPrediction();
   bindPoll();
   animIn();
 }
@@ -2705,6 +2823,7 @@ function charsHTML(){
       +'<div class="stat"><span class="chip'+(c.guest?' guestchip':'')+'">'+esc(t().statusL)+': '+esc(c.status[S.lang])+'</span>'
       +themeBtn(charTheme(c), c.name)+'</div>'
       +charActionsHTML(c)
+      +'<div class="diarylatest hidden" data-diary-for="'+esc(c.id)+'"></div>'
       +(c.guest? '' : analysisHTML(c))
       +'</div></article>';
   }).join('')+'</div>';
@@ -2729,13 +2848,18 @@ function bindQuoteThumbs(root){
   (root||document).querySelectorAll('[data-qimg]').forEach(b=>{
     b.onclick=()=>openLightbox(parseInt(b.getAttribute('data-qimg'),10));
   });
+  /* Phase 17: the shareable quote card rides the same binding pass. */
+  (root||document).querySelectorAll('[data-qshare]').forEach(b=>{
+    b.onclick=()=>shareQuote(parseInt(b.getAttribute('data-qshare'),10));
+  });
 }
 function quotesHTML(){
   if(!CAMP || !CAMP.quotes || !CAMP.quotes.length) return '';
   return secHead(t().quotes, t().quotesSub)+'<div class="quotes">'+CAMP.quotes.map((q,qi)=>{
     const sp=typeof q.speaker==='string'? q.speaker : q.speaker[S.lang];
     return '<figure class="quote"><div class="qmain">'+quoteThumbHTML(q, qi)+'<blockquote>'+esc(q[S.lang])+'</blockquote></div>'
-      +'<figcaption>— '+esc(sp)+' · '+esc(t().chapter)+' '+q.chapter+'</figcaption></figure>';
+      +'<figcaption>— '+esc(sp)+' · '+esc(t().chapter)+' '+q.chapter+'</figcaption>'
+      +'<button type="button" class="btn qshare" data-qshare="'+qi+'">↗ '+esc(t().shareQuote)+'</button></figure>';
   }).join('')+'</div>';
 }
 
@@ -2746,13 +2870,15 @@ function quotesHTML(){
    ✕, a tap on the backdrop itself, Esc, or a downward swipe. While
    open, .lb-open scroll-locks the page behind it. */
 const lbEl=document.getElementById('lightbox');
-let lbIsOpen=false, lbTouchY=null;
+let lbIsOpen=false, lbTouchY=null, lbCurrent=-1;
 function openLightbox(qi){
   const q=(CAMP&&CAMP.quotes||[])[qi]; if(!q || !q.img || !lbEl) return;
+  lbCurrent=qi; /* Phase 17: the lightbox's Share button cards THIS quote */
   const sp=typeof q.speaker==='string'? q.speaker : q.speaker[S.lang];
   document.getElementById('lbImg').src=q.img;
   document.getElementById('lbQuote').textContent=q[S.lang];
   document.getElementById('lbAttr').textContent='— '+sp+' · '+t().chapter+' '+q.chapter;
+  const lbSh=document.querySelector('[data-lbshare]'); if(lbSh) lbSh.textContent=t().shareQuote;
   document.getElementById('lbClose').setAttribute('aria-label', t().closeLbl+' / Close');
   lbIsOpen=true;
   lbEl.classList.remove('hidden');
@@ -2770,6 +2896,7 @@ function closeLightbox(){
 }
 if(lbEl){
   document.getElementById('lbClose').onclick=closeLightbox;
+  document.getElementById('lbShare').onclick=()=>{ if(lbCurrent>=0) shareQuote(lbCurrent); };
   lbEl.addEventListener('click', e=>{ if(e.target===lbEl) closeLightbox(); });
   document.addEventListener('keydown', e=>{ if(lbIsOpen && (e.key==='Escape' || e.key==='Esc')) closeLightbox(); });
   lbEl.addEventListener('touchstart', e=>{ lbTouchY=(e.touches&&e.touches[0])? e.touches[0].clientY : null; }, {passive:true});
@@ -2875,7 +3002,11 @@ function ctlFill(b, ch){
        reader is on, and this book's bookmark shelf beneath it. */
     +'<div class="ctlrow"><button class="btn" id="bkMarkBtn" type="button">'+esc(t().bmMark)+'</button></div>'
     +'<div class="ctlgroup">'+esc(t().bmTitle)+'</div>'
-    +'<div class="bkmarks" id="bkMarks"></div>';
+    +'<div class="bkmarks" id="bkMarks"></div>'
+    /* Phase 17: Listen Together rides the orb too — the same room
+       controls as the player bar, filled by renderLT(). */
+    +'<div class="ctlgroup">'+esc(t().ltTitle)+'</div>'
+    +'<div class="ltbox" data-ltbox></div>';
   document.getElementById('bkChap').onchange=e=>{ setChapter(b, parseInt(e.target.value,10)); };
   document.getElementById('fDown').onclick=()=>{ S.font=Math.max(0,S.font-1); save(); renderReader(b.id,false); };
   document.getElementById('fUp').onclick=()=>{ S.font=Math.min(FONTSTEPS.length-1,S.font+1); save(); renderReader(b.id,false); };
@@ -2897,6 +3028,7 @@ function ctlFill(b, ch){
   const mb=document.getElementById('bkMarkBtn');
   if(mb) mb.onclick=()=>{ const p=bmCurrentPara(); if(p>=0) bmToggleAt(view.bookId, S.lang, view.ch, p); };
   bmRenderList(); bmMarkBtnSync();
+  renderLT(); /* Phase 17: fill the orb's room box for this chapter */
   const ambB=document.getElementById('ambToggle');
   ambB.onclick=()=>toggleAmbience();
   const ambV=document.getElementById('ambVol');
@@ -3202,6 +3334,20 @@ window.__p16Test={
        merge:mergeBmCloud, jump:bmJump, decorate:bmDecorate },
   chron:{ search:chronSearch, norm:chronNorm, paras:chronParas, build:chronBuild }
 };
+/* Test hooks (Phase 17): the room state machine, the prediction's
+   phase clock, the diary store and the share-card painter, exposed
+   the same way as the Phase 16 hooks. Not used by the page itself. */
+window.__p17Test={
+  lt:{ state:()=>({mode:LT.mode, code:LT.code, open:LT.open, steppedOut:LT.steppedOut,
+        closedSeen:LT.closedSeen, pendingCode:LT.pendingCode, members:LT.members, room:LT.room}),
+       host:ltHostStart, join:ltGuestJoin, apply:ltApplyRoom, drift:ltDriftTick,
+       publish:ltPublish, end:ltHostEnd, leave:ltLeave, rejoin:ltRejoin, press:ltGuestPlayPress,
+       expected:ltExpected },
+  pred:{ phase:predPhase, setNow:ts=>{ P17_NOW=ts; renderPrediction(); }, state:()=>PRED,
+         setVerdict:v=>{ if(CAMP&&CAMP.prediction){ CAMP.prediction.verdict=v; renderPrediction(); } } },
+  diary:{ entries:()=>DIARY.entries, char:diaryChar },
+  share:{ draw:drawShareCard, wrap:shareWrap, quote:shareQuote }
+};
 
 function renderShelf(){
   view={name:'shelf', bookId:null};
@@ -3416,6 +3562,7 @@ function loadSegment(i, atTime, autoplay){
     renderReader(P.book.id, false);
   }
   if(autoplay && !S.muted) audio.play().catch(()=>{});
+  ltOnSegment(); /* Phase 17: a host's room follows every segment change */
 }
 function updatePlayerMeta(){
   if(!P.book) return;
@@ -3434,6 +3581,7 @@ function updatePlayerMeta(){
   }
 }
 function saveListenPos(){
+  if(LT.mode==='guest') return; /* Phase 17: a guest follows the room; the room's playback is not their progress */
   if(!P.book) return;
   S.listen[P.book.id]=S.listen[P.book.id]||{};
   S.listen[P.book.id][S.lang]={seg:P.idx, time:Math.floor(audio.currentTime||0)};
@@ -3441,7 +3589,7 @@ function saveListenPos(){
   save();
   FB.pushSoon();
 }
-document.getElementById('pPlay').onclick=()=>{ if(audio.paused){ unmuteForPlay(); audio.play().catch(()=>{}); } else audio.pause(); };
+document.getElementById('pPlay').onclick=()=>{ if(ltGuestPlayPress()) return; if(audio.paused){ unmuteForPlay(); audio.play().catch(()=>{}); } else audio.pause(); };
 document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else { unmuteForPlay(); loadSegment(P.idx-1, 0, true); } };
 document.getElementById('pNext').onclick=()=>{ unmuteForPlay(); loadSegment(P.idx+1, 0, true); };
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
@@ -3490,8 +3638,8 @@ function applyBookVolume(){
   else audio.volume= S.muted? 0 : Math.max(0, Math.min(1, S.bookVol));
 }
 applyBookVolume();
-audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); });
-audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textContent='▶'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); });
+audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); ltOnPlayState(); });
+audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textContent='▶'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); ltOnPlayState(); });
 /* ---------- Master mute (Phase 12, semantics reversed in Phase 15 Part D) ----------
    Victor: "a discrete mute button up top all the time, so they can
    stop any audio feed easily." One small speaker in the brand bar —
@@ -3595,6 +3743,282 @@ if('mediaSession' in navigator){
   set('seekforward', d=>{ audio.currentTime=Math.min(audio.duration||0, audio.currentTime+((d&&d.seekOffset)||30)); });
   set('seekto', d=>{ if(d.seekTime!=null) audio.currentTime=d.seekTime; });
 }
+
+/* ---------- Listen Together (Phase 17): synced playback in a room ----------
+   One Firestore doc, rooms/{code}, carries the shared playback
+   state; presence lives in its members/{uid} subcollection (each
+   member writable only by its owner — firestore.rules). The HOST
+   conducts: every play / pause / seek / segment / language change
+   publishes {book, lang, seg, chapter, pos, playing, at,
+   updatedAt (server), hostName, hostUid}, plus a ~5 s heartbeat
+   while playing. A GUEST subscribes and mirrors: the expected
+   position is pos + the time elapsed since the write while the
+   host plays, and a ~4 s drift check keeps the guest honest
+   (rate nudge 0.95/1.05 for small gaps, a hard seek past 4 s).
+   The guest cannot drive: their play/pause steps OUT instead,
+   with a Rejoin button to resync. Solo playback is the untouched
+   default — nothing here runs unless a room exists — and a guest's
+   playback never writes their own progress (saveListenPos stands
+   down in guest mode). Master-mute semantics hold inside rooms: a
+   muted guest is never auto-played by a snapshot; joining counts
+   as a deliberate press (Part D) and un-mutes. If Firebase is
+   unreachable the panel simply says so and the feature hides. */
+function ltRoomLink(code){ try{ return location.origin+location.pathname+'?room='+code; }catch(e){ return '?room='+code; } }
+function ltCodeGen(){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+function ltCharOf(who){ return ((CAMP&&CAMP.characters)||[]).find(c=>c.id===who)||null; }
+function ltNameOf(who){ const c=ltCharOf(who); return c? c.name : t().guestName; }
+function ltAtMs(d){
+  if(!d) return 0;
+  if(d.at) return d.at;
+  const u=d.updatedAt; if(u==null) return 0;
+  if(typeof u==='number') return u;
+  if(typeof u.toMillis==='function') return u.toMillis();
+  if(u.seconds) return u.seconds*1000;
+  return 0;
+}
+function ltExpected(d){
+  if(!d) return 0;
+  const base=d.pos||0;
+  if(!d.playing) return base;
+  const at=ltAtMs(d); if(!at) return base;
+  return base + Math.max(0, (Date.now()-at)/1000);
+}
+function ltState(){
+  if(!P.book || !P.queue.length) return {book:null, lang:S.lang, seg:0, chapter:null, pos:0, playing:false};
+  const seg=P.queue[P.idx];
+  return {book:P.book.id, lang:S.lang, seg:P.idx, chapter:seg? seg.chapter : null,
+          pos:Math.floor(audio.currentTime||0), playing:!audio.paused && !audio.ended};
+}
+function ltPublish(){
+  if(LT.mode!=='host' || !LT.code) return;
+  const st=ltState();
+  const data={book:st.book, lang:st.lang, seg:st.seg, chapter:st.chapter, pos:st.pos,
+    playing:st.playing, at:Date.now(), hostName:identityName(), hostUid:FB.uid||'', closed:false,
+    updatedAt:(typeof firebase!=='undefined' && firebase.firestore && firebase.firestore.FieldValue)
+      ? firebase.firestore.FieldValue.serverTimestamp() : Date.now()};
+  LT.room=data;
+  FB.ltPublish(LT.code, data);
+}
+/* Host hooks, called from the player's own seams (loadSegment, the
+   play/pause listeners, seeks, the language switch). Guests never
+   publish: their hooks check the mode and stand down. */
+function ltOnSegment(){ if(LT.mode==='host') ltPublish(); }
+function ltOnPlayState(){ if(LT.mode==='host') ltPublish(); }
+audio.addEventListener('seeked', ()=>{ if(LT.mode==='host') ltPublish(); });
+function ltAfterLang(){ renderLT(); if(LT.mode==='host') ltPublish(); }
+function ltTouch(){ if(LT.code && FB.uid) FB.ltTouchMember(LT.code, FB.uid, S.identity||'guest'); }
+function ltJoinPresence(){
+  if(!LT.code) return;
+  ltTouch();
+  if(LT.unsubMembers){ try{ LT.unsubMembers(); }catch(e){} LT.unsubMembers=null; }
+  LT.unsubMembers=FB.ltMembers(LT.code, m=>{ LT.members=m||{}; renderLT(); });
+}
+function ltStartTimers(){
+  ltStopTimers();
+  LT.beat=setInterval(()=>{ ltTouch(); if(LT.mode==='host' && !audio.paused) ltPublish(); }, 5000);
+  LT.drift=setInterval(()=>{ ltDriftTick(); }, 4000);
+}
+function ltStopTimers(){
+  if(LT.beat) clearInterval(LT.beat);
+  if(LT.drift) clearInterval(LT.drift);
+  LT.beat=LT.drift=null;
+}
+function ltTeardown(){
+  if(LT.unsub){ try{ LT.unsub(); }catch(e){} LT.unsub=null; }
+  if(LT.unsubMembers){ try{ LT.unsubMembers(); }catch(e){} LT.unsubMembers=null; }
+  ltStopTimers();
+  LT.mode=null; LT.code=null; LT.room=null; LT.members={};
+  LT.steppedOut=false; LT.closedSeen=false; LT.appliedKey=null;
+  if(audio.playbackRate!==1) audio.playbackRate=1;
+}
+function ltHostStart(){
+  if(!FB.ok){ renderLT(); return; }
+  unmuteForPlay(); /* creating the room is a deliberate press */
+  ltTeardown();
+  LT.mode='host'; LT.code=ltCodeGen(); LT.open=true;
+  ltPublish(); /* set-with-merge creates the doc */
+  ltJoinPresence();
+  ltStartTimers();
+  renderLT();
+}
+function ltHostEnd(){
+  if(LT.mode!=='host' || !LT.code) return;
+  FB.ltPublish(LT.code, {closed:true, playing:false, at:Date.now()});
+  ltTeardown();
+  renderLT();
+}
+function ltGuestJoin(code){
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+  if(!code || !FB.ok){ renderLT(); return; }
+  unmuteForPlay(); /* joining is a deliberate press (Part D) — the tap IS the autoplay gesture */
+  ltTeardown();
+  LT.mode='guest'; LT.code=code; LT.open=true;
+  LT.unsub=FB.ltSubscribe(code, d=>ltApplyRoom(d));
+  ltJoinPresence();
+  ltStartTimers();
+  renderLT();
+}
+function ltApplyRoom(d){
+  if(LT.mode!=='guest') return;
+  if(!d){ renderLT(); return; } /* no room under that code (yet): the panel keeps waiting */
+  LT.room=d;
+  if(d.closed){ ltGuestClosed(); return; }
+  if(LT.steppedOut){ renderLT(); return; }
+  const book=LIB.find(b=>b.id===d.book);
+  if(!book || d.seg==null){ renderLT(); return; }
+  const queue=(book.segments[d.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
+  if(!queue.length || !queue[d.seg]){ renderLT(); return; }
+  const expected=ltExpected(d);
+  const key=book.id+':'+d.lang+':'+d.seg;
+  if(LT.appliedKey!==key || !P.book || P.book.id!==book.id){
+    LT.appliedKey=key;
+    P.book=book; P.queue=queue;
+    /* loadSegment itself refuses to autoplay while muted — a muted
+       guest loads the right place and stays silent. */
+    loadSegment(d.seg, expected, !!d.playing);
+  } else {
+    if(Math.abs((audio.currentTime||0)-expected)>1.5){ try{ audio.currentTime=expected; }catch(e){} }
+    if(d.playing && audio.paused && !S.muted) audio.play().catch(()=>{});
+    if(!d.playing && !audio.paused) audio.pause();
+  }
+  renderLT();
+}
+function ltDriftTick(){
+  if(LT.mode!=='guest' || LT.steppedOut || !LT.room || LT.room.closed) return;
+  const d=LT.room;
+  if(!d.playing || audio.paused){ if(audio.playbackRate!==1) audio.playbackRate=1; return; }
+  const gap=ltExpected(d)-(audio.currentTime||0);
+  if(Math.abs(gap)>4){ try{ audio.currentTime=ltExpected(d); }catch(e){} audio.playbackRate=1; }
+  else if(Math.abs(gap)>1.5){ audio.playbackRate= gap>0? 1.05 : 0.95; }
+  else if(Math.abs(gap)<0.3){ audio.playbackRate=1; }
+}
+function ltGuestClosed(){
+  LT.closedSeen=true;
+  if(!audio.paused) audio.pause();
+  renderLT();
+}
+/* The guest's own play/pause never drives the room. Pressing it
+   while synced steps OUT (the listening becomes theirs again);
+   pressing it while stepped out rejoins; pressing it while the
+   host is playing but local playback sits paused (a muted guest,
+   say) resyncs — a deliberate press, so Part D un-mutes first. */
+function ltGuestPlayPress(){
+  if(LT.mode!=='guest') return false;
+  if(LT.closedSeen) return false;
+  if(LT.steppedOut){ ltRejoin(); return true; }
+  if(!audio.paused){ LT.steppedOut=true; audio.pause(); renderLT(); return true; }
+  if(LT.room && LT.room.playing){ unmuteForPlay(); ltApplyRoom(LT.room); }
+  else { LT.steppedOut=true; unmuteForPlay(); audio.play().catch(()=>{}); }
+  renderLT();
+  return true;
+}
+function ltRejoin(){
+  if(LT.mode!=='guest') return;
+  unmuteForPlay();
+  LT.steppedOut=false;
+  if(LT.room) ltApplyRoom(LT.room);
+  renderLT();
+}
+function ltLeave(){ ltTeardown(); renderLT(); }
+function ltCopyLink(btn){
+  const link=ltRoomLink(LT.code);
+  const done=()=>{ if(btn) btn.textContent=t().ltCopied; setTimeout(()=>renderLT(), 1600); };
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(done);
+    else done();
+  }catch(e){ done(); }
+}
+function ltMembersHTML(){
+  const ids=Object.keys(LT.members||{});
+  if(!ids.length) return '';
+  return '<div class="ltmembers">'+ids.map(uid=>{
+    const m=LT.members[uid]||{};
+    const c=ltCharOf(m.who);
+    const isHost=!!(LT.room && LT.room.hostUid && uid===LT.room.hostUid);
+    return '<span class="ltmember">'+(c&&c.portrait? '<img src="'+esc(c.portrait)+'" alt="">':'')
+      +'<span>'+esc(ltNameOf(m.who))+'</span>'
+      +(isHost? '<span class="lthost">'+esc(t().ltHostWord)+'</span>':'')+'</span>';
+  }).join('')+'</div>';
+}
+function ltPanelHTML(){
+  if(!FB.ok) return '<p class="ltnote">'+esc(t().ltNeedConn)+'</p>';
+  if(LT.mode==='host'){
+    const link=ltRoomLink(LT.code);
+    return '<div class="ltcodelbl">'+esc(t().ltYourCode)+'</div><div class="ltcode">'+esc(LT.code)+'</div>'
+      +'<p class="ltnote">'+esc(t().ltDriving)+'</p>'
+      +'<a class="ltlink" href="'+esc(link)+'">'+esc(link)+'</a>'
+      +'<div class="ltrow2"><button type="button" class="btn" data-lt-act="copy">'+esc(t().ltCopy)+'</button>'
+      +'<button type="button" class="btn primary" data-lt-act="end">'+esc(t().ltEnd)+'</button></div>'
+      +ltMembersHTML();
+  }
+  if(LT.mode==='guest'){
+    if(LT.closedSeen){
+      return '<p class="ltnote">'+esc(t().ltClosed)+'</p>'
+        +'<div class="ltrow2"><button type="button" class="btn primary" data-lt-act="leave">'+esc(t().ltOk)+'</button></div>';
+    }
+    let h='<p class="ltnote">'+esc(t().ltRoomOf)+' '+esc((LT.room&&LT.room.hostName)||'—')+' · '+esc(LT.code)+'</p>';
+    if(LT.steppedOut){
+      h+='<p class="ltnote">'+esc(t().ltStepped)+'</p>'
+        +'<div class="ltrow2"><button type="button" class="btn primary" data-lt-act="rejoin">'+esc(t().ltRejoin)+'</button>'
+        +'<button type="button" class="btn" data-lt-act="leave">'+esc(t().ltLeave)+'</button></div>';
+    } else {
+      h+='<p class="ltnote">'+esc(LT.room? t().ltFollowing : t().ltWaiting)+'</p>'
+        +'<div class="ltrow2"><button type="button" class="btn" data-lt-act="leave">'+esc(t().ltLeave)+'</button></div>';
+    }
+    return h+ltMembersHTML();
+  }
+  return '<div class="ltrow2"><input type="text" data-lt-code maxlength="8" autocomplete="off" placeholder="'
+    +esc(t().ltCodePh)+'" value="'+esc(LT.pendingCode||'')+'">'
+    +'<button type="button" class="btn primary" data-lt-act="join">'+esc(t().ltJoin)+'</button></div>'
+    +'<div class="ltrow2"><button type="button" class="btn" data-lt-act="host">'+esc(t().ltHost)+'</button></div>';
+}
+function ltBind(root){
+  if(!root) return;
+  root.querySelectorAll('[data-lt-act]').forEach(btn=>{
+    btn.onclick=()=>{
+      const act=btn.getAttribute('data-lt-act');
+      if(act==='host') ltHostStart();
+      else if(act==='join'){ const inp=root.querySelector('[data-lt-code]'); ltGuestJoin(inp? inp.value : LT.pendingCode); }
+      else if(act==='end') ltHostEnd();
+      else if(act==='leave') ltLeave();
+      else if(act==='rejoin') ltRejoin();
+      else if(act==='copy') ltCopyLink(btn);
+    };
+  });
+}
+/* One render for every home of the room controls: the player-bar
+   panel, the reader orb's box, and the Inicio section — all filled
+   from the same LT state, so the room looks identical everywhere. */
+function renderLT(){
+  const html=ltPanelHTML();
+  const panel=document.getElementById('ltPanel');
+  if(panel){ panel.innerHTML=html; panel.classList.toggle('hidden', !LT.open); ltBind(panel); }
+  document.querySelectorAll('[data-ltbox]').forEach(box=>{ box.innerHTML=html; ltBind(box); });
+  const tg=document.getElementById('pTogether');
+  if(tg){ tg.classList.toggle('on', !!(LT.mode || LT.pendingCode)); tg.setAttribute('aria-expanded', LT.open? 'true':'false'); }
+  const lbl=document.getElementById('pTogetherLbl'); if(lbl) lbl.textContent=t().ltTitle;
+}
+function ltSectionHTML(){
+  return '<section class="ltsec"><h2 class="secttl">'+esc(t().ltTitle)+'</h2><div class="ltbox" data-ltbox></div></section>';
+}
+const pTogetherBtn=document.getElementById('pTogether');
+if(pTogetherBtn) pTogetherBtn.onclick=()=>{
+  LT.open=!LT.open;
+  const p=document.getElementById('ltPanel');
+  if(p) p.classList.toggle('hidden', !LT.open);
+  renderLT();
+};
+/* First paint is DEFERRED: this module sits above the FB layer in
+   the file, so touching FB (or renderLT, which reads FB.ok) during
+   the initial evaluation would hit the backend before it exists.
+   DOMContentLoaded is safely past the whole script — the same
+   deferral fbBoot uses. */
+function ltInit(){ renderLT(); FB.ready(()=>renderLT()); }
+try{
+  if(document.readyState!=='loading') ltInit();
+  document.addEventListener('DOMContentLoaded', ltInit);
+}catch(e){}
+window.addEventListener('load', ltInit);
 
 /* ---------- Read-along: follow the narration in the text ----------
    Two independent switches now (S.raWord / S.raSent, in the orb's
@@ -4064,6 +4488,8 @@ const FB={
       this.db=firebase.firestore();
       this.startGuestbook();
       this.startPoll();
+      this.startPred();
+      this.startDiary();
       firebase.auth().onAuthStateChanged(user=>{
         if(user){ FB.uid=user.uid; FB._onReady(); }
         else { firebase.auth().signInAnonymously().catch(()=>{}); }
@@ -4077,6 +4503,8 @@ const FB={
     this.syncBookmarks();
     this.startGuestbook();
     this.startPoll();
+    this.startPred();
+    this.startDiary();
     this._gradeQueue.splice(0).forEach(g=>this.postGrade(g.bookId, g.entry));
     renderGBList(); renderPoll(); /* both no-op when their window is not on screen */
   },
@@ -4212,6 +4640,82 @@ const FB={
       this.db.collection('reactions').doc(key)
         .set({count: firebase.firestore.FieldValue.increment(1)}, {merge:true}).catch(()=>{});
     }catch(e){}
+  },
+  /* --- Listen Together (Phase 17): rooms/{code} carries the shared
+     playback state; rooms/{code}/members/{uid} is presence, written
+     only by its owner (see firestore.rules). All transport lives
+     here; the room LOGIC (host/guest/drift) is the LT module below.
+     Every method no-ops silently when the backend is down — the
+     feature hides, solo playback is untouched. --- */
+  ltSetRoom(code, data){
+    if(!this.db) return Promise.resolve(false);
+    try{ return this.db.collection('rooms').doc(code).set(data).then(()=>true).catch(()=>false); }
+    catch(e){ return Promise.resolve(false); }
+  },
+  ltPublish(code, data){
+    if(!this.db) return;
+    try{ this.db.collection('rooms').doc(code).set(data, {merge:true}).catch(()=>{}); }catch(e){}
+  },
+  ltSubscribe(code, cb){
+    if(!this.db) return null;
+    try{
+      return this.db.collection('rooms').doc(code).onSnapshot(snap=>{
+        cb(snap && snap.exists? (snap.data()||null) : null);
+      }, ()=>{});
+    }catch(e){ return null; }
+  },
+  ltTouchMember(code, uid, who){
+    if(!this.db || !uid) return;
+    try{
+      this.db.collection('rooms').doc(code).collection('members').doc(uid)
+        .set({who:who||'guest', ts:Date.now()}).catch(()=>{});
+    }catch(e){}
+  },
+  ltMembers(code, cb){
+    if(!this.db) return null;
+    try{
+      return this.db.collection('rooms').doc(code).collection('members')
+        .onSnapshot(snap=>{
+          const out={}; if(snap) snap.forEach(d=>{ out[d.id]=d.data()||{}; });
+          cb(out);
+        }, ()=>{});
+    }catch(e){ return null; }
+  },
+  /* --- predictions (Phase 17): one predictions doc per uid per
+     prediction (create-only), tallies computed from the read. --- */
+  _predOn:false,
+  startPred(){
+    if(this._predOn || !this.db || !CAMP || !CAMP.prediction) return; this._predOn=true;
+    try{
+      this.db.collection('predictions').where('pred','==',CAMP.prediction.id).onSnapshot(snap=>{
+        const tallies={}; let total=0;
+        snap.forEach(d=>{ const v=d.data()||{}; if(v.option){ tallies[v.option]=(tallies[v.option]||0)+1; total++; } });
+        PRED.tallies=tallies; PRED.total=total; renderPrediction();
+      }, ()=>{});
+    }catch(e){}
+  },
+  predVote(optionId){
+    if(!this.db || !this.uid || !CAMP || !CAMP.prediction) return;
+    try{
+      this.db.collection('predictions').doc(CAMP.prediction.id+'_'+this.uid)
+        .set({pred:CAMP.prediction.id, option:optionId, ts:Date.now()}).catch(()=>{});
+    }catch(e){}
+  },
+  /* --- campaign diary (Phase 17): public read (latest 20), signed-in
+     create; entries are the players' own words, rendered escaped. --- */
+  _diaryOn:false,
+  startDiary(){
+    if(this._diaryOn || !this.db) return; this._diaryOn=true;
+    try{
+      this.db.collection('diary').orderBy('ts','desc').limit(20).onSnapshot(snap=>{
+        const entries=[]; snap.forEach(d=>entries.push(d.data()));
+        DIARY.entries=entries; renderDiary(); renderDiaryMirrors();
+      }, ()=>{});
+    }catch(e){}
+  },
+  diaryPost(entry){
+    if(!this.db || !this.uid) return;
+    try{ this.db.collection('diary').add(entry).catch(()=>{}); }catch(e){}
   }
 };
 function fbBoot(){ FB.boot(); }
@@ -4343,6 +4847,239 @@ function bindPollButtons(root){
   });
 }
 function bindPoll(){ FB.startPoll(); renderPoll(); }
+
+/* ---------- The prediction (Phase 17; data: campaign.json) ----------
+   The table bets on the next session before it happens. Three
+   phases, all read off the data's own clock: OPEN (vote; your pick
+   is thanked, tallies stay hidden — a prediction is no fun spoiled),
+   LOCKED at closesAt (the session's start: "Se cierra al empezar
+   la sesión"), and REVEALED after revealAfter (the session's end),
+   when the tallies show and K's `verdict` line — null in the data
+   until the book is final — tells how it actually went. Votes ride
+   the predictions collection exactly like pollVotes: one
+   create-only doc per uid per prediction. */
+const PRED={tallies:null, total:0};
+let P17_NOW=null; /* test seam: a stubbed clock for the phases (null = the real one) */
+function predNow(){ return P17_NOW!=null? P17_NOW : Date.now(); }
+function predPhase(){
+  const p=CAMP&&CAMP.prediction; if(!p) return 'none';
+  const now=predNow();
+  if(p.revealAfter && now>=new Date(p.revealAfter).getTime()) return 'revealed';
+  if(p.closesAt && now>=new Date(p.closesAt).getTime()) return 'locked';
+  return 'open';
+}
+function predictionHTML(){
+  if(!CAMP || !CAMP.prediction) return '';
+  return '<section class="prediction"><h2 class="secttl">'+esc(t().predTitle)+'</h2>'
+    +'<p class="secsub">'+esc(CAMP.prediction.question[S.lang])+'</p>'
+    +'<div id="predBody"><p class="gbnote">'+esc(t().pollLoading)+'</p></div></section>';
+}
+function renderPrediction(){
+  const el=document.getElementById('predBody');
+  if(!el || !CAMP || !CAMP.prediction) return;
+  const p=CAMP.prediction, phase=predPhase();
+  const mine=(S.predVote && S.predVote.id===p.id)? S.predVote.option : null;
+  const opt=id=>p.options.find(x=>x.id===id);
+  if(phase==='open' && !mine){
+    el.innerHTML=p.options.map(o=>'<button type="button" class="btn pollopt" data-predopt="'+esc(o.id)+'">'+esc(o.label[S.lang])+'</button>').join('')
+      +'<p class="gbnote">'+esc(t().predCloses)+'</p>'
+      +(!FB.ok? '<p class="gbnote">'+esc(t().pollNeedConn)+'</p>':'');
+    el.querySelectorAll('[data-predopt]').forEach(btn=>{
+      btn.onclick=()=>{
+        S.predVote={id:p.id, option:btn.getAttribute('data-predopt')};
+        save();
+        FB.predVote(S.predVote.option);
+        renderPrediction();
+      };
+    });
+    return;
+  }
+  let h='';
+  if(phase==='open'){
+    const o=opt(mine);
+    h='<p class="gbnote">'+esc(t().pollThanks)+(o? ' <b>'+esc(o.label[S.lang])+'</b> · '+esc(t().predYours):'')+'</p>'
+      +'<p class="gbnote">'+esc(t().predCloses)+' '+esc(t().predReveal)+'</p>';
+  } else if(phase==='locked'){
+    h='<p class="predlock">'+esc(t().predLocked)+'</p>';
+    const o=opt(mine);
+    if(o) h+='<p class="gbnote">'+esc(t().predYours)+': <b>'+esc(o.label[S.lang])+'</b></p>';
+    h+='<p class="gbnote">'+esc(t().predReveal)+'</p>';
+  } else {
+    const tallies=PRED.tallies||{};
+    p.options.forEach(o=>{
+      const n=tallies[o.id]||0, pct=PRED.total? Math.round(n*100/PRED.total) : 0;
+      h+='<div class="pollrow'+(mine===o.id?' mine':'')+'"><div class="polltop"><span>'+esc(o.label[S.lang])
+        +(mine===o.id? ' · '+esc(t().predYours):'')+'</span><span>'
+        +(PRED.tallies? pct+'% · '+n+' '+esc(t().pollVotesTxt) : '—')+'</span></div>'
+        +'<div class="pollbar"><span style="width:'+pct+'%"></span></div></div>';
+    });
+    if(p.verdict){
+      const v=typeof p.verdict==='string'? p.verdict : (p.verdict[S.lang]||p.verdict.es||'');
+      if(v) h+='<div class="predverdict"><span class="pv-lbl">'+esc(t().predVerdict)+'</span>'+esc(v)+'</div>';
+    }
+  }
+  el.innerHTML=h;
+}
+function bindPrediction(){ FB.startPred(); renderPrediction(); }
+
+/* ---------- The campaign diary (Phase 17; La partida) ----------
+   Short entries written AS a character, by whoever holds that
+   identity on this device. Firestore-backed (the diary collection:
+   public read, signed-in create), newest first, latest 20, each
+   stamped with the featured book it belongs to. The latest entry
+   per character also mirrors onto their card ("Su última entrada").
+   Guests read; only a character writes. Entries are the players'
+   own words — rendered escaped, and v1 carries no moderation
+   machinery (noted in BUILD-NOTES). */
+const DIARY={entries:null};
+function diaryChar(){
+  const id=S.identity;
+  if(!id || id==='guest') return null;
+  return ltCharOf(id);
+}
+function diaryHTML(){
+  const c=diaryChar();
+  let h='<section class="diary"><h2 class="secttl">'+esc(t().diaryTitle)+'</h2><p class="secsub">'+esc(t().diarySub)+'</p>';
+  if(c){
+    h+='<div class="dform"><div class="das">'+esc(t().diaryAs)+' '+esc(c.name)+'</div>'
+      +'<textarea id="diaryText" maxlength="400" rows="3" placeholder="'+esc(t().diaryPh)+'"></textarea>'
+      +'<button class="btn primary" id="diaryPost" type="button">'+esc(t().diaryPost)+'</button></div>';
+  } else {
+    h+='<p class="gbnote">'+esc(t().diaryNeedId)+'</p>';
+  }
+  return h+'<div id="diaryList"><p class="gbnote">'+esc(t().diaryOffline)+'</p></div></section>';
+}
+function diaryEntryHTML(e){
+  const c=ltCharOf(e.who);
+  const book=LIB.find(b=>b.id===e.book);
+  return '<div class="dentry">'+(c&&c.portrait? '<img src="'+esc(c.portrait)+'" alt="">':'')
+    +'<div class="dmain"><div class="dhead"><span class="dname">'+esc(c? c.name : String(e.who||''))+'</span>'
+    +'<span class="dtime">'+esc(gbTime(e.ts))+'</span></div>'
+    +'<div class="dtext">'+esc(e.text||'')+'</div>'
+    +(book? '<div class="dbook">'+esc(book.title[S.lang])+'</div>':'')
+    +'</div></div>';
+}
+function renderDiary(){
+  const el=document.getElementById('diaryList'); if(!el) return;
+  if(!DIARY.entries){ el.innerHTML='<p class="gbnote">'+esc(t().diaryOffline)+'</p>'; return; }
+  if(!DIARY.entries.length){ el.innerHTML='<p class="gbnote">'+esc(t().diaryEmpty)+'</p>'; return; }
+  el.innerHTML=DIARY.entries.map(diaryEntryHTML).join('');
+}
+function renderDiaryMirrors(){
+  document.querySelectorAll('[data-diary-for]').forEach(el=>{
+    const e=(DIARY.entries||[]).find(x=>x.who===el.getAttribute('data-diary-for'));
+    if(!e){ el.classList.add('hidden'); el.innerHTML=''; return; }
+    el.classList.remove('hidden');
+    el.innerHTML='<span class="dl-lbl">'+esc(t().diaryLatest)+'</span><span class="dl-text">'+esc(e.text||'')+'</span>';
+  });
+}
+function bindDiary(){
+  FB.startDiary();
+  renderDiary();
+  renderDiaryMirrors();
+  const btn=document.getElementById('diaryPost'); if(!btn) return;
+  btn.onclick=()=>{
+    const ta=document.getElementById('diaryText');
+    const text=((ta&&ta.value)||'').trim().slice(0,400);
+    const c=diaryChar(); if(!text || !c) return;
+    const feat=featuredBook();
+    FB.diaryPost({who:c.id, text:text, ts:Date.now(), book:feat? feat.id : ''});
+    if(ta) ta.value='';
+  };
+}
+
+/* ---------- Shareable quote cards (Phase 17) ----------
+   A WhatsApp-ready portrait card (1080×1350), painted entirely on
+   a client-side canvas: the quote's painting cover-cropped over a
+   walnut frame, the verbatim line in the site's serif on the
+   parchment band, speaker + chapter beneath, and the library's
+   name + address in small type at the foot. Shared through
+   navigator.share with the image file where the platform allows;
+   otherwise the PNG simply downloads. No server work — the
+   painting is same-origin, so the canvas is never tainted. */
+function shareWrap(ctx, text, maxW){
+  const words=String(text||'').split(/\s+/).filter(Boolean);
+  const lines=[]; let cur='';
+  words.forEach(w=>{
+    const test=cur? cur+' '+w : w;
+    if(ctx.measureText(test).width<=maxW || !cur) cur=test;
+    else { lines.push(cur); cur=w; }
+  });
+  if(cur) lines.push(cur);
+  return lines;
+}
+function drawShareCard(ctx, img, q){
+  const W=1080, H=1350;
+  ctx.fillStyle='#241610'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#f3e5c8'; ctx.fillRect(24,24,W-48,H-48);
+  const ix=24, iy=24, iw=W-48, ih=740;
+  if(img && img.width && img.height){
+    const scale=Math.max(iw/img.width, ih/img.height);
+    const dw=img.width*scale, dh=img.height*scale;
+    ctx.save(); ctx.beginPath(); ctx.rect(ix,iy,iw,ih); ctx.clip();
+    ctx.drawImage(img, ix+(iw-dw)/2, iy+(ih-dh)/2, dw, dh);
+    ctx.restore();
+  } else {
+    ctx.fillStyle='#2a1a12'; ctx.fillRect(ix,iy,iw,ih);
+  }
+  ctx.strokeStyle='#a87c22'; ctx.lineWidth=3; ctx.strokeRect(ix,iy,iw,ih);
+  const sp=typeof q.speaker==='string'? q.speaker : q.speaker[S.lang];
+  ctx.textAlign='center';
+  let fs=54;
+  const setF=()=>{ ctx.font='italic '+fs+'px Georgia, "Times New Roman", serif'; };
+  setF();
+  let lines=shareWrap(ctx, '«'+q[S.lang]+'»', W-190);
+  while(lines.length>5 && fs>32){ fs-=4; setF(); lines=shareWrap(ctx, '«'+q[S.lang]+'»', W-190); }
+  let y=iy+ih+104;
+  ctx.fillStyle='#33241a';
+  lines.forEach(ln=>{ ctx.fillText(ln, W/2, y); y+=Math.round(fs*1.34); });
+  y+=16;
+  ctx.font='30px Georgia, "Times New Roman", serif'; ctx.fillStyle='#7d6448';
+  ctx.fillText('— '+sp+' · '+t().chapter+' '+q.chapter, W/2, y);
+  ctx.font='25px Georgia, "Times New Roman", serif'; ctx.fillStyle='#9a4416';
+  let host=''; try{ host=location.host+location.pathname; }catch(e){}
+  ctx.fillText('La Liga del Desayuno'+(host? ' · '+host : ''), W/2, H-58);
+  return {w:W, h:H};
+}
+function loadShareImage(src){
+  return new Promise(res=>{
+    try{
+      const im=new Image();
+      im.onload=()=>res(im);
+      im.onerror=()=>res(null);
+      im.src=src;
+    }catch(e){ res(null); }
+  });
+}
+async function shareQuote(qi, imgOverride){
+  const q=(CAMP&&CAMP.quotes||[])[qi]; if(!q) return false;
+  const cv=document.createElement('canvas');
+  cv.width=1080; cv.height=1350;
+  const ctx=(cv.getContext)? cv.getContext('2d') : null;
+  if(!ctx) return false;
+  const img=imgOverride!==undefined? imgOverride : (q.img? await loadShareImage(q.img) : null);
+  drawShareCard(ctx, img, q);
+  const filename='liga-quote-'+(qi+1)+'.png';
+  try{
+    const blob=await new Promise(r=>{ if(cv.toBlob) cv.toBlob(r, 'image/png'); else r(null); });
+    if(blob && typeof navigator!=='undefined' && navigator.share){
+      let file=null;
+      try{ file=new File([blob], filename, {type:'image/png'}); }catch(e){}
+      if(file && (!navigator.canShare || navigator.canShare({files:[file]}))){
+        await navigator.share({files:[file], title:'La Liga del Desayuno'});
+        return true;
+      }
+    }
+    if(cv.toDataURL){
+      const url=cv.toDataURL('image/png');
+      const a=document.createElement('a');
+      a.href=url; a.download=filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      return true;
+    }
+  }catch(e){ /* a dismissed share sheet is the user's choice, not an error */ }
+  return false;
+}
 
 /* ---------- Chapter reactions (❤ with a shared count) ---------- */
 let reactKey=null;
@@ -4535,7 +5272,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=23;
+const SHELL_VERSION=24;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

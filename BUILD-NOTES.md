@@ -2771,3 +2771,172 @@ Text (push via the connector): `index.html`, `sw.js`,
 No binaries. `firestore.rules` must ALSO be published in the
 Firebase console (the bookmarks path) — pushing it to the repo
 does not deploy it. Nothing has been pushed from this phase yet.
+
+# Phase 17 — Party cluster: Listen Together, shareable quote cards, the prediction, the campaign diary (built locally 2026-12-29)
+
+Second of the three brainstorm phases, on top of Phase 16 (one
+shell bump, v23 → v24 — the trio moved together, per the standing
+rule). Everything degrades the Phase 3 way: with Firebase
+unreachable the new features hide behind a kind note and solo
+playback is exactly what it was.
+
+## Part 1 — Listen Together (synced playback)
+
+One Firestore doc carries the shared state — `rooms/{code}`:
+{book, lang, seg, chapter, pos, playing, at (writer's clock),
+updatedAt (serverTimestamp), hostName, hostUid, closed}. Presence
+is a subcollection, `rooms/{code}/members/{uid}` {who, ts},
+writable only by its owner (firestore.rules says so, in those
+words).
+
+- **Homes (three, one renderer):** the player bar (a 👥 row under
+  the seek bar unfolding `#ltPanel`), the reader orb's panel, and
+  an Inicio section — the third exists because a guest arriving
+  cold from a `?room=CODE` link lands on Inicio, and the join tap
+  has to be *there*. `renderLT()` fills every home from the same
+  LT state; the code prefills from the link.
+- **Host = conductor.** Publishing hangs off the player's own
+  seams: `loadSegment` (segment changes), the audio play/pause
+  listeners, `seeked`, and `setLang` (a language switch republishes
+  in the new tongue), plus a 5 s heartbeat while playing. The
+  panel shows the 6-char code, the shareable link and a copy
+  button, the member chips, and Terminar sesión (writes
+  {closed:true} — guests see the kind notice and their playback
+  stops).
+- **Guest = mirror.** Joining is the deliberate press: it
+  un-mutes (Part D) and IS the autoplay gesture. The guest loads
+  the host's book/lang/segment at pos + elapsed-since-write and
+  follows snapshots. A 4 s drift check corrects: hard seek past
+  4 s of gap, playbackRate 0.95/1.05 inside the 1.5–4 s band,
+  back to 1.0 within 0.3 s. The guest CANNOT drive: their
+  play/pause steps OUT (state + button to Volver al grupo /
+  Rejoin, which resyncs); pressing play while the host plays but
+  local playback sits paused resyncs instead of stepping out.
+- **Mute + progress semantics inside rooms:** snapshots never
+  auto-play a muted guest (loadSegment's own muted guard does
+  most of this; the same-key apply path checks S.muted too), and
+  `saveListenPos` stands down in guest mode — following a room
+  never writes the guest's own progress.
+- **Rules note:** rooms are readable/writable by any signed-in
+  party member — party-scale trust, documented in the rules file
+  itself; the code is the only gate. Members are stricter
+  (owner-only write).
+
+## Part 2 — Shareable quote cards
+
+A button on every Crónica quote card and in the lightbox paints a
+1080×1350 portrait card on a client canvas: the painting
+cover-cropped into a walnut frame, the VERBATIM quote (wrapped in
+«») in italic Georgia on the parchment band — font shrinking until
+it fits five lines — speaker · chapter beneath, and "La Liga del
+Desayuno · <host+path>" small at the foot. `navigator.share` with
+the PNG File where the platform allows (canShare checked), else a
+plain download. No server work; paintings are same-origin, so the
+canvas is never tainted. A dismissed share sheet is swallowed
+quietly — it is the user's choice, not an error.
+
+## Part 3 — The prediction (Crónica, above the poll)
+
+Data-driven from campaign.json's new `prediction` object (the
+Bavlorna question, seeded; closesAt = nextSession.date,
+2027-01-03T18:00-06:00; revealAfter = the session's end, 22:00;
+verdict: null). Three phases read off the data's clock:
+- **open** — vote buttons; after voting, thanks + your pick, and
+  the tallies stay HIDDEN (a prediction is no fun spoiled);
+- **locked** at closesAt — "Se cierra al empezar la sesión" made
+  literal: the lock is announced, your pick is shown, results
+  still wait;
+- **revealed** at revealAfter — tallies show, and the "Así fue /
+  How it went" verdict line appears only when K has filled
+  `verdict` in the data (per book, after the session book is
+  final). Votes ride a `predictions` collection shaped exactly
+  like pollVotes (one create-only doc per uid per prediction,
+  local pick in S.predVote). The phase clock has ONE seam
+  (P17_NOW, null in production) so the harness can walk the
+  phases; the page's own clock is otherwise untouched.
+
+## Part 4 — The campaign diary (La partida)
+
+A "Diario de campaña" section under the NPC gallery. If your
+identity is a character, the composer speaks as them ("como
+Groto"); guests and the unchosen read only. Entries (≤400 chars)
+go to the `diary` collection {who, text, ts, book = featured
+book}, public read, signed-in create, latest 20, newest first;
+each character's latest entry mirrors onto their card ("Su última
+entrada", two-line clamp) via [data-diary-for] slots filled by
+renderDiaryMirrors(). Entries are the players' own words —
+rendered escaped everywhere; **v1 carries no moderation
+machinery**, stated here and in the rules file so nobody
+discovers it later by surprise.
+
+## Verification done locally (2026-12-29)
+
+- Harness rebuilt for this phase in /tmp/harness17 (the Phase 16
+  suite copied; two version assertions adapted 23 → 24, the
+  standard per-phase move). New machinery: an in-memory fake of
+  the Firebase compat surface (fake-firebase.js) — two boots can
+  share ONE store with different uids, which is what lets a host
+  window and a guest window hold a real conversation through the
+  page's own FB methods. The fake resolves serverTimestamp at
+  write time and notifies listeners across windows.
+- **TOTAL: 355 pass / 0 fail** — the full base (Runs A–P5) plus:
+  - **Run R (rooms):** host creates → room doc carries book/seg/
+    playing/host/timestamps + owner presence; guest arrives by
+    ?room= link → code prefilled on Inicio → joins → same segment,
+    playing, position within tolerance of the elapsed-compensated
+    expectation; host pause/resume mirrored; drift: −2 s nudges
+    playbackRate to 1.05, −12 s hard-seeks and restores 1.0; guest
+    play press steps out and does NOT follow the host's next
+    segment; Rejoin lands on the host's segment, playing; a muted
+    guest stays silent under fresh snapshots; host ends → room
+    closed, guest sees the notice, playback stopped. Offline boot:
+    the panel shows its needs-connection note and no room exists.
+  - **Run S (share):** with a recording 2d context, shareQuote
+    draws the painting once, the verbatim quote, the attribution
+    and the library name; navigator.share receives exactly one
+    PNG File (liga-quote-1.png); without Web Share, the fallback
+    downloads liga-quote-2.png. Wrap unit check included.
+  - **Run T (prediction):** renders above the poll; open phase
+    votes (local S.predVote + the Firestore doc), tallies hidden;
+    the stubbed clock walks it: locked at the session start (no
+    buttons, no %), revealed after (100% shows), verdict line
+    absent while null and present once set.
+  - **Run U (diary):** Groto posts → the Firestore entry carries
+    who/book/text; the section renders it and Groto's card mirror
+    wakes with the line (Arlet's stays hidden); a guest boot reads
+    the same entry with no composer; an offline boot shows the
+    diary's note.
+- Two harness-side bugs of my own, both fixed in the fake, the
+  page innocent in each: the first P17 boot configuration forgot
+  window.FIREBASE_CONFIG (a deferred script jsdom never loads), so
+  FB.boot bailed and every FB-backed assertion failed at once;
+  and listener callbacks belonging to already-closed windows kept
+  firing into dead documents — the fake now lets a dead window's
+  listeners go silent, as a real browser would.
+- One REAL bug found by the harness and fixed in the page: the LT
+  module's first render ran during the script's initial
+  evaluation, above the FB layer's declaration — a TDZ
+  ReferenceError that took the whole app down (blank #app in
+  every boot). First paint is now deferred to DOMContentLoaded,
+  the same deferral fbBoot uses. It is exactly the class of bug
+  the fingerprint-after-push exists to catch, caught here first.
+- Inline script + sw.js `node --check` clean; version trio
+  asserted in-step at 24 (Run A + Run L); campaign.json parses
+  with the prediction in place.
+- NOT verified (no headless browser on this VM): two real phones
+  holding sync (the drift math is unit-proven against the stubbed
+  clock; the ~±0.5 s feel is a phone question), the share sheet on
+  a real Android device, and canvas rendering with the real
+  paintings (the harness draws against a recording context).
+  The parent re-fingerprints live after the push.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`,
+`firestore.rules`. No binaries. `firestore.rules` must ALSO be
+published in the Firebase console (the rooms / predictions /
+diary paths) — pushing it to the repo does not deploy it; until
+then the site degrades to its offline notes for the new features,
+exactly as it does for bookmarks. Nothing has been pushed from
+this phase yet.

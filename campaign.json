@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 41,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "Los controles del libro y del reproductor se ajustan a la pantalla: todo cabe, todo se lee completo — la velocidad, el temporizador y el botón de ir al libro se ven de nuevo en el reproductor, y ninguna etiqueta queda cortada en el panel."
+        ],
+        "en": [
+          "The book and player controls now fit the screen properly: everything fits and reads in full — speed, the sleep timer and the find-me button are back in sight on the player, and no label is cut off in the panel."
+        ]
+      }
+    },
+    {
       "v": 40,
       "date": "2026-12-30",
       "notes": {

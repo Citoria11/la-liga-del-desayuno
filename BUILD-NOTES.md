@@ -5789,3 +5789,135 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. (The harness/ folder is local tooling
 and is not part of the site.)
+
+---
+
+# Phase 34 — What exists must be visible: the width-model fixes (shell v41)
+
+Trigger: the parent's live device-browser fingerprint of v40
+(540×1170, 2026-12-30) — the fingerprint Victor demanded at
+Phase 33 — found four REAL fit defects that every DOM suite
+had passed, because jsdom checks existence, not visibility.
+This phase fixes the causes. Presentation and labels only:
+no handler rewired, no behavior renegotiated, no id moved
+(except the pills' row, below — the ids themselves are
+untouched).
+
+## The four defects, their causes, their fixes
+
+1. **The panel head overflowed.** Modelled at the shipped
+   sizes, the v40 head summed **439px (ES) / 406px (EN)**
+   against a 298px panel interior: the title
+   ("Controles de lectura") took what flex left it and
+   ellipsised, and the Escuchar button — `flex:0 1 auto`
+   with `white-space:nowrap` and NO overflow hidden — did
+   not wrap or clip, it SPILLED: its text painted over the
+   ✕ and out of the panel's right edge (the "stray fragment"
+   in the fingerprint). Fixes: the labels were shortened in
+   house style (`ctlLabel` → "Controles / Controls",
+   `listenChapter` → "Escuchar / Listen" — the button's id
+   `#bkListen` and its handler are Phase 30's, untouched),
+   and `.ctlhead .btn` is now `flex:none` at a slimmer
+   padding, so the head's contents can never be squeezed
+   into spilling again. Modelled head now: **155px (ES) /
+   140px (EN)** of 298.
+2. **The seek row hid the sleep and Find-me pills.** One
+   flex line carried two time readouts, two skip pills, the
+   slider, and the speed / Find-me / sleep pills: modelled
+   fixed sum **467px against a 334px bar at 360px — with
+   the slider at zero width**. The row's tail simply fell
+   off the phone; `#pSleep` and `#pFind` existed and were
+   unreachable. Fix: the row is two rows now. The seek line
+   keeps the transport (times, ±30s, slider — modelled
+   remainder for the slider at 360px: **134px**); a new
+   `.pillrow` under it carries `#pRate`, `#pFind`, `#pSleep`
+   at their natural widths and WRAPS rather than clips
+   (ES rides one line, 259px; EN's long Find-me label wraps
+   the sleep pill to a second line). MINI and PILL hide the
+   pill row exactly as they hid the seek row's tail — the
+   strip's documented shape is unchanged, and in MINI the
+   strip title still does Find-me's job (Phase 29).
+3. **Panel labels truncated.** One root cause in three
+   places: the pill family (`.segbtn`, `.ratoggle`) was
+   designed `nowrap + overflow:hidden + ellipsis` on the
+   assumption that labels are short; the house's labels are
+   not. (a) The sleep steps were ALSO squeezed — `.seg6`
+   shared its row with the "🌙 Temporizador" label, leaving
+   each step a ~37px interior for a 98px label
+   ("Fin del capítulo" → "FIN DEL CAPÍ…"). The sleep row is
+   now a `.stack` row (label line, then the steps at full
+   panel width, ~85px interior each) and the label itself
+   is shortened to "Fin del cap. / End of ch." — the step
+   now fits on ONE modelled line. (b) The read-along
+   switches ("Palabra por palabra") wrap inside their pills.
+   (c) The letter steps were starved by their own row: label
+   + seg5 + the A−/A+ pair left each pill a modelled −7px
+   (nothing), so XL and XXL both painted as "X". The row is
+   now `.fontrow`: label + A−/A+ on the first line, the five
+   pills on a full-width second line (~44px interior;
+   "XXL" models at 25px). The underlying law, applied to the
+   whole pill family: **labels wrap; they never ellipsize** —
+   `.segbtn` and `.ratoggle` no longer carry nowrap or
+   text-overflow anywhere.
+4. **The chapter select's closed-state truncation** is the
+   native platform's, and it is honest: `#bkChap` is a plain
+   `<select>` at `width:100%`, the only child of its row,
+   and every option carries its chapter's full title — the
+   picker shows them whole on open. Nothing was squeezed by
+   a sibling and no custom control is involved, so nothing
+   changed; test34 pins all four facts so a future phase
+   cannot quietly break them.
+
+## Verification (each suite run twice, identical results)
+
+- **test34.js (Phase 34, NEW): 104 pass / 0 fail** — the
+  width model: every constant (font sizes, paddings, gaps,
+  letter-spacing, the panel's 324px cap, the player's
+  padding) is PARSED from the shipped stylesheet, and every
+  label is read from the live DOM in both languages. Groups:
+  M the model's materials + the CSS facts the fixes stand on
+  (12); H the head fits at 360 and 540 in ES and EN (12);
+  L the sleep row stacked with each step ≤2 modelled lines
+  and no word wider than its pill, the read-along switches
+  named in full and wrapping in ≤3 lines, the five letter
+  pills distinct and whole with their first line fitting
+  (38); C the chapter select's four native facts (4);
+  P the player's two rows — membership, fold visibility
+  (FULL shows, MINI/PILL hide), the slider's remainder, and
+  the pill row's greedy-wrap fit in both languages with the
+  widest cycle states ("1.25×", "🌙 60 min") (24);
+  V the trio at 41 + the bilingual changelog head (5).
+  (Counts overlap the groups as built; the suite header
+  states the model's factors and its limits.)
+- **Regressions, identical on both runs:** test33 79/0,
+  test32 66/0, test31 69/0, test30 44/0, test29 18/0,
+  sw-sim 24/0. The version pins in test32 (G8–G12) and
+  sw-sim advanced 40 → 41, as each phase does; nothing else
+  in the older suites was touched.
+- Inline script + sw.js `node --check` clean; campaign.json
+  parses, changelog head v41, edited in its established
+  format (round-trip verified before the insert).
+- **The model's honesty, stated plainly:** it proves the
+  shipped sizes and labels cannot overflow the modelled
+  boxes — the same equations put the v40 head 141px and the
+  v40 seek row 133px underwater, which is the overflow the
+  fingerprint photographed. It cannot prove real glyph
+  advances of the real webfonts, sub-pixel rounding, or the
+  OS picker. **The parent's live re-fingerprint of v41 on a
+  real phone is still the deciding witness**: panel head at
+  360px, the FULL player's two rows, the sleep steps and
+  letter pills inside the panel.
+
+## Version
+
+Trio → 41 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v41`, version.json `{"shell": 41}`) with
+the bilingual v41 changelog entry in campaign.json in the
+same change: the controls fit the screen and read in full.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. (The harness/ folder is local tooling
+and is not part of the site.)

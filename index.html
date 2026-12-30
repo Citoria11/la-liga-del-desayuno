@@ -254,9 +254,17 @@ main img{max-width:100%}
    (.ctlbody carries the overflow the panel used to carry), so the
    chapter's listen button and the way out stay under the thumb no
    matter how deep the controls below have been scrolled. */
-.ctlhead{flex:none;display:flex;align-items:center;gap:.5rem;padding-bottom:.55rem;border-bottom:1px solid var(--gold-soft)}
+.ctlhead{flex:none;display:flex;align-items:center;gap:.45rem;padding-bottom:.55rem;border-bottom:1px solid var(--gold-soft)}
 .ctlhead .ctltitle{font-family:Cinzel,serif;font-size:.85rem;letter-spacing:.05em;color:var(--accent);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ctlhead .btn{flex:0 1 auto;min-width:0;white-space:nowrap}
+/* Phase 34: the head's button is flex:none at a slimmer padding —
+   it may never be squeezed, because a squeezed nowrap button does
+   not wrap, it SPILLS: at v40 the full-length "Escuchar este
+   capítulo" painted over the close button and out of the panel's
+   right edge while the title ellipsised beside it. The labels
+   themselves were shortened to fit (ctlLabel / listenChapter in
+   the string tables); this rule is the second half of the fix —
+   what the head holds, the head holds whole. */
+.ctlhead .btn{flex:none;white-space:nowrap;padding:.44rem .7rem}
 .ctlx{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);background:var(--surface);color:var(--ink);font-size:.95rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .ctlbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:.55rem}
 /* Phase 33: the body is a composed sheet of four named sections
@@ -280,6 +288,20 @@ main img{max-width:100%}
 .volpct{font-size:.82rem;color:var(--muted);min-width:2.7em;text-align:right;font-variant-numeric:tabular-nums}
 .ctlrow{display:flex;gap:.45rem;align-items:center}
 .ctlrow .btn{flex:1 1 0;min-width:0}
+/* Phase 34: two row shapes the flat row could not afford.
+   .stack — the label takes its own line and the control below
+   gets the panel's full width (the sleep segmented row: beside
+   its "🌙 Temporizador" label the six steps were squeezed into
+   ~155px and every long label ellipsised; full width, each step
+   is ~95px and its label fits on at most two wrapped lines).
+   .fontrow — the letter-size row wraps: label + the A−/A+ pair
+   share the first line, the five step pills take the whole
+   second line (~54px each) instead of the ~18px the squeezed
+   row left them, in which XL and XXL both collapsed to "X". */
+.ctlrow.stack{flex-direction:column;align-items:stretch}
+.ctlrow.fontrow{flex-wrap:wrap}
+.ctlrow.fontrow .seg5{flex:1 1 100%;order:3}
+.ctlrow.fontrow .fontctl{order:2}
 .ctlpanel select{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.45rem .6rem;width:100%;max-width:100%}
 .ctlpanel .ambvol{flex:1}
 .ctlpanel .ambvol input[type=range]{flex:1;width:auto}
@@ -295,7 +317,10 @@ main img{max-width:100%}
    may be on together, so each switch carries its own state (a gold
    dot + a lit wash when on). */
 .ratoggles{display:flex;gap:.45rem;flex:1 1 auto}
-.ratoggle{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:.42rem;border:1px solid var(--gold-soft);border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink);font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.02em;padding:.42rem .3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ratoggle{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:.42rem;border:1px solid var(--gold-soft);border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink);font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.02em;padding:.42rem .3rem;white-space:normal;line-height:1.15;text-align:center;cursor:pointer}
+/* Phase 34: same law as .segbtn — the switch labels ("Palabra por
+   palabra") wrap inside their pill instead of truncating to
+   "PALABRA POR PALABRA"→"PALABRA POR…". The dot never shrinks. */
 .ratoggle .swdot{flex:0 0 auto;width:.6rem;height:.6rem;border-radius:50%;border:1px solid var(--gold-soft);background:transparent}
 .ratoggle.on{background:rgba(212,175,55,.22);border-color:var(--gold)}
 .ratoggle.on .swdot{background:var(--gold)}
@@ -325,13 +350,17 @@ main img{max-width:100%}
 .pbtn{border:1px solid #6e4c28;background:#43301c;color:var(--wood-ink);width:40px;height:40px;border-radius:50%;font-size:1.05rem;display:flex;align-items:center;justify-content:center;flex:none}
 .pbtn.main{background:var(--gold-hi);border-color:var(--gold-hi);color:#2a1607;width:48px;height:48px;font-size:1.25rem;box-shadow:0 0 12px rgba(217,164,65,.45)}
 #player .seekrow{display:flex;align-items:center;gap:.55rem;font-size:.85rem;color:var(--wood-muted)}
+/* Phase 34: the pill row under the seek line — speed, Find-me
+   and sleep, each at its natural width, wrapping instead of
+   clipping when the phone is narrow (see the markup note). */
+#player .pillrow{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 #player input[type=range]{flex:1;accent-color:var(--gold-hi)}
-/* Phase 26: the narration speed pill rides the seek row — a compact
-   cycle button (tap steps through the rates) whose label IS the
-   current rate. The seek slider flexes, so the pill costs it a
-   fixed few rem and nothing crowds at 360px. In the mini fold the
-   whole seek row hides (Phase 22) — the rate stays on the element,
-   control or no control. */
+/* Phase 26: the narration speed pill — a compact cycle button
+   (tap steps through the rates) whose label IS the current rate.
+   Phase 34: it rides the pill row under the seek line, not the
+   seek row itself (the one-line row overflowed and hid it). In
+   the mini fold the pill row hides with the seek row (Phase 22)
+   — the rate stays on the element, control or no control. */
 #player .pbtn.rate{width:auto;height:32px;border-radius:999px;padding:0 .65rem;font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.03em}
 .hidden{display:none !important}
 .empty{color:var(--muted);font-style:italic;margin-top:2rem;text-align:center}
@@ -534,7 +563,12 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
    as the read-along switches, state carried by .on). */
 .seg3{display:flex;gap:.4rem;flex:1 1 auto;min-width:0}
 .segbtn{flex:1 1 0;min-width:0;border:1px solid var(--gold-soft);border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink);
-  font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.02em;padding:.42rem .25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.02em;padding:.42rem .25rem;white-space:normal;line-height:1.18;text-align:center;cursor:pointer}
+/* Phase 34: the pill family's labels WRAP, they never ellipsize.
+   The nowrap+ellipsis design assumed short labels; the house's
+   real labels ("Fin del cap.", "Lectura clara") are not short,
+   and a pill that shows "FIN DEL CAPÍ…" has failed at its one
+   job. A label that needs a second line takes it. */
 .segbtn.on{background:rgba(212,175,55,.22);border-color:var(--gold)}
 .ctlgroup{font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.04em;color:var(--accent);margin-top:.15rem}
 /* Paragraph ribbons: the bookmark affordance. A small, quiet button
@@ -1084,7 +1118,7 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
   html.chrome-away nav.menu{transform:translateY(103%)}
 }
 #player.mini{padding-top:.38rem;padding-bottom:calc(.38rem + env(safe-area-inset-bottom));cursor:pointer}
-#player.mini .seekrow, #player.mini .volrow,
+#player.mini .seekrow, #player.mini .pillrow, #player.mini .volrow,
 #player.mini img.pcov, #player.mini #pClose{display:none}
 /* Phase 30: MINI keeps a working transport — previous/next chapter
    stay on the strip, joined by the ±30-second skips (the .skipm
@@ -1112,12 +1146,13 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
 #player.mini .ltstatmain .ltopenlbl, #player.mini .ltleave{display:none}
 #player.mini .ptitle .b{display:none}
 #player.mini .ptitle .t{font-size:.95rem}
-/* Phase 29: the Find-me button rides the seek row as a labelled
-   pill in the speed pill's family (the seek slider flexes to pay
-   for it, as it did for the rate). It is a full 40px target; in
-   the mini fold the whole seek row hides and the strip's TITLE
-   takes over its job (see the fold module). Dimmed + disabled
-   while the player holds nothing. */
+/* Phase 29: the Find-me button — a labelled pill in the speed
+   pill's family. Phase 34: it rides the pill row under the seek
+   line (on the seek row it was one of the two pills the v40
+   overflow pushed off the phone). It is a full 40px target; in
+   the mini fold the pill row hides and the strip's TITLE takes
+   over its job (see the fold module). Dimmed + disabled while
+   the player holds nothing. */
 #player .pbtn.find{width:auto;height:40px;border-radius:999px;padding:0 .7rem;font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.03em;gap:.35rem}
 #player .pbtn.find.off{opacity:.45}
 #player .pbtn.sleep{width:auto;height:32px;border-radius:999px;padding:0 .6rem;font-size:.78rem;letter-spacing:.02em;white-space:nowrap}
@@ -1156,7 +1191,7 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
 #player.pill.pill-left{right:auto;left:14px}
 #player.pill .inner{height:100%;gap:0;align-items:center;justify-content:center}
 #player.pill .row{justify-content:center}
-#player.pill .pcov,#player.pill .ptitle,#player.pill #pPrev,#player.pill #pNext,#player.pill #pClose,#player.pill #pBack30m,#player.pill #pFwd30m,#player.pill .seekrow,#player.pill .volrow,#player.pill .ltrow{display:none}
+#player.pill .pcov,#player.pill .ptitle,#player.pill #pPrev,#player.pill #pNext,#player.pill #pClose,#player.pill #pBack30m,#player.pill #pFwd30m,#player.pill .seekrow,#player.pill .pillrow,#player.pill .volrow,#player.pill .ltrow{display:none}
 #player.pill #pFold{position:absolute;top:-10px;left:-10px;width:30px;height:30px;font-size:.85rem;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:2}
 #player.pill.pill-left #pFold{left:auto;right:-10px}
 footer.site{transition:padding .22s ease}
@@ -1207,6 +1242,19 @@ footer.site{transition:padding .22s ease}
       <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0">
       <button class="pbtn skip" id="pFwd30" type="button" aria-label="Adelantar 30 segundos / Forward 30 seconds">30 ⟳</button>
       <span id="pDur">0:00</span>
+    </div>
+    <!-- Phase 34: the pills get a row of their own. Through v40
+         the seek row carried times + skips + slider + speed +
+         Find-me + sleep on ONE line: at phone widths the fixed
+         sum overflowed the bar and the last two pills — Find-me
+         and sleep — were pushed past the edge, present in the
+         DOM and invisible on the phone. The seek line keeps the
+         transport; this pill row keeps the three labelled pills,
+         wrapping to a second line rather than ever clipping
+         (the English Find-me label is the long one). Same ids,
+         same handlers, same fold behavior: MINI and PILL hide
+         the whole row, as they hid the seek row's tail. -->
+    <div class="pillrow">
       <button class="pbtn rate" id="pRate" type="button" aria-label="Velocidad / Speed">1×</button>
       <button class="pbtn find" id="pFind" type="button" aria-label="Al libro / Find me in the book">⌖ <span data-findlbl>Al libro</span></button>
       <!-- Phase 31: the sleep timer's cycle pill — the speed
@@ -1294,7 +1342,7 @@ footer.site{transition:padding .22s ease}
 const STR = {
   es:{brandName:'La Liga del Desayuno', brandLib:'Biblioteca',
       library:'Biblioteca de campaña', read:'Leer', listen:'Escuchar', continueListening:'Seguir escuchando',
-      chapters:'capítulos', back:'← Estante', chapter:'Capítulo', listenChapter:'Escuchar este capítulo',
+      chapters:'capítulos', back:'← Estante', chapter:'Capítulo', listenChapter:'Escuchar',
       prev:'← Anterior', next:'Siguiente →', empty:'Todavía no hay libros en el estante.', foot:'Nadie come solo.',
       company:'La compañía', companySub:'Los cinco de la Liga — y un invitado.', quests:'Hilos abiertos',
       questsSub:'Lo que la noche dejó sin cerrar.', quotes:'Frases de la noche', quotesSub:'Palabras textuales del libro.',
@@ -1355,9 +1403,9 @@ const STR = {
       welcomeTitle:'Bienvenido a la taberna', welcomeSub:'Entra y siéntate junto al fuego: las crónicas y la música de la casa ya están servidas.',
       welcomeBack:'Qué bueno verte', welcomeBackSub:'La mesa te estaba esperando.',
       welcomeEnter:'Entrar', welcomeSwitch:'Cambiar', welcomeSkip:'Solo vengo de visita',
-      ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', speedLabel:'Velocidad', ctlLabel:'Controles de lectura',
+      ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', speedLabel:'Velocidad', ctlLabel:'Controles',
       secListen:'Escuchar', secYours:'Tus cosas',
-      sleepLabel:'Temporizador', sleepOff:'Apagado', sleepChapter:'Fin del capítulo',
+      sleepLabel:'Temporizador', sleepOff:'Apagado', sleepChapter:'Fin del cap.',
       dlTitle:'Sin conexión', dlNote:'Guarda los capítulos en este aparato y escúchalos sin señal.',
       dlGet:'Descargar', dlBusy:'Descargando…', dlHave:'En el aparato', dlRemove:'Quitar', dlTotal:'En este aparato',
       dlError:'La descarga no pudo completarse. El capítulo sigue disponible en streaming, como siempre.',
@@ -1443,7 +1491,7 @@ const STR = {
       spider:{spotlight:'Protagonismo', combat:'Combate', heart:'Corazón', chaos:'Caos', solving:'Ingenio', mystery:'Misterio'}},
   en:{brandName:'The Breakfast League', brandLib:'Library',
       library:'Campaign library', read:'Read', listen:'Listen', continueListening:'Continue listening',
-      chapters:'chapters', back:'← Shelf', chapter:'Chapter', listenChapter:'Listen to this chapter',
+      chapters:'chapters', back:'← Shelf', chapter:'Chapter', listenChapter:'Listen',
       prev:'← Previous', next:'Next →', empty:'No books on the shelf yet.', foot:'Nobody eats alone.',
       company:'The Company', companySub:"The League's five — and one guest.", quests:'Open Threads',
       questsSub:'What the night left unfinished.', quotes:'Lines of the Night', quotesSub:'Words taken verbatim from the book.',
@@ -1504,9 +1552,9 @@ const STR = {
       welcomeTitle:'Welcome to the tavern', welcomeSub:'Come in and sit by the fire: the chronicles and the house music are already served.',
       welcomeBack:'Good to see you', welcomeBackSub:'The table was waiting for you.',
       welcomeEnter:'Come in', welcomeSwitch:'Switch', welcomeSkip:'Just visiting',
-      ambVolLabel:'Ambience volume', volumeLabel:'Volume', speedLabel:'Speed', ctlLabel:'Reading controls',
+      ambVolLabel:'Ambience volume', volumeLabel:'Volume', speedLabel:'Speed', ctlLabel:'Controls',
       secListen:'Listening', secYours:'Your things',
-      sleepLabel:'Sleep timer', sleepOff:'Off', sleepChapter:'End of chapter',
+      sleepLabel:'Sleep timer', sleepOff:'Off', sleepChapter:'End of ch.',
       dlTitle:'Offline', dlNote:'Keep chapters on this device and listen with no signal at all.',
       dlGet:'Download', dlBusy:'Downloading…', dlHave:'On this device', dlRemove:'Remove', dlTotal:'On this device',
       dlError:'The download could not finish. The chapter is still here to stream, as always.',
@@ -4093,7 +4141,7 @@ function ctlFill(b, ch){
     /* Phase 31: the sleep timer — the same six steps as the
        player bar's cycle pill, as a segmented row in the speed
        row's family; sleepSync() lights both faces together. */
-    +'<div class="ctlrow raset"><span class="ralabel">🌙 '+esc(t().sleepLabel)+'</span><div class="seg6" role="radiogroup" aria-label="'+esc(t().sleepLabel)+'">'
+    +'<div class="ctlrow stack"><span class="ralabel">🌙 '+esc(t().sleepLabel)+'</span><div class="seg6" role="radiogroup" aria-label="'+esc(t().sleepLabel)+'">'
     +SLEEP_STEPS.map(v=>'<button type="button" class="segbtn" data-sleep="'+v+'" role="radio" aria-checked="false">'+(v==='off'? esc(t().sleepOff) : v==='chapter'? esc(t().sleepChapter) : v+' min')+'</button>').join('')+'</div></div>'
     /* Phase 30: the volume reads as a clean percent — 0–100% of
        the 0..1.6 gain — so the raw gain (the old slider's "135")
@@ -4106,7 +4154,7 @@ function ctlFill(b, ch){
     +'<button type="button" class="ratoggle" data-ratoggle="sent" role="switch" aria-checked="'+(S.raSent?'true':'false')+'"><span class="swdot"></span>'+esc(t().raSent)+'</button></div></div>'
     /* Phase 30: the letter size is its own five-step row, the
        A−/A+ pair kept at its side. */
-    +'<div class="ctlrow"><span class="ralabel">'+esc(t().fontSize)+'</span><div class="seg5" role="group" aria-label="'+esc(t().fontSize)+'">'
+    +'<div class="ctlrow fontrow"><span class="ralabel">'+esc(t().fontSize)+'</span><div class="seg5" role="group" aria-label="'+esc(t().fontSize)+'">'
     +FONTLABELS.map((l,i)=>'<button type="button" class="segbtn'+(S.font===i?' on':'')+'" data-cfs="'+i+'" role="radio" aria-checked="'+(S.font===i?'true':'false')+'">'+l+'</button>').join('')+'</div>'
     +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
     /* Phase 16: the comfort pack — typeface, line spacing and the
@@ -5734,7 +5782,7 @@ document.getElementById('pRate').onclick=()=>{ speedCycle(); };
 speedSync(); /* the pill's first label is the stored rate, not the markup's 1× */
 /* ---------- Sleep timer (Phase 31) ----------
    Route 1 of the professional roadmap: the bedtime basic. A
-   cycle pill in the player's seek row (#pSleep, the speed
+   cycle pill in the player's pill row (#pSleep, the speed
    pill's sibling) and a segmented row in the orb panel — two
    faces of one choice, kept in step by sleepSync(), exactly
    the speed module's pattern. The steps: off · 15 · 30 · 45 ·
@@ -8680,7 +8728,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=40;
+const SHELL_VERSION=41;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

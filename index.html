@@ -852,6 +852,57 @@ html.lb-open, body.lb-open{overflow:hidden}
 .ltentry.invite .ltdot{animation:ltpulse 1.6s ease-in-out infinite}
 @keyframes ltpulse{0%,100%{opacity:1}50%{opacity:.35}}
 
+/* ---------- Phase 25: Listen Together, elegantly — a STATUS LINE
+   at rest and a BOTTOM SHEET for the work. The Phase 17 panel grew
+   inside the player bar: with code, link, members and buttons it
+   swallowed most of a phone screen and sat on the listening until
+   dealt with (Victor, live). Now the resting state everywhere
+   (player bar, reader orb) is ONE slim line — glyph, the state in
+   a few words, the member count, an Open affordance, and (in a
+   room) a small Leave/End that never needs the sheet. The full
+   panel lives in a sheet that floats ABOVE the chrome: fixed,
+   resting on --chrome-h, never in the layout flow, so opening it
+   resizes nothing and the page behind never jumps. Comunidad
+   keeps the full panel inline (Phase 20's ruling stands). */
+.ltstatline{display:flex;align-items:center;gap:.5rem;width:100%}
+.ltstatmain{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;text-align:left}
+.ltstatmain .ltglyph{font-size:1rem;flex:none}
+.ltstatmain .ltstatxt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.ltstatmain .ltcount{flex:none;color:inherit;opacity:.85}
+.ltstatmain .ltdot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold-hi);box-shadow:0 0 7px rgba(242,207,126,.8)}
+.ltstatmain .ltdot.invite{animation:ltpulse 1.6s ease-in-out infinite}
+.ltstatmain .ltopenlbl{flex:none;font-size:.78rem;letter-spacing:.05em;text-decoration:underline;text-underline-offset:3px;opacity:.9}
+.ltleave{flex:none;background:none;border:0;cursor:pointer;font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.05em;
+  color:var(--wood-muted);text-decoration:underline;text-underline-offset:3px;padding:.4rem .25rem;min-height:34px}
+.ltleave:hover{color:var(--wood-ink)}
+/* The orb's skin of the same line (parchment panel, not dark wood). */
+.ltstatbox .ltstatmain{background:var(--surface);border:1px solid var(--border);border-radius:999px;color:var(--ink);
+  min-height:40px;padding:.3rem .85rem;font-size:.9rem;box-shadow:none}
+.ltstatbox .ltstatmain .ltdot{background:var(--gold);box-shadow:0 0 7px rgba(217,164,65,.7)}
+.ltstatbox .ltleave{color:var(--muted)}
+.ltstatbox .ltleave:hover{color:var(--ink)}
+/* The sheet: a walnut card slid up over a light scrim. The scrim
+   is deliberately NOT a blackout — rgba(20,10,4,.45) lets the
+   page's edges show through; a tap on it, the ✕, Esc, or a
+   downward swipe on the sheet's head puts the sheet away. */
+#ltSheetWrap{position:fixed;inset:0;z-index:65}
+#ltSheetWrap .ltscrim{position:absolute;inset:0;background:rgba(20,10,4,.45);opacity:0;transition:opacity .25s ease}
+#ltSheetWrap.win .ltscrim{opacity:1}
+.ltsheet{position:absolute;left:0;right:0;bottom:var(--chrome-h, 0px);margin:0 auto;max-width:760px;
+  max-height:55vh;max-height:55dvh;display:flex;flex-direction:column;
+  background:radial-gradient(520px 200px at 50% 118%, rgba(201,106,36,.30), transparent 62%),linear-gradient(180deg,var(--wood-hi),var(--wood2));
+  border:1px solid var(--gold);border-bottom:0;border-radius:16px 16px 0 0;
+  box-shadow:0 -18px 44px rgba(0,0,0,.5), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);
+  color:var(--wood-ink);opacity:0;transform:translateY(16px);transition:opacity .25s ease,transform .25s ease}
+#ltSheetWrap.win .ltsheet{opacity:1;transform:none}
+.ltsheet-head{position:relative;flex:none;display:flex;align-items:center;gap:.55rem;padding:.8rem 3.2rem .35rem 1rem;cursor:grab;touch-action:pan-y}
+.ltsheet-grab{position:absolute;top:.38rem;left:50%;transform:translateX(-50%);width:44px;height:4px;border-radius:999px;background:rgba(240,223,186,.35)}
+.ltsheet-glyph{font-size:1.05rem}
+.ltsheet-title{font-family:Cinzel,serif;font-size:1rem;letter-spacing:.05em;color:#f2cf7e}
+.ltsheet-head .wx{top:.5rem;right:.6rem}
+.ltsheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.35rem 1rem calc(1rem + env(safe-area-inset-bottom))}
+.ltsheet-body.ltpanel{margin-top:0;border-top:0}
+
 /* ---------- Phase 17: shareable quote cards ---------- */
 .qshare{margin-top:.55rem;font-size:.8rem;padding:.34rem .8rem;min-height:38px}
 .lbshare{margin-top:.8rem}
@@ -982,8 +1033,14 @@ html.chrome-away #player:not(.mini){transform:translateY(103%)}
   html.chrome-away nav.menu{transform:translateY(103%)}
 }
 #player.mini{padding-top:.38rem;padding-bottom:calc(.38rem + env(safe-area-inset-bottom));cursor:pointer}
-#player.mini .seekrow, #player.mini .ltrow, #player.mini #ltPanel,
+#player.mini .seekrow,
 #player.mini img.pcov, #player.mini #pPrev, #player.mini #pNext, #player.mini #pClose{display:none}
+/* Phase 25: in mini the Listen Together line reduces to the
+   glyph and its live dot — present, tappable, and nothing more. */
+#player.mini .ltrow{margin-top:.1rem}
+#player.mini .ltstatmain{flex:0 0 auto;justify-content:center;border-radius:999px;padding:.1rem .5rem;height:auto;min-height:26px}
+#player.mini .ltstatmain .ltstatxt, #player.mini .ltstatmain .ltcount,
+#player.mini .ltstatmain .ltopenlbl, #player.mini .ltleave{display:none}
 #player.mini .ptitle .b{display:none}
 #player.mini .ptitle .t{font-size:.95rem}
 footer.site{transition:padding .22s ease}
@@ -1030,14 +1087,34 @@ footer.site{transition:padding .22s ease}
       <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0">
       <span id="pDur">0:00</span>
     </div>
-    <!-- Listen Together (Phase 17): one quiet row under the seek bar —
-         create or join a synced-listening room. The panel unfolds in
-         place; solo playback never sees it. -->
-    <div class="ltrow">
-      <button class="pbtn ltbtn" id="pTogether" type="button" aria-expanded="false">👥 <span id="pTogetherLbl">Escuchar juntos</span></button>
-    </div>
-    <div id="ltPanel" class="ltpanel hidden"></div>
+    <!-- Listen Together (Phase 17; Phase 25): one slim STATUS LINE
+         under the seek bar — glyph, the room's state in a few words,
+         the member count, an Open affordance, and (in a room) a
+         small Leave/End. renderLT fills it. The full panel no
+         longer unfolds here: it lives in the bottom sheet
+         (#ltSheetWrap, below) and inline in Comunidad. -->
+    <div class="ltrow" data-ltstat></div>
   </div>
+</div>
+<!-- Listen Together sheet (Phase 25): the room's working panel as a
+     bottom sheet — ONE instance, shared by the player-bar and orb
+     status lines (renderLT fills [data-ltsheet] with the same
+     ltPanelHTML the Comunidad board shows). Fixed above the chrome
+     on a light scrim; it resizes nothing, publishes nothing to
+     --chrome-h, and dismisses by ✕, Esc, scrim tap, or a downward
+     swipe on its head. While it is open the chrome counts it as a
+     blocked state and stays put. -->
+<div id="ltSheetWrap" class="hidden">
+  <div class="ltscrim" id="ltScrim"></div>
+  <section class="ltsheet" role="dialog" aria-label="Escuchar juntos / Listen together">
+    <div class="ltsheet-head" id="ltSheetHead">
+      <span class="ltsheet-grab" aria-hidden="true"></span>
+      <span class="ltsheet-glyph" aria-hidden="true">🎧</span>
+      <span class="ltsheet-title" id="ltSheetTitle">Escuchar juntos</span>
+      <button class="wx" id="ltSheetClose" type="button" aria-label="Cerrar / Close">✕</button>
+    </div>
+    <div class="ltsheet-body ltpanel" data-ltsheet></div>
+  </section>
 </div>
 <!-- Reader controls (Phase 10): the old sticky chapter bar is gone from
      the reading flow. While the reader is open, ONE gold orb floats at
@@ -1111,6 +1188,8 @@ const STR = {
       ltDriving:'Estás conduciendo la escucha.', ltFollowing:'La escucha sigue al anfitrión.',
       ltHostWord:'Anfitrión', ltInRoom:'En la sala', ltWaiting:'Esperando a que el anfitrión ponga algo…',
       ltNeedConn:'Escuchar juntos necesita conexión.', ltRoomOf:'Sala de',
+      ltOpen:'Abrir', ltOff:'Apagado', ltClosedWord:'Sala cerrada',
+      ltLeaveShort:'Salir', ltEndShort:'Terminar',
       shareQuote:'Compartir', shareFail:'No se pudo compartir la tarjeta.',
       predTitle:'La predicción de la mesa', predCloses:'Se cierra al empezar la sesión.',
       predLocked:'La votación se cerró: la sesión ya empezó.', predReveal:'Los resultados se revelan tras la sesión.',
@@ -1239,6 +1318,8 @@ const STR = {
       ltDriving:'You are conducting the listening.', ltFollowing:'Your listening follows the host.',
       ltHostWord:'Host', ltInRoom:'In the room', ltWaiting:'Waiting for the host to play something…',
       ltNeedConn:'Listen together needs a connection.', ltRoomOf:'Room of',
+      ltOpen:'Open', ltOff:'Off', ltClosedWord:'Room closed',
+      ltLeaveShort:'Leave', ltEndShort:'End',
       shareQuote:'Share', shareFail:'The card could not be shared.',
       predTitle:'The table’s prediction', predCloses:'Voting closes when the session starts.',
       predLocked:'Voting is closed: the session has begun.', predReveal:'Results are revealed after the session.',
@@ -1404,7 +1485,7 @@ let P={book:null, queue:[], idx:0};  // player state
    room logic itself lives in the LT module at the player. */
 const LT={mode:null, code:null, open:false, room:null, members:{}, steppedOut:false,
   closedSeen:false, pendingCode:null, appliedKey:null, unsub:null, unsubMembers:null,
-  beat:null, drift:null};
+  beat:null, drift:null, justClosed:false};
 try{ const rc=new URLSearchParams(location.search).get('room');
   if(rc) LT.pendingCode=rc.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||null;
 }catch(e){}
@@ -3279,7 +3360,7 @@ function renderInicio(){
     +'<div class="footrow">'+roadmapHTML(true)+gbPeekHTML()+'</div>';
   app.innerHTML=html;
   fvBind(app);
-  renderLT(); /* fills the player/orb room boxes wherever they live + the entry icon's live state */
+  renderLT(); /* fills the room's faces (sheet, Comunidad board, status lines) + the entry icon's live state */
   renderPrediction(); /* Phase 19 (Addition A): the Inicio instance of the one prediction component */
   const ltEntry=app.querySelector('[data-ltentry]');
   if(ltEntry) ltEntry.onclick=()=>goTab('comunidad');
@@ -3657,10 +3738,12 @@ function ctlFill(b, ch){
     +'<div class="ctlrow"><button class="btn" id="bkMarkBtn" type="button">'+esc(t().bmMark)+'</button></div>'
     +'<div class="ctlgroup">'+esc(t().bmTitle)+'</div>'
     +'<div class="bkmarks" id="bkMarks"></div>'
-    /* Phase 17: Listen Together rides the orb too — the same room
-       controls as the player bar, filled by renderLT(). */
+    /* Phase 17: Listen Together rides the orb too. Phase 25: the
+       orb carries the same STATUS LINE as the player bar (filled
+       by renderLT) — opening it presents the shared sheet, never
+       a second copy of the panel. */
     +'<div class="ctlgroup">'+esc(t().ltTitle)+'</div>'
-    +'<div class="ltbox" data-ltbox></div>';
+    +'<div class="ltbox ltstatbox" data-ltstat></div>';
   document.getElementById('bkChap').onchange=e=>{ setChapter(b, parseInt(e.target.value,10)); };
   document.getElementById('fDown').onclick=()=>{ S.font=Math.max(0,S.font-1); save(); renderReader(b.id,false); };
   document.getElementById('fUp').onclick=()=>{ S.font=Math.min(FONTSTEPS.length-1,S.font+1); save(); renderReader(b.id,false); };
@@ -3682,7 +3765,7 @@ function ctlFill(b, ch){
   const mb=document.getElementById('bkMarkBtn');
   if(mb) mb.onclick=()=>{ const p=bmCurrentPara(); if(p>=0) bmToggleAt(view.bookId, S.lang, view.ch, p); };
   bmRenderList(); bmMarkBtnSync();
-  renderLT(); /* Phase 17: fill the orb's room box for this chapter */
+  renderLT(); /* Phase 17/25: fill the orb's room status line for this chapter */
   const ambB=document.getElementById('ambToggle');
   ambB.onclick=()=>toggleAmbience();
   const ambV=document.getElementById('ambVol');
@@ -3996,7 +4079,13 @@ window.__p17Test={
         closedSeen:LT.closedSeen, pendingCode:LT.pendingCode, members:LT.members, room:LT.room}),
        host:ltHostStart, join:ltGuestJoin, apply:ltApplyRoom, drift:ltDriftTick,
        publish:ltPublish, end:ltHostEnd, leave:ltLeave, rejoin:ltRejoin, press:ltGuestPlayPress,
-       expected:ltExpected },
+       expected:ltExpected,
+       /* Phase 25: the status line's derivation and the sheet's
+          verbs, so the harness can prove the elegant presentation
+          without pixel-hunting. */
+       status:()=>({text:ltStatusText(), count:ltCount(), dot:ltDotKind(), leave:ltLeaveLabel()}),
+       openSheet:ltOpenSheet, closeSheet:ltCloseSheet, toggleSheet:ltToggleSheet,
+       sheetOpen:ltSheetOpen },
   pred:{ phase:predPhase, setNow:ts=>{ P17_NOW=ts; renderPrediction(); }, state:()=>PRED,
          setVerdict:v=>{ if(CAMP&&CAMP.prediction){ CAMP.prediction.verdict=v; renderPrediction(); } } },
   diary:{ entries:()=>DIARY.entries, shared:()=>DIARY.entries },
@@ -4460,8 +4549,9 @@ if(window.ResizeObserver){ try{ new ResizeObserver(()=>syncChrome()).observe(pla
      the read-along landings already mark — and stands down while
      a mark is live. No parallel flag.
    · It NEVER hides while the welcome is up, the reader orb panel
-     is open, the quote lightbox is open, or a form field has
-     focus (chromeBlocked) — and if it is somehow away when one of
+     is open, the quote lightbox is open, the Listen Together
+     sheet is open (Phase 25), or a form field has focus
+     (chromeBlocked) — and if it is somehow away when one of
      those opens, the next scroll brings it back.
    · Switching windows starts with the chrome present. */
 var chromeAway=false, chromeLastY=0;
@@ -4493,6 +4583,11 @@ function chromeBlocked(){
   const lb=document.getElementById('lightbox');
   if(lb && !lb.classList.contains('hidden')) return true;
   if(typeof ctlOpen!=='undefined' && ctlOpen) return true;
+  /* Phase 25: the Listen Together sheet, while open, holds the
+     chrome in place exactly as the lightbox and the orb panel do
+     (ltSheetOpen is a hoisted function declaration over the LT
+     state, so the typeof probe is safe here). */
+  if(typeof ltSheetOpen==='function' && ltSheetOpen()) return true;
   const ae=document.activeElement;
   if(ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA' || ae.tagName==='SELECT' || ae.isContentEditable)) return true;
   return false;
@@ -4930,14 +5025,20 @@ function ltTeardown(){
   if(LT.unsubMembers){ try{ LT.unsubMembers(); }catch(e){} LT.unsubMembers=null; }
   ltStopTimers();
   LT.mode=null; LT.code=null; LT.room=null; LT.members={};
-  LT.steppedOut=false; LT.closedSeen=false; LT.appliedKey=null;
+  LT.steppedOut=false; LT.closedSeen=false; LT.appliedKey=null; LT.justClosed=false;
   if(audio.playbackRate!==1) audio.playbackRate=1;
 }
 function ltHostStart(){
   if(!FB.ok){ renderLT(); return; }
   unmuteForPlay(); /* creating the room is a deliberate press */
   ltTeardown();
-  LT.mode='host'; LT.code=ltCodeGen(); LT.open=true;
+  LT.mode='host'; LT.code=ltCodeGen();
+  /* Phase 25: creating the room SETTLES the sheet — the status
+     line takes over ("Anfitrión · CODE") and the celebration is
+     the music starting, not a panel staying open. (Pre-25,
+     LT.open=true unfolded the in-player panel; LT.open is the
+     SHEET's flag now.) */
+  LT.open=false;
   ltPublish(); /* set-with-merge creates the doc */
   ltJoinPresence();
   ltStartTimers();
@@ -4947,6 +5048,10 @@ function ltHostEnd(){
   if(LT.mode!=='host' || !LT.code) return;
   FB.ltPublish(LT.code, {closed:true, playing:false, at:Date.now()});
   ltTeardown();
+  /* Phase 25: the line returns to its resting state at once; if
+     the sheet is open it shows the closed note inside (the
+     justClosed branch of ltPanelHTML) until it is acknowledged. */
+  LT.justClosed=true;
   renderLT();
 }
 function ltGuestJoin(code){
@@ -4954,7 +5059,8 @@ function ltGuestJoin(code){
   if(!code || !FB.ok){ renderLT(); return; }
   unmuteForPlay(); /* joining is a deliberate press (Part D) — the tap IS the autoplay gesture */
   ltTeardown();
-  LT.mode='guest'; LT.code=code; LT.open=true;
+  LT.mode='guest'; LT.code=code;
+  LT.open=false; /* Phase 25: a successful join settles the sheet too */
   LT.unsub=FB.ltSubscribe(code, d=>ltApplyRoom(d));
   ltJoinPresence();
   ltStartTimers();
@@ -5069,6 +5175,15 @@ function ltPanelHTML(){
     }
     return h+ltMembersHTML();
   }
+  /* Phase 25: the host just ended the room — until the note is
+     acknowledged (the Ok button is the ordinary leave verb, whose
+     teardown clears the flag), the panel shows the closed note
+     instead of the create/join form. Guests reach the same note
+     through closedSeen above, while their mode lasts. */
+  if(LT.justClosed){
+    return '<p class="ltnote">'+esc(t().ltClosed)+'</p>'
+      +'<div class="ltrow2"><button type="button" class="btn primary" data-lt-act="leave">'+esc(t().ltOk)+'</button></div>';
+  }
   return '<div class="ltrow2"><input type="text" data-lt-code maxlength="8" autocomplete="off" placeholder="'
     +esc(t().ltCodePh)+'" value="'+esc(LT.pendingCode||'')+'">'
     +'<button type="button" class="btn primary" data-lt-act="join">'+esc(t().ltJoin)+'</button></div>'
@@ -5088,19 +5203,82 @@ function ltBind(root){
     };
   });
 }
-/* One render for every home of the room controls: the player-bar
-   panel, the reader orb's box, and the Comunidad section (Phase 20;
-   it lived on Inicio until Victor moved its home here) — all filled
-   from the same LT state, so the room looks identical everywhere.
-   The Inicio entry icon's live dot is synced here too. */
+/* ---------- Phase 25: the status line + the sheet ----------
+   The resting face of Listen Together is ONE slim line, rendered
+   identically into the player bar and the reader orb from the
+   same state: glyph, the state in a few words, the member count
+   in a room, an Open affordance — and, in a room, a small
+   Leave/End that works without opening anything. Opening either
+   line presents the SHEET (one instance, body-level): the full
+   panel in a walnut card floating above the chrome. Creating or
+   joining a room settles the sheet on its own; an error keeps it
+   open with its message showing. */
+function ltStatusText(){
+  if(!FB.ok) return t().ltTitle;
+  if(LT.mode==='host') return t().ltHostWord+' · '+LT.code;
+  if(LT.mode==='guest'){
+    if(LT.closedSeen) return t().ltClosedWord;
+    if(LT.room && LT.room.hostName) return t().ltRoomOf+' '+LT.room.hostName;
+    return t().ltInRoom+' · '+LT.code;
+  }
+  if(LT.pendingCode) return t().ltTitle;
+  return t().ltOff;
+}
+function ltCount(){ return LT.mode? Object.keys(LT.members||{}).length : 0; }
+function ltDotKind(){ if(LT.mode) return 'live'; if(LT.pendingCode) return 'invite'; return ''; }
+function ltLeaveLabel(){ return LT.mode==='host'? t().ltEndShort : (LT.closedSeen? t().ltOk : t().ltLeaveShort); }
+function ltStatusHTML(){
+  const n=ltCount(), dot=ltDotKind();
+  return '<div class="ltstatline">'
+    +'<button type="button" class="pbtn ltbtn ltstatmain'+(LT.mode?' on':'')+'" data-ltstat-open aria-haspopup="dialog" aria-expanded="'+(LT.open?'true':'false')+'">'
+    +'<span class="ltglyph" aria-hidden="true">🎧</span>'
+    +'<span class="ltstatxt">'+esc(ltStatusText())+'</span>'
+    +(n? '<span class="ltcount">· '+n+'</span>':'')
+    +(dot? '<span class="ltdot'+(dot==='invite'?' invite':'')+'" aria-hidden="true"></span>':'')
+    +'<span class="ltopenlbl">'+esc(t().ltOpen)+'</span></button>'
+    +(LT.mode? '<button type="button" class="ltleave" data-ltstat-leave>'+esc(ltLeaveLabel())+'</button>':'')
+    +'</div>';
+}
+function ltBindStatus(root){
+  if(!root) return;
+  const open=root.querySelector('[data-ltstat-open]');
+  if(open) open.onclick=()=>ltToggleSheet();
+  const leave=root.querySelector('[data-ltstat-leave]');
+  if(leave) leave.onclick=()=>{ if(LT.mode==='host') ltHostEnd(); else ltLeave(); };
+}
+function ltSheetOpen(){ return !!LT.open; }
+function ltOpenSheet(){ if(LT.open) return; LT.open=true; renderLT(); }
+function ltCloseSheet(){ if(!LT.open) return; LT.open=false; renderLT(); }
+function ltToggleSheet(){ if(LT.open) ltCloseSheet(); else ltOpenSheet(); }
+let ltSheetTimer=0;
+function ltSheetSync(){
+  const wrap=document.getElementById('ltSheetWrap'); if(!wrap) return;
+  const title=document.getElementById('ltSheetTitle'); if(title) title.textContent=t().ltTitle;
+  const x=document.getElementById('ltSheetClose'); if(x) x.setAttribute('aria-label', t().closeLbl);
+  if(LT.open){
+    if(ltSheetTimer){ clearTimeout(ltSheetTimer); ltSheetTimer=0; }
+    if(wrap.classList.contains('hidden')){
+      wrap.classList.remove('hidden');
+      requestAnimationFrame(()=>{ if(LT.open) wrap.classList.add('win'); });
+    } else wrap.classList.add('win');
+  } else {
+    if(wrap.classList.contains('hidden')) return;
+    wrap.classList.remove('win');
+    if(ltSheetTimer) clearTimeout(ltSheetTimer);
+    ltSheetTimer=setTimeout(()=>{ ltSheetTimer=0; if(!LT.open) wrap.classList.add('hidden'); }, 300);
+  }
+}
+/* One render for every face of the room: the full panel fills the
+   sheet's body AND the Comunidad board (Phase 20's home ruling)
+   from the same string; the status lines (player bar, reader orb)
+   render from the same state; the sheet's visibility follows
+   LT.open. The Inicio entry icon's live dot is synced here too. */
 function renderLT(){
   const html=ltPanelHTML();
-  const panel=document.getElementById('ltPanel');
-  if(panel){ panel.innerHTML=html; panel.classList.toggle('hidden', !LT.open); ltBind(panel); }
-  document.querySelectorAll('[data-ltbox]').forEach(box=>{ box.innerHTML=html; ltBind(box); });
-  const tg=document.getElementById('pTogether');
-  if(tg){ tg.classList.toggle('on', !!(LT.mode || LT.pendingCode)); tg.setAttribute('aria-expanded', LT.open? 'true':'false'); }
-  const lbl=document.getElementById('pTogetherLbl'); if(lbl) lbl.textContent=t().ltTitle;
+  document.querySelectorAll('[data-ltbox], [data-ltsheet]').forEach(box=>{ box.innerHTML=html; ltBind(box); });
+  document.querySelectorAll('[data-ltstat]').forEach(box=>{ box.innerHTML=ltStatusHTML(); ltBindStatus(box); });
+  const prow=document.querySelector('#player [data-ltstat-open]'); if(prow) prow.id='pTogether';
+  ltSheetSync();
   /* Phase 20: the Inicio entry icon mirrors the room's pulse —
      live while hosting/joined, inviting while a code waits. */
   document.querySelectorAll('[data-ltentry]').forEach(en=>{
@@ -5139,13 +5317,26 @@ function ltEntryHTML(){
     +((live||invite)? '<span class="ltdot" aria-hidden="true"></span>':'')
     +'<span class="ltgo" aria-hidden="true">→</span></button>';
 }
-const pTogetherBtn=document.getElementById('pTogether');
-if(pTogetherBtn) pTogetherBtn.onclick=()=>{
-  LT.open=!LT.open;
-  const p=document.getElementById('ltPanel');
-  if(p) p.classList.toggle('hidden', !LT.open);
-  renderLT();
-};
+/* Phase 25: the sheet's dismissal wiring — its ✕, a tap on the
+   scrim, Esc, and a downward swipe on the sheet's head (the lightbox's
+   own dismissal family, at sheet scale). The status lines' open
+   buttons are bound per-render by ltBindStatus. */
+const ltScrimEl=document.getElementById('ltScrim');
+if(ltScrimEl) ltScrimEl.addEventListener('click', ()=>ltCloseSheet());
+const ltCloseBtn=document.getElementById('ltSheetClose');
+if(ltCloseBtn) ltCloseBtn.onclick=()=>ltCloseSheet();
+document.addEventListener('keydown', e=>{ if(LT.open && (e.key==='Escape' || e.key==='Esc')) ltCloseSheet(); });
+const ltHeadEl=document.getElementById('ltSheetHead');
+if(ltHeadEl){
+  let ltSwipeY=null;
+  ltHeadEl.addEventListener('touchstart', e=>{ ltSwipeY=(e.touches&&e.touches[0])? e.touches[0].clientY : null; }, {passive:true});
+  ltHeadEl.addEventListener('touchend', e=>{
+    if(ltSwipeY==null) return;
+    const y=(e.changedTouches&&e.changedTouches[0])? e.changedTouches[0].clientY : null;
+    if(y!=null && y-ltSwipeY>60) ltCloseSheet();
+    ltSwipeY=null;
+  }, {passive:true});
+}
 /* First paint is DEFERRED: this module sits above the FB layer in
    the file, so touching FB (or renderLT, which reads FB.ok) during
    the initial evaluation would hit the backend before it exists.
@@ -7222,7 +7413,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=31;
+const SHELL_VERSION=32;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

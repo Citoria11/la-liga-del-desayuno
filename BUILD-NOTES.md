@@ -4402,3 +4402,170 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json` (the poll's EN
 question), `voices.json` (the Narrator's EN twin). No binaries,
 no rules changes. Nothing has been pushed from this phase yet.
+
+# Phase 25 — Listen Together, elegantly: a status line and a sheet (built locally 2026-12-29)
+
+Victor, live: "The listen together menu that pops up blocks
+everything, it needs to be handled more elegantly." He meant the
+Phase 17 panel as it had come to rest after Phase 20: the full
+room controls — code block, room link, member chips, buttons —
+unfolded INSIDE the player bar (#ltPanel), growing the bottom
+chrome until it swallowed most of a phone screen, republishing
+--chrome-h as it grew, and sitting on top of the listening until
+dealt with. The room itself was fine; its furniture was in the
+road.
+
+## The redesign
+
+**THE STATUS LINE (the resting state).** Everywhere Listen
+Together used to present a button-plus-panel — the player bar and
+the reader orb — it now presents ONE slim line, rendered by
+`ltStatusHTML()` from the same LT state into every `[data-ltstat]`
+container: a headphones glyph, the state in a few words, the
+member count when in a room, an "Abrir/Open" affordance, and —
+only in a room — a small Leave/End text-action inline, so leaving
+never requires opening anything. The states: `Apagado/Off` at
+rest; the feature's own name while a ?room= code waits (with the
+pulsing invite dot) or while Firebase is down; `Anfitrión ·
+ABC123 / Host · ABC123` hosting; `Sala de <host> / Room of
+<host>` as a guest (before the room first speaks: `En la sala ·
+CODE / In the room · CODE`); `Sala cerrada / Room closed` when
+the host has closed and the guest has not yet acknowledged. The
+player's open button keeps its historic `#pTogether` id
+(renderLT re-stamps it on the fresh button each render — the line
+is regenerated per render, like every LT surface before it, so
+nothing may hold a reference across a click). In the player's
+MINI mode the line reduces to the glyph and its live dot: the
+`.ltrow` came out of the mini display:none list and the line's
+text parts are what hide instead.
+
+**THE SHEET (the working state).** Opening either status line
+presents ONE bottom sheet — a single body-level instance
+(`#ltSheetWrap`, beside the player and the lightbox, where the
+shell's other overlays live) shared by both invocations, so the
+state can never fork: a light scrim (rgba(20,10,4,.45) — the
+page's edges show through; it is a veil, not a blackout) and a
+walnut card in the lightbox/welcome family, gold-framed, rounded
+top, with a grab pill and a visible ✕. The sheet is
+`position:fixed; bottom:var(--chrome-h)` with `max-height:55dvh`
+and its own internal scroll (overscroll contained): it is never
+in the layout flow, never inside the player, and `syncChrome`
+never learns it exists — opening it resizes nothing and the
+published `--chrome-h` does not move (the suite pins the
+published value across an open). Dismissal is the house family:
+the ✕, Esc, a tap on the scrim, or a downward swipe on the
+sheet's head. `renderLT()` fills the sheet's body
+(`[data-ltsheet]`) and the Comunidad board (`[data-ltbox]`) from
+the SAME `ltPanelHTML()` string through the same `ltBind`, so
+the panel's content is identical in both homes; the sheet's
+visibility is rendered by `ltSheetSync()` off `LT.open` — which
+is the sheet's flag now (pre-25 it was the in-player panel's
+expanded flag; `ltHostStart`/`ltGuestJoin` used to set it true,
+they settle it false now).
+
+**AUTO-SETTLE.** Successfully creating or joining a room
+collapses the sheet back to the status line on its own — the
+celebration is the music starting, not the panel staying open.
+The failure paths keep it open with their message showing:
+no-code and Firebase-down joins return before touching LT.open,
+and the down state's sheet is exactly the connection note, with
+no dead buttons. Host ending returns the line to rest at once
+and leaves a transient `LT.justClosed`: while it stands, the
+panel (sheet or board) shows the closed note with its
+acknowledge button instead of the create/join form — the guest
+path reaches the same note through `closedSeen`, as before. Any
+teardown (the acknowledge itself, a leave) clears the flag.
+
+**UNCHANGED, deliberately.** All sync behaviour is the Phase 17
+machine untouched: host publishing seams (segment, play/pause,
+seek, language, 5 s heartbeat), guest mirroring with
+elapsed-compensated positions and the 4 s drift discipline,
+stepped-out play/pause semantics, Part D auto-unmute on join,
+the muted-guest snapshot rule, `saveListenPos` standing down in
+guest mode. Comunidad keeps the full panel inline (Phase 20's
+ruling — a page section blocks nothing there), and the Inicio
+entry icon's flow is NOT forked: a ?room= arrival still lands on
+Inicio, the icon invites, the tap still goes to the Comunidad
+panel with the code prefilled (the suite walks exactly that).
+The sheet opening counts as a chrome blocked state
+(`chromeBlocked()` consults the hoisted `ltSheetOpen()`), in the
+same family as the lightbox and the orb panel: while the sheet
+is open the furniture stays put. Grading, the first-visit strip,
+the Phase 23 chrome discipline and the Phase 20 orb rules are
+untouched.
+
+New strings, both languages: `ltOpen` (Abrir/Open), `ltOff`
+(Apagado/Off), `ltClosedWord` (Sala cerrada/Room closed),
+`ltLeaveShort` (Salir/Leave), `ltEndShort` (Terminar/End) — the
+Phase 24 construction sweep still finds zero ES-only strings
+visible in EN mode. Test hooks: `__p17Test.lt` gained `status()`
+(text/count/dot/leave), `openSheet/closeSheet/toggleSheet` and
+`sheetOpen`.
+
+## Verification (all green, twice)
+
+Harness at `/tmp/harness25` (the shared boot harness and the
+earlier suites copied in; only the version expectations moved,
+31 → 32).
+
+- **Phase 25 suite: 76 pass / 0 fail** —
+  REST (17): no `#ltPanel`, no panel copy or code block in the
+  resting player; the line reads "Apagado" with its Open
+  affordance, no dot, no Leave; the sheet exists hidden and
+  body-level; the orb carries the same line and no panel; the
+  Comunidad board keeps the full inline form.
+  SHEET (19): the player opened and `--chrome-h` pinned at the
+  stubbed player height; opening shows the wrap and its .win
+  rise, reports aria-expanded, and does NOT republish
+  `--chrome-h`; the sheet is not inside the player; it hosts the
+  full panel; chrome reports blocked while open and unblocked
+  after; ✕, Esc, scrim tap and head swipe each close it; the
+  mini fold keeps the glyph, and the stylesheet (source-pinned,
+  jsdom has no layout) reduces the mini line and no longer hides
+  the row.
+  HOST (15): create from the sheet settles it (flag false, wrap
+  hidden); the line reads "Anfitrión · CODE" with the live dot;
+  the inline action is "Terminar"; a populated members map moves
+  the count onto the line; inline End rests the line, retires
+  the action, and leaves the closed note waiting in the sheet,
+  whose acknowledge restores the form.
+  GUEST (14): the ?room= boot waits with its invite dot; the
+  Inicio icon invites and its tap lands on the Comunidad panel
+  with the code prefilled; joining from the sheet settles it;
+  the line waits by code, then names the host when the room
+  speaks; the orb line mirrors it and its inline Leave works;
+  a closed snapshot turns the line to "Sala cerrada" and the
+  open sheet shows the note; acknowledging rests the line (on
+  the title — the arrival code still waits in that boot, the
+  shipped pendingCode semantics).
+  DOWN (5): no Firebase — the line rests on the feature name,
+  the sheet shows the connection note, offers no dead create
+  button, and stays open; the board shows the same note.
+  EN (6): "Off", "Open", the sheet titled "Listen together",
+  "Host · CODE", the inline "End", and rest at "Off" after
+  ending.
+- **Phase 24 suite: 52 pass / 0 fail** — unmodified (its BRAND /
+  RESIDUE sweeps walk the new surfaces; the scrape scripts still
+  drive `#pTogether`, which now opens the sheet).
+- **Phase 23 suite: 44 pass / 0 fail** — unmodified.
+- **Phase 22 suite: 73 pass / 0 fail** — copied suite, only the
+  three version expectations changed (31 → 32).
+- **Phase 21 regression (ML + AUTH + SMOKE): 51 pass / 0 fail** —
+  copied suite, only the three version expectations changed.
+- Inline script + sw.js `node --check` clean; version trio at
+  32 together (SHELL_VERSION, version.json, sw CACHE
+  `liga-biblioteca-v32`).
+- NOT verified (no headless browser on this VM): the sheet's
+  pixels on a real phone — its 55dvh cap, the scrim's lightness,
+  the swipe's feel, and the mini line's glyph-and-dot at phone
+  width. The parent's live fingerprint should open Listen
+  Together from the player and from the orb on Victor's phone,
+  confirm the page behind does not jump, create a room and watch
+  the sheet settle itself, and check the footer reads v32.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`. No data files, no rules
+changes, no binaries. Nothing has been pushed from this phase
+yet.

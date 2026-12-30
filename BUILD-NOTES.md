@@ -7573,3 +7573,17 @@ Text (push via the connector): `index.html`, `sw.js`,
 No rules changes, no binaries. (The harness/ folder is
 local tooling and is not part of the site — but the workflow
 under .github/ IS part of the repo and ships.)
+
+**Push note (same day):** the six text files above landed
+in commit `2aa10a331e0f37fe967ff60d48142397d0067223`. The
+workflow file did NOT: the GitHub App integration behind
+the connector has no `workflows` permission, and GitHub
+refuses any tree containing .github/workflows/** from it
+(403, "Resource not accessible by integration") — the same
+platform wall Phase 40 met for binaries. The file is
+complete and suite-pinned locally at
+`.github/workflows/firebase-mirror.yml`; it goes in through
+the GitHub web UI under Victor's own account, and the
+mirror's first deploy waits on that landing. Nothing about
+the file's content is in question — only the door it must
+enter by.

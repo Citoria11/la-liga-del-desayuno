@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 43,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "El ambiente volvió a Escuchar, junto a la voz del libro, y el panel de controles responde bien aunque la pantalla esté llena: nada se le pone encima ni se le sale por arriba."
+        ],
+        "en": [
+          "Ambience is back in Listening, beside the book's voice, and the control panel answers properly even with a full screen: nothing covers it, and it never slides off the top."
+        ]
+      }
+    },
+    {
       "v": 42,
       "date": "2026-12-30",
       "notes": {

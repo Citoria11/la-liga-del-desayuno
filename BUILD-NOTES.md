@@ -6126,3 +6126,263 @@ does not deploy it, and until it lands, the beacon and the
 counters write into a void the rules deny (silently, by
 design) and Señales reads empty. (The harness/ folder is
 local tooling and is not part of the site.)
+
+---
+
+# Phase 36 — Ambience comes home, and the panel answers under clutter (shell v43)
+
+Two live complaints from Victor, 2026-12-30, on v42:
+
+1. *"The ambience toggle now seems hidden."* — True, and
+   self-inflicted: Phase 33 filed the ambience pair
+   (`#ambToggle` + `#ambVol`) at the foot of the **Lectura**
+   drawer, which is folded by default. Ambience is a
+   listening control — it ducks under the narration, and a
+   hand reaches for it while hearing the book.
+2. *"When the screen is cluttered, the [orb panel] menu
+   doesn't respond as well as when the screen is cleared of
+   other components."* — Unexplained on arrival. Investigated
+   from the shipped code before anything was fixed; the
+   findings are the heart of this phase (below).
+
+## 1. The ambience promotion
+
+The toggle and its volume slider moved from Lectura into
+**Escuchar**, after the narration volume row — the drawer's
+sound desk is now: chapter select, speed, sleep, narration
+volume, ambience, ambience volume. Nothing else moved. The
+ids, the binding (`ambToggle` → `toggleAmbience()`, `ambVol`
+input → `S.ambVol` + `applyAmbVolume()`), the state keys and
+the ducking are byte-for-byte the machinery that shipped in
+Phases 7/10/15; `refreshAmbienceButton()` finds both controls
+by id, wherever they live. Lectura keeps the read-along
+switches, the letter steps and the comfort pack. test33's
+census changed exactly two lines (C14/C15 now name Escuchar);
+test36 group A proves the pair's handlers live from their
+new home — toggle flips the persisted preference and the bed
+follows, the slider arms only while the bed is on, and a
+slider input writes `S.ambVol` through to storage. The
+Phase 34 width discipline is untouched: both rows are
+full-width `.ctlrow`s, and Escuchar growing two rows costs
+the panel height, never width — the body scrolls, as it
+always has.
+
+## 2. The clutter investigation
+
+**The worst case, enumerated.** Reader open, panel open, and
+everything else the screen can hold at once: the FULL player
+(or its pill) docked at the bottom, the mobile tab bar, the
+sticky brand bar (`.topwrap`), the Listen Together status
+line inside the panel and its sheet (`#ltSheetWrap`), the
+welcome overlay's afterlife, the tavern's speech bubbles,
+the reading-progress hairline (`#progress`), and the orb
+itself. Each candidate mechanism was read in the shipped
+code and, where the harness allows, modelled. jsdom does no
+layout and its `elementFromPoint` is a stub, so hit-testing
+is modelled the way test34 models widths: stacking values
+and geometry parsed/computed from the shipped CSS, and
+innocence pinned by the exact mechanism that acquits.
+
+### GUILTY — the panel's height budget never paid for the chrome (primary)
+
+`.ctlpanel` was capped at `max-height: min(74vh, 620px)` —
+a number that knows nothing about the screen it shares.
+But the panel is **bottom-anchored**: `#readerCtl` sits at
+`bottom: calc(var(--chrome-h) + 14px)` and the panel 60px
+above that, so the panel's top edge is at
+`viewport − (chrome-h + 74) − panel height`. Run the shipped
+arithmetic on an ordinary 740px phone with the screen
+**cluttered** — tab bar + FULL player out, `--chrome-h`
+≈ 270px: the flat cap allows 548px of panel, putting its
+top at **−152px**. The panel's fixed head — Escuchar itself
+and the ✕ — is off the top of the phone, and a good slice
+of the Escuchar drawer with it. The body scrolls; the head
+cannot be scrolled back, because the head is the panel's
+anchor end. Now clear the chrome (mini strip, `--chrome-h`
+≈ 56px) and the same panel's head lands at **+62px** —
+fully on screen. That is Victor's sentence, reproduced in
+arithmetic: cluttered, the menu's head is gone; cleared, it
+answers. (test36 Z9/Z10 pin both halves of the contrast so
+the model can never un-see it.)
+
+**Fix:** the cap now subtracts what it shares the screen
+with — `max-height: min(620px, max(180px, calc(100dvh −
+var(--chrome-h) − var(--top-h) − 96px)))`, both variables
+published by `syncChrome` on every render, the 96px being
+the panel's own furniture (its 74px bottom offset plus
+breathing room under the top bar) and the 180px floor
+keeping the head alive on absurd viewports. The panel gets
+shorter on a cluttered screen and scrolls internally — it
+never again slides its head off the phone. test36 Z8 runs
+the matrix (six viewport heights × four chrome heights ×
+three top bars) against the parsed formula: the head stays
+below the top bar in every cell.
+
+### GUILTY — the panel's stacking context loses every overlap with the chrome (same root, second half)
+
+`#readerCtl` rests at **z-index 26** — below the sticky
+`.topwrap` (**30**) and the mobile tab bar (**40**). Where
+the geometry above still let the panel's top band reach
+into the brand bar's band (a taller phone, a tidier panel:
+head at y≈11–56px), the topwrap painted over it **and took
+its taps** — the ✕ and Escuchar were visible-ish and dead.
+A panel that can be overlapped by furniture is not the
+topmost layer in its own area.
+
+**Fix:** while the panel is open, `ctlExpand` / `ctlShow`
+add **`.panelopen`** to `#readerCtl` and `ctlCollapse`
+removes it (every close path — orb, ✕, Esc, outside tap,
+page scroll, idle, window switch — runs through
+`ctlCollapse`, so the layer is always handed back). The
+class lifts the container to **z-index 55**: above the
+player (25), the topwrap (30) and the tab bar (40), still
+below the true modals — the progress hairline (60), the LT
+sheet (65), the welcome (70), the lightbox (80). test36
+Z1–Z5 parse the whole table out of the shipped CSS; Z22–Z26
+prove the class comes and goes with the panel, live.
+
+### GUILTY (contributing) — the drawer heads were ~20px tall
+
+`.ctlsechead` shipped with `padding:.05rem 0` over a .82rem
+line: a **~20px** hit height, under half the house's own
+40px+ tap standard (Phase 8), for the panel's PRIMARY
+navigation. A near-miss lands on the row above or below and
+nothing happens — on a still screen that reads as
+carelessness; mid-clutter it read as "the menu doesn't
+respond". **Fix:** the heads now stand at
+`min-height:42px` with real padding, and the panel + heads
+wear `touch-action: manipulation`, so a slightly unsteady
+tap is a tap, not the start of a scroll-or-zoom gesture the
+browser cancels the click for. test36 Z11–Z13 pin both.
+
+### Checked and acquitted (with the evidence)
+
+- **The Listen Together sheet** (`#ltSheetWrap`, z-65,
+  full-screen): closed means `.hidden`, and `.hidden` is
+  `display:none !important` — a display:none layer has no
+  box and takes no taps (ltSheetSync re-adds it 300ms after
+  the fade, and `chromeBlocked()` counts the sheet while
+  open). test36 Z14/Z23.
+- **The welcome overlay** (z-70): `dismissWelcome()` sets
+  `pointerEvents='none'` in its first breath and removes
+  the node 500ms later. It never lingers hit-testable.
+  test36 Z18.
+- **Chrome that has stepped aside:** `.chrome-away` hides
+  the topwrap / tab bar / player by `transform` — a
+  transformed element's hit area travels with its paint, so
+  nothing invisible squats on its vacated strip. (CSS,
+  Phase 22 lines.)
+- **The edge-tap chrome restore** (Phase 30, capture-phase
+  pointerdown): its target discrimination explicitly
+  returns for anything inside `#readerCtl` — a panel tap
+  can never be read as an edge tap. test36 Z19.
+- **The outside-tap closer:** fires `ctlClose()` only when
+  the pointerdown target is OUTSIDE `#readerCtl`; a touch
+  inside the panel goes to the `ctlBump()` branch. That is
+  the documented design, not a leak. (One honest side
+  effect, recorded, not changed: tapping the LT sheet —
+  opened from inside the panel — counts as an outside tap
+  and closes the panel behind the sheet. The sheet is a
+  modal with its own exits; the panel reopens from the orb.
+  Not Victor's complaint, and changing it would renegotiate
+  Phase 18's preserved behaviour.)
+- **Panel-internal scroll chaining:** `.ctlbody` wears
+  `overscroll-behavior:contain`, the panel's capture-phase
+  scroll listener feeds the 900ms grace window, and the
+  window-scroll closer additionally requires the
+  programmatic-scroll fence to be down. A scroll that
+  starts inside the panel cannot close it. test36 Z17/Z20.
+- **The player, in every fold:** `#player` is z-25 — below
+  the panel's context even at rest — and the panel is
+  anchored above `--chrome-h`, so their boxes never
+  intersect; the PILL seats lower-LEFT while the reader is
+  open, the panel lower-right. It eats nothing.
+- **The tavern bubbles:** `.tav-bubble` is
+  `pointer-events:none` by CSS, and the tavern exists only
+  in Inicio's render — windows render exclusively, so no
+  tavern node is even in the DOM while the reader is open.
+  test36 Z15.
+- **`#progress`:** a 3px hairline at the viewport's top
+  edge (z-60, no pointer-events rule). It can cover at most
+  3px at y<3, where no panel control can sit — and after
+  the height fix, the panel never reaches the top at all.
+- **The drawer unfold transition** (250ms, `max-height` +
+  `overflow:hidden`): a control inside a drawer still
+  unfolding is clipped until the animation settles, and
+  the drawers below shift as it grows. Real, but a
+  quarter-second transient whose tapped head never moves —
+  it cannot explain a state-dependent pattern (cluttered
+  vs cleared), so it is recorded as a known transient, not
+  a cause. The heads' new height is the part that mattered.
+- **The one-time re-flow when playback starts:** tapping
+  Escuchar opens the player, `--chrome-h` grows, and the
+  panel rides up (and now also shortens, per the new cap)
+  — a single rearrangement AFTER the tap lands, announced
+  by the furniture itself. Not a tap eaten.
+
+## Invariants kept
+
+Fold law, `ctlWanted` semantics, the 30s idle, human page
+scroll collapsing the panel while panel-internal scroll
+never does, Phase 31's sleep + offline, Phase 32's account
+gate, Phase 35's beacon/counter seams (untouched), and the
+Phase 34 width model — all stand; the regression suites
+below are the proof, not the promise.
+
+## Verification (each suite run twice, identical results)
+
+- **test36.js (Phase 36, NEW): 45 pass / 0 fail** — A:
+  ambience in Escuchar (toggle + slider), gone from
+  Lectura, Escuchar's census intact, the pair seated after
+  the narration volume, and the handlers LIVE from the open
+  drawer (preference flips and persists, bed follows,
+  slider arms/disarms, slider input writes `S.ambVol`)
+  (19). Z: the stacking table parsed from the shipped CSS
+  (open panel above player/topwrap/tab bar, below the three
+  modals), the height formula parsed and run across the
+  72-cell geometry matrix, the OLD cap's failure and
+  cleared-screen pass both reproduced, head tap height ≥
+  40px, touch-action on panel + heads, and the acquittals
+  pinned by mechanism (.hidden, tavern bubbles, folded
+  bodies, overscroll containment, welcome self-disarm,
+  edge-tap exclusion, capture-phase panel scroll), plus
+  `.panelopen` coming and going with the panel live
+  (26).
+- **Regressions, identical on both runs:** test35 64/0,
+  test34 104/0, test33 79/0 (census C14/C15 only — the
+  ambience pair's new home), test32 66/0, test31 69/0,
+  test30 44/0, test29 18/0, sw-sim 24/0. The version pins in
+  test32 (G8–G12), test34 (V1–V5), test35 (A2, B5) and
+  sw-sim (V1–V3, I1–I2) advanced 42 → 43 with the trio, as
+  each phase does; nothing else in the older suites was
+  touched.
+- Inline script + sw.js `node --check` clean; campaign.json
+  parses, changelog head v43 (round-trip verified before
+  the insert).
+- **The model's honesty, stated plainly:** jsdom proves
+  structure, state and arithmetic — the same arithmetic
+  that puts the v42 head at −152px in the cluttered case.
+  It cannot prove a real finger on a real phone. **The
+  parent's live fingerprint still owes the deciding
+  witness**: open the reader on a deliberately cluttered
+  screen (FULL player out, tab bar out), open the panel,
+  unfold drawers, and tap the head, the ✕, Escuchar and
+  the drawer heads — every one should answer first-tap,
+  and the ambience pair should be sitting in Escuchar
+  beside the volume, where the hand expects it.
+
+## Version
+
+Trio → 43 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v43`, version.json `{"shell": 43}`) with
+the bilingual v43 changelog entry in campaign.json in the
+same change: ambience is back where the hand expects it,
+and the panel answers properly even with everything on
+screen.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. (The harness/ folder is local tooling
+and is not part of the site.)

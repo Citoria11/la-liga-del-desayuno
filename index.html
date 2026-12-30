@@ -232,6 +232,18 @@ main img{max-width:100%}
    from the orb with every control in tidy rows and auto-collapses on
    scroll / outside tap / Esc / ~6 s idle. Collapsed is the default. */
 #readerCtl{position:fixed;right:14px;bottom:calc(var(--chrome-h, 0px) + 14px);z-index:26}
+/* Phase 36: while the panel is OPEN it is the topmost
+   interactive layer in its area. Its container's resting
+   z-26 sits BELOW the sticky topwrap (30) and the mobile tab
+   bar (40), so wherever the panel's box reached under the
+   brand bar, taps there landed on the chrome instead — one
+   half of why the menu "did not respond" on a cluttered
+   screen. The .panelopen class (toggled by ctlExpand /
+   ctlCollapse) lifts the container to 55: above the player
+   (25), the topwrap (30) and the tab bar (40), still below
+   the true modals — the progress hairline (60), the Listen
+   Together sheet (65), the welcome (70), the lightbox (80). */
+#readerCtl.panelopen{z-index:55}
 #readerCtl .orb{width:48px;height:48px;border-radius:50%;border:1px solid var(--gold-hi);
   background:radial-gradient(circle at 35% 30%, #f2cf7e, var(--gold-hi) 55%, #b97f26);
   color:#2a1607;font-size:1.3rem;line-height:1;display:flex;align-items:center;justify-content:center;
@@ -247,7 +259,24 @@ main img{max-width:100%}
      scroll reaching the list's end must never chain into the page
      behind (the page-scroll collapse would read it as a human
      page scroll and shut the panel mid-read). */
-  max-height:min(74vh,620px);overflow:hidden}
+  /* Phase 36: the height budget now pays for the chrome it
+     shares the screen with. The panel is bottom-anchored above
+     --chrome-h, so a flat min(74vh, 620px) let its top — the
+     fixed head with Escuchar and the ✕ — slide off the top of
+     the viewport (or under the sticky topwrap) exactly when
+     the screen was cluttered: FULL player + tab bar out
+     (--chrome-h ≈ 270px) on an ordinary-height phone. With the
+     chrome away the same panel sat fully on screen — Victor's
+     cluttered-vs-cleared contrast, in one equation. The cap
+     now subtracts the bottom chrome (--chrome-h), the top bar
+     (--top-h, both published by syncChrome) and 96px of the
+     panel's own furniture (its 74px bottom offset + breathing
+     room), with a 180px floor so the head always survives;
+     the body scrolls internally for the rest, as it always
+     has. touch-action:manipulation keeps a slightly unsteady
+     tap on a control from being read as a scroll-or-zoom
+     gesture and cancelled. */
+  max-height:min(620px, max(180px, calc(100dvh - var(--chrome-h, 0px) - var(--top-h, 0px) - 96px)));overflow:hidden;touch-action:manipulation}
 .ctlpanel[hidden]{display:none}
 /* Phase 30: the panel's head no longer scrolls away. The panel is
    a fixed header (title + Escuchar + close) over a scrolling body
@@ -276,7 +305,12 @@ main img{max-width:100%}
    first wears no rule, sitting directly under the fixed head. */
 .ctlsec{display:flex;flex-direction:column;gap:.55rem;border-top:1px solid var(--gold-soft);padding-top:.6rem}
 .ctlbody>.ctlsec:first-child{border-top:0;padding-top:0}
-.ctlsechead{display:flex;align-items:center;gap:.5rem;width:100%;background:none;border:0;padding:.05rem 0;font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.05em;color:var(--accent);cursor:pointer;text-align:left}
+/* Phase 36: a drawer head is the panel's primary navigation
+   and now stands at a real tap height — it shipped at ~20px
+   (padding .05rem 0 over a .82rem line), under half the
+   house's 40px+ tap standard, so a near-miss landed on the
+   rows beside it and read as the menu not answering. */
+.ctlsechead{display:flex;align-items:center;gap:.5rem;width:100%;background:none;border:0;padding:.4rem 0;min-height:42px;box-sizing:border-box;font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.05em;color:var(--accent);cursor:pointer;text-align:left;touch-action:manipulation}
 .ctlsechead .ctlsecttl{flex:1 1 auto;min-width:0}
 .ctlsechead .ctlchev{flex:none;font-size:.72rem;color:var(--gold);transition:transform .18s ease}
 .ctlsec.closed .ctlsechead .ctlchev{transform:rotate(-90deg)}
@@ -4031,6 +4065,7 @@ function ctlShow(bookId){
   if(ctlWanted){
     ctlOpen=true;
     if(ctlPanel) ctlPanel.hidden=false;
+    if(ctlEl) ctlEl.classList.add('panelopen'); /* Phase 36: an open panel outranks the chrome layers (see #readerCtl.panelopen) */
     if(ctlOrb){ ctlOrb.textContent='✕'; ctlOrb.setAttribute('aria-expanded','true'); }
     ctlBump();
   } else ctlCollapse();
@@ -4047,6 +4082,7 @@ function ctlExpand(){
   ctlOpen=true; ctlWanted=true;
   bmMarkBtnSync(); /* Phase 16: the bookmark toggle names the paragraph the reader is on NOW */
   ctlPanel.hidden=false;
+  if(ctlEl) ctlEl.classList.add('panelopen'); /* Phase 36: an open panel outranks the chrome layers (see #readerCtl.panelopen) */
   if(ctlOrb){ ctlOrb.textContent='✕'; ctlOrb.setAttribute('aria-expanded','true'); }
   ctlBump();
 }
@@ -4054,6 +4090,7 @@ function ctlCollapse(){
   ctlOpen=false;
   if(ctlTimer){ clearTimeout(ctlTimer); ctlTimer=0; }
   if(ctlPanel) ctlPanel.hidden=true;
+  if(ctlEl) ctlEl.classList.remove('panelopen'); /* Phase 36: a closed panel hands the layers back to the chrome */
   if(ctlOrb){ ctlOrb.textContent='♪'; ctlOrb.setAttribute('aria-expanded','false'); }
 }
 /* A DELIBERATE close (orb tap, Esc, outside tap, page scroll, a
@@ -4135,11 +4172,14 @@ function ctlFill(b, ch){
     /* Phase 33: the body is a composed sheet of four folded
        sections — Escuchar (the chapter's voice: select, speed,
        sleep, volume; its Escuchar button lives in the fixed head
-       above), Lectura (read-along, letter, comfort, ambience),
-       Sin conexión (the downloads), Tus cosas (bookmarks and
+       above), Lectura (read-along, letter, comfort), Sin
+       conexión (the downloads), Tus cosas (bookmarks and
        Listen Together). Same controls, same hooks, same order
        of business within each drawer — only the presentation
-       changed. */
+       changed. Phase 36: the ambience pair moved from Lectura
+       up into Escuchar — it is a listening control (it ducks
+       under the narration), and folded inside Lectura it read
+       as hidden. Same ids, same handlers, same state. */
     + ctlSecHead('listen', t().secListen)
     +'<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>'
     /* Phase 26: the listening speed — all six rates as a segmented
@@ -4157,6 +4197,13 @@ function ctlFill(b, ch){
        the 0..1.6 gain — so the raw gain (the old slider's "135")
        never faces the reader. */
     +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="100" step="1" value="'+volPct()+'" aria-label="'+esc(t().volumeLabel)+'"><span class="volpct" id="pVolPct">'+volPct()+'%</span></span></div>'
+    /* Phase 36: the ambience pair — toggle + its volume slider —
+       lives with the sound controls now (it lived at the foot of
+       Lectura, folded away, and read as hidden). The binding in
+       ctlFill's tail (ambToggle → toggleAmbience, ambVol input →
+       S.ambVol) is untouched; only the rows' home changed. */
+    +'<div class="ctlrow"><button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button></div>'
+    +'<div class="ctlrow"><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
     +'</div></div>'
     + ctlSecHead('reading', t().reading)
     +'<div class="ctlrow raset"><span class="ralabel">🎧 '+esc(t().readalong)+'</span><div class="ratoggles">'
@@ -4176,8 +4223,6 @@ function ctlFill(b, ch){
     +[['c',t().lhCompact],['n',t().lhNormal],['w',t().lhWide]].map(o=>'<button type="button" class="segbtn'+(S.rlh===o[0]?' on':'')+'" data-clh="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
     +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().reading)+'">'
     +[['pergamino',t().themeParch],['noche',t().themeNight]].map(o=>'<button type="button" class="segbtn'+(S.rtheme===o[0]?' on':'')+'" data-ctheme="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
-    +'<div class="ctlrow"><button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button></div>'
-    +'<div class="ctlrow"><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
     +'</div></div>'
     + ctlSecHead('offline', t().dlTitle)
     /* Phase 31: offline downloads — one row per chapter of the
@@ -8936,7 +8981,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=42;
+const SHELL_VERSION=43;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

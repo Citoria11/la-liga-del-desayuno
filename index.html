@@ -173,6 +173,11 @@ main img{max-width:100%}
 .tav-bubble .bq::after{content:" »";color:var(--gold)}
 .tav-bubble.th{font-style:normal}
 .tav-bubble.th::before{content:"◆ ";color:var(--gold);font-size:.72em;vertical-align:.18em}
+/* Phase 20: prediction musings wear a small open-eye marker — they
+   are the table wondering aloud, not quotes (no «») and not the
+   status board's ◆. */
+.tav-bubble.pr{font-style:normal}
+.tav-bubble.pr::before{content:"✧ ";color:var(--gold);font-size:.8em;vertical-align:.1em}
 .tavern-hint{text-align:center;color:var(--muted);font-style:italic;font-size:.94rem;margin:.5rem 0 0}
 @media (max-width:719px){
   /* Pre-JS estimate of the fixed tab bar's height; syncChrome() replaces
@@ -238,8 +243,11 @@ main img{max-width:100%}
   padding:.7rem .75rem;display:flex;flex-direction:column;gap:.55rem;
   /* Phase 16: the panel now also carries the comfort group and the
      bookmarks list — it scrolls internally instead of outgrowing
-     the phone. */
-  max-height:min(74vh,620px);overflow-y:auto}
+     the phone. Phase 20: overscroll-behavior:contain — an internal
+     scroll reaching the list's end must never chain into the page
+     behind (the page-scroll collapse would read it as a human
+     page scroll and shut the panel mid-read). */
+  max-height:min(74vh,620px);overflow-y:auto;overscroll-behavior:contain}
 .ctlpanel[hidden]{display:none}
 .ctlrow{display:flex;gap:.45rem;align-items:center}
 .ctlrow .btn{flex:1 1 0;min-width:0}
@@ -621,7 +629,7 @@ main img{max-width:100%}
 .gbpeek-card.compact .gbnote{margin:.35rem 0}
 .gbpeek-card .gbentry:first-of-type{border-top:0}
 .gbpeek .btn{margin-top:.7rem}
-/* ---------- Roadmap: "En camino / On the way" (Comunidad, Phase 9) ----------
+/* ---------- Roadmap: "En camino / On the way" (Inicio panels since Phase 20; born in Comunidad, Phase 9) ----------
    A notice-board card in the tablón's clothes, data-driven from
    campaign.json `roadmap` — future items are data edits, not code. */
 .roadmap .rm-item{display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;padding:.55rem 0;border-top:1px solid rgba(217,164,65,.25);color:var(--wood-ink)}
@@ -629,6 +637,11 @@ main img{max-width:100%}
 .roadmap .rm-text{flex:1;min-width:0;font-size:1rem;line-height:1.4}
 .roadmap .rm-status{flex:none;font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-hi);border:1px solid var(--gold-soft);border-radius:999px;padding:.18rem .6rem;margin-top:.15rem;white-space:nowrap}
 .roadmap .rm-status.done{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#2a1a12;border-color:var(--gold)}
+/* Phase 20: the compact Inicio variant — same board, tighter rows,
+   so Inicio's length discipline survives the board's arrival. */
+.roadmap.compact .rm-item{padding:.34rem 0}
+.roadmap.compact .rm-text{font-size:.92rem;line-height:1.32}
+.roadmap.compact .rm-status{font-size:.66rem;padding:.12rem .5rem}
 /* ---------- DM's Corner (Comunidad, Phase 18) ----------
    A board in the roadmap's clothes, shown ONLY when the visitor's
    identity is the DM's. The gate (PIN + device claim) is a
@@ -667,6 +680,12 @@ main img{max-width:100%}
 .acct .anm{font-family:Cinzel,serif;color:#f2cf7e;font-size:1rem}
 .acct .aem{color:var(--wood-muted);font-size:.9rem}
 .acct .anote{flex:1 1 100%;color:var(--wood-muted);font-size:.92rem}
+/* Phase 20: the sign-in error, shown not swallowed — a warm alert
+   card inside the account board, code in small type for diagnosis. */
+.aerr{flex:1 1 100%;border:1px solid #b4552d;background:rgba(180,85,45,.14);border-radius:10px;padding:.6rem .8rem;margin-bottom:.6rem}
+.aerr .aerrmsg{margin:0;color:var(--wood-ink);font-size:.95rem}
+.aerr .aerrhint{margin:.35rem 0 0;color:var(--wood-ink);font-size:.9rem}
+.aerr .aerrcode{margin:.35rem 0 0;color:var(--wood-muted);font-size:.72rem;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
 .corner .cnsec{font-family:Cinzel,serif;color:#f2cf7e;font-size:1.02rem;margin:1.1rem 0 .5rem;letter-spacing:.03em}
 .corner .cnsec:first-of-type{margin-top:0}
 .corner .insight{color:var(--wood-ink)}
@@ -677,8 +696,9 @@ main img{max-width:100%}
 .cnclaims .cncl:first-of-type{border-top:0}
 .dshare{display:inline-flex;gap:.4rem;align-items:center;font-size:.88rem;color:var(--muted);margin-top:.3rem;cursor:pointer}
 .an-ptr{margin-top:.6rem;border-top:1px dashed var(--border);padding-top:.5rem;font-size:.88rem;font-style:italic;color:var(--muted)}
-/* Phase 19 (Addition A): the prediction's Inicio panel wears board
-   clothes (it sits in the panels grid beside El tablón). */
+/* Phase 19 (Addition A): the prediction's Inicio instance wears
+   board clothes. Phase 20: it sits full-width under the tavern
+   stage (out of the panels grid); the .board margin spaces it. */
 .prediction.compact .secsub{color:var(--wood-muted)}
 .prediction.compact .gbnote{color:var(--wood-muted)}
 .prediction.compact .pollrow{color:var(--wood-ink)}
@@ -804,6 +824,21 @@ html.lb-open, body.lb-open{overflow:hidden}
 .ltbox .ltmember{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);border-radius:999px;padding:.18rem .6rem .18rem .22rem;font-size:.82rem}
 .ltbox .ltmember img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid var(--border)}
 .ltbox .ltmember .lthost{color:var(--accent);font-size:.7rem;letter-spacing:.05em}
+/* Phase 20: the Listen Together ENTRY on Inicio — one compact
+   plaque-button under the hearth; the full panel lives in
+   Comunidad (the .board.ltboard section there). The dot is the
+   room's pulse: solid gold while a room is hosted/joined, a soft
+   pulse while a ?room= code waits to be claimed. */
+.ltentry{display:flex;align-items:center;gap:.6rem;width:100%;margin-top:1.1rem;min-height:48px;
+  background:linear-gradient(180deg,var(--wood-hi),var(--wood2));border:1px solid var(--gold-soft);
+  border-radius:12px;color:var(--wood-ink);font-family:Cinzel,serif;font-size:1rem;letter-spacing:.03em;
+  padding:.55rem .9rem;cursor:pointer;box-shadow:var(--shadow)}
+.ltentry .ltglyph{font-size:1.15rem}
+.ltentry .ltlbl{flex:1;text-align:left}
+.ltentry .ltgo{color:var(--gold-hi);font-family:serif}
+.ltentry .ltdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--gold-hi);box-shadow:0 0 8px rgba(242,207,126,.8)}
+.ltentry.invite .ltdot{animation:ltpulse 1.6s ease-in-out infinite}
+@keyframes ltpulse{0%,100%{opacity:1}50%{opacity:.35}}
 
 /* ---------- Phase 17: shareable quote cards ---------- */
 .qshare{margin-top:.55rem;font-size:.8rem;padding:.34rem .8rem;min-height:38px}
@@ -1007,6 +1042,10 @@ const STR = {
       acctAnon:'Estás de visita, sin cuenta: todo se guarda en este aparato.',
       acctNote:'Tu cuenta es la llave de tu rincón: tu análisis, tu diario y tus marcadores, solo para ti.',
       acctOffline:'Las cuentas necesitan conexión.',
+      acctBusy:'Entrando…', acctReturning:'Completando tu entrada…',
+      acctErrMsg:'No pudimos completar la entrada con Google en este aparato.',
+      acctErrChrome:'Si sigue fallando, abre la biblioteca en Chrome y entra desde ahí.',
+      acctClosed:'La ventana de Google se cerró antes de terminar. Toca el botón para intentarlo de nuevo.',
       cornerTitle:'Mi rincón', cornerSub:'Tu espacio en la taberna: tu análisis, tu diario y tus marcadores. Solo tú entras aquí.',
       cornerPick:'¿De quién es este rincón?', cornerNeedGoogle:'Para abrir tu rincón, entra con Google primero: la cuenta es la llave.',
       cornerClaim:'Reclamar este rincón', cornerClaimTxt:'Este rincón aún no tiene dueño. Si este personaje es el tuyo, reclámalo con tu cuenta.',
@@ -1115,6 +1154,10 @@ const STR = {
       acctAnon:'You are visiting without an account: everything is kept on this device.',
       acctNote:'Your account is the key to your corner: your analysis, your diary and your bookmarks, yours alone.',
       acctOffline:'Accounts need a connection.',
+      acctBusy:'Signing in…', acctReturning:'Completing your sign-in…',
+      acctErrMsg:"We couldn't complete the Google sign-in on this device.",
+      acctErrChrome:'If it keeps failing, open the library in Chrome itself and sign in there.',
+      acctClosed:'The Google window closed before finishing. Tap the button to try again.',
       cornerTitle:'My corner', cornerSub:'Your place in the tavern: your analysis, your diary and your bookmarks. Only you come in here.',
       cornerPick:'Whose corner is this?', cornerNeedGoogle:'To open your corner, sign in with Google first: the account is the key.',
       cornerClaim:'Claim this corner', cornerClaimTxt:'This corner has no owner yet. If this character is yours, claim it with your account.',
@@ -1783,6 +1826,17 @@ function voicesHTML(b){
     return inner+'</div></article>';
   }).join('')+'</div>';
   return h;
+}
+/* Phase 20 (Victor's ruling): the cast's home is La partida — the
+   featured book's cast in the very same cards (voicesHTML) the
+   reader used to carry at the foot of every chapter. Clips still
+   play through the shared #music element via bindVoiceButtons
+   (renderPartida already binds them); Tlahco's no-clip wait note
+   travels with his card, as it always has. */
+function voicesSectionHTML(){
+  const b=featuredBook(); if(!b) return '';
+  const inner=voicesHTML(b); if(!inner) return '';
+  return '<section class="voicesec">'+inner+'</section>';
 }
 function themeBtn(track, ownerName){
   const src=track&&track.src? track.src:'';
@@ -2494,6 +2548,10 @@ function tvStepVelk(){
 }
 /* ---------- Speech: their own words, and their open threads ----------
    Two sources, both straight from campaign.json, nothing invented.
+   (Phase 20 added a third, clearly-marked seasoning: prediction
+   musings from prediction.bubbleLines — opinions about the table's
+   current bet, written as data beside the prediction; see
+   tvPredFor. Quotes and threads remain the dominant voices.)
    (a) QUOTES: the character's own verbatim lines from the quote wall
    (speaker-filtered, current language, short enough for the bubble —
    ≤64 chars always fits two lines at the bubble size; longer ones are
@@ -2525,6 +2583,23 @@ function tvThreadsFor(id){
     .map(q=>({title:q.title[S.lang], status:q.status[S.lang]})).filter(x=>x.title);
 }
 function tvThreadText(th){ return th.title+' · '+th.status; }
+/* Phase 20 (third addition): the table's PREDICTION is tavern talk
+   too. The lines live in campaign.json beside the prediction itself
+   (prediction.bubbleLines {open|waiting: {charId: {es, en}}}) —
+   short in-character musings ABOUT the question (opinions and
+   wagers, never invented plot facts; Bavlorna is discussed, never
+   depicted, as always), so when K swaps the prediction per book
+   the talk follows the data. Two sets: `open` while the table can
+   still bet, `waiting` once it is locked or revealed (the table is
+   waiting / the verdict is in). No prediction (or no lines) → the
+   pool is simply empty and the bubbles behave as they always did. */
+function tvPredFor(id){
+  const p=CAMP&&CAMP.prediction; if(!p || !p.bubbleLines) return [];
+  const set=(predPhase()==='open')? p.bubbleLines.open : p.bubbleLines.waiting;
+  const line=set && set[id];
+  const s=line && line[S.lang];
+  return (s && s.length<=64)? [s] : [];
+}
 function tvPickLine(who){
   if(!who) return null;
   if(who.isVelk) return {text:'✦', kind:'spark'};
@@ -2534,6 +2609,10 @@ function tvPickLine(who){
     if(ths.length && Math.random()<0.4) return {text:tvThreadText(ths[Math.floor(Math.random()*ths.length)]), kind:'thread'};
     return {text:'…', kind:'dot'};
   }
+  /* Prediction seasoning first (Phase 20): ~1 in 5 lines, so the
+     quotes and threads stay dominant, exactly as Victor ordered. */
+  const ps=tvPredFor(id);
+  if(ps.length && Math.random()<0.22) return {text:ps[Math.floor(Math.random()*ps.length)], kind:'pred'};
   const qs=tvQuotesFor(id), ths=tvThreadsFor(id);
   if(qs.length && ths.length){
     if(Math.random()<0.7) return {text:qs[Math.floor(Math.random()*qs.length)], kind:'quote'};
@@ -2541,6 +2620,7 @@ function tvPickLine(who){
   }
   if(qs.length) return {text:qs[Math.floor(Math.random()*qs.length)], kind:'quote'};
   if(ths.length) return {text:tvThreadText(ths[Math.floor(Math.random()*ths.length)]), kind:'thread'};
+  if(ps.length) return {text:ps[Math.floor(Math.random()*ps.length)], kind:'pred'};
   return null;
 }
 function tvSpeak(who){
@@ -2551,17 +2631,18 @@ function tvSpeak(who){
   if(el){
     el.innerHTML= line.kind==='quote'? '<span class="bq">'+esc(line.text)+'</span>' : esc(line.text);
     el.classList.toggle('th', line.kind==='thread');
+    el.classList.toggle('pr', line.kind==='pred');
     el.classList.add('show');
   }
   return true;
 }
-tav.speak=tvSpeak; tav.pickLine=tvPickLine; tav.quotesFor=tvQuotesFor; tav.threadsFor=tvThreadsFor;
+tav.speak=tvSpeak; tav.pickLine=tvPickLine; tav.quotesFor=tvQuotesFor; tav.threadsFor=tvThreadsFor; tav.predFor=tvPredFor;
 tav.geom={sc:TVSC, velkH:TV_VELK_A.length, velkW:TV_VELK_A[0].length}; /* Phase 12: sprite-scale exposure for the harness */
 function tvBubbleStep(){
   if(tavReduced()) return;
   if(!tav.bubble && tav.tick>=tav.nextBubble){
     const pool=[];
-    tav.chars.forEach(c=>{ if(tvQuotesFor(c.def.id).length || tvThreadsFor(c.def.id).length) pool.push(c,c,c); });
+    tav.chars.forEach(c=>{ if(tvQuotesFor(c.def.id).length || tvThreadsFor(c.def.id).length || tvPredFor(c.def.id).length) pool.push(c,c,c); });
     const tl=tav.chars.find(c=>c.def.id==='tlahco'); if(tl) pool.push(tl);
     if(tav.velk) pool.push(tav.velk);
     if(pool.length) tvSpeak(pool[Math.floor(Math.random()*pool.length)]);
@@ -2820,16 +2901,24 @@ function tavernHTML(){
 function renderInicio(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  /* Hearth layout (Phase 6) + the tavern stage (Phase 10): hearth
-     strip → tavern stage → open-threads board (moved here from La
-     partida — its lines feed the tavern bubbles) → the DM grading
-     section (Phase 13, moved here from El libro) → jukebox deck →
-     panels grid. Navigation lives solely in the chrome menu. */
-  let html=hearthHTML()+ltSectionHTML()+tavernHTML()+questsHTML()+gradeSectionHTML()+deckHTML()
-    +'<div class="panels">'+boardHTML()+gbPeekHTML()+predictionHTML(true)+'</div>';
+  /* Hearth layout (Phase 6) + the tavern stage (Phase 10), reordered
+     Phase 20 (Victor): hearth strip → Listen Together ENTRY icon
+     (its full home is Comunidad since Phase 20; the icon keeps a
+     room's pulse visible at the door) → jukebox deck → tavern
+     stage → the PREDICTION (Victor, Phase 20 addition: directly
+     under the tavern, above the threads — it left the panels grid
+     for this spot, still compact, still the one component) →
+     open-threads board (its lines feed the tavern bubbles) → the
+     DM grading section (Phase 13) → panels grid (El tablón,
+     guestbook peek, and the roadmap board — moved here from
+     Comunidad, Phase 20). Navigation lives solely in the chrome. */
+  let html=hearthHTML()+ltEntryHTML()+deckHTML()+tavernHTML()+predictionHTML(true)+questsHTML()+gradeSectionHTML()
+    +'<div class="panels">'+boardHTML()+gbPeekHTML()+roadmapHTML(true)+'</div>';
   app.innerHTML=html;
-  renderLT(); /* Phase 17: the room controls live here too — a guest arriving by link lands on Inicio */
+  renderLT(); /* fills the player/orb room boxes wherever they live + the entry icon's live state */
   renderPrediction(); /* Phase 19 (Addition A): the Inicio instance of the one prediction component */
+  const ltEntry=app.querySelector('[data-ltentry]');
+  if(ltEntry) ltEntry.onclick=()=>goTab('comunidad');
   bindQuoteThumbs(app);
   app.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.getAttribute('data-goto')));
   app.querySelectorAll('[data-cont]').forEach(btn=>btn.onclick=()=>{
@@ -2854,8 +2943,11 @@ function renderPartida(){
      La partida keeps the company and the NPC gallery. Phase 19:
      the campaign diary LEFT this window for the owner's Player
      Corner — all that remains here is the shared-entry mirror on
-     each card (renderDiaryMirrors, fed by the shared stream). */
-  app.innerHTML=charsHTML()+npcsHTML();
+     each card (renderDiaryMirrors, fed by the shared stream).
+     Phase 20 (Victor's ruling): LAS VOCES arrived from the reader —
+     the cast belongs with the company, after the cards and the
+     NPC gallery, as its own plaque section. */
+  app.innerHTML=charsHTML()+npcsHTML()+voicesSectionHTML();
   bindTrackButtons(app);
   bindVoiceButtons(app);
   FB.startDiary();
@@ -2874,10 +2966,16 @@ function renderCronica(){
 function renderComunidad(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  app.innerHTML=identityHTML()+accountHTML()+cornerSectionHTML()+roadmapHTML()+dmCornerSectionHTML()+guestbookHTML();
+  /* Phase 20: the roadmap LEFT for Inicio (Victor's ruling); Listen
+     Together's full panel ARRIVED from Inicio — the room's home is
+     here now, beside the identity and accounts it brings together.
+     The DM's Corner stands on its own where the roadmap used to
+     introduce it. */
+  app.innerHTML=identityHTML()+accountHTML()+cornerSectionHTML()+ltSectionHTML()+dmCornerSectionHTML()+guestbookHTML();
   bindIdentity();
   bindAccount();
   bindCorner();
+  renderLT(); /* the room controls' full home lives here now */
   bindDM();
   bindGuestbook();
   animIn();
@@ -2888,12 +2986,17 @@ function renderComunidad(){
    Siempre / Ya llegó). Data-driven from CAMP.roadmap — {es, en,
    status} with status soon | progress | always | done (Phase 18:
    `done` wears a filled-gold pill — promises kept, on the record) —
-   so new promises are data edits. */
-function roadmapHTML(){
+   so new promises are data edits.
+   Phase 20 (Victor's ruling on the Phase 19 audit): the board MOVED
+   from Comunidad to Inicio — it is news, and news belongs where the
+   party lands. On Inicio it renders COMPACT (a panels-grid citizen:
+   same title, same items, same status pills, tighter rows) so the
+   hearth layout's length discipline survives the arrival. */
+function roadmapHTML(compact){
   const items=(CAMP&&CAMP.roadmap)||[];
   if(!items.length) return '';
   const stKey={soon:'roadmapSoon', progress:'roadmapProgress', always:'roadmapAlways', done:'roadmapDone'};
-  let h='<section class="board roadmap"><h2 class="board-ttl">'+esc(t().roadmap)+'</h2>';
+  let h='<section class="board roadmap'+(compact?' compact':'')+'"><h2 class="board-ttl">'+esc(t().roadmap)+'</h2>';
   items.forEach(it=>{
     h+='<div class="rm-item"><span class="rm-text">'+esc(it[S.lang]||it.es||'')+'</span>'
       +'<span class="rm-status'+(it.status==='done'?' done':'')+'">'+esc(t()[stKey[it.status]||'roadmapSoon'])+'</span></div>';
@@ -3063,24 +3166,62 @@ function npcsHTML(){
    programmatic-scroll mark, markProgScroll/progScrollActive, and
    fresh panel interactions get a short grace), taps outside it,
    presses Esc, or leaves it alone for ~6 s. A human scroll still
-   collapses it exactly as it always has (Phase 18). */
+   collapses it exactly as it always has (Phase 18).
+   Phase 20 (fourth addition — Victor, live on v26: the panel STILL
+   closed a few seconds after he opened it, while he was READING
+   it, bookmarks and all). The audit found three closers:
+   (1) THE IDLE TIMER ITSELF: 6 s, reset only by taps/inputs on the
+       panel — a person READING the panel does none of those, so
+       the panel shut in his face mid-read. Now 30 s of TOTAL
+       non-interaction, and EVERY panel interaction resets it —
+       including scrolling INSIDE the panel (the bookmark list),
+       which the old code never counted as use.
+   (2) PANEL-INTERNAL SCROLLS ARE NOT PAGE SCROLLS: the panel
+       scrolls internally (overflow-y:auto); on touch devices that
+       scroll chains into the page behind at the list's ends, and
+       the page-scroll handler read it as a human page scroll and
+       collapsed the panel. Now the panel wears
+       overscroll-behavior:contain (the chain never starts) AND
+       its own scroll listener feeds the grace window + idle reset,
+       so a scroll that starts inside the panel can never be read
+       as a page scroll.
+   (3) RENDER-DRIVEN SLAMS: ctlShow() collapsed the panel on EVERY
+       renderReader — so a follow landing, the voice crossing a
+       chapter, or a tab return re-render closed a panel the
+       reader had deliberately opened, no timer involved. The
+       panel now has a standing wish (ctlWanted) for the current
+       book: set by a deliberate open, cleared by every deliberate
+       close (orb, Esc, outside tap, page scroll, idle, a bookmark
+       jump), and render-driven shows CONSULT it — re-renders
+       inside the same reading session restore the panel as the
+       reader left it; a new book still starts collapsed.
+   Preserved exactly, per Victor: a genuine PAGE scroll still
+   collapses immediately; outside tap and Esc still close. */
 const ctlEl=document.getElementById('readerCtl');
 const ctlOrb=document.getElementById('ctlOrb');
 const ctlPanel=document.getElementById('ctlPanel');
 let ctlOpen=false, ctlTimer=0, ctlGraceUntil=0;
-function ctlShow(){
+let ctlWanted=false, ctlBook=null;
+const CTL_IDLE_MS=30000;
+function ctlShow(bookId){
   if(!ctlEl) return;
   ctlEl.classList.remove('hidden');
-  ctlCollapse();
+  if(bookId && bookId!==ctlBook){ ctlBook=bookId; ctlWanted=false; }
+  if(ctlWanted){
+    ctlOpen=true;
+    if(ctlPanel) ctlPanel.hidden=false;
+    if(ctlOrb){ ctlOrb.textContent='✕'; ctlOrb.setAttribute('aria-expanded','true'); }
+    ctlBump();
+  } else ctlCollapse();
 }
 function ctlHide(){
   if(!ctlEl) return;
-  ctlCollapse();
+  ctlCollapse(); /* visual only — ctlWanted survives the window switch, so a tab return restores the panel as it was left */
   ctlEl.classList.add('hidden');
 }
 function ctlExpand(){
   if(!ctlPanel) return;
-  ctlOpen=true;
+  ctlOpen=true; ctlWanted=true;
   bmMarkBtnSync(); /* Phase 16: the bookmark toggle names the paragraph the reader is on NOW */
   ctlPanel.hidden=false;
   if(ctlOrb){ ctlOrb.textContent='✕'; ctlOrb.setAttribute('aria-expanded','true'); }
@@ -3092,15 +3233,28 @@ function ctlCollapse(){
   if(ctlPanel) ctlPanel.hidden=true;
   if(ctlOrb){ ctlOrb.textContent='♪'; ctlOrb.setAttribute('aria-expanded','false'); }
 }
+/* A DELIBERATE close (orb tap, Esc, outside tap, page scroll, a
+   bookmark jump, the idle itself): the wish is cleared too, so no
+   later re-render resurrects a panel the reader chose to close. */
+function ctlClose(){ ctlWanted=false; ctlCollapse(); }
 function ctlBump(){
   if(ctlTimer) clearTimeout(ctlTimer);
-  if(ctlOpen) ctlTimer=setTimeout(ctlCollapse, 6000);
+  if(ctlOpen) ctlTimer=setTimeout(()=>{ ctlWanted=false; ctlCollapse(); }, CTL_IDLE_MS);
 }
-if(ctlOrb) ctlOrb.onclick=()=>{ if(ctlOpen) ctlCollapse(); else ctlExpand(); };
-if(ctlPanel) ['pointerdown','input','click'].forEach(ev=>ctlPanel.addEventListener(ev, ()=>{ ctlGraceUntil=Date.now()+600; ctlBump(); }, {passive:true}));
-window.addEventListener('scroll', ()=>{ if(ctlOpen && !progScrollActive() && Date.now()>ctlGraceUntil) ctlCollapse(); }, {passive:true});
-document.addEventListener('pointerdown', e=>{ if(ctlOpen && ctlEl && !ctlEl.contains(e.target)) ctlCollapse(); }, {passive:true});
-document.addEventListener('keydown', e=>{ if(ctlOpen && (e.key==='Escape' || e.key==='Esc')) ctlCollapse(); });
+if(ctlOrb) ctlOrb.onclick=()=>{ if(ctlOpen) ctlClose(); else ctlExpand(); };
+if(ctlPanel) ['pointerdown','input','click','wheel','touchmove'].forEach(ev=>ctlPanel.addEventListener(ev, ()=>{ ctlGraceUntil=Date.now()+600; ctlBump(); }, {passive:true}));
+/* Scrolling INSIDE the panel (the bookmark list) is use, not a page
+   scroll: it resets the idle clock and earns the grace window, so
+   neither the timer nor a chained page scroll can shut the panel
+   while its own list is being read. */
+if(ctlPanel) ctlPanel.addEventListener('scroll', ()=>{ ctlGraceUntil=Date.now()+900; ctlBump(); }, {passive:true});
+window.addEventListener('scroll', ()=>{ if(ctlOpen && !progScrollActive() && Date.now()>ctlGraceUntil) ctlClose(); }, {passive:true});
+document.addEventListener('pointerdown', e=>{
+  if(!ctlOpen || !ctlEl) return;
+  if(ctlEl.contains(e.target)) ctlBump(); /* a touch on the orb or panel is interaction: the idle clock restarts */
+  else ctlClose();
+}, {passive:true});
+document.addEventListener('keydown', e=>{ if(ctlOpen && (e.key==='Escape' || e.key==='Esc')) ctlClose(); });
 /* Fill the panel for the chapter being opened and bind its controls.
    Called by renderReader on every chapter render; the panel starts
    collapsed (ctlShow), so a chapter open never begins with the panel
@@ -3327,7 +3481,7 @@ function bmRenderList(){
 function bmJump(id){
   const bm=(S.bookmarks||[]).find(b=>b.id===id); if(!bm) return;
   followTarget={bookId:bm.book, ch:bm.chapter, para:bm.para};
-  ctlCollapse();
+  ctlClose(); /* a jump is a deliberate close: the landing must not resurrect the panel (Phase 20) */
   if(curTab()!=='libro'){ S.tab='libro'; save(); }
   openReader(bm.book);
   markNav(); syncChrome();
@@ -3701,11 +3855,25 @@ window.__p18Test={
 window.__p19Test={
   fence:{ open:progScrollFence, maybeScroll:raMaybeScroll, landOn:raLandOnPara },
   auth:{ state:()=>({uid:FB.uid, isGoogle:FB.isGoogle, user:FB.user? {displayName:FB.user.displayName||'', email:FB.user.email||''} : null}),
-         signIn:()=>FB.signInGoogle(), signOut:()=>FB.signOutUser() },
+         signIn:()=>FB.signInGoogle(), signOut:()=>FB.signOutUser(),
+         /* Phase 20: the sign-in flow's moving parts — which method
+            this environment prefers, the busy flag behind the
+            button, and the last visible error. */
+         mode:()=>authPrefersRedirect()? 'redirect':'popup',
+         busy:()=>FB.authBusy, returning:()=>FB.authReturning,
+         err:()=>FB.authErr },
   cn:{ state:()=>({char:CN.char, claim:CN.claim, load:CN.load, insights:CN.insights, marks:CN.marks, diary:CN.diary}),
        pick:id=>{ CN.char=id; CN.claim=undefined; CN.load='idle'; CN.insights={}; CN.marks={}; CN.diary=null; renderCorner(); },
        render:renderCorner },
   acct:{ render:renderAccount }
+};
+/* Test hooks (Phase 20): the tavern's prediction pool (with a
+   prediction setter, so the no-prediction case is reachable), and
+   the placement surfaces. Not used by the page itself. */
+window.__p20Test={
+  tav:{ predFor:tvPredFor, pickLine:tvPickLine, quotesFor:tvQuotesFor, threadsFor:tvThreadsFor,
+        setPred:p=>{ if(CAMP) CAMP.prediction=p; }, pred:()=>CAMP&&CAMP.prediction },
+  ctl:{ wanted:()=>ctlWanted, book:()=>ctlBook }
 };
 
 function renderShelf(){
@@ -3793,14 +3961,14 @@ function renderReader(bookId, scrollTop){
     +'<div class="reactrow hidden" id="reactRow"><button class="btn" id="reactBtn" type="button" aria-label="❤">❤ <span id="reactCount">0</span></button><span class="reactlbl">'+esc(t().reactLabel)+'</span></div>'
     +'<div class="navrow">'+(ch>1? '<button class="btn" id="bkPrev">'+esc(t().prev)+'</button>':'<span></span>')
     +(ch<chaps.length? '<button class="btn" id="bkNext">'+esc(t().next)+'</button>':'<span></span>')+'</div>'
-    +ostHTML(b)+voicesHTML(b)+gradeJumpHTML(b);
+    +ostHTML(b)+gradeJumpHTML(b); /* Phase 20: Las voces left the reader for La partida (voicesSectionHTML) */
   document.getElementById('bkBack').onclick=renderShelf;
   const pv=document.getElementById('bkPrev'); if(pv) pv.onclick=()=>setChapter(b, ch-1);
   const nx=document.getElementById('bkNext'); if(nx) nx.onclick=()=>setChapter(b, ch+1);
   /* Every reader control now lives in the orb's panel (Phase 10):
      fill it for this chapter and show the orb — collapsed. */
   ctlFill(b, ch);
-  ctlShow();
+  ctlShow(b.id); /* Phase 20: the show consults the panel's standing wish for THIS book */
   engageAmbience(); /* Phase 15: opening the reader is an engagement point for the bed (preference permitting) */
   raCur=-1;
   /* Phase 11: (re)build the read-along for this chapter — kicks the
@@ -4346,8 +4514,10 @@ function ltBind(root){
   });
 }
 /* One render for every home of the room controls: the player-bar
-   panel, the reader orb's box, and the Inicio section — all filled
-   from the same LT state, so the room looks identical everywhere. */
+   panel, the reader orb's box, and the Comunidad section (Phase 20;
+   it lived on Inicio until Victor moved its home here) — all filled
+   from the same LT state, so the room looks identical everywhere.
+   The Inicio entry icon's live dot is synced here too. */
 function renderLT(){
   const html=ltPanelHTML();
   const panel=document.getElementById('ltPanel');
@@ -4356,9 +4526,43 @@ function renderLT(){
   const tg=document.getElementById('pTogether');
   if(tg){ tg.classList.toggle('on', !!(LT.mode || LT.pendingCode)); tg.setAttribute('aria-expanded', LT.open? 'true':'false'); }
   const lbl=document.getElementById('pTogetherLbl'); if(lbl) lbl.textContent=t().ltTitle;
+  /* Phase 20: the Inicio entry icon mirrors the room's pulse —
+     live while hosting/joined, inviting while a code waits. */
+  document.querySelectorAll('[data-ltentry]').forEach(en=>{
+    const live=LT.mode==='host'||LT.mode==='guest';
+    const invite=!live && !!LT.pendingCode;
+    en.classList.toggle('live', live);
+    en.classList.toggle('invite', invite);
+    let dot=en.querySelector('.ltdot');
+    if((live||invite) && !dot){
+      dot=document.createElement('span'); dot.className='ltdot'; dot.setAttribute('aria-hidden','true');
+      const go=en.querySelector('.ltgo'); if(go) en.insertBefore(dot, go); else en.appendChild(dot);
+    }
+    if(!live && !invite && dot) dot.remove();
+  });
 }
+/* Phase 20 (Victor's ruling): the room controls' FULL home is
+   Comunidad — a board among the community boards, wearing the
+   player panel's dark-wood ltpanel clothes. Inicio keeps only the
+   entry icon below. The ?room=CODE arrival still works: a guest
+   lands on Inicio, the icon shows its inviting state (a code is
+   waiting), and the tap lands here, on this panel, with the code
+   prefilled and Join ready (ltPanelHTML does the prefilling). */
 function ltSectionHTML(){
-  return '<section class="ltsec"><h2 class="secttl">'+esc(t().ltTitle)+'</h2><div class="ltbox" data-ltbox></div></section>';
+  return '<section class="board ltboard"><h2 class="board-ttl">'+esc(t().ltTitle)+'</h2><div class="ltpanel" data-ltbox></div></section>';
+}
+/* The Inicio door to the room: one compact plaque-button —
+   headphones glyph, the label, and a live dot while a room is
+   hosted or joined (gold) or a room code waits from a link
+   (inviting pulse). Tapping goes to the panel in Comunidad. */
+function ltEntryHTML(){
+  const live=LT.mode==='host'||LT.mode==='guest';
+  const invite=!live && !!LT.pendingCode;
+  return '<button type="button" class="ltentry'+(live?' live':(invite?' invite':''))+'" data-ltentry>'
+    +'<span class="ltglyph" aria-hidden="true">🎧</span>'
+    +'<span class="ltlbl">'+esc(t().ltTitle)+'</span>'
+    +((live||invite)? '<span class="ltdot" aria-hidden="true"></span>':'')
+    +'<span class="ltgo" aria-hidden="true">→</span></button>';
 }
 const pTogetherBtn=document.getElementById('pTogether');
 if(pTogetherBtn) pTogetherBtn.onclick=()=>{
@@ -4886,6 +5090,22 @@ function ostHTML(b){
    throws, FB.ok stays false and the site behaves exactly as it did before —
    localStorage remains what the UI reads; the cloud is only a sync copy.
    No FB failure ever surfaces an error to a player. */
+/* Phase 20 (urgent): where does a popup stand a chance? On desktop
+   browsers, yes. In mobile browsers, standalone PWAs and in-app
+   webviews (Victor's Android in-app browser among them), popup
+   sign-in is unreliable to the point of doing nothing at all — the
+   full-page redirect is the flow that works there, so it goes
+   FIRST on anything that smells like those environments. */
+function authPrefersRedirect(){
+  try{
+    const ua=(navigator.userAgent||'');
+    if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+    if(/; wv\)|FBAN|FBAV|Instagram|Line\//i.test(ua)) return true; /* in-app webviews */
+    if(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+    if((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true) return true;
+    return false;
+  }catch(e){ return false; }
+}
 const FB={
   ok:false, uid:null, db:null, _booted:false, _readyCbs:[], _pushTimer:null,
   _reactUnsub:null, _gradeQueue:[], _gbOn:false, _pollOn:false,
@@ -4893,6 +5113,13 @@ const FB={
      and whether it is a Google account rather than the anonymous
      visitor. Browsing never requires the Google one. */
   user:null, isGoogle:false, _markQueue:[],
+  /* Phase 20 (urgent): sign-in is a visible process, never a silent
+     no-op — authBusy drives the button's busy state, authReturning
+     covers the page load that completes a redirect sign-in, and
+     authErr carries the last failure {code} to the account strip,
+     where it is shown to the player in human words (code in small
+     type) instead of being swallowed. */
+  authBusy:false, authReturning:false, authErr:null,
   ready(cb){ if(this.ok){ try{ cb(); }catch(e){} } else this._readyCbs.push(cb); },
   boot(){
     if(this._booted) return; this._booted=true;
@@ -4900,6 +5127,19 @@ const FB={
       if(typeof firebase==='undefined' || !window.FIREBASE_CONFIG) return; // SDK absent → local-only mode
       if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
       this.db=firebase.firestore();
+      /* Phase 20 (urgent): EVERY load asks the SDK whether it is the
+         return leg of a redirect sign-in (the primary flow on mobile
+         and in webviews — see signInGoogle). While the answer is
+         pending the account strip shows its "completing" state; a
+         rejected result is a real error and surfaces like any other
+         (authFail), never a silent dead end. A resolved user arrives
+         through onAuthStateChanged below, as always. */
+      this.authReturning=true;
+      try{
+        firebase.auth().getRedirectResult()
+          .then(()=>{ FB.authReturning=false; renderAccount(); })
+          .catch(err=>{ FB.authReturning=false; FB.authFail(err); });
+      }catch(e){ this.authReturning=false; }
       this.startGuestbook();
       this.startPoll();
       this.startPred();
@@ -4917,6 +5157,10 @@ const FB={
              and the corner re-gates itself against the new uid. */
           const prevUid=FB.uid, wasReady=FB.ok;
           FB.user=user; FB.uid=user.uid; FB.isGoogle=!!(user && user.isAnonymous===false);
+          if(FB.isGoogle){ /* a completed sign-in retires every trace of the attempts */
+            FB.authErr=null; FB.authBusy=false; FB.authReturning=false;
+            try{ sessionStorage.removeItem('liga-auth-tried'); }catch(e){}
+          }
           if(wasReady && prevUid && prevUid!==user.uid){
             FB.syncProgress(); FB.syncBookmarks();
             if(typeof CN!=='undefined' && CN.onUidChange) CN.onUidChange();
@@ -5190,22 +5434,88 @@ const FB={
         .catch(()=>cb(null));
     }catch(e){ cb(null); }
   },
-  /* --- Google sign-in (Phase 19): the account is the key to a
-     Player Corner. Popup first (the normal path on phones and
-     desktop alike); if the popup cannot open (blocked, or the
-     webview refuses), fall back to the full-page redirect. Signing
-     out returns the visitor to the anonymous flow — onAuthStateChanged
-     above re-runs the owner-keyed syncs under whichever uid is
-     current, so local progress and bookmarks follow the person,
-     not the login. --- */
-  signInGoogle(){
-    if(typeof firebase==='undefined' || !firebase.auth) return;
+  /* --- Google sign-in (Phase 19; REWORKED Phase 20, urgent) ---
+     Victor's phone (Android in-app browser/WebView) made the v26
+     button a dead tap: popup sign-in is unreliable in webviews,
+     and every failure was swallowed by empty catches. The rework:
+     · REDIRECT-FIRST wherever a popup stands little chance —
+       mobile UA, an in-app webview marker, a coarse pointer, or a
+       standalone PWA (authPrefersRedirect). Desktop keeps the
+       popup first, with an automatic redirect fallback for the
+       environment error codes (blocked / cancelled / unsupported).
+     · Whichever method runs SECOND was reached because the first
+       failed; if it also fails, authErr.both is set and the strip
+       adds the practical fallback (open the site in Chrome proper).
+       The tried set lives in sessionStorage so it survives the
+       redirect round-trip and a getRedirectResult error on return
+       still knows both methods were attempted.
+     · NOTHING fails silently: every rejection lands in authFail,
+       which renders a human, bilingual message in the account
+       strip with the raw error code in small type. A popup the
+       USER closed is not an error and not a fallback trigger —
+       it earns a gentle "the window closed" note instead.
+     · The button shows its busy state from the first tap
+       (FB.authBusy), so a tap is never a visual no-op.
+     Signing out returns the visitor to the anonymous flow —
+     onAuthStateChanged above re-runs the owner-keyed syncs under
+     whichever uid is current, so local progress and bookmarks
+     follow the person, not the login. --- */
+  authTry(m){
     try{
-      const provider=new firebase.auth.GoogleAuthProvider();
-      firebase.auth().signInWithPopup(provider).catch(()=>{
-        try{ firebase.auth().signInWithRedirect(provider); }catch(e){}
-      });
+      const raw=sessionStorage.getItem('liga-auth-tried')||'';
+      const set=raw? raw.split(',') : [];
+      if(set.indexOf(m)<0){ set.push(m); sessionStorage.setItem('liga-auth-tried', set.join(',')); }
     }catch(e){}
+  },
+  authTriedBoth(){
+    try{
+      const raw=sessionStorage.getItem('liga-auth-tried')||'';
+      return raw.indexOf('popup')>=0 && raw.indexOf('redirect')>=0;
+    }catch(e){ return false; }
+  },
+  authShouldFallback(code){
+    return ['auth/popup-blocked','auth/cancelled-popup-request',
+            'auth/operation-not-supported-in-this-environment'].indexOf(code)>=0;
+  },
+  authFail(err){
+    this.authErr={code:(err&&err.code)||'auth/unknown', both:this.authTriedBoth()};
+    this.authBusy=false;
+    renderAccount(); renderCorner();
+  },
+  signInGoogle(){
+    if(typeof firebase==='undefined' || !firebase.auth){ this.authFail({code:'auth/sdk-unavailable'}); return; }
+    this.authErr=null; this.authBusy=true; renderAccount(); renderCorner();
+    let provider, auth;
+    try{ provider=new firebase.auth.GoogleAuthProvider(); auth=firebase.auth(); }
+    catch(e){ this.authFail(e); return; }
+    const goRedirect=()=>{
+      FB.authTry('redirect');
+      let p; try{ p=auth.signInWithRedirect(provider); }catch(e){ FB.authFail(e); return; }
+      /* A settled promise here means the browser is on its way
+         out; the return leg completes via getRedirectResult at
+         boot. A rejection means the redirect never even started —
+         the popup becomes the second method before we give up. */
+      if(p && p.catch) p.catch(err=>{
+        if(FB.authTriedBoth()){ FB.authFail(err); return; }
+        goPopup(true);
+      });
+    };
+    const goPopup=(second)=>{
+      FB.authTry('popup');
+      let p; try{ p=auth.signInWithPopup(provider); }catch(e){ FB.authFail(e); return; }
+      if(p && p.then) p.then(()=>{ FB.authBusy=false; renderAccount(); renderCorner(); })
+        .catch(err=>{
+          const code=err&&err.code;
+          if(code==='auth/popup-closed-by-user'){
+            FB.authBusy=false; FB.authErr={code:code, closed:true, both:false};
+            renderAccount(); renderCorner(); return;
+          }
+          if(!second && FB.authShouldFallback(code) && !FB.authTriedBoth()){ goRedirect(); return; }
+          FB.authFail(err);
+        });
+      else { FB.authBusy=false; renderAccount(); renderCorner(); }
+    };
+    if(authPrefersRedirect()) goRedirect(); else goPopup(false);
   },
   signOutUser(){
     try{ if(typeof firebase!=='undefined' && firebase.auth) firebase.auth().signOut().catch(()=>{}); }catch(e){}
@@ -5465,12 +5775,15 @@ function predPhase(){
   return 'open';
 }
 /* Phase 19 (Addition A): the prediction renders in TWO homes —
-   the full section in Crónica and a compact panel in Inicio's
-   panels grid — but it is ONE component: predictionHTML emits a
+   the full section in Crónica and a compact instance on Inicio —
+   but it is ONE component: predictionHTML emits a
    [data-predbody] slot wherever it is placed, renderPrediction
    fills EVERY slot from the same PRED tallies + S.predVote store,
-   and a vote cast in either home re-renders both. There is no
-   second vote store and no teaser copy to diverge. */
+   and a vote cast in either home re-renders both. Phase 20
+   (Victor): the Inicio instance moved out of the panels grid to
+   sit directly under the tavern stage, above the open-threads
+   board — the table's live bet, where the table gathers. There
+   is no second vote store and no teaser copy to diverge. */
 function predictionHTML(compact){
   if(!CAMP || !CAMP.prediction) return '';
   if(compact){
@@ -5573,6 +5886,15 @@ function accountHTML(){
 function renderAccount(){
   const slot=document.getElementById('acctSlot'); if(!slot) return;
   if(!FB.ok){ slot.innerHTML='<p class="gbnote">'+esc(t().acctOffline)+'</p>'; return; }
+  /* Phase 20: a failed sign-in is SHOWN, never swallowed — a human
+     sentence, the practical Chrome fallback when both methods were
+     tried on this device, and the raw code in small type so a
+     screenshot can diagnose it. It renders above whichever state
+     the strip is in until the next attempt or a success. */
+  const errHTML=FB.authErr? '<div class="aerr" role="alert"><p class="aerrmsg">'
+    +esc(FB.authErr.closed? t().acctClosed : t().acctErrMsg)+'</p>'
+    +(FB.authErr.both? '<p class="aerrhint">'+esc(t().acctErrChrome)+'</p>':'')
+    +'<p class="aerrcode">'+esc(FB.authErr.code||'auth/unknown')+'</p></div>' : '';
   if(FB.isGoogle && FB.user){
     const u=FB.user;
     slot.innerHTML='<div class="acct">'
@@ -5581,8 +5903,14 @@ function renderAccount(){
       +'<button class="btn" id="acctOut" type="button">'+esc(t().acctOut)+'</button>'
       +'<p class="anote">'+esc(t().acctNote)+'</p></div>';
     document.getElementById('acctOut').onclick=()=>{ FB.signOutUser(); };
+  } else if(FB.authReturning && !FB.authErr){
+    /* The return leg of a redirect sign-in is resolving: say so,
+       briefly, instead of flashing the signed-out button. */
+    slot.innerHTML=errHTML+'<div class="acct"><p class="anote" aria-live="polite">'+esc(t().acctReturning)+'</p></div>';
   } else {
-    slot.innerHTML='<div class="acct"><button class="btn primary" id="acctIn" type="button">'+esc(t().acctIn)+'</button>'
+    slot.innerHTML=errHTML+'<div class="acct"><button class="btn primary" id="acctIn" type="button"'
+      +(FB.authBusy? ' disabled aria-busy="true"':'')+'>'
+      +esc(FB.authBusy? t().acctBusy : t().acctIn)+'</button>'
       +'<p class="anote">'+esc(t().acctAnon)+' '+esc(t().acctNote)+'</p></div>';
     document.getElementById('acctIn').onclick=()=>{ FB.signInGoogle(); };
   }
@@ -6044,7 +6372,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=26;
+const SHELL_VERSION=27;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

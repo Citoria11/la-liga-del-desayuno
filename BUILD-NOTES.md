@@ -3467,3 +3467,213 @@ site root). No binaries. Plus the console steps in Part 2
 (Google provider ON, authorized domain, rules publish) —
 without them the corners wait at their connection note.
 Nothing has been pushed from this phase yet.
+
+# Phase 20 — Victor's four placement rulings + the Inicio reorder & tavern prediction talk + the sign-in rework (URGENT) + the orb panel's idle rework (URGENT) (built locally 2026-12-29)
+
+On top of Phase 19 (one shell bump, v26 → v27 — the trio moved
+together, per the standing rule). Four live rulings from Victor
+on the Phase 19 placement audit, one ordering addition, and two
+urgent live-report fixes. Nothing pushed.
+
+## The four rulings (Victor, 19:00–19:15)
+
+1. **Sign-in stays in Comunidad ONLY.** Confirmed, no change: the
+   welcome window offers identity chips and nothing else — no
+   Google button at the door, none on any other window. Run PL
+   asserts the welcome card contains no sign-in offer and the
+   `#acctIn` button exists only on Comunidad.
+2. **The roadmap moved to Inicio.** `roadmapHTML(compact)` now
+   renders inside Inicio's panels grid as a compact board — same
+   title, same items, same status pills (data untouched), tighter
+   rows (`.roadmap.compact`). Comunidad no longer renders it; the
+   DM's Corner stands on its own there (Run V's gate flow is
+   untouched). Runs M + W were adapted to the new home.
+3. **Las voces moved to La partida.** The cast section
+   (`voicesSectionHTML()` = the featured book's `voicesHTML`
+   cards, unchanged) now renders after the character cards + NPC
+   gallery as its own plaque section, and `renderReader` no longer
+   appends it at the foot of every chapter. Clips still play
+   through the shared `#music` element (`bindVoiceButtons`, which
+   renderPartida already binds); Tlahco's no-clip wait note
+   travelled with his card. The book OST listing stays in the
+   reader — Victor ruled on the cast, not the soundtrack.
+4. **Listen Together's full home is Comunidad.** The full panel
+   (`ltSectionHTML`, now a `.board.ltboard` wearing the player
+   panel's dark-wood `ltpanel` clothes) renders in Comunidad,
+   filled by the same `renderLT()` from the same LT state. Inicio
+   keeps ONLY an entry icon (`ltEntryHTML`): one compact
+   plaque-button under the hearth — headphones glyph, the label,
+   and a live dot (solid gold while a room is hosted/joined, a
+   soft pulse while a `?room=` code waits). The tap goes to
+   Comunidad's panel. The `?room=CODE` arrival still works end to
+   end: the guest lands on Inicio, the icon shows its inviting
+   state, the tap lands on the Comunidad panel with the code
+   prefilled and Join ready (`ltPanelHTML` prefills from
+   `LT.pendingCode`, as before). The player-bar panel and the
+   orb-panel box are untouched — they are control surfaces, not
+   the home. Run R's guest path was re-walked through the icon.
+
+## Third addition — Inicio's order + the tavern talks about the bet
+
+**Order (Victor):** hearth → Listen Together entry icon →
+jukebox deck → tavern stage → **PREDICTION** → open-threads
+board → grading → panels grid (El tablón, guestbook peek,
+roadmap). The compact prediction LEFT the panels grid for the
+spot directly under the tavern and above the threads — still the
+one component with Crónica (Run PA adapted; its two-homes checks
+are unchanged in substance). Run ORD asserts the DOM order.
+
+**Tavern bubbles gained the prediction as a topic.** The lines
+live in campaign.json beside the prediction itself —
+`prediction.bubbleLines {open|waiting: {charId: {es, en}}}` —
+short in-character musings ABOUT the question (Groto: "Si está
+mirando, que mire: mi cocina no se esconde."; Braunduril wagering
+a song; opinions and wagers only, never invented plot facts;
+Bavlorna is discussed, never depicted, as always). Two sets:
+`open` while the table can still bet, `waiting` once the
+prediction is locked or revealed. `tvPredFor(id)` serves the
+current phase's line (≤64 chars, bubble-sized, like the quotes);
+`tvPickLine` deals a prediction line ~22% of the time for
+characters who have one, so quotes (~70/30 over threads) stay
+dominant. Prediction bubbles wear a small ✧ marker — never the
+«» of a verbatim quote, never the ◆ of the status board. When K
+swaps the prediction per book, the talk follows the data; with
+no prediction (or no lines) the pool is empty and the bubbles
+behave exactly as before. Run BUB covers both languages, both
+sets, the mix ratio, and the no-prediction case.
+
+## URGENT — the sign-in rework (Victor, live on v26, 19:16)
+
+On his phone (Android in-app browser/WebView) the v26 Google
+button did NOTHING when tapped. The v19 flow was popup-first
+with every failure swallowed by empty catches — in a webview the
+popup is exactly the part that fails, silently. Rework:
+
+- **Redirect-first where popups stand little chance.**
+  `authPrefersRedirect()`: mobile UA, an in-app webview marker
+  (`; wv)`, FBAN/FBAV, Instagram, Line), a coarse pointer, or a
+  standalone PWA (display-mode / `navigator.standalone`) →
+  `signInWithRedirect` is the PRIMARY flow. Desktop keeps the
+  popup first.
+- **The return leg completes on every load.** `FB.boot` always
+  calls `getRedirectResult()`; while it resolves, `FB.authReturning`
+  makes the account strip show "Completando tu entrada…" instead
+  of flashing the signed-out button. A resolved user arrives via
+  `onAuthStateChanged`, as always.
+- **Automatic fallback, once, each way.** A popup that fails
+  with an environment code (`auth/popup-blocked`,
+  `auth/cancelled-popup-request`,
+  `auth/operation-not-supported-in-this-environment`) falls back
+  to the redirect; a redirect that never even starts falls back
+  to the popup. A popup the USER closed is neither an error nor
+  a fallback trigger — it earns a gentle "the window closed"
+  note. Config errors (unauthorized domain, provider off) do NOT
+  bounce between methods; they surface.
+- **NOTHING fails silently anymore.** Every rejection lands in
+  `FB.authFail` → the account strip renders a visible alert: a
+  human sentence in the UI language, the raw error code in small
+  monospace type (a screenshot can diagnose it), and — when BOTH
+  methods were tried on this device (`FB.authErr.both`; the tried
+  set lives in sessionStorage so it survives the redirect
+  round-trip) — the practical fallback: open the library in
+  Chrome proper and sign in there. The button shows its busy
+  state (`Entrando…`, disabled, `aria-busy`) from the first tap,
+  so a tap is never a visual no-op. A completed sign-in clears
+  the error, the busy flag and the tried set.
+- Failure modes, plainly: provider not enabled in the console →
+  `auth/operation-not-allowed` surfaces (after the second method
+  also fails on mobile; immediately on desktop). Domain not
+  authorized → `auth/unauthorized-domain` surfaces, no fallback
+  attempted. Popup blocked → redirect. Webview refuses popups →
+  redirect was already primary there.
+
+Run AUTH walks all of it against a behavior-scripted fake auth
+(calls counted): mobile UA → redirect only; coarse pointer →
+redirect; desktop → popup; blocked popup → redirect completes;
+config error → visible message + code, no fallback, button
+usable; both fail → Chrome hint + `err.both`; redirect return →
+signed in; pending return → the completing message shows, then
+clears; hung popup → the busy state. (Harness note: jsdom 24
+ignores the JSDOM `userAgent` option, so the harness stands the
+UA in on the navigator in beforeParse — test infrastructure
+only; the first full-suite run failed exactly there and the
+page was exonerated by the coarse-pointer path passing.)
+
+## URGENT — the orb panel's idle rework (Victor, live on v26, 19:21)
+
+The reader orb panel STILL closed a few seconds after he opened
+it. Phase 18 had handled programmatic page scrolls; the audit of
+ALL close triggers found three more closers:
+
+1. **The idle timer itself** — 6 s, reset only by taps/inputs on
+   the panel. A person READING the panel (his bookmarks live
+   there) does none of those, so it shut mid-read. Now: **30 s of
+   total non-interaction**, and every panel interaction resets
+   the clock — taps, toggles, inputs, wheel, touchmove, and
+   scrolling INSIDE the panel.
+2. **Panel-internal scrolls are not page scrolls.** The panel
+   scrolls internally (`overflow-y:auto`); on touch devices that
+   scroll chains into the page behind at the list's ends, and
+   the page-scroll collapse read the chain as a human page
+   scroll. The panel now wears `overscroll-behavior:contain`
+   (the chain never starts) and its own scroll listener feeds
+   the grace window + the idle reset.
+3. **Render-driven slams.** `ctlShow()` collapsed the panel on
+   EVERY `renderReader` — a follow landing, the voice crossing
+   a chapter, or a tab-return re-render closed a deliberately
+   opened panel with no timer involved. The panel now carries a
+   standing wish (`ctlWanted`) for the current book: set by a
+   deliberate open, cleared by every deliberate close (orb, Esc,
+   outside tap, page scroll, a bookmark jump, the idle itself).
+   Render-driven shows consult it — re-renders inside the same
+   reading session restore the panel as the reader left it; a
+   new book still starts collapsed. `ctlHide` is visual only, so
+   a tab return restores it too.
+Preserved EXACTLY, per Victor: a genuine user scroll of the PAGE
+still collapses the panel immediately (Run X's checks stand,
+unmodified); outside tap and Esc still close it. Run ORB walks
+Victor's shape: open → interact at ~5 s → still open at ~10 s;
+repeated in-panel scrolls never close it; tab-return restores
+it; a page scroll (after the grace lapses) collapses it at once;
+and a separate boot proves 30 s of zero interaction still
+closes it — the idle exists, civilized.
+
+## Verification done locally (2026-12-29)
+
+- Harness in /tmp/harness20 (the Phase 19 suite copied; the fake
+  auth grew behavior scripting + call counting; the boot grew
+  `opts.ua` / `opts.coarse` stand-ins). Adaptations: version
+  trio 26 → 27 (Runs A + L); Run M's roadmap check inverted for
+  the move; Run W renders the board from Inicio (+ compact
+  assert); Run R's guest arrives via the entry icon; Run PA's
+  selectors left the panels grid.
+- **TOTAL: 573 pass / 0 fail** — the full
+  base (Runs A–H, J–O, P4, P5, R, S, T, U, V, W, X, I19, U19,
+  Y, Z, AA, AB, W2, PA) plus:
+  - **PL:** all four rulings placed (roadmap home + compact +
+    absence; LT panel/icon homes; sign-in Comunidad-only incl.
+    the welcome; voices in La partida with a live clip + the
+    reader cast-free; DM corner standing alone).
+  - **ORD:** Inicio's DOM order, all seven blocks.
+  - **BUB:** bubbleLines data (≥3 characters × 2 sets × 2
+    languages, ≤64 chars), phase switching, the ~22% mix, and
+    the graceful no-prediction pool.
+  - **AUTH:** the sign-in rework, nine scenarios (above).
+  - **ORB:** the orb panel in Victor's shape (above), incl. the
+    real 30 s idle.
+- Inline script + sw.js `node --check` clean; version trio
+  asserted in-step at 27 (Runs A + L); campaign.json parses with
+  the new bubbleLines in its established format.
+- NOT verified (no headless browser on this VM): the real
+  redirect round-trip in Victor's Android webview (the console
+  steps from Phase 19 — Google provider ON + authorized domain —
+  are what make it real), the entry icon's dot on a live room,
+  the panel's touch chaining on a real phone. The parent
+  re-fingerprints live after the push.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json` (prediction
+bubbleLines added). No binaries, no rules changes this phase.
+Nothing has been pushed from this phase yet.

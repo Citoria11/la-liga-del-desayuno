@@ -754,7 +754,45 @@
     ],
     "closesAt": "2027-01-03T18:00:00-06:00",
     "revealAfter": "2027-01-03T22:00:00-06:00",
-    "verdict": null
+    "verdict": null,
+    "bubbleLines": {
+      "open": {
+        "groto": {
+          "es": "Si está mirando, que mire: mi cocina no se esconde.",
+          "en": "If she's watching, let her watch: my kitchen hides nothing."
+        },
+        "braunduril": {
+          "es": "Apuesto una canción a que está mirando. Siempre mira.",
+          "en": "I'll wager a song she's watching. She always watches."
+        },
+        "arlet": {
+          "es": "¿Mirará la próxima vez? Que mire: aquí nadie come solo.",
+          "en": "Will she watch next time? Let her: nobody eats alone here."
+        },
+        "divad": {
+          "es": "Peor que mirar sería que bajara a cenar sin invitación.",
+          "en": "Worse than watching would be her coming down uninvited."
+        }
+      },
+      "waiting": {
+        "groto": {
+          "es": "La mesa ya apostó. Ahora, a esperar la sesión.",
+          "en": "The table has bet. Now we wait for the session."
+        },
+        "braunduril": {
+          "es": "Las apuestas cerraron. Mi canción espera el resultado.",
+          "en": "The bets are closed. My song awaits the outcome."
+        },
+        "arlet": {
+          "es": "Ya no se vota: se espera. Y se prepara la mesa.",
+          "en": "No more voting: we wait. And we set the table."
+        },
+        "divad": {
+          "es": "Que venga lo que venga: yo ya hice mi predicción.",
+          "en": "Come what may: I've already made my prediction."
+        }
+      }
+    }
   },
   "roadmap": [
     {

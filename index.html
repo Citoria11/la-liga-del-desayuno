@@ -17,9 +17,34 @@
   /* Phase 5 palette — fireplace tavern: walnut browns, warm parchment, candlelight gold.
      Chrome (header / menu / player) is always dark wood in BOTH schemes;
      --wood-ink / --wood-muted are the light warm text colors that sit on it. */
-  --bg:#e9d8b4; --surface:#f8eed4; --surface2:#efdfba; --ink:#33241a; --muted:#7d6448;
-  --accent:#9a4416; --accent-ink:#fdf3df; --border:#d3ba8a;
+  --bg:#e9d8b4; --surface:#f8eed4; --surface2:#efdfba; --ink:#33241a; --muted:#715a3a;
+  --accent:#9a4416; --accent-ink:#fdf3df; --border:#93743f;
   --gold:#a87c22; --gold-hi:#d9a441; --gold-soft:rgba(168,124,34,.45);
+  /* Phase 37 (Route 5): the accessibility tokens. --gold-text is
+     the TEXT-grade gold: --gold itself is the tavern's decorative
+     gold (borders, fills, ornaments) and measures 2.68–3.26:1 on
+     parchment — fine for a rule or a ◆, not for words. Where gold
+     carries text or a meaningful glyph on a light surface it now
+     goes through --gold-text (≥4.6:1 on every light surface).
+     --danger is the error voice, one per scheme. --page-accent is
+     the reader sheet's rust: the sheet is parchment in BOTH
+     schemes, so its accent must be the parchment-safe one even
+     when the OS scheme flips --accent to the dark value.
+     --focus-a/--focus-b are the two-tone focus ring: no single
+     colour can reach 3:1 against both parchment and walnut (the
+     two are only ~4.6:1 apart themselves), so the indicator is a
+     pale candlelight band inside a walnut-ink band — on any
+     surface at least one band clears 3:1, and the bands clear
+     3:1 against each other. */
+  --gold-text:#77590f; --danger:#a8371f; --page-accent:#9a4416;
+  /* The sheet's own muted and gold, for the same reason: the
+     epigraph, the board-note attribution and the bookmark ribbon
+     all live ON the parchment, so they take parchment-grade
+     tones in both schemes, never the scheme's --muted/--gold-text
+     (in the dark scheme those are pale and would vanish on the
+     page). */
+  --page-muted:#715a3a; --page-gold:#77590f;
+  --focus-a:#f6d67c; --focus-b:#2a1607;
   --ember:#c96a24;
   --wood:#2a1a12; --wood2:#1c110a; --wood-hi:#4a2e1c; --wood-ink:#f0dfba; --wood-muted:#c8ab7d;
   --page:#f8eed3; --page2:#f3e3bd; --page-ink:#2e2013;
@@ -36,8 +61,12 @@
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#170d07; --surface:#2e1c10; --surface2:#3a2415; --ink:#f2e3c2; --muted:#c2a87e;
-    --accent:#e08b3a; --accent-ink:#2a1607; --border:#5a3d22;
+    --accent:#e08b3a; --accent-ink:#2a1607; --border:#96753f;
     --gold:#c9973a; --gold-hi:#e5b95c; --gold-soft:rgba(201,151,58,.5);
+    /* Phase 37: in the dark scheme the tavern gold already reads
+       at text grade (6.2:1 on the surfaces), so --gold-text simply
+       IS --gold here; --danger lightens to a candlelit coral. */
+    --gold-text:#c9973a; --danger:#ff9d85;
     --ember:#e08b3a;
     --wood:#241610; --wood2:#150b06; --wood-hi:#3d2517; --wood-ink:#f0dfba; --wood-muted:#c8ab7d;
     --shadow:0 10px 30px rgba(0,0,0,.6); }
@@ -54,7 +83,11 @@ body{margin:0;color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size
   background:radial-gradient(1200px 520px at 50% -140px, rgba(217,164,65,.20), transparent 60%), var(--bg)}
 h1,h2,h3,.display{font-family:Cinzel,serif;letter-spacing:.02em}
 button{font-family:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* Phase 37: the two-tone focus ring (see the tokens at :root).
+   The transparent outline is the forced-colors lifeline: Windows
+   high-contrast strips box-shadow and forces the outline visible,
+   so the indicator survives there too. */
+:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shadow:0 0 0 2px var(--focus-a),0 0 0 5px var(--focus-b)}
 .topwrap{position:sticky;top:0;z-index:30}
 header.site{background:linear-gradient(180deg,var(--wood-hi),var(--wood));border-bottom:2px solid var(--gold);box-shadow:0 4px 18px rgba(20,10,4,.45)}
 header.site .bar{max-width:760px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:.6rem}
@@ -73,7 +106,7 @@ header.site .brand small{display:block;font-family:"EB Garamond",serif;font-weig
 /* ---------- Main menu: tavern sign / game menu (Phase 5) ---------- */
 nav.menu{background:linear-gradient(180deg,var(--wood),var(--wood2));border-bottom:1px solid var(--gold);box-shadow:0 6px 16px rgba(20,10,4,.35)}
 nav.menu .menu-inner{max-width:760px;margin:0 auto;padding:.45rem 1rem;display:flex;gap:.5rem;flex-wrap:wrap}
-.mnav{flex:1 1 auto;border:1px solid var(--gold-soft);border-radius:8px;padding:.42rem .6rem;
+.mnav{flex:1 1 auto;min-height:44px;border:1px solid var(--gold-soft);border-radius:8px;padding:.42rem .6rem;
   background:linear-gradient(180deg,rgba(217,164,65,.10),rgba(0,0,0,.18)),linear-gradient(180deg,var(--wood-hi),var(--wood));
   color:var(--wood-muted);font-family:Cinzel,serif;font-size:.86rem;letter-spacing:.05em;
   box-shadow:inset 0 1px 0 rgba(240,223,186,.14), 0 2px 5px rgba(0,0,0,.35);white-space:nowrap;
@@ -294,7 +327,7 @@ main img{max-width:100%}
    the string tables); this rule is the second half of the fix —
    what the head holds, the head holds whole. */
 .ctlhead .btn{flex:none;white-space:nowrap;padding:.44rem .7rem}
-.ctlx{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);background:var(--surface);color:var(--ink);font-size:.95rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ctlx{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold-soft);background:var(--surface);color:var(--ink);font-size:.95rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .ctlbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:.55rem}
 /* Phase 33: the body is a composed sheet of four named sections
    (Escuchar / Lectura / Sin conexión / Tus cosas), each behind a
@@ -312,7 +345,7 @@ main img{max-width:100%}
    rows beside it and read as the menu not answering. */
 .ctlsechead{display:flex;align-items:center;gap:.5rem;width:100%;background:none;border:0;padding:.4rem 0;min-height:42px;box-sizing:border-box;font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.05em;color:var(--accent);cursor:pointer;text-align:left;touch-action:manipulation}
 .ctlsechead .ctlsecttl{flex:1 1 auto;min-width:0}
-.ctlsechead .ctlchev{flex:none;font-size:.72rem;color:var(--gold);transition:transform .18s ease}
+.ctlsechead .ctlchev{flex:none;font-size:.72rem;color:var(--gold-text);transition:transform .18s ease}
 .ctlsec.closed .ctlsechead .ctlchev{transform:rotate(-90deg)}
 .ctlsecbody{display:flex;flex-direction:column;gap:.55rem;overflow:hidden;max-height:1800px;opacity:1;transition:max-height .25s ease,opacity .2s ease}
 .ctlsec.closed .ctlsecbody{max-height:0;opacity:0;visibility:hidden;pointer-events:none;transition:max-height .25s ease,opacity .2s ease,visibility 0s .25s}
@@ -351,7 +384,7 @@ main img{max-width:100%}
    may be on together, so each switch carries its own state (a gold
    dot + a lit wash when on). */
 .ratoggles{display:flex;gap:.45rem;flex:1 1 auto}
-.ratoggle{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:.42rem;border:1px solid var(--gold-soft);border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink);font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.02em;padding:.42rem .3rem;white-space:normal;line-height:1.15;text-align:center;cursor:pointer}
+.ratoggle{flex:1 1 0;min-width:0;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:.42rem;border:1px solid var(--gold-soft);border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink);font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.02em;padding:.42rem .3rem;white-space:normal;line-height:1.15;text-align:center;cursor:pointer}
 /* Phase 34: same law as .segbtn — the switch labels ("Palabra por
    palabra") wrap inside their pill instead of truncating to
    "PALABRA POR PALABRA"→"PALABRA POR…". The dot never shrinks. */
@@ -359,10 +392,10 @@ main img{max-width:100%}
 .ratoggle.on{background:rgba(212,175,55,.22);border-color:var(--gold)}
 .ratoggle.on .swdot{background:var(--gold)}
 .fontctl{display:flex;gap:.3rem}
-.fontctl button{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:.25rem .6rem;font-size:.95rem;min-width:44px}
+.fontctl button{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:.25rem .6rem;font-size:.95rem;min-width:44px;min-height:40px}
 .chapter-body{font-size:var(--fs);line-height:1.75;background:linear-gradient(180deg,var(--page),var(--page2));color:var(--page-ink);border:1px solid var(--gold-soft);border-radius:12px;padding:1.5rem 1.35rem;box-shadow:var(--shadow), inset 0 0 46px rgba(160,110,40,.16)}
 .chapter-body p{margin:0 0 1.05em}
-.chapter-body > p:first-of-type::first-letter{font-family:Cinzel,serif;font-size:3.1em;float:left;line-height:.85;padding:.06em .12em 0 0;color:var(--accent)}
+.chapter-body > p:first-of-type::first-letter{font-family:Cinzel,serif;font-size:3.1em;float:left;line-height:.85;padding:.06em .12em 0 0;color:var(--page-accent)}
 .chapter-body h3{font-size:1.25em;margin:1.5em 0 .6em}
 .chapter-body hr.scene{border:0;text-align:center;margin:1.6em 0}
 .chapter-body hr.scene::after{content:"✦ ✦ ✦";color:var(--gold);letter-spacing:.6em;font-size:.8em}
@@ -395,7 +428,7 @@ main img{max-width:100%}
    seek row itself (the one-line row overflowed and hid it). In
    the mini fold the pill row hides with the seek row (Phase 22)
    — the rate stays on the element, control or no control. */
-#player .pbtn.rate{width:auto;height:32px;border-radius:999px;padding:0 .65rem;font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.03em}
+#player .pbtn.rate{width:auto;height:40px;border-radius:999px;padding:0 .65rem;font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.03em}
 .hidden{display:none !important}
 .empty{color:var(--muted);font-style:italic;margin-top:2rem;text-align:center}
 .secttl{font-size:1.45rem;margin:2.4rem 0 .2rem;padding-bottom:.4rem;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--gold),transparent 78%) 1}
@@ -424,7 +457,7 @@ main img{max-width:100%}
 .charcard .cactions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
 .charcard .cactions .btn{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:.5rem;padding-right:.5rem;font-size:.82rem}
 .charcard .vnote{color:var(--muted);font-style:italic;font-size:.9rem;margin-top:.4rem}
-.chip{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:.32rem .7rem;font-size:.88rem;line-height:1.4}
+.chip{display:inline-block;border:1px solid var(--gold);color:var(--gold-text);border-radius:10px;padding:.32rem .7rem;font-size:.88rem;line-height:1.4}
 .charcard .stat>.chip{display:block}
 .guestchip{border-color:var(--border);color:var(--muted)}
 .themebtn{margin-top:.55rem;align-self:flex-start}
@@ -465,7 +498,7 @@ main img{max-width:100%}
 .recap-exp{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:.7rem .9rem;margin-top:.45rem}
 .recap-exp summary{font-family:Cinzel,serif;color:var(--accent);font-size:.88rem;letter-spacing:.06em;cursor:pointer;list-style:none}
 .recap-exp summary::-webkit-details-marker{display:none}
-.recap-exp summary::after{content:"▾";float:right;color:var(--gold);font-size:1rem}
+.recap-exp summary::after{content:"▾";float:right;color:var(--gold-text);font-size:1rem}
 .recap-exp[open ] summary{margin-bottom:.35rem}
 .recap-exp[open ] summary::after{content:"▴"}
 .recap-exp p{margin:0;font-size:.99rem}
@@ -474,7 +507,7 @@ main img{max-width:100%}
    chapter's closing beat — data: book.previously[n]. It is a <div>,
    never a <p>: read-along indexes the chapter's <p> stream, and the
    drop cap belongs to the first real paragraph. */
-.epigraph{font-style:italic;color:#7d6448;text-align:center;font-size:.92em;line-height:1.5;margin:0 0 1.3em}
+.epigraph{font-style:italic;color:var(--page-muted);text-align:center;font-size:.92em;line-height:1.5;margin:0 0 1.3em}
 .ost{background:var(--surface);border:1px solid var(--gold-soft);border-radius:12px;padding:1rem 1.1rem;margin:0 0 1.2rem}
 .ost h3{margin:0 0 .4rem;font-size:1.1rem}
 .track{display:flex;align-items:center;gap:.7rem;padding:.5rem 0;border-top:1px solid var(--border)}
@@ -523,7 +556,7 @@ main img{max-width:100%}
 .analysis{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:.55rem .85rem;margin-top:.6rem}
 .analysis summary{font-family:Cinzel,serif;color:var(--accent);font-size:.88rem;letter-spacing:.06em;cursor:pointer;list-style:none;min-height:32px;display:flex;align-items:center}
 .analysis summary::-webkit-details-marker{display:none}
-.analysis summary::after{content:"▾";margin-left:auto;color:var(--gold);font-size:1rem}
+.analysis summary::after{content:"▾";margin-left:auto;color:var(--gold-text);font-size:1rem}
 .analysis[open ] summary::after{content:"▴"}
 .analysis .insight{background:transparent;border:none;padding:.2rem 0 0;margin:0}
 .an-lock{margin:.15rem 0 .3rem;font-size:.92rem;color:var(--muted);font-style:italic}
@@ -596,7 +629,7 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 /* The comfort segmented controls in the orb panel (same pill family
    as the read-along switches, state carried by .on). */
 .seg3{display:flex;gap:.4rem;flex:1 1 auto;min-width:0}
-.segbtn{flex:1 1 0;min-width:0;border:1px solid var(--gold-soft);border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink);
+.segbtn{flex:1 1 0;min-width:0;min-height:40px;border:1px solid var(--gold-soft);border-radius:999px;background:rgba(0,0,0,.06);color:var(--ink);
   font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.02em;padding:.42rem .25rem;white-space:normal;line-height:1.18;text-align:center;cursor:pointer}
 /* Phase 34: the pill family's labels WRAP, they never ellipsize.
    The nowrap+ellipsis design assumed short labels; the house's
@@ -606,16 +639,16 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 .segbtn.on{background:rgba(212,175,55,.22);border-color:var(--gold)}
 .ctlgroup{font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.04em;color:var(--accent);margin-top:.15rem}
 /* Paragraph ribbons: the bookmark affordance. A small, quiet button
-   riding the paragraph's top-right corner (30px tap target, low
-   opacity until it matters); a bookmarked paragraph's ribbon is
-   solid gold. It carries an SVG with no text nodes, so the
-   read-along's word stream never sees it. */
+   riding the paragraph's top-right corner (40px tap target since
+   Phase 37, low opacity until it matters); a bookmarked
+   paragraph's ribbon is solid gold. It carries an SVG with no
+   text nodes, so the read-along's word stream never sees it. */
 .chapter-body p{position:relative}
-.bmrib{position:absolute;top:.05rem;right:-.35rem;width:30px;height:30px;padding:0;border:0;background:transparent;
-  color:var(--gold);opacity:.34;cursor:pointer;display:flex;align-items:flex-start;justify-content:center}
+.bmrib{position:absolute;top:.05rem;right:-.35rem;width:40px;height:40px;padding:0;border:0;background:transparent;
+  color:var(--page-gold);opacity:.34;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .bmrib svg{width:15px;height:19px;display:block}
 .bmrib.on{opacity:1}
-.bmrib.on svg path{fill:var(--gold)}
+.bmrib.on svg path{fill:var(--page-gold)}
 /* The landing pulse: a followed arrival (Continue reading, a
    bookmark jump, a chronicler hit) breathes gold over its paragraph
    once, so the eye finds where it landed. */
@@ -721,7 +754,7 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 .board-note blockquote{margin:0;font-size:1.22rem;font-style:italic;line-height:1.45;text-align:center}
 .board-note blockquote::before{content:"« ";color:var(--gold)}
 .board-note blockquote::after{content:" »";color:var(--gold)}
-.board-attr{text-align:center;color:#7d6448;font-size:.92rem;margin-top:.5rem}
+.board-attr{text-align:center;color:var(--page-muted);font-size:.92rem;margin-top:.5rem}
 .teaser{margin-top:.95rem;color:var(--wood-ink)}
 .board-note + .teaser{margin-top:.95rem}
 .board > .teaser:first-child{margin-top:0}
@@ -741,7 +774,7 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 .roadmap .rm-item:first-of-type{border-top:0;padding-top:0}
 .roadmap .rm-text{flex:1;min-width:0;font-size:1rem;line-height:1.4}
 .roadmap .rm-status{flex:none;font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-hi);border:1px solid var(--gold-soft);border-radius:999px;padding:.18rem .6rem;margin-top:.15rem;white-space:nowrap}
-.roadmap .rm-status.done{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#2a1a12;border-color:var(--gold)}
+.roadmap .rm-status.done{background:linear-gradient(180deg,var(--gold-hi),#b98a2e);color:#2a1a12;border-color:var(--gold)}
 /* Phase 20: the compact Inicio variant — same board, tighter rows,
    so Inicio's length discipline survives the board's arrival. */
 .roadmap.compact .rm-item{padding:.34rem 0}
@@ -813,6 +846,9 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 .cnclaims .cncl{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border-top:1px solid rgba(217,164,65,.25);padding:.45rem 0;color:var(--wood-ink)}
 .cnclaims .cncl:first-of-type{border-top:0}
 .dshare{display:inline-flex;gap:.4rem;align-items:center;font-size:.88rem;color:var(--muted);margin-top:.3rem;cursor:pointer}
+/* Phase 37: inside a Player Corner the diary sits on wood; the
+   share label takes the wood's muted, not the parchment one. */
+.corner .dshare{color:var(--wood-muted)}
 .an-ptr{margin-top:.6rem;border-top:1px dashed var(--border);padding-top:.5rem;font-size:.88rem;font-style:italic;color:var(--muted)}
 /* Phase 19 (Addition A): the prediction's Inicio instance wears
    board clothes. Phase 20: it sits full-width under the tavern
@@ -855,7 +891,7 @@ html.wel-open, body.wel-open{overflow-x:clip}
   padding:1.4rem 1.3rem 1.15rem;opacity:0;transform:translateY(14px) scale(.98);transition:opacity .5s ease,transform .5s ease}
 #welcome.win .wcard{opacity:1;transform:none}
 #welcome.bye .wcard{opacity:0}
-.wx{position:absolute;top:.45rem;right:.55rem;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);
+.wx{position:absolute;top:.45rem;right:.55rem;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold-soft);
   background:rgba(0,0,0,.25);color:var(--wood-muted);font-size:.95rem;line-height:1;display:flex;align-items:center;justify-content:center}
 .wx:hover{color:var(--wood-ink);border-color:var(--gold-hi)}
 .wkick{font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-hi)}
@@ -911,7 +947,7 @@ html.lb-open, body.lb-open{overflow:hidden}
 
 /* ---------- Phase 17: Listen Together (player bar + orb panel) ---------- */
 #player .ltrow{display:flex;justify-content:center;margin-top:.45rem}
-#player .ltbtn{width:auto;height:34px;border-radius:999px;padding:0 .95rem;font-size:.8rem;font-family:Cinzel,serif;letter-spacing:.04em;gap:.45rem}
+#player .ltbtn{width:auto;height:40px;border-radius:999px;padding:0 .95rem;font-size:.8rem;font-family:Cinzel,serif;letter-spacing:.04em;gap:.45rem}
 #player .ltbtn.on{border-color:var(--gold-hi);color:#f2cf7e}
 .ltpanel{margin-top:.55rem;border-top:1px solid rgba(217,164,65,.35);padding:.6rem .1rem .1rem;font-size:.92rem;color:var(--wood-ink)}
 .ltpanel .btn{background:linear-gradient(180deg,var(--wood-hi),var(--wood));border-color:var(--gold-soft);color:var(--wood-ink);box-shadow:none}
@@ -1080,7 +1116,7 @@ html.lb-open, body.lb-open{overflow:hidden}
 @media (max-width:719px){ .fvstrip{width:calc(100% + 2rem);margin-left:-1rem;margin-right:-1rem;border-radius:0;border-left:0;border-right:0;max-width:none} }
 .fvhead{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.3rem}
 .fvtitle{font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.13em;text-transform:uppercase;color:var(--gold-hi)}
-.fvx{background:none;border:0;color:var(--wood-muted);font-size:1rem;cursor:pointer;padding:.15rem .35rem;line-height:1;flex:none}
+.fvx{background:none;border:0;color:var(--wood-muted);font-size:1rem;cursor:pointer;padding:.15rem .35rem;line-height:1;flex:none;min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 .fvstep{display:flex;align-items:center;gap:.6rem;width:100%;background:none;border:0;border-top:1px solid rgba(240,223,186,.14);color:var(--wood-ink);font:inherit;font-size:.98rem;text-align:left;padding:.5rem .1rem;cursor:pointer}
 .fvstep:disabled{cursor:default;opacity:.78}
 .fvcheck{flex:none;width:1.25rem;height:1.25rem;border:1.5px solid var(--gold);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;background:transparent;color:#170d06}
@@ -1102,7 +1138,14 @@ html.lb-open, body.lb-open{overflow:hidden}
 .newsmeta{display:flex;gap:.6rem;align-items:baseline;margin-bottom:.15rem}
 .newsver{font-family:Cinzel,serif;font-weight:700;color:var(--accent)}
 .newsdate{color:var(--muted);font-size:.85rem}
-.newsarchive .newslist{color:var(--ink)}
+/* Phase 37: the archive is a WOOD board in both schemes — its
+   list and meta take the wood's own inks. (Until now the list
+   wore --ink: in the light scheme that is walnut-brown text on
+   walnut wood, 1.12:1 — the archive was effectively invisible
+   in daylight.) */
+.newsarchive .newslist{color:var(--wood-ink)}
+.newsarchive .newsver{color:#f2cf7e}
+.newsarchive .newsdate{color:var(--wood-muted)}
 .tavernstage.hero .ltentry{max-width:720px;margin:.7rem auto 0}
 .stack{margin-top:1.6rem;background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--gold-soft);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
 .stack-part{padding:1rem 1.1rem}
@@ -1133,6 +1176,10 @@ html.lb-open, body.lb-open{overflow:hidden}
    under the doors when a Google attempt has hung — it points at
    the email door, which needs no Google window. */
 .ahint{flex:1 1 100%;margin:.55rem 0 0;color:var(--accent);font-size:.95rem;font-style:italic}
+/* Phase 37: the account hint lives on the wood board, where the
+   light scheme's rust accent measures 1.9–2.6:1 — there it takes
+   the candlelit tan the player's own volume label already uses. */
+.acct .ahint{color:#e6c887}
 /* CHROME THAT STEPS ASIDE (Phase 22, all windows): the top bar
    and the bottom chrome (tab bar + player, one combined unit per
    Phase 9) slide away while the reader scrolls down into content
@@ -1161,12 +1208,12 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
    title keeps a readable share, the title is capped so a genuine
    strip background survives beside it, and the row's gaps tighten. */
 #player.mini .row{gap:.45rem}
-#player.mini .pbtn{width:36px;height:36px;font-size:.95rem}
+#player.mini .pbtn{width:40px;height:40px;font-size:.95rem}
 #player.mini .pbtn.main{width:44px;height:44px;font-size:1.15rem}
 #player.mini .ptitle{flex:0 1 auto;max-width:30%}
 #player .pbtn.skipm{display:none}
-#player.mini .pbtn.skipm{display:flex;width:36px;height:36px;font-size:.66rem;font-family:Cinzel,serif;letter-spacing:.01em}
-#player .pbtn.skip{width:auto;height:32px;border-radius:999px;padding:0 .55rem;font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.02em}
+#player.mini .pbtn.skipm{display:flex;width:40px;height:40px;font-size:.66rem;font-family:Cinzel,serif;letter-spacing:.01em}
+#player .pbtn.skip{width:auto;height:40px;border-radius:999px;padding:0 .55rem;font-family:Cinzel,serif;font-size:.72rem;letter-spacing:.02em}
 /* Phase 30: the player's own volume row (FULL only; hidden in the
    folds by the rules above and the pill's list below). */
 #player .volrow{display:flex;align-items:center;gap:.55rem;font-size:.85rem;color:var(--wood-muted)}
@@ -1189,7 +1236,7 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
    the player holds nothing. */
 #player .pbtn.find{width:auto;height:40px;border-radius:999px;padding:0 .7rem;font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.03em;gap:.35rem}
 #player .pbtn.find.off{opacity:.45}
-#player .pbtn.sleep{width:auto;height:32px;border-radius:999px;padding:0 .6rem;font-size:.78rem;letter-spacing:.02em;white-space:nowrap}
+#player .pbtn.sleep{width:auto;height:40px;border-radius:999px;padding:0 .6rem;font-size:.78rem;letter-spacing:.02em;white-space:nowrap}
 #player .pbtn.sleep.on{background:rgba(212,175,55,.25);border-color:var(--gold);color:#f3d98b}
 #player.mini .sleeprow-note{display:none}
 .seg6{display:flex;flex-wrap:wrap;gap:.4rem;flex:1 1 auto;min-width:0}
@@ -1201,7 +1248,7 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
 .dlsize{font-size:.78rem;opacity:.75;white-space:nowrap}
 .dlbtn{flex:0 0 auto;padding:.28rem .6rem;font-size:.78rem}
 .dltotal{font-size:.8rem;opacity:.75}
-.dlerr{font-size:.82rem;color:#b3402a}
+.dlerr{font-size:.82rem;color:var(--danger)}
 /* Phase 29: the PILL fold — the player tucked to one floating
    bubble: just the round play/pause button, riding above the
    bottom chrome at the lower-right (the reader orb's own corner
@@ -1226,9 +1273,26 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
 #player.pill .inner{height:100%;gap:0;align-items:center;justify-content:center}
 #player.pill .row{justify-content:center}
 #player.pill .pcov,#player.pill .ptitle,#player.pill #pPrev,#player.pill #pNext,#player.pill #pClose,#player.pill #pBack30m,#player.pill #pFwd30m,#player.pill .seekrow,#player.pill .pillrow,#player.pill .volrow,#player.pill .ltrow{display:none}
-#player.pill #pFold{position:absolute;top:-10px;left:-10px;width:30px;height:30px;font-size:.85rem;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:2}
+#player.pill #pFold{position:absolute;top:-10px;left:-10px;width:36px;height:36px;font-size:.9rem;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:2}
 #player.pill.pill-left #pFold{left:auto;right:-10px}
 footer.site{transition:padding .22s ease}
+/* Phase 37 (Route 5): reduced motion, honoured the way the
+   tavern canvas already honours it in JS (tavReduced). A visitor
+   who asks their system for stillness gets it from the chrome
+   too: no smooth scrolling, the drawers and sheets and chrome
+   change state instantly instead of gliding, the read-along's
+   highlight stops cross-fading (it still lands — it just doesn't
+   melt), and every decorative pulse is stilled. State changes
+   themselves are untouched; only the travelling is removed. */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .topwrap,nav.menu,#player,footer.site,
+  .ctlsecbody,.ctlsec.closed .ctlsecbody,.ctlsechead .ctlchev,
+  #ltSheetWrap .ltscrim,#ltSheetWrap .ltsheet,
+  #welcome,.wcard,#lightbox,.tav-bubble,
+  .chapter-body p,.chapter-body .rw,#progress{transition:none}
+  #app.vin,.chapter-body p.bm-pulse,.ltentry.invite .ltdot,.ltstatmain .ltdot.invite,.fvpulse{animation:none}
+}
 </style>
 </head>
 <body>
@@ -1237,14 +1301,14 @@ footer.site{transition:padding .22s ease}
 <header class="site">
   <div class="bar">
     <div class="brand"><span id="brandName">La Liga del Desayuno</span><small id="brandSub">Biblioteca de campaña</small></div>
-    <div class="langtoggle" role="group" aria-label="Language">
+    <div class="langtoggle" id="langToggle" role="group" aria-label="Idioma">
       <button id="langEs" type="button">ES</button>
       <button id="langEn" type="button">EN</button>
     </div>
     <button id="muteBtn" class="mutebtn" type="button" aria-label="Silenciar todo"></button>
   </div>
 </header>
-<nav class="menu" id="mainMenu" aria-label="Menu">
+<nav class="menu" id="mainMenu" aria-label="Menú">
   <div class="menu-inner">
     <button type="button" class="mnav" data-navtab="inicio"><span class="mnav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span data-nl="inicio">Inicio</span></button>
     <button type="button" class="mnav" data-navtab="partida"><span class="mnav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.7c2.3.2 3.9 1.8 4.4 4.3"/></svg></span><span data-nl="partida">La partida</span></button>
@@ -1262,19 +1326,19 @@ footer.site{transition:padding .22s ease}
     <div class="row">
       <img class="pcov" id="pCover" alt="">
       <div class="ptitle"><div class="t" id="pTitle">—</div><div class="b" id="pBook">—</div></div>
-      <button class="pbtn" id="pPrev" type="button" aria-label="Previous">⏮</button>
-      <button class="pbtn skipm" id="pBack30m" type="button" aria-label="Retroceder 30 segundos / Back 30 seconds">⟲30</button>
-      <button class="pbtn main" id="pPlay" type="button" aria-label="Play/Pause">▶</button>
-      <button class="pbtn skipm" id="pFwd30m" type="button" aria-label="Adelantar 30 segundos / Forward 30 seconds">30⟳</button>
-      <button class="pbtn" id="pNext" type="button" aria-label="Next">⏭</button>
-      <button class="pbtn" id="pClose" type="button" aria-label="Close">✕</button>
-      <button class="pbtn" id="pFold" type="button" aria-expanded="true" aria-label="Plegar el reproductor / Fold the player">⌄</button>
+      <button class="pbtn" id="pPrev" type="button" aria-label="Anterior">⏮</button>
+      <button class="pbtn skipm" id="pBack30m" type="button" aria-label="Retroceder 30 segundos">⟲30</button>
+      <button class="pbtn main" id="pPlay" type="button" aria-label="Reproducir">▶</button>
+      <button class="pbtn skipm" id="pFwd30m" type="button" aria-label="Adelantar 30 segundos">30⟳</button>
+      <button class="pbtn" id="pNext" type="button" aria-label="Siguiente">⏭</button>
+      <button class="pbtn" id="pClose" type="button" aria-label="Cerrar">✕</button>
+      <button class="pbtn" id="pFold" type="button" aria-expanded="true" aria-label="Plegar el reproductor">⌄</button>
     </div>
     <div class="seekrow">
       <span id="pCur">0:00</span>
-      <button class="pbtn skip" id="pBack30" type="button" aria-label="Retroceder 30 segundos / Back 30 seconds">⟲ 30</button>
-      <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0">
-      <button class="pbtn skip" id="pFwd30" type="button" aria-label="Adelantar 30 segundos / Forward 30 seconds">30 ⟳</button>
+      <button class="pbtn skip" id="pBack30" type="button" aria-label="Retroceder 30 segundos">⟲ 30</button>
+      <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0" aria-label="Posición">
+      <button class="pbtn skip" id="pFwd30" type="button" aria-label="Adelantar 30 segundos">30 ⟳</button>
       <span id="pDur">0:00</span>
     </div>
     <!-- Phase 34: the pills get a row of their own. Through v40
@@ -1289,13 +1353,13 @@ footer.site{transition:padding .22s ease}
          same handlers, same fold behavior: MINI and PILL hide
          the whole row, as they hid the seek row's tail. -->
     <div class="pillrow">
-      <button class="pbtn rate" id="pRate" type="button" aria-label="Velocidad / Speed">1×</button>
-      <button class="pbtn find" id="pFind" type="button" aria-label="Al libro / Find me in the book">⌖ <span data-findlbl>Al libro</span></button>
+      <button class="pbtn rate" id="pRate" type="button" aria-label="Velocidad">1×</button>
+      <button class="pbtn find" id="pFind" type="button" aria-label="Al libro">⌖ <span data-findlbl>Al libro</span></button>
       <!-- Phase 31: the sleep timer's cycle pill — the speed
            pill's sibling. Its label IS its state (🌙, 🌙 30 min,
            🌙 cap./end); sleepSync() keeps it and the orb panel's
            segmented row lit together. -->
-      <button class="pbtn sleep" id="pSleep" type="button" aria-label="Temporizador / Sleep timer">🌙</button>
+      <button class="pbtn sleep" id="pSleep" type="button" aria-label="Temporizador">🌙</button>
     </div>
     <!-- Phase 30: the narration volume lives on the player too
          (it used to hide inside the reader orb's panel). One slim
@@ -1304,7 +1368,7 @@ footer.site{transition:padding .22s ease}
          mini strip and the pill stay transport-only. -->
     <div class="volrow">
       <label id="plVolLbl" for="plVol">Volumen</label>
-      <input type="range" id="plVol" min="0" max="100" step="1" value="84" aria-label="Volumen / Volume">
+      <input type="range" id="plVol" min="0" max="100" step="1" value="84" aria-label="Volumen">
       <span class="volpct" id="plVolPct">84%</span>
     </div>
     <!-- Listen Together (Phase 17; Phase 25): one slim STATUS LINE
@@ -1326,12 +1390,12 @@ footer.site{transition:padding .22s ease}
      blocked state and stays put. -->
 <div id="ltSheetWrap" class="hidden">
   <div class="ltscrim" id="ltScrim"></div>
-  <section class="ltsheet" role="dialog" aria-label="Escuchar juntos / Listen together">
+  <section class="ltsheet" id="ltSheetSec" role="dialog" aria-label="Escuchar juntos">
     <div class="ltsheet-head" id="ltSheetHead">
       <span class="ltsheet-grab" aria-hidden="true"></span>
       <span class="ltsheet-glyph" aria-hidden="true">🎧</span>
       <span class="ltsheet-title" id="ltSheetTitle">Escuchar juntos</span>
-      <button class="wx" id="ltSheetClose" type="button" aria-label="Cerrar / Close">✕</button>
+      <button class="wx" id="ltSheetClose" type="button" aria-label="Cerrar">✕</button>
     </div>
     <div class="ltsheet-body ltpanel" data-ltsheet></div>
   </section>
@@ -1347,7 +1411,7 @@ footer.site{transition:padding .22s ease}
      re-renders never disturb its fixed geometry. -->
 <div id="readerCtl" class="hidden">
   <div id="ctlPanel" class="ctlpanel" hidden></div>
-  <button id="ctlOrb" class="orb" type="button" aria-label="Controles de lectura / Reading controls" aria-expanded="false">♪</button>
+  <button id="ctlOrb" class="orb" type="button" aria-label="Controles" aria-expanded="false">♪</button>
 </div>
 <!-- Quote lightbox (Phase 11): the Crónica wall's illustrations at full
      size — walnut overlay in the welcome's family, the painting large,
@@ -1356,7 +1420,7 @@ footer.site{transition:padding .22s ease}
      is scroll-locked while it is open. -->
 <div id="lightbox" class="hidden" role="dialog" aria-modal="true">
   <figure class="lbcard">
-    <button class="wx" id="lbClose" type="button" aria-label="Cerrar / Close">✕</button>
+    <button class="wx" id="lbClose" type="button" aria-label="Cerrar">✕</button>
     <img id="lbImg" alt="">
     <blockquote id="lbQuote"></blockquote>
     <figcaption id="lbAttr"></figcaption>
@@ -1447,6 +1511,8 @@ const STR = {
       muteAll:'Silenciar todo', unmuteAll:'Activar sonido',
       foldLbl:'Plegar el reproductor', unfoldLbl:'Desplegar el reproductor', findBook:'Al libro',
       fontSize:'Tamaño de letra', skipBack:'Retroceder 30 segundos', skipFwd:'Adelantar 30 segundos',
+      prevLbl:'Anterior', nextLbl:'Siguiente', playLbl:'Reproducir', pauseLbl:'Pausar', seekLbl:'Posición',
+      menuLbl:'Menú', langLbl:'Idioma', fontLbl:'Tipo de letra', lhLbl:'Interlineado', themeLbl:'Tema de la página',
       jukebox:'La rockola de la taberna', jukeboxSub:'Todas las melodías de la casa: pon una y quédate junto al fuego.',
       board:'El tablón', quoteDay:'La frase del día', vote:'Votar', seeResults:'Ver resultados',
       gbPeek:'Últimas firmas', progressKicker:'Tu avance', ofText:'de', startStory:'Empieza la historia',
@@ -1601,6 +1667,8 @@ const STR = {
       muteAll:'Mute all', unmuteAll:'Unmute',
       foldLbl:'Fold the player', unfoldLbl:'Unfold the player', findBook:'Find me in the book',
       fontSize:'Letter size', skipBack:'Back 30 seconds', skipFwd:'Forward 30 seconds',
+      prevLbl:'Previous', nextLbl:'Next', playLbl:'Play', pauseLbl:'Pause', seekLbl:'Position',
+      menuLbl:'Menu', langLbl:'Language', fontLbl:'Typeface', lhLbl:'Line spacing', themeLbl:'Page theme',
       jukebox:'Tavern jukebox', jukeboxSub:'Every tune in the house: put one on and stay by the fire.',
       board:'The notice board', quoteDay:'Line of the day', vote:'Vote', seeResults:'See results',
       gbPeek:'Latest signatures', progressKicker:'Your progress', ofText:'of', startStory:'Start the story',
@@ -1814,6 +1882,7 @@ function setLang(l){
      actually running — the fastest way to SEE a stale shell. */
   document.getElementById('footNote').innerHTML=esc(t().foot)+' <button type="button" class="vtag" data-vtag aria-label="'+esc(t().newsTitle)+'">v'+SHELL_VERSION+'</button>';
   applyMuteBtn(); /* the mute button's aria-label speaks the UI language too */
+  playerChromeLabels(); /* Phase 37: so do the player's own transport names, the seek slider, the nav and the language group */
   const pvl=document.getElementById('pVolLbl'); if(pvl) pvl.textContent=t().volumeLabel;
   const plvl=document.getElementById('plVolLbl'); if(plvl) plvl.textContent=t().volumeLabel;
   playerFoldRender(); /* Phase 29: the fold chevron's label and the Find-me button speak the UI language too */
@@ -2298,7 +2367,7 @@ function showWelcome(){
   welcomeEl.setAttribute('role','dialog');
   welcomeEl.setAttribute('aria-modal','true');
   welcomeEl.setAttribute('aria-label', t().welcomeTitle);
-  welcomeEl.innerHTML='<div class="wcard"><button class="wx" id="wClose" type="button" aria-label="✕">✕</button><div class="wbody"></div></div>';
+  welcomeEl.innerHTML='<div class="wcard"><button class="wx" id="wClose" type="button" aria-label="'+esc(t().closeLbl)+'">✕</button><div class="wbody"></div></div>';
   document.body.appendChild(welcomeEl);
   welcomeOpen=true;
   document.documentElement.classList.add('wel-open');
@@ -4136,9 +4205,9 @@ function ctlSecsState(){
 function ctlSecHead(key, title){
   const open=ctlSecsState()[key]!==false;
   return '<div class="ctlsec'+(open?'':' closed')+'" data-ctlsec="'+key+'">'
-    +'<button type="button" class="ctlsechead" data-ctlsec-btn="'+key+'" aria-expanded="'+(open?'true':'false')+'">'
+    +'<button type="button" class="ctlsechead" data-ctlsec-btn="'+key+'" aria-expanded="'+(open?'true':'false')+'" aria-controls="ctlsec-body-'+key+'">'
     +'<span class="ctlsecttl">'+esc(title)+'</span><span class="ctlchev" aria-hidden="true">▾</span></button>'
-    +'<div class="ctlsecbody">';
+    +'<div class="ctlsecbody" id="ctlsec-body-'+key+'">';
 }
 function ctlSecToggle(key, btn){
   const st=ctlSecsState(); st[key]=!(st[key]!==false); save();
@@ -4167,7 +4236,7 @@ function ctlFill(b, ch){
        head it cannot leave. */
     '<div class="ctlhead"><span class="ctltitle">'+esc(t().ctlLabel)+'</span>'
     +(hasSeg? '<button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button>':'')
-    +'<button class="ctlx" id="ctlCloseBtn" type="button" aria-label="Cerrar / Close">✕</button></div>'
+    +'<button class="ctlx" id="ctlCloseBtn" type="button" aria-label="'+esc(t().closeLbl)+'">✕</button></div>'
     +'<div class="ctlbody">'
     /* Phase 33: the body is a composed sheet of four folded
        sections — Escuchar (the chapter's voice: select, speed,
@@ -4217,12 +4286,12 @@ function ctlFill(b, ch){
     /* Phase 16: the comfort pack — typeface, line spacing and the
        sheet's own day/night, all segmented pills in the read-along
        switches' family. */
-    +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().reading)+'">'
-    +[['serif',t().fontSerif],['sans',t().fontSans],['dys',t().fontDys]].map(o=>'<button type="button" class="segbtn'+(S.rfont===o[0]?' on':'')+'" data-cfont="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
-    +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().reading)+'">'
-    +[['c',t().lhCompact],['n',t().lhNormal],['w',t().lhWide]].map(o=>'<button type="button" class="segbtn'+(S.rlh===o[0]?' on':'')+'" data-clh="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
-    +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().reading)+'">'
-    +[['pergamino',t().themeParch],['noche',t().themeNight]].map(o=>'<button type="button" class="segbtn'+(S.rtheme===o[0]?' on':'')+'" data-ctheme="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
+    +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().fontLbl)+'">'
+    +[['serif',t().fontSerif],['sans',t().fontSans],['dys',t().fontDys]].map(o=>'<button type="button" class="segbtn'+(S.rfont===o[0]?' on':'')+'" data-cfont="'+o[0]+'" aria-pressed="'+(S.rfont===o[0]?'true':'false')+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
+    +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().lhLbl)+'">'
+    +[['c',t().lhCompact],['n',t().lhNormal],['w',t().lhWide]].map(o=>'<button type="button" class="segbtn'+(S.rlh===o[0]?' on':'')+'" data-clh="'+o[0]+'" aria-pressed="'+(S.rlh===o[0]?'true':'false')+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
+    +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().themeLbl)+'">'
+    +[['pergamino',t().themeParch],['noche',t().themeNight]].map(o=>'<button type="button" class="segbtn'+(S.rtheme===o[0]?' on':'')+'" data-ctheme="'+o[0]+'" aria-pressed="'+(S.rtheme===o[0]?'true':'false')+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
     +'</div></div>'
     + ctlSecHead('offline', t().dlTitle)
     /* Phase 31: offline downloads — one row per chapter of the
@@ -4381,7 +4450,7 @@ function applyComfort(){
 }
 function ctlComfortSync(){
   if(!ctlPanel) return;
-  const sync=(attr, val)=>ctlPanel.querySelectorAll('['+attr+']').forEach(x=>x.classList.toggle('on', x.getAttribute(attr)===val));
+  const sync=(attr, val)=>ctlPanel.querySelectorAll('['+attr+']').forEach(x=>{ const on=x.getAttribute(attr)===val; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on? 'true':'false'); });
   sync('data-cfont', S.rfont); sync('data-clh', S.rlh); sync('data-ctheme', S.rtheme);
 }
 
@@ -6215,8 +6284,8 @@ function applyBookVolume(){
   else audio.volume= S.muted? 0 : Math.max(0, Math.min(1, S.bookVol));
 }
 applyBookVolume();
-audio.addEventListener('play', ()=>{ document.getElementById('pPlay').textContent='⏸'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); ltOnPlayState(); });
-audio.addEventListener('pause', ()=>{ document.getElementById('pPlay').textContent='▶'; if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); ltOnPlayState(); });
+audio.addEventListener('play', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='⏸'; pb.setAttribute('aria-label', t().pauseLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); ltOnPlayState(); });
+audio.addEventListener('pause', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='▶'; pb.setAttribute('aria-label', t().playLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); ltOnPlayState(); });
 /* ---------- Master mute (Phase 12, semantics reversed in Phase 15 Part D) ----------
    Victor: "a discrete mute button up top all the time, so they can
    stop any audio feed easily." One small speaker in the brand bar —
@@ -6260,10 +6329,28 @@ function unmuteForPlay(){
   applyBookVolume();  /* the gain stage comes back before the play lands */
   applyMuteBtn();
 }
+/* Phase 37 (Route 5): the static chrome's accessible names follow
+   the UI language like everything else. Until now the transport
+   buttons wore fixed English or doubled "ES / EN" labels and the
+   seek slider wore none at all; setLang runs this so a switch of
+   language renames them all, and the play button's name tracks
+   what pressing it would DO (see the play/pause listeners). */
+function playerChromeLabels(){
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.setAttribute('aria-label', v); };
+  set('pPrev', t().prevLbl); set('pNext', t().nextLbl); set('pClose', t().closeLbl);
+  set('pBack30', t().skipBack); set('pFwd30', t().skipFwd);
+  set('pBack30m', t().skipBack); set('pFwd30m', t().skipFwd);
+  set('pSeek', t().seekLbl); set('plVol', t().volumeLabel);
+  set('mainMenu', t().menuLbl); set('langToggle', t().langLbl);
+  set('ltSheetSec', t().ltTitle);
+  const pp=document.getElementById('pPlay');
+  if(pp) pp.setAttribute('aria-label', (audio && !audio.paused)? t().pauseLbl : t().playLbl);
+}
 function applyMuteBtn(){
   const b=document.getElementById('muteBtn'); if(!b) return;
   b.classList.toggle('muted', !!S.muted);
   b.setAttribute('aria-label', S.muted? t().unmuteAll : t().muteAll);
+  b.setAttribute('aria-pressed', S.muted? 'true':'false');
   b.innerHTML= S.muted? SVG_SND_OFF : SVG_SND_ON;
 }
 function setMuted(m){
@@ -8981,7 +9068,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=43;
+const SHELL_VERSION=44;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

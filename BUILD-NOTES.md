@@ -6386,3 +6386,207 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. (The harness/ folder is local tooling
 and is not part of the site.)
+
+---
+
+# Phase 37 — Route 5: the accessibility pass (shell v44)
+
+Horizon 2's second road. Four labours, one law: the tavern
+keeps its face. Every contrast fix stayed inside the
+walnut/gold family — golds deepened for text, tans lightened
+on wood — and nothing was redesigned; only the values the
+browser already paints with changed, plus the semantics and
+names around them.
+
+## 1. The contrast sweep
+
+Method: every text/background and meaningful-component
+pairing the shipped CSS produces was enumerated per theme
+(the light parchment scheme, the dark scheme, and the
+reader's Noche sheet, which is a class over both), and each
+ratio computed from the palette values themselves. Fixes
+landed centrally — one variable per failure family — with
+four scoped exceptions where a rule wore a chrome token on
+the wrong world (see the archive row).
+
+New tokens (both schemes unless noted):
+
+- `--gold-text` — the TEXT-grade gold. The decorative
+  `--gold` (#a87c22 light) measured 2.68:1 on the page
+  background: fine for rules, borders and big display type,
+  a failure for anything read. Light #77590f, dark #c9973a.
+  Wearers: `.chip`, the drawer chevron, both summary arrows.
+- `--page-accent` / `--page-muted` / `--page-gold` — the
+  reader SHEET's own tones. The sheet stays parchment in the
+  dark scheme, but its drop cap, epigraph and bookmark
+  ribbon borrowed scheme tokens: in the dark scheme the
+  drop cap wore the dark `--accent` (#e08b3a) on parchment
+  at 2.29:1. Page tokens are scheme-independent by
+  construction, so the trap cannot recur.
+- `--danger` — the error red, per scheme (light #a8371f,
+  dark #ff9d85); `.dlerr` was the old hard-coded #b3402a,
+  2.86:1 in the dark scheme.
+- `--focus-a` / `--focus-b` — the focus ring's two tones
+  (see §2).
+
+Deepened in place: light `--muted` #7d6448 → #715a3a;
+light `--border` #d3ba8a → #93743f; dark `--border`
+#5a3d22 → #96753f (the input boundary was 1.34–1.65:1
+everywhere — the softest failure in the app, and the one
+nobody sees until they tab into a form).
+
+The before/after table (ratios computed from the shipped
+values; floors: 4.5:1 text, 3:1 large text and component
+boundaries):
+
+| Pairing | Before | After |
+|---|---|---|
+| archive list: `--ink` on wood (light scheme) | **1.12** | 12.73 (`--wood-ink`) |
+| focus outline: `--gold` on a gold-hi fill | **1.68** | two-tone ring (see §2) |
+| account hint: `--accent` on wood-hi | **1.89** | 7.64 (#e6c887) |
+| drop cap, dark scheme: `--accent` on page | **2.29** | 5.65 (`--page-accent`, large) |
+| gold as text on `--surface2` (`.chip`) | **2.86** | 4.95 (`--gold-text`) |
+| `.dlerr` on `--surface` (dark scheme) | **2.86** | 8.07 (`--danger`) |
+| archive date / share label: `--muted` on wood | 3.02 | 7.63 (`--wood-muted`) |
+| `--muted` on `--bg` | 3.95 | 4.63 |
+| `--muted` on `--surface2` | 4.21 | 4.94 |
+| `--border` on `--surface` (light) | 1.63 | 3.78 |
+| `--border` on `--surface2` (dark) | 1.47 | 3.40 |
+| roadmap done pill: ink on gold stop | 4.44 | 5.37 (stop → #b98a2e) |
+
+Judgment calls, recorded: `--gold` itself is UNCHANGED —
+as a component tone (chip border, state dot, rules) it
+clears 3:1 on the surfaces it actually touches, and
+deepening it would have flattened the brand. The `.ltstat`
+status dot keeps `--gold` for the same reason (3.26:1 on
+its box). The muted-speaker tan #e0a08e on wood-hi measures
+2.98:1 — a hair under 3:1 for a purely decorative state
+glyph that always sits beside the speaker's name in full
+wood-ink; left as is, deliberately. The Noche sheet passed
+as shipped (ink 12.4:1, epigraph 7.2:1) and was not touched.
+
+## 2. Focus & keyboard
+
+The old indicator was `outline:2px solid var(--gold)` —
+2.68:1 on the page background, 1.68:1 on a gold fill: the
+ring vanished exactly where a keyboard user needed it. It
+is now TWO tones: a pale candle band (#f6d67c) hugged by a
+walnut-ink band (#2a1607), plus a transparent 2px outline
+for forced-colors mode. Parchment and walnut are only
+~4.6:1 apart, so no single colour can clear 3:1 on both;
+the pair's luminances straddle the gap with no dead zone —
+on every surface the app can put behind a control
+(parchment, walnut, gold fills, the accent fills, the night
+sheet, cover art) at least one band clears 3:1, and the
+bands clear 13:1 against each other.
+
+Semantics verified, not assumed: the drawer heads are real
+`<button>`s and now carry `aria-expanded` (rendered from
+the fold state, flipped by the same tap handler) and
+`aria-controls` naming their bodies, which gained ids. The
+read-along toggles were already honest switches
+(`role=switch` + `aria-checked`, synced on tap and on
+programmatic flips). The comfort pills gained `aria-pressed`
+— rendered, synced in `ctlComfortSync`, and moved on tap —
+and their groups gained distinct names (Typeface / Spacing
+/ Theme) instead of three groups all called "Reading". The
+mute button gained `aria-pressed`, kept honest by
+`applyMuteBtn` on every path that flips it.
+
+## 3. Motion & targets
+
+A `@media (prefers-reduced-motion: reduce)` block now
+stills the UI the way the tavern canvas already stilled
+itself: smooth scrolling off; transitions off for the
+panel drawers, the player (bar and pill), the top chrome,
+the tab bar, the LT sheet, the welcome card, the lightbox,
+the view fade, the read-along word steps and the progress
+bar; the decorative pulse animations off. Deliberately NOT
+stilled: the read-along's word motion itself — it is driven
+by the narration, and the tavern's reduced-motion path is
+the precedent that ambient motion is a preference, not a
+ban on content.
+
+Tap targets audited against the 40px house standard. The
+stragglers: the panel ✕ and card ✕ (36px → 40), the
+bookmark ribbon (28×34 → 40×40), the mini player's
+transport (36 → 40), the player's rate/skip/sleep/LT pills
+(36 → 40 tall), the font A−/A+ pair, the read-along
+switches and the comfort pills (36 → 40 tall), the strip ✕
+(36 → 40), the tab bar (36 → 44 tall). Everything already
+at standard (orb 48, play 48, transport 40, drawer heads
+42) is pinned in test37 so it cannot quietly shrink back.
+
+## 4. Names
+
+The static labels on the transport, nav and language group
+were hard-coded Spanish strings in the markup — a screen
+reader in English got Spanish names. Ten STR keys
+(prevLbl / nextLbl / playLbl / pauseLbl / seekLbl /
+menuLbl / langLbl / fontLbl / lhLbl / themeLbl) now feed
+`playerChromeLabels()`, which runs inside `setLang` and on
+play/pause flips, so the play button's name follows its
+state AND its language. The LT sheet's accessible name
+follows the language too. The welcome ✕ and the panel ✕
+carried `aria-label="✕"` / a fixed bilingual string; both
+now take `t().closeLbl`. Everything else icon-only (orb,
+pill, mute, fold chevron) already carried a live label and
+was verified in place.
+
+## Verification (each suite run twice, identical results)
+
+- **test37.js (Phase 37, NEW): 175 pass / 0 fail** — C:
+  the contrast gate, ~120 pairings whose ratios are
+  COMPUTED from the shipped CSS (both `:root` blocks
+  parsed as text — no hardcoded copies), both schemes plus
+  the Noche sheet, plus the scoped-fix pins (14). F: the
+  ring's presence and shape, and the arithmetic proof over
+  22 surfaces (5). A: the live wiring — seek/play/previous
+  names, mute's pressed state, the panel's four heads
+  (buttons, controls, expanded agreeing with the fold,
+  flipping on tap), the switch's checked following its tap,
+  the comfort pills' pressed (one per group, moving on
+  choice), the groups' distinct names, and the names
+  following the language switch both ways (22). M: the
+  reduced-motion block covers the named transitions and
+  animations (12). T: 18 target families modelled from the
+  shipped CSS against the 40px floor (18). V: the trio
+  (5).
+- **Regressions, identical on both runs:** test36 45/0,
+  test35 64/0, test34 104/0, test33 79/0, test32 66/0,
+  test31 69/0, test30 44/0, test29 18/0, sw-sim 24/0. The
+  version pins in test32 (G8–G12, with the G12 note text
+  now the v44 line), test34 (V1–V5), test35 (A2, B5) and
+  sw-sim (V1–V3, I1–I2) advanced 43 → 44 with the trio, as
+  each phase does; nothing else in the older suites was
+  touched.
+- Inline script + sw.js `node --check` clean; campaign.json
+  parses, changelog head v44.
+- **The model's honesty, stated plainly:** jsdom computes
+  ratios from the exact values the browser will use — a
+  contrast ratio IS that arithmetic — but it cannot prove
+  a real eye in real daylight, a real screen reader's
+  verbosity, or VoiceOver/TalkBack focus order on a real
+  phone. **The parent's live fingerprint still owes the
+  deciding witness**: in bright light, read the footer,
+  the chips and a chapter's drop cap; tab (or swipe) through
+  the player, the orb and the four drawers with a screen
+  reader on and confirm every control announces by its
+  proper name in the chosen language; toggle the system's
+  reduce-motion and open the panel — the drawers should
+  arrive without sliding.
+
+## Version
+
+Trio → 44 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v44`, version.json `{"shell": 44}`) with
+the bilingual v44 changelog entry in campaign.json in the
+same change: the lettering reads better in bright light,
+the buttons grew a little, and every control has its name.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. (The harness/ folder is local tooling
+and is not part of the site.)

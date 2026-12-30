@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 44,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "La letra de la taberna se lee mejor a plena luz: los dorados y los textos pequeños ganaron fuerza sin perder el color de siempre, los botones crecieron un poco para que el dedo no falle, y quien navega con teclado o con lector de pantalla encuentra cada control con su nombre."
+        ],
+        "en": [
+          "The tavern's lettering reads better in bright light: the golds and the small print gained strength without losing their colour, the buttons grew a little so a finger can't miss, and anyone browsing by keyboard or screen reader now finds every control by name."
+        ]
+      }
+    },
+    {
       "v": 43,
       "date": "2026-12-30",
       "notes": {

@@ -4179,3 +4179,226 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`. No binaries, no rules changes,
 no data changes this phase. Nothing has been pushed from this
 phase yet.
+
+# Phase 24 — The brand learns English + the guided first visit (built locally 2026-12-29)
+
+Shell v30 → **v31** (trio moved together: `liga-biblioteca-v31`,
+`{"shell": 31}`, `SHELL_VERSION=31`).
+
+## Part 1 — English completeness sweep (Victor: "La Liga del Desayuno is Breakfast League in English; I see a few places where that remains in Spanish")
+
+### Method
+
+Three independent sweeps, all against the real `index.html` booted
+with `lang = 'en'`:
+
+1. **Surface walk** (harness `/tmp/harness24/scrape.js`): every
+   window and surface — welcome overlay, brand chrome, Inicio
+   (tavern/mantel/stack/jukebox/grading/footer), La partida
+   (cards + NPCs + Las voces), El libro shelf, the reader + orb
+   panel, Crónica + lightbox, Comunidad (guest / PC-anon /
+   PC-signed-in / DM claim form), the player bar + its LT panel,
+   and the share card's canvas text via a recording ctx — collecting
+   text nodes + `placeholder`/`aria-label`/`alt`/`title`, flagged
+   for accented characters or ES-only words.
+2. **Deep states** (`scrape2.js`): prediction locked and revealed
+   (stubbed clock + a test verdict), poll after voting, LT host
+   panel, corner unclaimed and claimed-open, DM corner gate.
+3. **Construction check** (`scrape3.js`): the decisive one. It
+   builds the set of strings that exist ONLY in Spanish — every
+   `STR.es` leaf plus every es-only `{es, en}` data value in
+   campaign.json / voices.json / both book JSONs /
+   insights-seed.json (442 strings) — and fails if any of them is
+   visible anywhere in EN mode. **Result after fixes: 0.**
+
+A static complement (accented literals in the JS outside `STR.es`)
+found the rest only in comments, the read-along's sentence-splitter
+abbreviation table (language data, not UI), and the lines fixed
+below.
+
+### What was actually wrong — and fixed
+
+The dictionary and the data were already almost complete; the
+residue was concentrated exactly where Victor pointed: **the
+brand itself never translated**, plus three small items.
+
+- **The brand is language-aware now.** New STR keys `brandName`
+  (es "La Liga del Desayuno" / en "The Breakfast League") and
+  `brandLib` (es "Biblioteca" / en "Library"). Every render goes
+  through them: the brand bar (the name is now `#brandName`,
+  updated by `setLang` beside `#brandSub`), the document `<title>`
+  (set in `setLang`: "The Breakfast League · Library" /
+  "La Liga del Desayuno · Biblioteca"), the welcome overlay's
+  kicker, the share card's canvas footer, the `navigator.share`
+  title, and the Media Session album. The reader orb's
+  `aria-label` also follows `setLang` now (`t().ctlLabel`), and
+  the lightbox close button's label is `t().closeLbl` in the open
+  language instead of the hardcoded "… / Close" suffix.
+- **campaign.json**: the poll's EN question was "The best moment
+  of La Torre?" — its EN twin now reads "The best moment of The
+  Tower?" (the ES question is untouched).
+- **voices.json**: the one cast "name" that is a common noun got
+  its twin — the Narrador is `{es: "Narrador", en: "Narrator"}`,
+  rendered through a new `voiceName()` helper that accepts a plain
+  string (all the proper names) or an `{es, en}` pair. Every other
+  cast name is a proper name and stays.
+
+### The classified residue — everything that remains, and why (all class (b))
+
+After the fixes, the EN sweeps flag ONLY these, each enumerated
+here as the deliverable requires:
+
+1. **The site's own URL** — `citoria11.github.io/la-liga-del-desayuno/`
+   — wherever an address must appear verbatim: the share card's
+   footer host line and the Listen Together room link. It is an
+   identifier, not prose; the repo name inside it does not
+   translate.
+2. **Proper names** — characters (Arlet Cardinal, Braunduril
+   Stonecaller, Groto, Divad, Tlahco Atl, Velken Selester,
+   Tinsel, Bavlorna Blightstraw), places (Prismeer, Hither), and
+   each book's title on its own edition (the ES edition of *La
+   Torre que Quiso Celebrar* keeps its Spanish title and chapter
+   titles while the ES edition is the one open, and vice versa).
+3. **Verbatim quotes in their own language** — the wall, the
+   tablón and the tavern bubbles show each line in the UI
+   language's verified text; the share card wraps the line in
+   « » guillemets in both languages (house typographic style).
+4. **Deliberate bilingual micro-labels** — the jukebox deck's
+   accessible names are bilingual BY DESIGN in both dictionaries
+   (`deckPrev: 'Anterior / Previous'`, likewise Next / Play /
+   Pause): identical strings in ES and EN, a choice, not a leak.
+   The static shell's pre-boot attributes are the same kind of
+   fallback (the orb's "Controles de lectura / Reading controls"
+   and the lightbox's "Cerrar / Close" are replaced by the UI
+   language the moment `setLang` runs at boot / the lightbox
+   opens), and the `<meta name="description">` is written
+   bilingually on purpose.
+5. **Bienvenida's EN chapter prose** names the league once as
+   *La Liga del Desayuno* — and immediately glosses it "the
+   Breakfast League" in the same sentence. Per-language book
+   content, naming the name.
+6. **The PWA manifest** — `manifest.webmanifest` still says
+   "La Liga del Desayuno · Biblioteca": a manifest name is static
+   by platform nature (it is the installed app's name, chosen at
+   install time, and cannot follow a runtime language switch).
+   This is the known exception, recorded here rather than hidden.
+
+ES mode is unchanged for content strings: every brand render in
+Spanish produces byte-identical text to the hardcoded literals it
+replaced (title, bar, kicker, share footer verified in the ES
+sanity pass), the ES poll question is untouched, and "Narrador"
+still heads the ES cast list.
+
+## Part 2 — The guided first visit ("Tu primera noche en la taberna")
+
+The announcement is in the party's hands; what gets players INTO
+the library is a first night with a thread to follow. For a
+visitor whose identity is one of the company — the five PCs or
+Velken — and who has not finished it, Inicio carries ONE slim
+strip in the mantel's wood-and-gold family (`#fvSlot`, rendered by
+`fvHTML()` directly under the tavern stage), with three steps.
+Guests and the DM identity never see it.
+
+The steps are doors, and each checks itself off **from the
+underlying action, not from the tap**:
+
+1. **"Escucha tu voz / Hear your voice"** — the tap goes to La
+   partida, lands on their card (`data-char`, marked programmatic
+   scroll, gold pulse) and presses the card's own voice button.
+   The check-off is heard in `bindVoiceButtons`: when the clip
+   that starts is the visitor's own character's (matched through
+   `charVoiceEntry`), step one completes — so playing it by hand
+   from the cast list completes it too.
+2. **"Tu frase está en el muro / Your line is on the wall"** —
+   the tap goes to Crónica and lands on their quote (speaker
+   matched by name against campaign.json's wall). Opening their
+   own line's lightbox also completes it (hook in
+   `openLightbox`).
+3. **"Vota antes del domingo / Vote before Sunday"** — the tap
+   stays on Inicio, lands on the prediction in the evening stack
+   and focuses its first option; the check-off lands inside
+   `renderPrediction`'s own vote handler, beside the vote itself.
+   Merely looking does not complete it — and once the prediction
+   has locked or revealed, the step settles itself
+   (`fvSteps` reads `predPhase()`): there is nothing left to
+   vote on.
+
+**The honest variants.** Tlahco has no clip yet (his voice waits)
+and Velken's voice is heard at another table, so for them step
+one completes by VISITING their card. Neither Tlahco nor Velken
+has a line on the wall (neither spoke at the feast), so their
+step two completes by visiting the wall itself.
+
+**State and retirement.** Per identity in `S.fv[charId]` —
+`{v, w, p, done, gone, seen}` — persisted by the ordinary `save()`
+(and so cloud-synced with the rest of the site state). The ✕
+retires the strip for that identity forever (`gone`). When the
+third step lands, the strip becomes ONE congratulatory line
+("¡Primera noche cumplida! La taberna ya es tu casa. / First
+night complete! The tavern is already home."); leaving Inicio
+past it — or its ✕ — marks it `seen` and it never renders again.
+Because the welcome's character chips set the identity behind an
+already-rendered Inicio, `dismissWelcome()` calls `fvRefresh()`:
+a player who picks their character at the door finds the strip
+waiting when the card lifts. The strip renders after the welcome
+by construction (the overlay covers the page until dismissed),
+and its jumps ride `markProgScroll`, so the Phase 22/23 chrome
+treats them as the house's own scrolls, exactly like the
+reader's landings.
+
+Test hooks: `window.__p24Test = { fv: { char, state, steps,
+complete, html } }` (added beside the earlier phases' hooks).
+
+## Verification (all green, twice)
+
+Harness at `/tmp/harness24` (shared boot harness; suites copied
+in; scrape scripts beside them).
+
+- **Phase 24 suite: 52 pass / 0 fail** —
+  BRAND (10): EN title/brand bar/sub/welcome kicker/orb label;
+  share-card footer in EN and, after flipping back, in ES; the EN
+  cast list heads "Narrator", never "Narrador".
+  RESIDUE (2): the construction sweep reports **0 ES-only
+  strings** visible in EN mode; the accent/word detector flags
+  only the site's own URL.
+  FV-WELCOME (6): no strip before an identity; the welcome chip
+  sets Groto and the strip is waiting on Inicio, three steps,
+  none done.
+  FV-FLOW (11): step 1 lands on La partida with Groto's clip on
+  #music and checks off from the clip; step 2 checks off at the
+  wall; step 3 does NOT complete by looking — the real vote
+  completes the thread, the congrats line replaces the steps,
+  and leaving Inicio retires it (persisted `seen`).
+  FV-TLAHCO (4) / FV-VELKEN (4): the no-clip step completes on
+  the card visit (Tlahco's card shows the wait note), the
+  no-line step on the wall visit.
+  FV-DISMISS (5): ✕ removes at once, stays gone across windows,
+  persists per identity — and a different identity on the same
+  device still gets their own first night.
+  FV-ELIGIBLE (3): guest and DM identities get no strip; a
+  finished-and-seen thread never returns.
+  FV-SETTLE (4): a locked prediction auto-completes step 3;
+  opening Arlet's own lightbox completes her wall step without
+  the strip.
+  FV-EN (2): the strip's title and step labels render in English.
+- **Phase 23 suite: 44 pass / 0 fail** — unmodified.
+- **Phase 22 suite: 73 pass / 0 fail** — copied suite, only the
+  three version expectations changed (30 → 31).
+- **Phase 21 regression (ML + AUTH + SMOKE): 51 pass / 0 fail** —
+  copied suite, only the three version expectations changed.
+- Inline script + sw.js `node --check` clean.
+- NOT verified (no headless browser on this VM): the strip's
+  pixels on a real phone (its mantel-family CSS mirrors the
+  mantel's, including the ≤719px full-bleed rule), and the
+  welcome-chip → strip path on a live device. The parent's live
+  fingerprint should pick a character at the welcome door on
+  Victor's phone, walk the three steps, and confirm the congrats
+  line retires the strip — and flip the language to EN to see
+  "The Breakfast League" in the bar and the title.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json` (the poll's EN
+question), `voices.json` (the Narrator's EN twin). No binaries,
+no rules changes. Nothing has been pushed from this phase yet.

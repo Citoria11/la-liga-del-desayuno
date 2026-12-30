@@ -917,6 +917,22 @@ html.lb-open, body.lb-open{overflow:hidden}
 .mantel-ring .ring-bg{stroke:rgba(240,223,186,.25)}
 .mantel-btns{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 @media (max-width:560px){ .mantel-btns{flex-basis:100%} .mantel-btns .btn{flex:1 1 0} }
+/* Phase 24: the guided first visit — a slim strip in the mantel's
+   wood-and-gold family, hung under the tavern stage on Inicio. */
+.fvstrip{max-width:720px;margin:1rem auto 0;background:radial-gradient(520px 160px at 50% -30%, rgba(201,106,36,.30), transparent 62%),linear-gradient(180deg,var(--wood-hi),var(--wood2));border:1px solid var(--gold);border-radius:12px;box-shadow:var(--shadow), inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px var(--gold-soft);padding:.6rem .95rem;color:var(--wood-ink)}
+@media (max-width:719px){ .fvstrip{width:calc(100% + 2rem);margin-left:-1rem;margin-right:-1rem;border-radius:0;border-left:0;border-right:0;max-width:none} }
+.fvhead{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.3rem}
+.fvtitle{font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.13em;text-transform:uppercase;color:var(--gold-hi)}
+.fvx{background:none;border:0;color:var(--wood-muted);font-size:1rem;cursor:pointer;padding:.15rem .35rem;line-height:1;flex:none}
+.fvstep{display:flex;align-items:center;gap:.6rem;width:100%;background:none;border:0;border-top:1px solid rgba(240,223,186,.14);color:var(--wood-ink);font:inherit;font-size:.98rem;text-align:left;padding:.5rem .1rem;cursor:pointer}
+.fvstep:disabled{cursor:default;opacity:.78}
+.fvcheck{flex:none;width:1.25rem;height:1.25rem;border:1.5px solid var(--gold);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;background:transparent;color:#170d06}
+.fvstep.done .fvcheck{background:var(--gold)}
+.fvstep .fvlabel{flex:1}
+.fvstep:not(:disabled):hover .fvlabel{text-decoration:underline}
+.fvcongrats{display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:1rem}
+.fvpulse{animation:fvpulse 1.6s ease}
+@keyframes fvpulse{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--gold), 0 0 22px rgba(217,164,65,.55)}}
 .tavernstage.hero .ltentry{max-width:720px;margin:.7rem auto 0}
 .stack{margin-top:1.6rem;background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--gold-soft);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
 .stack-part{padding:1rem 1.1rem}
@@ -978,7 +994,7 @@ footer.site{transition:padding .22s ease}
 <div class="topwrap">
 <header class="site">
   <div class="bar">
-    <div class="brand">La Liga del Desayuno<small id="brandSub">Biblioteca de campaña</small></div>
+    <div class="brand"><span id="brandName">La Liga del Desayuno</span><small id="brandSub">Biblioteca de campaña</small></div>
     <div class="langtoggle" role="group" aria-label="Language">
       <button id="langEs" type="button">ES</button>
       <button id="langEn" type="button">EN</button>
@@ -1061,7 +1077,8 @@ footer.site{transition:padding .22s ease}
 <script>
 'use strict';
 const STR = {
-  es:{library:'Biblioteca de campaña', read:'Leer', listen:'Escuchar', continueListening:'Seguir escuchando',
+  es:{brandName:'La Liga del Desayuno', brandLib:'Biblioteca',
+      library:'Biblioteca de campaña', read:'Leer', listen:'Escuchar', continueListening:'Seguir escuchando',
       chapters:'capítulos', back:'← Estante', chapter:'Capítulo', listenChapter:'Escuchar este capítulo',
       prev:'← Anterior', next:'Siguiente →', empty:'Todavía no hay libros en el estante.', foot:'Nadie come solo.',
       company:'La compañía', companySub:'Los cinco de la Liga — y un invitado.', quests:'Hilos abiertos',
@@ -1098,6 +1115,9 @@ const STR = {
       predTitle:'La predicción de la mesa', predCloses:'Se cierra al empezar la sesión.',
       predLocked:'La votación se cerró: la sesión ya empezó.', predReveal:'Los resultados se revelan tras la sesión.',
       predVerdict:'Así fue', predYours:'tu predicción',
+      fvTitle:'Tu primera noche en la taberna', fvVoice:'Escucha tu voz',
+      fvWall:'Tu frase está en el muro', fvVote:'Vota antes del domingo',
+      fvDone:'¡Primera noche cumplida! La taberna ya es tu casa.',
       diaryTitle:'Diario de campaña', diarySub:'Tres líneas de cada quien, en la voz de su personaje.',
       diaryPh:'Escribe como tu personaje…', diaryPost:'Dejar la entrada', diaryAs:'como',
       diaryEmpty:'El diario está en blanco: la primera entrada espera una voz.',
@@ -1185,7 +1205,8 @@ const STR = {
       sheetLvl:'Nv.', sheetHp:'PV', sheetAc:'CA',
       dmAxes:{pacing:'Ritmo', improv:'Improvisación', agency:'Agencia', npcs:'Personajes', desc:'Descripción', mech:'Mecánicas', emo:'Emoción', table:'Mesa'},
       spider:{spotlight:'Protagonismo', combat:'Combate', heart:'Corazón', chaos:'Caos', solving:'Ingenio', mystery:'Misterio'}},
-  en:{library:'Campaign library', read:'Read', listen:'Listen', continueListening:'Continue listening',
+  en:{brandName:'The Breakfast League', brandLib:'Library',
+      library:'Campaign library', read:'Read', listen:'Listen', continueListening:'Continue listening',
       chapters:'chapters', back:'← Shelf', chapter:'Chapter', listenChapter:'Listen to this chapter',
       prev:'← Previous', next:'Next →', empty:'No books on the shelf yet.', foot:'Nobody eats alone.',
       company:'The Company', companySub:"The League's five — and one guest.", quests:'Open Threads',
@@ -1222,6 +1243,9 @@ const STR = {
       predTitle:'The table’s prediction', predCloses:'Voting closes when the session starts.',
       predLocked:'Voting is closed: the session has begun.', predReveal:'Results are revealed after the session.',
       predVerdict:'How it went', predYours:'your prediction',
+      fvTitle:'Your first night at the tavern', fvVoice:'Hear your voice',
+      fvWall:'Your line is on the wall', fvVote:'Vote before Sunday',
+      fvDone:'First night complete! The tavern is already home.',
       diaryTitle:'Campaign diary', diarySub:'A few lines from each of them, in their character’s voice.',
       diaryPh:'Write as your character…', diaryPost:'Leave the entry', diaryAs:'as',
       diaryEmpty:'The diary is blank: its first entry is waiting for a voice.',
@@ -1312,7 +1336,7 @@ const STR = {
 };
 const KEY='liga-biblio-v1';
 let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false,
-  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}};
+  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
 /* Phase 15 (Part C corrective): the read-along is TWO independent
@@ -1400,6 +1424,12 @@ function setLang(l){
   document.getElementById('langEs').classList.toggle('on', l==='es');
   document.getElementById('langEn').classList.toggle('on', l==='en');
   document.getElementById('brandSub').textContent=t().library;
+  /* Phase 24: the brand itself speaks the UI language — the name in
+     the bar, the document title, and the reader orb's label follow
+     the switch like everything else. */
+  const bnEl=document.getElementById('brandName'); if(bnEl) bnEl.textContent=t().brandName;
+  document.title=t().brandName+' · '+t().brandLib;
+  const orbEl=document.getElementById('ctlOrb'); if(orbEl) orbEl.setAttribute('aria-label', t().ctlLabel);
   /* Phase 15: the footer carries the shell version this phone is
      actually running — the fastest way to SEE a stale shell. */
   document.getElementById('footNote').innerHTML=esc(t().foot)+' <span class="vtag">v'+SHELL_VERSION+'</span>';
@@ -1547,7 +1577,19 @@ function refreshVoiceButtons(){
 }
 function bindVoiceButtons(root){
   (root||document).querySelectorAll('[data-voicebtn]').forEach(btn=>{
-    btn.onclick=()=>toggleVoice(btn.getAttribute('data-clip')||null);
+    btn.onclick=()=>{
+      const src=btn.getAttribute('data-clip')||null;
+      toggleVoice(src);
+      /* Phase 24: the first-night thread hears its own first step —
+         when the clip that just started is the visitor's own
+         character's, step one is done. Detected from the action
+         itself, wherever the button lives (card or cast list). */
+      const fc=fvChar();
+      if(src && fc){
+        const v=charVoiceEntry(fc);
+        if(v && v.clip && v.clip[S.lang]===src) fvComplete('v');
+      }
+    };
   });
 }
 /* ---------- Reading ambience: its OWN element (#amb) + the mix ----------
@@ -1794,7 +1836,7 @@ function welcomePickerHTML(){
   return h+'</div>';
 }
 function welcomeCardHTML(personal){
-  let h='<div class="wkick">La Liga del Desayuno</div>';
+  let h='<div class="wkick">'+esc(t().brandName)+'</div>';
   if(personal && S.identity){
     h+='<h2 class="wtitle">'+esc(t().welcomeBack)+', '+esc(identityName())+'</h2>'
       +'<p class="wsub">'+esc(t().welcomeBackSub)+'</p>'
@@ -1916,6 +1958,7 @@ function dismissWelcome(){
     setTimeout(()=>{ try{ el.remove(); }catch(e){} }, 500);
   }
   welcomeGesture();
+  fvRefresh(); /* Phase 24: an identity picked at the welcome door finds its first-night strip waiting on the Inicio already rendered behind the card */
 }
 /* The dismissal gesture: exactly one music start per page load, and only
    when nothing the visitor chose is already playing. */
@@ -1936,13 +1979,20 @@ function welcomeGesture(){
   autoHomeSpent=false;
   startHomeFade();
 }
+/* A cast entry's name: a plain string for the proper names (Tinsel,
+   Groto…), or an {es, en} pair for the one role that is a common
+   noun — the Narrator (Phase 24: in English he is not "Narrador"). */
+function voiceName(v){
+  if(!v) return '';
+  return (typeof v.name==='object' && v.name)? (v.name[S.lang]||v.name.es||'') : (v.name||'');
+}
 function voicesHTML(b){
   if(!VOICES || !VOICES.books || !VOICES.books[b.id]) return '';
   let h=secHead(t().voices, t().voicesSub)+'<div class="voices">';
   h+=VOICES.books[b.id].map(v=>{
-    const visual=v.portrait? '<img class="portrait" src="'+esc(v.portrait)+'" alt="'+esc(v.name)+'" loading="lazy">'
-                           : '<div class="initial">'+esc(v.initial||v.name.charAt(0))+'</div>';
-    let inner='<article class="voicecard"><div class="pwrap">'+visual+'</div><div class="cinfo"><h3>'+esc(v.name)+'</h3>'
+    const visual=v.portrait? '<img class="portrait" src="'+esc(v.portrait)+'" alt="'+esc(voiceName(v))+'" loading="lazy">'
+                           : '<div class="initial">'+esc(v.initial||voiceName(v).charAt(0))+'</div>';
+    let inner='<article class="voicecard"><div class="pwrap">'+visual+'</div><div class="cinfo"><h3>'+esc(voiceName(v))+'</h3>'
       +'<div class="vname">'+esc(v.voice[S.lang])+'</div>';
     if(v.clip && v.clip[S.lang]){
       const label='♪ '+t().hearVoice;
@@ -2017,6 +2067,7 @@ function goTab(tab){
   if(!TABS.includes(tab)) return;
   chromeShow(); /* Phase 22: a fresh window starts with its chrome present */
   const prev=curTab();
+  if(prev==='inicio' && tab!=='inicio') fvSawCongrats(); /* Phase 24: leaving past the congrats line counts as having seen it */
   tabScroll[prev]=window.scrollY;
   S.tab=tab; save();
   /* Phase 16 (Part 4): a genuine switch INTO El libro arms the voice
@@ -3070,6 +3121,149 @@ function eveningStackHTML(){
     +(board? '<div class="stack-part stack-board">'+board+'</div>':'')
     +'</div>';
 }
+/* ---------- Phase 24: the guided first visit ("tu primera noche") ----------
+   The announcement is sent; what a new player needs now is a first
+   night with a thread to follow. For a visitor whose identity is
+   one of the company (the five PCs, or Velken the guest) and who
+   has not finished it, Inicio carries ONE slim strip in the
+   mantel's family with three steps. Each step is a door, not a
+   lecture: it takes them to the thing and the step checks itself
+   off from the ACTION itself — the clip starting (bindVoiceButtons
+   hears it), the wall jump landing / their own line's lightbox
+   opening, the vote landing in renderPrediction's own handler.
+   Two honest variants: a character with no clip yet (Tlahco, whose
+   voice waits; Velken, whose voice is at another table) completes
+   step one by VISITING their card, and a character with no line on
+   the wall (Tlahco and Velken — neither spoke at the feast)
+   completes step two by visiting the wall. Step three also settles
+   itself once the prediction has locked or revealed: there is
+   nothing left to vote on. State is per identity in S.fv
+   ({v, w, p, done, gone, seen}); guests and the DM never see the
+   strip. All three done → one congratulatory line, and the strip
+   retires for good (the ✕ retires it at any point, forever). */
+function fvChar(){
+  if(!S.identity || S.identity==='guest' || S.identity==='dm') return null;
+  return ((CAMP&&CAMP.characters)||[]).find(c=>c.id===S.identity) || null;
+}
+function fvState(){
+  const c=fvChar(); if(!c) return null;
+  S.fv=S.fv||{};
+  return S.fv[c.id] || (S.fv[c.id]={});
+}
+function fvQuoteFor(c){
+  const first=(c.name||'').split(' ')[0];
+  return ((CAMP&&CAMP.quotes)||[]).find(q=>{
+    const sp=typeof q.speaker==='string'? q.speaker : (q.speaker&&q.speaker.es);
+    return sp===c.name || sp===first;
+  }) || null;
+}
+function fvSteps(){
+  const c=fvChar(); if(!c) return null;
+  const st=fvState();
+  const v=charVoiceEntry(c);
+  const hasClip=!!(v && v.clip && v.clip[S.lang]);
+  const phase=(CAMP&&CAMP.prediction)? predPhase() : 'none';
+  return { char:c, st,
+    voice:{done:!!st.v, hasClip},
+    wall:{done:!!st.w, quote:fvQuoteFor(c)},
+    vote:{done:!!st.p || phase!=='open'} };
+}
+function fvAllDone(){ const s=fvSteps(); return !!s && s.voice.done && s.wall.done && s.vote.done; }
+function fvComplete(step){
+  const st=fvState(); if(!st || st[step]) return;
+  st[step]=1;
+  if(fvAllDone()) st.done=1;
+  save();
+  fvRefresh();
+}
+function fvHTML(){
+  const s=fvSteps(); if(!s) return '';
+  const st=s.st;
+  if(st.gone) return '';
+  if(st.done){
+    if(st.seen) return '';
+    return '<div class="fvstrip fvcongrats"><span>'+esc(t().fvDone)+'</span>'
+      +'<button type="button" class="fvx" data-fvx aria-label="'+esc(t().closeLbl)+'">✕</button></div>';
+  }
+  const row=(step, label, done)=>'<button type="button" class="fvstep'+(done?' done':'')+'" data-fvstep="'+step+'"'+(done?' disabled':'')+'>'
+    +'<span class="fvcheck">'+(done?'✓':'')+'</span><span class="fvlabel">'+esc(label)+'</span></button>';
+  return '<div class="fvstrip"><div class="fvhead"><span class="fvtitle">'+esc(t().fvTitle)+'</span>'
+    +'<button type="button" class="fvx" data-fvx aria-label="'+esc(t().closeLbl)+'">✕</button></div>'
+    +row('v', t().fvVoice, s.voice.done)
+    +row('w', t().fvWall, s.wall.done)
+    +row('p', t().fvVote, s.vote.done)
+    +'</div>';
+}
+function fvBind(root){
+  (root||document).querySelectorAll('[data-fvx]').forEach(b=>{
+    b.onclick=()=>{
+      const st=fvState(); if(!st) return;
+      if(st.done) st.seen=1; else st.gone=1;
+      save(); fvRefresh();
+    };
+  });
+  (root||document).querySelectorAll('[data-fvstep]').forEach(b=>{
+    b.onclick=()=>fvGo(b.getAttribute('data-fvstep'));
+  });
+}
+function fvRefresh(){
+  const slot=document.getElementById('fvSlot'); if(!slot) return;
+  slot.innerHTML=fvHTML();
+  fvBind(slot);
+}
+/* Leaving Inicio with the congratulatory line on screen counts as
+   having seen it — the strip then retires, as promised. */
+function fvSawCongrats(){
+  const st=fvState(); if(!st) return;
+  if(st.done && !st.seen){ st.seen=1; save(); }
+}
+function fvScrollTo(el){
+  if(!el) return;
+  markProgScroll(700); /* the jump is the house's own scroll: the chrome stands down for it */
+  if(typeof el.scrollIntoView==='function'){
+    try{ el.scrollIntoView({behavior:'smooth', block:'center'}); }
+    catch(e){ try{ el.scrollIntoView(); }catch(e2){} }
+  }
+  el.classList.add('fvpulse');
+  setTimeout(()=>{ try{ el.classList.remove('fvpulse'); }catch(e){} }, 1750);
+}
+function fvGo(step){
+  const s=fvSteps(); if(!s) return;
+  const c=s.char;
+  if(step==='v'){
+    goTab('partida');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const card=app.querySelector('[data-char="'+c.id+'"]');
+      fvScrollTo(card);
+      if(s.voice.hasClip){
+        const btn=card? card.querySelector('[data-voicebtn]') : null;
+        if(btn) btn.click(); /* completion is heard by bindVoiceButtons when the clip starts */
+        else fvComplete('v');
+      } else {
+        fvComplete('v'); /* no clip to play yet: the visit to their card is the step */
+      }
+    }));
+  } else if(step==='w'){
+    const q=s.wall.quote;
+    goTab('cronica');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(q){
+        const fig=app.querySelectorAll('.quote')[(CAMP.quotes||[]).indexOf(q)];
+        fvScrollTo(fig);
+      }
+      fvComplete('w'); /* the jump lands on their line; with no line on the wall, the wall itself is the visit */
+    }));
+  } else if(step==='p'){
+    const body=app.querySelector('.stack-pred [data-predbody]') || app.querySelector('[data-predbody]');
+    if(body){
+      fvScrollTo(body.closest('section') || body);
+      const b=body.querySelector('[data-predopt]');
+      if(b){ try{ b.focus({preventScroll:true}); }catch(e){ try{ b.focus(); }catch(e2){} } }
+    }
+    /* completion lands with the vote itself, in renderPrediction's handler */
+  }
+}
+
 function renderInicio(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
@@ -3081,9 +3275,10 @@ function renderInicio(){
      deck (slimmed), the DM grading section (Phase 13, visually
      demoted to a quiet plaque), and a FOOTER ROW (roadmap compact
      + guestbook peek). Navigation lives solely in the chrome. */
-  let html=tavernHTML()+eveningStackHTML()+deckHTML()+gradeSectionHTML()
+  let html=tavernHTML()+'<div id="fvSlot">'+fvHTML()+'</div>'+eveningStackHTML()+deckHTML()+gradeSectionHTML()
     +'<div class="footrow">'+roadmapHTML(true)+gbPeekHTML()+'</div>';
   app.innerHTML=html;
+  fvBind(app);
   renderLT(); /* fills the player/orb room boxes wherever they live + the entry icon's live state */
   renderPrediction(); /* Phase 19 (Addition A): the Inicio instance of the one prediction component */
   const ltEntry=app.querySelector('[data-ltentry]');
@@ -3214,7 +3409,7 @@ function charsHTML(){
   if(!CAMP || !CAMP.characters || !CAMP.characters.length) return '';
   return secHead(t().company, t().companySub)+'<div class="chars">'+CAMP.characters.map(c=>{
     const mainImg=c.art||c.portrait;
-    return '<article class="charcard"><div class="pwrap"><img class="portrait" src="'+esc(mainImg)+'" alt="'+esc(c.name)+'" loading="lazy">'
+    return '<article class="charcard" data-char="'+esc(c.id)+'"><div class="pwrap"><img class="portrait" src="'+esc(mainImg)+'" alt="'+esc(c.name)+'" loading="lazy">'
       +'</div>'
       +'<div class="cinfo"><h3>'+esc(c.name)+'</h3><div class="role">'+esc(c.role[S.lang])+'</div>'
       +'<div class="tag">'+esc(c.tagline[S.lang])+'</div>'
@@ -3277,11 +3472,15 @@ function openLightbox(qi){
   const q=(CAMP&&CAMP.quotes||[])[qi]; if(!q || !q.img || !lbEl) return;
   lbCurrent=qi; /* Phase 17: the lightbox's Share button cards THIS quote */
   const sp=typeof q.speaker==='string'? q.speaker : q.speaker[S.lang];
+  /* Phase 24: opening the painting of your OWN line on the wall
+     completes the first-night thread's wall step. */
+  const fc=fvChar();
+  if(fc && (sp===fc.name || sp===(fc.name||'').split(' ')[0])) fvComplete('w');
   document.getElementById('lbImg').src=q.img;
   document.getElementById('lbQuote').textContent=q[S.lang];
   document.getElementById('lbAttr').textContent='— '+sp+' · '+t().chapter+' '+q.chapter;
   const lbSh=document.querySelector('[data-lbshare]'); if(lbSh) lbSh.textContent=t().shareQuote;
-  document.getElementById('lbClose').setAttribute('aria-label', t().closeLbl+' / Close');
+  document.getElementById('lbClose').setAttribute('aria-label', t().closeLbl);
   lbIsOpen=true;
   lbEl.classList.remove('hidden');
   requestAnimationFrame(()=>lbEl.classList.add('win'));
@@ -4477,7 +4676,7 @@ function updatePlayerMeta(){
   if('mediaSession' in navigator){
     try{
       navigator.mediaSession.metadata=new MediaMetadata({
-        title:seg.title, artist:P.book.title[S.lang], album:'La Liga del Desayuno',
+        title:seg.title, artist:P.book.title[S.lang], album:t().brandName,
         artwork: coverArtOf(P.book)? [{src:coverArtOf(P.book), sizes:'512x512', type:'image/jpeg'}] : []
       });
     }catch(e){}
@@ -6375,6 +6574,7 @@ function renderPrediction(){
         S.predVote={id:CAMP.prediction.id, option:btn.getAttribute('data-predopt')};
         save();
         FB.predVote(S.predVote.option);
+        fvComplete('p'); /* Phase 24: the first-night thread's third step lands with the vote itself */
         renderPrediction();
       };
     });
@@ -6784,7 +6984,7 @@ function drawShareCard(ctx, img, q){
   ctx.fillText('— '+sp+' · '+t().chapter+' '+q.chapter, W/2, y);
   ctx.font='25px Georgia, "Times New Roman", serif'; ctx.fillStyle='#9a4416';
   let host=''; try{ host=location.host+location.pathname; }catch(e){}
-  ctx.fillText('La Liga del Desayuno'+(host? ' · '+host : ''), W/2, H-58);
+  ctx.fillText(t().brandName+(host? ' · '+host : ''), W/2, H-58);
   return {w:W, h:H};
 }
 function loadShareImage(src){
@@ -6812,7 +7012,7 @@ async function shareQuote(qi, imgOverride){
       let file=null;
       try{ file=new File([blob], filename, {type:'image/png'}); }catch(e){}
       if(file && (!navigator.canShare || navigator.canShare({files:[file]}))){
-        await navigator.share({files:[file], title:'La Liga del Desayuno'});
+        await navigator.share({files:[file], title:t().brandName});
         return true;
       }
     }
@@ -7022,7 +7222,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=30;
+const SHELL_VERSION=31;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

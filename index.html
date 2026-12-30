@@ -1487,6 +1487,7 @@ const STR = {
       welcomeBack:'Qué bueno verte', welcomeBackSub:'La mesa te estaba esperando.',
       welcomeEnter:'Entrar', welcomeSwitch:'Cambiar', welcomeSkip:'Solo vengo de visita',
       ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', speedLabel:'Velocidad', ctlLabel:'Controles',
+      dataLabel:'Datos', dataFull:'Calidad', dataLite:'Ligera',
       secListen:'Escuchar', secYours:'Tus cosas',
       sleepLabel:'Temporizador', sleepOff:'Apagado', sleepChapter:'Fin del cap.',
       dlTitle:'Sin conexión', dlNote:'Guarda los capítulos en este aparato y escúchalos sin señal.',
@@ -1649,6 +1650,7 @@ const STR = {
       welcomeBack:'Good to see you', welcomeBackSub:'The table was waiting for you.',
       welcomeEnter:'Come in', welcomeSwitch:'Switch', welcomeSkip:'Just visiting',
       ambVolLabel:'Ambience volume', volumeLabel:'Volume', speedLabel:'Speed', ctlLabel:'Controls',
+      dataLabel:'Data', dataFull:'Quality', dataLite:'Light',
       secListen:'Listening', secYours:'Your things',
       sleepLabel:'Sleep timer', sleepOff:'Off', sleepChapter:'End of ch.',
       dlTitle:'Offline', dlNote:'Keep chapters on this device and listen with no signal at all.',
@@ -1748,7 +1750,7 @@ const STR = {
 };
 const KEY='liga-biblio-v1';
 let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false, speed:1,
-  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0, pfold:null, ctlSecs:null, installOff:false};
+  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0, pfold:null, ctlSecs:null, installOff:false, rate:'full', rateSet:false};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
 /* Phase 26: the narration's listening speeds — the one list both
@@ -1815,6 +1817,11 @@ if(typeof S.newsSeen!=='number' || !(S.newsSeen>=0)) S.newsSeen=0;
    again. A stored state predating it lacks the key (the default false
    fills in: the card shows once, is dismissed once, and is done). */
 S.installOff=!!S.installOff;
+/* Phase 40: S.rate is the data rate for chapter audio — 'full'
+   (128 kbps) or 'lite' (64 kbps); S.rateSet marks an EXPLICIT
+   choice. */
+if(['full','lite'].indexOf(S.rate)<0) S.rate='full';
+S.rateSet=!!S.rateSet;
 /* Phase 29: S.pfold is the listener's MANUAL player fold —
    'full' | 'mini' | 'pill' once they have folded by hand, null
    while the fold has never been touched (the Phase 22 automatic
@@ -2067,6 +2074,33 @@ async function load(){
 function listenPos(bookId){ const p=(S.listen[bookId]||{})[S.lang]; return p && (p.seg>0 || p.time>5) ? p : null; }
 function coverOf(b){ if(!b || !b.cover) return null; return typeof b.cover==='string' ? b.cover : (b.cover[S.lang] || b.cover.es || null); }
 function coverArtOf(b){ if(!b || !b.coverUrl) return null; return typeof b.coverUrl==='string' ? b.coverUrl : (b.coverUrl[S.lang] || b.coverUrl.es || null); }
+
+/* ---------- Phase 40: WebP first, the JPG always behind it ----------
+   imgW() rewrites a .jpg path to its .webp twin (a third to a
+   half of the bytes) when the browser can decode WebP (a
+   one-time canvas probe); the data files keep naming the
+   JPGs. The listener below hands ANY WebP that fails to load
+   back to its JPG — once, flagged, never a loop — so no
+   picture ever depends on a file that has not landed yet. */
+let WEBP_OK=null;
+function webpOK(){
+  if(WEBP_OK!==null) return WEBP_OK;
+  try{ const c=document.createElement('canvas'); WEBP_OK=!!(c.toDataURL && c.toDataURL('image/webp').indexOf('data:image/webp')===0); }
+  catch(e){ WEBP_OK=false; }
+  return WEBP_OK;
+}
+function imgW(p){
+  if(!p || typeof p!=='string' || !webpOK()) return p;
+  return p.replace(/\.jpg($|[?#])/i, '.webp$1');
+}
+document.addEventListener('error', function(e){
+  const el=e.target;
+  if(!el || el.tagName!=='IMG' || el.dataset.jpgFb) return;
+  const s=el.getAttribute('src')||'';
+  if(!/\.webp($|[?#])/i.test(s)) return;
+  el.dataset.jpgFb='1';
+  el.src=s.replace(/\.webp($|[?#])/i, '.jpg$1');
+}, true);
 
 /* ---------- Soundtrack (independent from the audiobook player) ---------- */
 const music=document.getElementById('music');
@@ -2380,7 +2414,7 @@ let welcomeScrollAcc=0, welcomeTouchY=null;
 function welcomePickerHTML(){
   const chars=(CAMP&&CAMP.characters)||[];
   let h='<div class="wchips">';
-  chars.forEach(c=>{ h+='<button type="button" class="wchip" data-wchip="'+esc(c.id)+'"><img src="'+esc(c.portrait||'')+'" alt=""><span class="wname">'+esc(c.name)+'</span></button>'; });
+  chars.forEach(c=>{ h+='<button type="button" class="wchip" data-wchip="'+esc(c.id)+'"><img src="'+esc(imgW(c.portrait||''))+'" alt=""><span class="wname">'+esc(c.name)+'</span></button>'; });
   h+='<button type="button" class="wchip" data-wchip="guest"><span class="wglyph" aria-hidden="true">✦</span><span class="wname">'+esc(t().guestName)+'</span></button>';
   return h+'</div>';
 }
@@ -2540,7 +2574,7 @@ function voicesHTML(b){
   if(!VOICES || !VOICES.books || !VOICES.books[b.id]) return '';
   let h=secHead(t().voices, t().voicesSub)+'<div class="voices">';
   h+=VOICES.books[b.id].map(v=>{
-    const visual=v.portrait? '<img class="portrait" src="'+esc(v.portrait)+'" alt="'+esc(voiceName(v))+'" loading="lazy" decoding="async">'
+    const visual=v.portrait? '<img class="portrait" src="'+esc(imgW(v.portrait))+'" alt="'+esc(voiceName(v))+'" loading="lazy" decoding="async">'
                            : '<div class="initial">'+esc(v.initial||voiceName(v).charAt(0))+'</div>';
     let inner='<article class="voicecard"><div class="pwrap">'+visual+'</div><div class="cinfo"><h3>'+esc(voiceName(v))+'</h3>'
       +'<div class="vname">'+esc(v.voice[S.lang])+'</div>';
@@ -2756,7 +2790,7 @@ function hearthHTML(){
        it stands alone) must not take the whole boot down with it —
        esc(null) threw here and load() died mid-render, leaving a
        half-painted app. The shelf's no-cover card, mantel-sized. */
-    +(coverOf(feat)? '<img class="mantel-cover" src="'+esc(coverOf(feat))+'" alt="'+esc(feat.title[S.lang])+'">'
+    +(coverOf(feat)? '<img class="mantel-cover" src="'+esc(imgW(coverOf(feat)))+'" alt="'+esc(feat.title[S.lang])+'">'
                    : '<div class="nocover mantel-cover">'+esc(feat.title[S.lang])+'</div>')
     +'<div class="mantel-main">';
   if(CAMP && CAMP.nextSession){
@@ -2823,7 +2857,7 @@ function deckHTML(){
     +'<div class="deck-chips">'
     +rows.map((r,i)=>{
       const lbl=r.owner+' — '+r.title;
-      const inner=r.portrait? '<img src="'+esc(r.portrait)+'" alt="">' : '<span aria-hidden="true">'+r.glyph+'</span>';
+      const inner=r.portrait? '<img src="'+esc(imgW(r.portrait))+'" alt="">' : '<span aria-hidden="true">'+r.glyph+'</span>';
       const attrs=r.amb? 'data-ambchip' : 'data-track="'+esc(r.src||'')+'"';
       return '<button type="button" class="dchip" data-deckchip="'+i+'" '+attrs+' aria-label="'+esc(lbl)+'" title="'+esc(lbl)+'"'+(r.src?'':' disabled')+'>'+inner+'<span class="vh">'+esc(lbl)+'</span></button>';
     }).join('')
@@ -4053,7 +4087,7 @@ function charsHTML(){
   if(!CAMP || !CAMP.characters || !CAMP.characters.length) return '';
   return secHead(t().company, t().companySub)+'<div class="chars">'+CAMP.characters.map(c=>{
     const mainImg=c.art||c.portrait;
-    return '<article class="charcard" data-char="'+esc(c.id)+'"><div class="pwrap"><img class="portrait" src="'+esc(mainImg)+'" alt="'+esc(c.name)+'" loading="lazy" decoding="async">'
+    return '<article class="charcard" data-char="'+esc(c.id)+'"><div class="pwrap"><img class="portrait" src="'+esc(imgW(mainImg))+'" alt="'+esc(c.name)+'" loading="lazy" decoding="async">'
       +'</div>'
       +'<div class="cinfo"><h3>'+esc(c.name)+'</h3><div class="role">'+esc(c.role[S.lang])+'</div>'
       +'<div class="tag">'+esc(c.tagline[S.lang])+'</div>'
@@ -4083,7 +4117,7 @@ function questsHTML(){
    thumbnail (and the same lightbox) there. */
 function quoteThumbHTML(q, qi){
   if(!q || !q.img) return '';
-  return '<button type="button" class="qthumb" data-qimg="'+qi+'" aria-label="'+esc(t().viewImage)+'"><img src="'+esc(q.img)+'" alt="" loading="lazy" decoding="async"></button>';
+  return '<button type="button" class="qthumb" data-qimg="'+qi+'" aria-label="'+esc(t().viewImage)+'"><img src="'+esc(imgW(q.img))+'" alt="" loading="lazy" decoding="async"></button>';
 }
 function bindQuoteThumbs(root){
   (root||document).querySelectorAll('[data-qimg]').forEach(b=>{
@@ -4120,7 +4154,7 @@ function openLightbox(qi){
      completes the first-night thread's wall step. */
   const fc=fvChar();
   if(fc && (sp===fc.name || sp===(fc.name||'').split(' ')[0])) fvComplete('w');
-  document.getElementById('lbImg').src=q.img;
+  document.getElementById('lbImg').src=imgW(q.img);
   document.getElementById('lbQuote').textContent=q[S.lang];
   document.getElementById('lbAttr').textContent='— '+sp+' · '+t().chapter+' '+q.chapter;
   const lbSh=document.querySelector('[data-lbshare]'); if(lbSh) lbSh.textContent=t().shareQuote;
@@ -4155,7 +4189,7 @@ if(lbEl){
 function npcsHTML(){
   if(!CAMP || !CAMP.npcs || !CAMP.npcs.length) return '';
   return secHead(t().npcs, t().npcsSub)+'<div class="npcs">'+CAMP.npcs.map(n=>{
-    const visual=n.portrait? '<img class="portrait" src="'+esc(n.portrait)+'" alt="'+esc(n.name)+'" loading="lazy" decoding="async">'
+    const visual=n.portrait? '<img class="portrait" src="'+esc(imgW(n.portrait))+'" alt="'+esc(n.name)+'" loading="lazy" decoding="async">'
                            : '<div class="silhouette">?</div>';
     return '<article class="npc'+(n.locked?' locked':'')+'"><div class="pwrap">'+visual+'</div>'
       +'<div class="cinfo"><h3>'+esc(n.name)+'</h3><div class="role">'+esc(n.role[S.lang])+'</div>'
@@ -4345,6 +4379,9 @@ function ctlFill(b, ch){
        lit together. */
     +'<div class="ctlrow raset"><span class="ralabel">⏩ '+esc(t().speedLabel)+'</span><div class="seg3" role="radiogroup" aria-label="'+esc(t().speedLabel)+'">'
     +SPEED_RATES.map(r=>'<button type="button" class="segbtn'+(speedBase()===r?' on':'')+'" data-speed="'+r+'" role="radio" aria-checked="'+(speedBase()===r?'true':'false')+'">'+speedText(r)+'</button>').join('')+'</div></div>'
+    /* Phase 40: the data rate (renders from rateMode()). */
+    +'<div class="ctlrow raset"><span class="ralabel">📶 '+esc(t().dataLabel)+'</span><div class="seg3" role="radiogroup" aria-label="'+esc(t().dataLabel)+'">'
+    +[['full',t().dataFull],['lite',t().dataLite]].map(o=>'<button type="button" class="segbtn'+(rateMode()===o[0]?' on':'')+'" data-rate="'+o[0]+'" role="radio" aria-checked="'+(rateMode()===o[0]?'true':'false')+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
     /* Phase 31: the sleep timer — the same six steps as the
        player bar's cycle pill, as a segmented row in the speed
        row's family; sleepSync() lights both faces together. */
@@ -4483,6 +4520,8 @@ function ctlFill(b, ch){
   /* Phase 26: the orb's speed pills — setSpeed persists, applies to
      #audio at once, and re-lights both controls via speedSync. */
   ctlPanel.querySelectorAll('[data-speed]').forEach(x=>x.onclick=()=>{ setSpeed(parseFloat(x.getAttribute('data-speed'))); });
+  ctlPanel.querySelectorAll('[data-rate]').forEach(x=>x.onclick=()=>{ setRate(x.getAttribute('data-rate')); });
+  rateSync();
   refreshAmbienceButton();
 }
 
@@ -5302,7 +5341,7 @@ function renderShelf(){
     const segs=(b.segments[S.lang]||[]).length;
     const pos=listenPos(b.id);
     return '<article class="card">'
-      +'<div class="coverwrap'+(coverOf(b)? '' : ' short')+'">'+(coverOf(b)? '<img class="cover" src="'+coverOf(b)+'" alt="" loading="lazy" decoding="async">' : '<div class="nocover">'+esc(b.title[S.lang])+'</div>')+'</div>'
+      +'<div class="coverwrap'+(coverOf(b)? '' : ' short')+'">'+(coverOf(b)? '<img class="cover" src="'+imgW(coverOf(b))+'" alt="" loading="lazy" decoding="async">' : '<div class="nocover">'+esc(b.title[S.lang])+'</div>')+'</div>'
       +'<div class="info"><h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div>'
       +'<div class="meta">'+(b.chapters[S.lang]||[]).length+' '+esc(t().chapters)+(segs? ' · ♪':'')+'</div>'
       +shelfRecapHTML(b)
@@ -5844,9 +5883,13 @@ function startPlayback(book, segIdx, atTime){
   engageAmbience(); /* Phase 15: the narration starting is an engagement point for the bed */
 }
 function segSources(seg){
-  // Playback sources in order: primary (CORS mode), alternate host (CORS), alternate (plain).
+  // Playback sources in order: the rate's own file (CORS), the full
+  // file when the light one was asked for (Phase 40), the alternate
+  // host (CORS), the alternate (plain).
   const list=[];
-  if(seg.src) list.push({url:seg.src, cors:true});
+  const primary=segSrc(seg);
+  if(primary) list.push({url:primary, cors:true});
+  if(primary && seg.src && primary!==seg.src) list.push({url:seg.src, cors:true});
   if(seg.alt && seg.alt!==seg.src){ list.push({url:seg.alt, cors:true}); list.push({url:seg.alt, cors:false}); }
   else if(seg.src) list.push({url:seg.src, cors:false});
   return list;
@@ -5867,7 +5910,7 @@ function loadSegment(i, atTime, autoplay){
   raClear();
   P.autoplayWanted=!!autoplay && !S.muted; /* master mute: the segment loads and the player opens, but silent */
   const seg=P.queue[i];
-  audio.src=seg.src;
+  audio.src=segSrc(seg); /* Phase 40: the rate's file, via the one resolver */
   applySpeed(); /* Phase 26: the listener's rate rides every segment load — chapter changes, language switches, leave-and-return */
   audio.dataset.segKey=P.book.id+':'+S.lang+':'+i;
   const seek=()=>{ if(atTime && atTime>0){ try{ audio.currentTime=atTime; }catch(e){} } audio.removeEventListener('loadedmetadata', seek); };
@@ -5879,7 +5922,7 @@ function loadSegment(i, atTime, autoplay){
   /* Re-measure once the shown player has actually laid out (its
      offsetHeight at unhide time can still be settling). */
   requestAnimationFrame(()=>syncChrome());
-  const nx=P.queue[i+1]; if(nx){ try{ prefetchEl.src=nx.src; }catch(e){} } else { prefetchEl.removeAttribute('src'); }
+  const nx=P.queue[i+1]; if(nx){ try{ prefetchEl.src=segSrc(nx); }catch(e){} } else { prefetchEl.removeAttribute('src'); }
   /* Phase 13 (Part B): the reader follows the voice — one named
      path (followVoiceChapter, below) that every segment change
      reaches the reader through. */
@@ -5940,7 +5983,7 @@ function updatePlayerMeta(){
   document.getElementById('pTitle').textContent=seg.title;
   document.getElementById('pBook').textContent=P.book.title[S.lang];
   const cov=document.getElementById('pCover');
-  if(coverOf(P.book)){ cov.src=coverOf(P.book); cov.style.display=''; } else cov.style.display='none';
+  if(coverOf(P.book)){ cov.src=imgW(coverOf(P.book)); cov.style.display=''; } else cov.style.display='none';
   if('mediaSession' in navigator){
     try{
       navigator.mediaSession.metadata=new MediaMetadata({
@@ -6052,6 +6095,51 @@ function speedSync(){
 }
 document.getElementById('pRate').onclick=()=>{ speedCycle(); };
 speedSync(); /* the pill's first label is the stored rate, not the markup's 1× */
+/* ---------- Data rate (Phase 40): Calidad / Ligera ----------
+   Chapter audio is the heaviest thing the tavern serves
+   (10–23 MB a chapter at 128 kbps). Every chapter now also
+   exists at 64 kbps — same masters, same loudness, durations
+   matching to a frame — under a '-64' twin name, and
+   segSrc() is the ONE place that decides which file a
+   segment means: loadSegment, the prefetch, the fallback
+   walk and the downloads all resolve through it. The choice
+   (the orb's Datos row) persists in S like the speed, is
+   THIS device's alone (rooms never publish a rate), and an
+   unchosen device follows the road: a slow link makes
+   rateMode() answer Ligera for that session, until the
+   listener picks and S.rateSet makes their word law. */
+function slowLink(){
+  try{ const c=navigator.connection; return !!(c && (c.saveData || ['slow-2g','2g','3g'].indexOf(c.effectiveType||'')>=0)); }
+  catch(e){ return false; }
+}
+function rateMode(){
+  if(S.rateSet) return S.rate;
+  return slowLink()? 'lite' : 'full';
+}
+function segSrc(seg){
+  if(!seg || !seg.src) return null;
+  if(rateMode()!=='lite') return seg.src;
+  return seg.src.replace(/\.mp3($|[?#])/i, '-64.mp3$1');
+}
+function setRate(r){
+  if(['full','lite'].indexOf(r)<0) return;
+  const before=rateMode();
+  S.rate=r; S.rateSet=true; save();
+  rateSync();
+  if(rateMode()===before) return; /* same weight, chosen aloud: no reload */
+  if(P.book && P.queue.length){
+    const pos=audio.currentTime||0, was=!audio.paused && !audio.ended;
+    loadSegment(P.idx, pos, was);
+  }
+}
+function rateSync(){
+  if(!ctlPanel) return;
+  ctlPanel.querySelectorAll('[data-rate]').forEach(x=>{
+    const on=x.getAttribute('data-rate')===rateMode();
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-checked', on? 'true':'false');
+  });
+}
 /* ---------- Sleep timer (Phase 31) ----------
    Route 1 of the professional roadmap: the bedtime basic. A
    cycle pill in the player's pill row (#pSleep, the speed
@@ -6200,8 +6288,8 @@ sleepSync(); /* the pill's first face: off, honestly */
    The panel (reader orb, "Sin conexión / Offline") lists the
    open book's chapters in the UI language: before a download,
    the size is an honest ≈ from the chapter's duration at the
-   shipped 128 kbps (≈16 KB/s — the mastered files measure
-   within a percent of it); after, the true stored size. Every
+   listener's data rate (≈16 KB/s at 128 kbps, ≈8 at 64 —
+   Phase 40); after, the true stored size. Every
    downloaded chapter carries its way back out (Quitar /
    Remove). A failed download — offline mid-fetch, quota,
    anything — leaves a bilingual sentence in the panel and
@@ -6213,8 +6301,11 @@ sleepSync(); /* the pill's first face: off, honestly */
 const DL_CACHE='liga-audio-v1';
 const DL={ map:{}, busy:{}, err:'', book:null };
 function dlSupported(){ try{ return typeof caches!=='undefined' && !!caches && typeof caches.open==='function'; }catch(e){ return false; } }
-function dlKey(seg){ try{ return new URL(seg.src, location.href).href; }catch(e){ return seg.src; } }
-function dlApproxBytes(seg){ return Math.round((seg.duration||0)*16000); }
+/* Phase 40: the downloads key on the RATE's file (segSrc) — the
+   cache is keyed by URL, so a Ligera download lives under the
+   '-64' name the player asks for. */
+function dlKey(seg){ try{ return new URL(segSrc(seg), location.href).href; }catch(e){ return segSrc(seg); } }
+function dlApproxBytes(seg){ return Math.round((seg.duration||0) * (rateMode()==='lite'? 8000 : 16000)); }
 function dlMB(bytes){ return (bytes/1048576).toFixed(1)+' MB'; }
 function dlSegs(book){ return ((book&&book.segments&&book.segments[S.lang])||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index); }
 function dlChapterTitle(book, seg){ const ch=(book.chapters[S.lang]||[]).find(x=>x.n===seg.chapter); return ch? ch.title : seg.title; }
@@ -6727,7 +6818,7 @@ function ltMembersHTML(){
     const m=LT.members[uid]||{};
     const c=ltCharOf(m.who);
     const isHost=!!(LT.room && LT.room.hostUid && uid===LT.room.hostUid);
-    return '<span class="ltmember">'+(c&&c.portrait? '<img src="'+esc(c.portrait)+'" alt="">':'')
+    return '<span class="ltmember">'+(c&&c.portrait? '<img src="'+esc(imgW(c.portrait))+'" alt="">':'')
       +'<span>'+esc(ltNameOf(m.who))+'</span>'
       +(isHost? '<span class="lthost">'+esc(t().ltHostWord)+'</span>':'')+'</span>';
   }).join('')+'</div>';
@@ -8527,7 +8618,7 @@ const DIARY={entries:null};
 function diaryEntryHTML(e){
   const c=ltCharOf(e.who);
   const book=LIB.find(b=>b.id===e.book);
-  return '<div class="dentry">'+(c&&c.portrait? '<img src="'+esc(c.portrait)+'" alt="">':'')
+  return '<div class="dentry">'+(c&&c.portrait? '<img src="'+esc(imgW(c.portrait))+'" alt="">':'')
     +'<div class="dmain"><div class="dhead"><span class="dname">'+esc(c? c.name : String(e.who||''))+'</span>'
     +'<span class="dtime">'+esc(gbTime(e.ts))+'</span></div>'
     +'<div class="dtext">'+esc(e.text||'')+'</div>'
@@ -8646,6 +8737,13 @@ window.__p39Test={
   libIds:()=>LIB.map(b=>b.id),
   camp:()=>!!CAMP, voices:()=>!!VOICES,
   retry:(btn)=>retryData(btn), loadData:()=>loadData()
+};
+/* Test hooks (Phase 40): the road diet — the rate's mode, setter
+   and resolver, the link probe, and the WebP seam. */
+window.__p40Test={
+  rate:{ mode:rateMode, set:setRate, sync:rateSync, slow:slowLink, state:()=>({rate:S.rate, rateSet:S.rateSet}) },
+  img:{ ok:webpOK, w:imgW, setOk:(v)=>{ WEBP_OK=!!v; } },
+  seg:{ src:segSrc, sources:segSources }
 };
 function accountHTML(){
   return '<section class="board acctboard"><h2 class="board-ttl">'+esc(t().acctTitle)+'</h2><div id="acctSlot"></div></section>';
@@ -9264,7 +9362,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=46;
+const SHELL_VERSION=47;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

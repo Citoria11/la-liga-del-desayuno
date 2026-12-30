@@ -2,7 +2,7 @@
    CACHE name, version.json's {"shell": N} and index.html's baked
    SHELL_VERSION are three faces of one number — bump all three
    together, every phase, or the self-update check lies. */
-const CACHE = 'liga-biblioteca-v46';
+const CACHE = 'liga-biblioteca-v47';
 /* Phase 31: the downloads live in their own cache, deliberately
    NOT shell-versioned — a shell update must never evict the
    party's saved chapters, so the activate sweep below spares
@@ -41,6 +41,13 @@ const AUDIO_CACHE = 'liga-audio-v1';
    content-data branch as the offline fallback. Install weight of
    CORE dropped from ~822 KB to ~564 KB raw. */
 const CORE = ['./', 'index.html', 'library.json', 'campaign.json', 'voices.json', 'manifest.webmanifest', 'bienvenida.book.json', 'firebase-config.js'];
+/* Phase 40: the road diet changed no CORE membership — the WebP
+   picture twins and the '-64' light chapter files are runtime
+   citizens, exactly like their JPG and 128 kbps originals: the
+   generic branch below keeps pictures (whichever extension the
+   page asked for), and the .mp3 branch treats a '-64' chapter
+   like any chapter (a downloaded one serves from AUDIO_CACHE by
+   its own URL). Nothing about the diet needed a worker rule. */
 
 /* Phase 28: the content-data set — campaign facts, the shelf list,
    the cast, the read-along maps and the books themselves. These

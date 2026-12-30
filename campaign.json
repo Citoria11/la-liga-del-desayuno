@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 47,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "La taberna adelgazó para el camino: las imágenes pesan una fracción de lo que pesaban y las portadas ya no detienen la entrada. Y el reproductor trae una opción nueva, «Datos»: en Ligera, los capítulos se escuchan a mitad de datos — y si tu señal llega lenta, la taberna la elige sola por esa visita."
+        ],
+        "en": [
+          "The tavern packed lighter for the road: the pictures weigh a fraction of what they did and the covers no longer hold up the door. And the player has a new choice, “Data”: on Light, the chapters play at half the data — and if your signal arrives slow, the tavern picks it for that visit on its own."
+        ]
+      }
+    },
+    {
       "v": 46,
       "date": "2026-12-30",
       "notes": {

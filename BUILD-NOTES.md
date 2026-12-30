@@ -7003,3 +7003,231 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. (The harness/ folder is local tooling
 and is not part of the site.)
+
+# Phase 40 — The road diet: WebP pictures and Ligera chapters (shell v47)
+
+## Why
+
+The same afternoon v46 healed the empty shelf (Phase 39),
+Victor — still on the road — reported the app "takes ages to
+load, if at all", and chapter audio would not play. The
+forensics said his phone never even ran v45: the road network
+was mangling requests from 12:06 on, and the app's own weight
+made every mangled request expensive. Measured on disk at
+v46: covers of 822–855 KB EACH as JPG, an img/ folder of
+7.1 MB, and chapters of 10–23 MB at 128 kbps — the heaviest
+payloads in the house, on the worst connection the house has
+ever been opened on. Phase 38 had already named WebP "the
+biggest remaining lever" and deferred it (that push was
+text-only). This phase pulls the lever, and adds the second
+one the road asked for: a light weight for the chapters
+themselves.
+
+## The pictures: WebP first, the JPG always behind it
+
+- **Conversion.** 26 pictures converted with PIL (WebP,
+  method 6): both covers, the six character art pieces,
+  Tinsel, the six poster-crop portraits, Braunduril's DDB
+  avatar, and the ten quote illustrations. Sizing follows the
+  display, not the archive: the covers are capped at 720 px
+  wide, q75 (their widest stage is a ~400 px shelf card; the
+  mantel shows them at 42 px) → **136,554 / 146,288 B**; the
+  art is capped at 1000 px, q80 → **94,322–164,506 B**; the
+  quote illustrations keep their native 1024 px at q80 →
+  **89,512–150,598 B**; the small portraits convert at native
+  size, q80. Gallery total: **7,134,289 B of JPG →
+  2,627,564 B of WebP (37%)**. The JPGs stay in the repo —
+  they are the fallback, not the waste. `img/icon-512.jpg` is
+  deliberately NOT converted: the favicon/apple-touch-icon and
+  the manifest icons keep pointing at the JPG (a home-screen
+  icon must be a format every home screen accepts; test35's
+  icon pins stand untouched).
+- **The seam.** One function, `imgW(p)`: when the browser can
+  decode WebP (a one-time canvas `toDataURL` probe), a `.jpg`
+  path is rewritten to its `.webp` twin; otherwise the path
+  passes through untouched. The data files keep naming the
+  JPGs — book.json, campaign.json and voices.json never
+  changed shape. Every render point that paints a house
+  picture goes through it: shelf covers, the mantel cover,
+  the player cover, character art and portraits, welcome
+  chips, the reading-deck chips, voice portraits, the NPC
+  gallery, quote thumbnails and the lightbox, Listen
+  Together member chips, diary portraits. (Not wrapped, on
+  purpose: Google `photoURL` avatars — external; Media
+  Session artwork — stays the JPG via coverArtOf; the share
+  card's canvas image; the head icons.)
+- **The fallback is the ship order.** A capture-phase error
+  listener hands ANY WebP image that fails to load back to
+  its JPG — once, flagged in `dataset`, never a loop. That
+  makes the code safe to ship BEFORE the binaries land (see
+  Pending uploads): pre-upload, a WebP request 404s (the
+  worker's image branch caches only `res.ok`, so no poison)
+  and the picture quietly becomes its JPG; the day a twin
+  lands, that picture lightens with no further change. The
+  suite proves both worlds (I2–I10), including the
+  fallback-fires-once discipline.
+
+## The chapters: Calidad and Ligera
+
+- **The files.** All twelve La Torre chapters re-encoded
+  from the v4 masters (`~/workspace/your_files/audiobook/
+  v4-mastered/`) at 64 kbps, `-64` suffix, staged in the repo
+  root beside their full twins. Sizes 4,677,999–11,560,239 B
+  — the set totals **100,190,580 B against the full set's
+  200,368,308 B (exactly half)**. Durations match the masters
+  to one MP3 frame (+0.022 s, the same encoder padding the
+  v4 mastering already carries), so the read-along maps —
+  keyed off `currentTime` — are untouched by the weight.
+- **One resolver.** `segSrc(seg)` is the single place that
+  decides which file a segment means. `loadSegment`, the
+  next-chapter prefetch, the source-fallback walk and the
+  offline downloads all resolve through it. The fallback walk
+  at Ligera is: the `-64` file → **its full twin** → the
+  Drive alternate (CORS) → the alternate (plain); at Calidad
+  the walk is byte-for-byte the old one (R3/R4 pin the old
+  shape, R13/R14 the new). A light file that cannot load
+  hands the chapter to its full twin before any other door —
+  the same fallback-first discipline as the pictures.
+- **The choice.** A "Datos / Data" row in the orb's Escuchar
+  drawer — Calidad / Ligera segmented pills, rendered from
+  `rateMode()` and kept lit by `rateSync()`, bound exactly
+  like the speed row beside it. The choice persists in S
+  (`S.rate` + `S.rateSet`) like the speed. Switching
+  mid-chapter reloads the loaded segment at the same second
+  in the same play state (R19–R21); the read-along paragraph
+  under a given second is identical at either weight (R22).
+- **The road chooses, once.** A device that has never chosen
+  follows its link: `navigator.connection` reporting
+  `effectiveType` 2g/3g-class (or `saveData`) makes
+  `rateMode()` answer Ligera FOR THAT SESSION — `rateSet`
+  stays false, nothing is stored as a choice (R24–R27). The
+  moment the listener picks a rate themselves, their word is
+  law on any link (R29/R30). The What's New note says the
+  tavern picks Ligera on a slow signal, so the automatic
+  choice is never a mystery.
+- **Downloads follow the rate.** `dlKey` keys on `segSrc` —
+  the cache is keyed by URL, so a Ligera download must live
+  under the `-64` name the player will ask for; the two
+  weights keep separate copies, each removable from its own
+  row. The honest ≈ halves with the rate (≈8 KB/s at Ligera,
+  R16–R18). Known wrinkle, accepted: switching weights leaves
+  the other weight's downloads on the device, counted in the
+  panel's device total, until removed from their own rows.
+- **Listen Together: never published.** The rate is this
+  device's alone, like the volume. `ltState`/`ltPublish`
+  carry book, segment, chapter, position, playing — R23 pins
+  the whole region source-clean of any rate field, and each
+  guest's own `segSrc` resolves their own weight locally.
+
+## The budget, pinned
+
+Measured after the diet, off the repo files (test40 W):
+CORE precache **580,375 B raw / 181,709 B gzip** — Phase
+38's ceilings hold (585,000 / index 535,000; index.html
+lands at 534,956 B, its +4,788 B over v46 being the rate and
+WebP machinery — the phase's comments were trimmed to fit
+the pin rather than re-pin it). The whole cold boot (CORE +
+the book JSONs) is **765,802 B raw / 245,884 B gzip**; boot
+plus the first-painted picture is **912,090 B** with the EN
+cover's WebP, against ~1.43 MB with its JPG. The first-paint
+budget is pinned at **150,000 B for the view's first
+picture** (the worst cover WebP measures 146,288 B), with
+W1–W11 holding the whole table in the suite from here on.
+
+| Weight | v46 | v47 |
+|---|---|---|
+| Cover ES / EN (first paint) | 821,921 / 854,813 B JPG | 136,554 / 146,288 B WebP |
+| Character art (each) | 441,389–603,190 B | 94,322–164,506 B |
+| Quote illustrations (each) | 155,550–216,741 B | 89,512–150,598 B |
+| Gallery total (26 pictures) | 7,134,289 B | 2,627,564 B (37%) |
+| index.html | 530,168 B | 534,956 B |
+| CORE precache (raw / gzip) | ~574 KB / — | 580,375 / 181,709 B |
+| Cold boot + first paint | ~1.43 MB | 912,090 B |
+| Heaviest chapter (ES Ch. 5) | 23,119,407 B | 11,560,239 B (Ligera) |
+| All 12 chapters | 200,368,308 B | 100,190,580 B (Ligera) |
+
+## Verification (each suite run twice, identical results)
+
+- **test40.js (Phase 40, NEW): 57 pass / 0 fail** — W the
+  weights and the budget pins · I the pictures in both
+  worlds plus the fallback-once discipline · R the rate
+  (default, choice, persistence, the fallback walk, the
+  downloads, the mid-chapter switch, the read-along's
+  indifference, the room's silence, the road's session
+  default, the explicit choice outranking the road) · V the
+  trio at 47.
+- Regressions, twice each, unchanged except the version
+  pins (advanced 46 → 47 in test32 G, test34 V, test35
+  A2/B5, test37 V, test38 V, test39 H/V, sw-sim V/I —
+  test39's H group now heals a poisoned v46 cache with the
+  v47 worker, the same story one generation on; test38 P11
+  updated to the imgW cover template, still pinning lazy +
+  async decoding): test29 18/0 · test30 44/0 · test31 69/0 ·
+  test32 66/0 · test33 79/0 · test34 104/0 · test35 64/0 ·
+  test36 45/0 · test37 175/0 · test38 66/0 · test39 39/0 ·
+  sw-sim 24/0. **850 checks in all, twice.**
+- Harness: boot.js gained `opts.connection` (a defineProperty
+  stand-in for the Network Information API), backward
+  compatible; every earlier suite runs unmodified against it.
+
+## Version
+
+Trio → 47 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v47`, version.json `{"shell": 47}`) with
+the bilingual v47 changelog entry in campaign.json in the
+same change: the tavern packed lighter for the road —
+smaller pictures, and the new Datos choice, with Ligera
+picked for the visit when the signal arrives slow. No
+Firestore rules changes (the rate touches no backend), no
+CORE membership changes (the worker needed no new rule: the
+generic branch keeps pictures of either extension, and the
+.mp3 branch treats a `-64` chapter like any chapter).
+
+## The model's honesty
+
+The harness proves the resolver, the fallback algebra, the
+persistence and the weights against the real shipped files
+and the real converted binaries. It cannot prove a real
+phone's WebP decode (universal on the Android/iOS versions
+the table runs, and the JPG fallback covers the rest), real
+throttled-road load times, or the live serving of the staged
+binaries. The parent's live fingerprint owes: upload the
+staged binaries (below), verify one WebP and one `-64`
+chapter serve live at the staged byte sizes, then open the
+biblioteca on a weak connection and feel the door swing.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`.
+
+**Binaries — STAGED in the repo source, awaiting the GitHub
+web-UI upload route (the connector push is text-only; this
+build ran without a browser). The live site is fully correct
+without them — every picture falls back to its JPG and every
+Ligera chapter to its full twin — and each file lightens the
+moment it lands:**
+- 26 WebP twins: `img/cover-es.webp` (136,554 B),
+  `img/cover-en.webp` (146,288 B), `img/art-arlet.webp`
+  (115,930 B), `img/art-braunduril.webp` (143,950 B),
+  `img/art-divad.webp` (133,202 B), `img/art-groto.webp`
+  (145,806 B), `img/art-tlahco.webp` (94,322 B),
+  `img/art-velken.webp` (164,506 B), `img/tinsel.webp`
+  (112,442 B), `img/arlet.webp` (21,256 B),
+  `img/braunduril.webp` (33,148 B), `img/divad.webp`
+  (17,242 B), `img/groto.webp` (27,014 B),
+  `img/tlahco.webp` (19,362 B), `img/velken.webp`
+  (26,954 B), `img/braunduril-ddb.webp` (41,532 B),
+  `img/quotes/q01.webp` (147,904 B), `q02.webp` (113,154 B),
+  `q03.webp` (117,702 B), `q04.webp` (116,108 B),
+  `q05.webp` (150,598 B), `q06.webp` (136,952 B),
+  `q07.webp` (127,778 B), `q08.webp` (131,814 B),
+  `q09.webp` (116,534 B), `q10.webp` (89,512 B).
+- 12 Ligera chapters: `la-torre-capitulo-01-64.mp3`
+  (7,292,847 B), `-02-64` (10,668,207 B), `-03-64`
+  (4,950,639 B), `-04-64` (8,422,383 B), `-05-64`
+  (11,560,239 B), `-06-64` (8,641,839 B),
+  `the-tower-chapter-01-64.mp3` (6,858,543 B), `-02-64`
+  (10,120,047 B), `-03-64` (4,677,999 B), `-04-64`
+  (7,899,759 B), `-05-64` (11,010,159 B), `-06-64`
+  (8,087,919 B).

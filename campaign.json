@@ -524,16 +524,16 @@
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 2,
-      "en": "Nothing a good meal cannot improve.",
-      "es": "Nada que una buena comida no pueda mejorar.",
+      "en": "Nothing a good meal cannot improve,",
+      "es": "Nada que una buena comida no pueda mejorar —",
       "speaker": "Groto",
       "img": "img/quotes/q03.jpg"
     },
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 2,
-      "en": "It tastes of the warmth of the forge in the morning.",
-      "es": "Sabe al calor de la forja por la mañana.",
+      "en": "It tastes of the warmth of the forge in the morning,",
+      "es": "Sabe al calor de la forja por la mañana —",
       "speaker": "Braunduril",
       "img": "img/quotes/q04.jpg"
     },
@@ -575,8 +575,8 @@
     {
       "book": "la-torre-que-quiso-celebrar",
       "chapter": 6,
-      "en": "You remind me of my grandmother.",
-      "es": "Me recuerdas a mi abuelita.",
+      "en": "You remind me of my grandmother,",
+      "es": "Me recuerdas a mi abuelita —",
       "speaker": "Divad",
       "img": "img/quotes/q09.jpg"
     },
@@ -847,10 +847,12 @@
       "date": "2026-12-30",
       "notes": {
         "es": [
-          "El reproductor ahora se pliega cuando tú quieres: completo, mini, o una sola bolita de play — y la pantalla se despeja a tu palabra."
+          "El reproductor ahora se pliega cuando tú quieres: completo, mini, o una sola bolita de play — y la pantalla se despeja a tu palabra.",
+          "La Torre que Quiso Celebrar llega en su edición recortada (v4): la misma historia, contada más al grano, con el audio remasterizado."
         ],
         "en": [
-          "The player now folds when you say so: full, mini, or a single play bubble — the screen clears at your word."
+          "The player now folds when you say so: full, mini, or a single play bubble — the screen clears at your word.",
+          "The Tower That Wanted to Celebrate arrives in its trimmed edition (v4): the same story, told tighter, with remastered audio."
         ]
       }
     },

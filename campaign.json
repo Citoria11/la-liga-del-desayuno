@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 40,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "El panel de controles del libro se ordena como una casa bien puesta: Escuchar, Lectura, Sin conexión y Tus cosas, cada cosa en su cajón — lo de escuchar abierto al llegar, lo demás a un toque de distancia, y nada se pierde en el cambio."
+        ],
+        "en": [
+          "The book's control panel is tidied like a well-kept house: Listening, Reading, Offline and Your things, everything in its own drawer — listening open when you arrive, the rest one tap away, and nothing lost in the change."
+        ]
+      }
+    },
+    {
       "v": 39,
       "date": "2026-12-30",
       "notes": {

@@ -5680,3 +5680,112 @@ ALSO be published in the Firebase console** — the repo push
 does not deploy it, and the account claim cannot land live
 until it is. (The harness/ folder is local tooling and is
 not part of the site.)
+
+---
+
+# Phase 33 — The orb panel becomes a composed sheet: four drawers (shell v40)
+
+Victor's own report, 2026-12-30: the reader's control panel
+*"has so many things — we need a more elegant version, a way
+for it to appear better; it doesn't feel as good."* He was
+right about the archaeology: the panel had accreted one flat
+scroll of everything eleven phases ever gave it — chapter
+select, read-along switches, ambience, volume, letter sizes,
+the comfort pack, speed, sleep, Listen Together, downloads,
+bookmarks — each new row simply appended under the last.
+This phase changes the PRESENTATION only. No control was
+removed, no handler rewired, no behavior renegotiated.
+
+## The audit (every control the panel held, and its drawer)
+
+| Drawer | Contents (in order) |
+|---|---|
+| **Escuchar / Listening** (head: title + Escuchar + close, Phase 30, untouched) | `#bkChap` chapter select · speed segmented row `[data-speed]` ×6 · sleep segmented row `[data-sleep]` ×6 · narration volume `#pVol` + `#pVolPct` |
+| **Lectura / Reading** | read-along switches `[data-ratoggle]` word/sent · letter steps `[data-cfs]` ×5 + `#fDown`/`#fUp` · comfort pack `[data-cfont]` ×3, `[data-clh]` ×3, `[data-ctheme]` ×2 · ambience `#ambToggle` + `#ambVol` |
+| **Sin conexión / Offline** | the Phase 31 downloads group whole: `.dlnote`, `#dlList`, `#dlTotal`, `#dlErr` |
+| **Tus cosas / Your things** | `#bkMarkBtn` + `Marcadores` subhead + `#bkMarks` · `Escuchar juntos` subhead + the `[data-ltstat]` status line (Phase 25) |
+
+The two old `.ctlgroup` labels that duplicated a drawer
+(Lectura over the comfort rows, Sin conexión over the
+downloads) became the section heads themselves; the two
+subheads inside Tus cosas stay, as quiet second-level
+headings. Escuchar-the-button stays in the fixed head (Phase
+30's law: it must never scroll away) and is counted as the
+Escuchar drawer's first citizen.
+
+## The fold
+
+- Each section is a `.ctlsec`: a quiet Cinzel head
+  (`[data-ctlsec-btn]`, `aria-expanded`, a small gold chevron
+  that turns when folded) over a `.ctlsecbody`. Hairline
+  `gold-soft` rules divide the drawers; the first wears none,
+  sitting directly under the fixed head.
+- **A folded body is tucked, never removed:** `max-height:0;
+  opacity:0; visibility:hidden; pointer-events:none` — every
+  control stays in the DOM with the handlers ctlFill bound,
+  and the suite proves a folded letter step and a folded
+  read-along switch still fire. Nothing is `display:none`'d
+  or `hidden`-attr'd out of existence.
+- **Default state (the tidy sheet):** Escuchar open, the
+  other three folded. Folds persist in `S.ctlSecs`
+  (liga-biblio-v1, house pattern for panel preferences),
+  and `ctlFill` resets them to the tidy state whenever the
+  filled book CHANGES (`ctlFillBook`) — a fresh book open
+  always presents the tidy sheet; a same-book re-fill
+  (chapter change, language switch) keeps the reader's folds.
+- Everything Victor loves is preserved exactly, because none
+  of it was touched: genuine page scroll still collapses the
+  panel, panel-internal scroll never does (the capture-phase
+  listener rides the panel, sections or not), the 30 s idle
+  rule and `ctlWanted` standing-wish semantics are Phase
+  20/30's code verbatim. Folding a drawer counts as panel
+  interaction (`ctlBump`), like every other touch inside it.
+
+## Verification (each suite run twice, identical results)
+
+- **test33.js (Phase 33): 79 pass / 0 fail** — S: head
+  intact, four sections in order with ES headings, tidy
+  defaults with matching aria; C: the full census above,
+  each control asserted inside its named section by its
+  existing id/data hook; T: folded controls present,
+  un-hidden, and live (letter step click → XXL; sentence
+  switch click → state flips in storage); F: heads fold and
+  unfold both ways — Escuchar included, at the reader's word
+  (the fold law) — and persist in liga-biblio-v1; G: the
+  height model (below); B: drawers left open in one book are
+  folded again on a fresh book, in both directions; E: EN
+  headings (Listening / Reading / Offline / Your things)
+  after a language switch, and back.
+- **Regressions, identical on both runs:** test32 66/0,
+  test31 69/0, test30 44/0, test29 18/0, sw-sim 24/0 (the
+  version pins in test32 G8–G12 and sw-sim advanced 39 → 40,
+  as each phase does).
+- **The height model (G), stated honestly:** jsdom performs
+  no layout, so test33 models heights nominally from the
+  shipped CSS (row ≈ 36px, section head ≈ 26px, hairline
+  ≈ 10px, gaps ≈ 9px) against the panel's own budget —
+  `max-height: min(74vh, 620px)`, modelled at 592 for an
+  800px-tall phone. At first paint the sheet models **416px**
+  with every Escuchar control inside the budget; the old
+  all-unfolded wall models **1,240px**, which is precisely
+  the scroll Victor was feeling. The model proves structure,
+  not pixels: the real panel on a real phone — drawer
+  spacing, chevron feel, the fold animation — is the
+  parent's live device-browser fingerprint, still owed, as
+  Victor demanded ("make sure the new design actually
+  appears well in the UI").
+
+## Version
+
+Trio → 40 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v40`, version.json `{"shell": 40}`) with
+the bilingual v40 changelog entry in campaign.json in the
+same change, in Victor's framing: the panel tidied like a
+well-kept house, everything in its drawer, nothing lost.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
+changes, no binaries. (The harness/ folder is local tooling
+and is not part of the site.)

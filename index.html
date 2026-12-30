@@ -259,6 +259,21 @@ main img{max-width:100%}
 .ctlhead .btn{flex:0 1 auto;min-width:0;white-space:nowrap}
 .ctlx{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);background:var(--surface);color:var(--ink);font-size:.95rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .ctlbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:.55rem}
+/* Phase 33: the body is a composed sheet of four named sections
+   (Escuchar / Lectura / Sin conexión / Tus cosas), each behind a
+   quiet Cinzel head that folds its body away. A folded body is
+   tucked — max-height 0, invisible, unhittable — never removed:
+   every control stays in the DOM with its handlers bound, exactly
+   as ctlFill left it. Hairlines divide the sections; only the
+   first wears no rule, sitting directly under the fixed head. */
+.ctlsec{display:flex;flex-direction:column;gap:.55rem;border-top:1px solid var(--gold-soft);padding-top:.6rem}
+.ctlbody>.ctlsec:first-child{border-top:0;padding-top:0}
+.ctlsechead{display:flex;align-items:center;gap:.5rem;width:100%;background:none;border:0;padding:.05rem 0;font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.05em;color:var(--accent);cursor:pointer;text-align:left}
+.ctlsechead .ctlsecttl{flex:1 1 auto;min-width:0}
+.ctlsechead .ctlchev{flex:none;font-size:.72rem;color:var(--gold);transition:transform .18s ease}
+.ctlsec.closed .ctlsechead .ctlchev{transform:rotate(-90deg)}
+.ctlsecbody{display:flex;flex-direction:column;gap:.55rem;overflow:hidden;max-height:1800px;opacity:1;transition:max-height .25s ease,opacity .2s ease}
+.ctlsec.closed .ctlsecbody{max-height:0;opacity:0;visibility:hidden;pointer-events:none;transition:max-height .25s ease,opacity .2s ease,visibility 0s .25s}
 /* Phase 30: the letter size is a five-step segmented row in the
    comfort pills' family (S · M · L · XL · XXL). */
 .seg5{display:flex;gap:.4rem;flex:1 1 auto;min-width:0}
@@ -1341,6 +1356,7 @@ const STR = {
       welcomeBack:'Qué bueno verte', welcomeBackSub:'La mesa te estaba esperando.',
       welcomeEnter:'Entrar', welcomeSwitch:'Cambiar', welcomeSkip:'Solo vengo de visita',
       ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', speedLabel:'Velocidad', ctlLabel:'Controles de lectura',
+      secListen:'Escuchar', secYours:'Tus cosas',
       sleepLabel:'Temporizador', sleepOff:'Apagado', sleepChapter:'Fin del capítulo',
       dlTitle:'Sin conexión', dlNote:'Guarda los capítulos en este aparato y escúchalos sin señal.',
       dlGet:'Descargar', dlBusy:'Descargando…', dlHave:'En el aparato', dlRemove:'Quitar', dlTotal:'En este aparato',
@@ -1489,6 +1505,7 @@ const STR = {
       welcomeBack:'Good to see you', welcomeBackSub:'The table was waiting for you.',
       welcomeEnter:'Come in', welcomeSwitch:'Switch', welcomeSkip:'Just visiting',
       ambVolLabel:'Ambience volume', volumeLabel:'Volume', speedLabel:'Speed', ctlLabel:'Reading controls',
+      secListen:'Listening', secYours:'Your things',
       sleepLabel:'Sleep timer', sleepOff:'Off', sleepChapter:'End of chapter',
       dlTitle:'Offline', dlNote:'Keep chapters on this device and listen with no signal at all.',
       dlGet:'Download', dlBusy:'Downloading…', dlHave:'On this device', dlRemove:'Remove', dlTotal:'On this device',
@@ -1576,7 +1593,7 @@ const STR = {
 };
 const KEY='liga-biblio-v1';
 let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false, speed:1,
-  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0, pfold:null};
+  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0, pfold:null, ctlSecs:null};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
 /* Phase 26: the narration's listening speeds — the one list both
@@ -4007,6 +4024,33 @@ document.addEventListener('pointerdown', e=>{
   else ctlClose();
 }, {passive:true});
 document.addEventListener('keydown', e=>{ if(ctlOpen && (e.key==='Escape' || e.key==='Esc')) ctlClose(); });
+/* Phase 33: the panel's four sections and their fold state.
+   The tidy state — Escuchar open, the rest folded — is what a
+   FRESH BOOK presents; within one book the reader's own folds
+   persist in S.ctlSecs (house pattern: panel preferences live
+   in liga-biblio-v1). ctlFillBook is how ctlFill knows a fill
+   belongs to a new book: a chapter change or a language switch
+   re-fills the SAME book and keeps the folds as they were left. */
+const CTL_SECTIONS=['listen','reading','offline','yours'];
+let ctlFillBook=null;
+function ctlSecsDefault(){ return {listen:true, reading:false, offline:false, yours:false}; }
+function ctlSecsState(){
+  if(!S.ctlSecs || typeof S.ctlSecs!=='object') S.ctlSecs=ctlSecsDefault();
+  return S.ctlSecs;
+}
+function ctlSecHead(key, title){
+  const open=ctlSecsState()[key]!==false;
+  return '<div class="ctlsec'+(open?'':' closed')+'" data-ctlsec="'+key+'">'
+    +'<button type="button" class="ctlsechead" data-ctlsec-btn="'+key+'" aria-expanded="'+(open?'true':'false')+'">'
+    +'<span class="ctlsecttl">'+esc(title)+'</span><span class="ctlchev" aria-hidden="true">▾</span></button>'
+    +'<div class="ctlsecbody">';
+}
+function ctlSecToggle(key, btn){
+  const st=ctlSecsState(); st[key]=!(st[key]!==false); save();
+  const sec=btn.closest('.ctlsec');
+  if(sec){ sec.classList.toggle('closed', !st[key]); btn.setAttribute('aria-expanded', st[key]?'true':'false'); }
+  ctlBump(); /* folding the sheet is panel interaction: the idle clock restarts */
+}
 /* Fill the panel for the chapter being opened and bind its controls.
    Called by renderReader on every chapter render; the panel starts
    collapsed (ctlShow), so a chapter open never begins with the panel
@@ -4016,6 +4060,10 @@ function ctlFill(b, ch){
   const chaps=b.chapters[S.lang]||[];
   const segs=b.segments[S.lang]||[];
   const hasSeg=segs.some(s=>s.chapter===ch);
+  /* Phase 33: a FRESH BOOK presents the tidy sheet — Escuchar
+     open, the rest folded — whatever folds the last book left
+     behind; a same-book re-fill (chapter, language) keeps them. */
+  if(ctlFillBook!==b.id){ ctlFillBook=b.id; S.ctlSecs=ctlSecsDefault(); save(); }
   ctlPanel.innerHTML=
     /* Phase 30: a fixed head — the panel's name, the chapter's
        Escuchar, and a close of its own — over a scrolling body.
@@ -4026,14 +4074,44 @@ function ctlFill(b, ch){
     +(hasSeg? '<button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button>':'')
     +'<button class="ctlx" id="ctlCloseBtn" type="button" aria-label="Cerrar / Close">✕</button></div>'
     +'<div class="ctlbody">'
+    /* Phase 33: the body is a composed sheet of four folded
+       sections — Escuchar (the chapter's voice: select, speed,
+       sleep, volume; its Escuchar button lives in the fixed head
+       above), Lectura (read-along, letter, comfort, ambience),
+       Sin conexión (the downloads), Tus cosas (bookmarks and
+       Listen Together). Same controls, same hooks, same order
+       of business within each drawer — only the presentation
+       changed. */
+    + ctlSecHead('listen', t().secListen)
     +'<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>'
+    /* Phase 26: the listening speed — all six rates as a segmented
+       row in the comfort pills' family. It renders from the same
+       S.speed as the player bar's pill; speedSync() keeps both
+       lit together. */
+    +'<div class="ctlrow raset"><span class="ralabel">⏩ '+esc(t().speedLabel)+'</span><div class="seg3" role="radiogroup" aria-label="'+esc(t().speedLabel)+'">'
+    +SPEED_RATES.map(r=>'<button type="button" class="segbtn'+(speedBase()===r?' on':'')+'" data-speed="'+r+'" role="radio" aria-checked="'+(speedBase()===r?'true':'false')+'">'+speedText(r)+'</button>').join('')+'</div></div>'
+    /* Phase 31: the sleep timer — the same six steps as the
+       player bar's cycle pill, as a segmented row in the speed
+       row's family; sleepSync() lights both faces together. */
+    +'<div class="ctlrow raset"><span class="ralabel">🌙 '+esc(t().sleepLabel)+'</span><div class="seg6" role="radiogroup" aria-label="'+esc(t().sleepLabel)+'">'
+    +SLEEP_STEPS.map(v=>'<button type="button" class="segbtn" data-sleep="'+v+'" role="radio" aria-checked="false">'+(v==='off'? esc(t().sleepOff) : v==='chapter'? esc(t().sleepChapter) : v+' min')+'</button>').join('')+'</div></div>'
+    /* Phase 30: the volume reads as a clean percent — 0–100% of
+       the 0..1.6 gain — so the raw gain (the old slider's "135")
+       never faces the reader. */
+    +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="100" step="1" value="'+volPct()+'" aria-label="'+esc(t().volumeLabel)+'"><span class="volpct" id="pVolPct">'+volPct()+'%</span></span></div>'
+    +'</div></div>'
+    + ctlSecHead('reading', t().reading)
     +'<div class="ctlrow raset"><span class="ralabel">🎧 '+esc(t().readalong)+'</span><div class="ratoggles">'
     +'<button type="button" class="ratoggle" data-ratoggle="word" role="switch" aria-checked="'+(S.raWord?'true':'false')+'"><span class="swdot"></span>'+esc(t().raWord)+'</button>'
     +'<button type="button" class="ratoggle" data-ratoggle="sent" role="switch" aria-checked="'+(S.raSent?'true':'false')+'"><span class="swdot"></span>'+esc(t().raSent)+'</button></div></div>'
-    /* Phase 16: the Lectura / Reading comfort group — typeface,
-       line spacing and the sheet's own day/night, all segmented
-       pills in the read-along switches' family. */
-    +'<div class="ctlgroup">'+esc(t().reading)+'</div>'
+    /* Phase 30: the letter size is its own five-step row, the
+       A−/A+ pair kept at its side. */
+    +'<div class="ctlrow"><span class="ralabel">'+esc(t().fontSize)+'</span><div class="seg5" role="group" aria-label="'+esc(t().fontSize)+'">'
+    +FONTLABELS.map((l,i)=>'<button type="button" class="segbtn'+(S.font===i?' on':'')+'" data-cfs="'+i+'" role="radio" aria-checked="'+(S.font===i?'true':'false')+'">'+l+'</button>').join('')+'</div>'
+    +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
+    /* Phase 16: the comfort pack — typeface, line spacing and the
+       sheet's own day/night, all segmented pills in the read-along
+       switches' family. */
     +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().reading)+'">'
     +[['serif',t().fontSerif],['sans',t().fontSans],['dys',t().fontDys]].map(o=>'<button type="button" class="segbtn'+(S.rfont===o[0]?' on':'')+'" data-cfont="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
     +'<div class="ctlrow"><div class="seg3" role="group" aria-label="'+esc(t().reading)+'">'
@@ -4042,25 +4120,20 @@ function ctlFill(b, ch){
     +[['pergamino',t().themeParch],['noche',t().themeNight]].map(o=>'<button type="button" class="segbtn'+(S.rtheme===o[0]?' on':'')+'" data-ctheme="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
     +'<div class="ctlrow"><button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button></div>'
     +'<div class="ctlrow"><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
-    /* Phase 30: the volume reads as a clean percent — 0–100% of
-       the 0..1.6 gain — so the raw gain (the old slider's "135")
-       never faces the reader; and the letter size is its own
-       five-step row beneath it, the A−/A+ pair kept at its side. */
-    +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="100" step="1" value="'+volPct()+'" aria-label="'+esc(t().volumeLabel)+'"><span class="volpct" id="pVolPct">'+volPct()+'%</span></span></div>'
-    +'<div class="ctlrow"><span class="ralabel">'+esc(t().fontSize)+'</span><div class="seg5" role="group" aria-label="'+esc(t().fontSize)+'">'
-    +FONTLABELS.map((l,i)=>'<button type="button" class="segbtn'+(S.font===i?' on':'')+'" data-cfs="'+i+'" role="radio" aria-checked="'+(S.font===i?'true':'false')+'">'+l+'</button>').join('')+'</div>'
-    +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
-    /* Phase 26: the listening speed — all six rates as a segmented
-       row in the comfort pills' family, under the volume it keeps
-       company with. It renders from the same S.speed as the player
-       bar's pill; speedSync() keeps both lit together. */
-    +'<div class="ctlrow raset"><span class="ralabel">⏩ '+esc(t().speedLabel)+'</span><div class="seg3" role="radiogroup" aria-label="'+esc(t().speedLabel)+'">'
-    +SPEED_RATES.map(r=>'<button type="button" class="segbtn'+(speedBase()===r?' on':'')+'" data-speed="'+r+'" role="radio" aria-checked="'+(speedBase()===r?'true':'false')+'">'+speedText(r)+'</button>').join('')+'</div></div>'
-    /* Phase 31: the sleep timer — the same six steps as the
-       player bar's cycle pill, as a segmented row in the speed
-       row's family; sleepSync() lights both faces together. */
-    +'<div class="ctlrow raset"><span class="ralabel">🌙 '+esc(t().sleepLabel)+'</span><div class="seg6" role="radiogroup" aria-label="'+esc(t().sleepLabel)+'">'
-    +SLEEP_STEPS.map(v=>'<button type="button" class="segbtn" data-sleep="'+v+'" role="radio" aria-checked="false">'+(v==='off'? esc(t().sleepOff) : v==='chapter'? esc(t().sleepChapter) : v+' min')+'</button>').join('')+'</div></div>'
+    +'</div></div>'
+    + ctlSecHead('offline', t().dlTitle)
+    /* Phase 31: offline downloads — one row per chapter of the
+       open book and language: its size before it lands (≈, from
+       the chapter's minutes at 128 kbps) and its true size once
+       it lives on the device, with the way back out (Quitar)
+       always beside it. dlRenderList fills the rows; dlScan
+       reads the cache the moment the panel is built. */
+    +'<div class="dlnote">'+esc(t().dlNote)+'</div>'
+    +'<div class="dllist" id="dlList"></div>'
+    +'<div class="dltotal" id="dlTotal"></div>'
+    +'<div class="dlerr" id="dlErr" role="alert"></div>'
+    +'</div></div>'
+    + ctlSecHead('yours', t().secYours)
     /* Phase 16: bookmarks — one toggle for the paragraph the
        reader is on, and this book's bookmark shelf beneath it. */
     +'<div class="ctlrow"><button class="btn" id="bkMarkBtn" type="button">'+esc(t().bmMark)+'</button></div>'
@@ -4072,17 +4145,7 @@ function ctlFill(b, ch){
        a second copy of the panel. */
     +'<div class="ctlgroup">'+esc(t().ltTitle)+'</div>'
     +'<div class="ltbox ltstatbox" data-ltstat></div>'
-    /* Phase 31: offline downloads — one row per chapter of the
-       open book and language: its size before it lands (≈, from
-       the chapter's minutes at 128 kbps) and its true size once
-       it lives on the device, with the way back out (Quitar)
-       always beside it. dlRenderList fills the rows; dlScan
-       reads the cache the moment the panel is built. */
-    +'<div class="ctlgroup">'+esc(t().dlTitle)+'</div>'
-    +'<div class="dlnote">'+esc(t().dlNote)+'</div>'
-    +'<div class="dllist" id="dlList"></div>'
-    +'<div class="dltotal" id="dlTotal"></div>'
-    +'<div class="dlerr" id="dlErr" role="alert"></div></div>';
+    +'</div></div></div>';
   document.getElementById('bkChap').onchange=e=>{
     const n=parseInt(e.target.value,10);
     setChapter(b, n);
@@ -4104,6 +4167,11 @@ function ctlFill(b, ch){
     }
   };
   document.getElementById('ctlCloseBtn').onclick=()=>{ ctlClose(); };
+  /* Phase 33: the section heads fold and unfold their drawers;
+     the state persists per book (S.ctlSecs) and a fresh book
+     resets it above. Folding never unbinds anything — a folded
+     drawer's controls stay in the DOM with their handlers. */
+  ctlPanel.querySelectorAll('[data-ctlsec-btn]').forEach(x=>x.onclick=()=>ctlSecToggle(x.getAttribute('data-ctlsec-btn'), x));
   document.getElementById('fDown').onclick=()=>{ setFontStep(S.font-1); };
   document.getElementById('fUp').onclick=()=>{ setFontStep(S.font+1); };
   ctlPanel.querySelectorAll('[data-cfs]').forEach(x=>x.onclick=()=>{ setFontStep(parseInt(x.getAttribute('data-cfs'),10)); });
@@ -8612,7 +8680,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=39;
+const SHELL_VERSION=40;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

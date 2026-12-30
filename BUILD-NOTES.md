@@ -4569,3 +4569,137 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`. No data files, no rules
 changes, no binaries. Nothing has been pushed from this phase
 yet.
+
+# Phase 26 — Faster listening: playback speed for the audiobook (built locally 2026-12-30)
+
+On top of Phase 25 (one shell bump, v32 → v33 — the trio moved
+together, per the standing rule). Victor's ask (2026-12-30):
+"allow a faster speed of listening and reading along." Nothing
+pushed.
+
+## What was built
+
+- **One state, two controls.** `S.speed` persists per device in
+  liga-biblio-v1, like the volumes; the only values it may hold
+  are `SPEED_RATES` — 0.75 / 1 / 1.25 / 1.5 / 1.75 / 2 — and a
+  stored value off the list falls back to 1× at boot. The player
+  bar gained a compact cycle pill (`#pRate`) in the seek row: its
+  label IS the current rate ("1.5×"), a tap steps to the next
+  rate, and the flexing seek slider absorbs the cost so nothing
+  crowds at 360px. The reader orb panel carries the same control
+  as a six-pill segmented row (`[data-speed]`, the comfort pills'
+  family) under the volume row. Both render from the one state;
+  `setSpeed()` persists, applies, and re-lights both through
+  `speedSync()`. In the mini fold the seek row hides as always —
+  no control there, and none needed: the rate rides the element.
+- **The narration only.** The rate is written to `#audio` and
+  nowhere else: `#music` (soundtrack AND the character voice
+  clips, which ride it) and `#amb` keep their own rate, asserted
+  untouched through a change in the suite. Nothing sets
+  preservesPitch=false, so the browser's default pitch
+  preservation stands — the cast speeds up without chipmunks.
+- **Applied at the choke point.** `loadSegment` stamps
+  `applySpeed()` on every segment load (and `applySource`, the
+  error-fallback chain, re-stamps it), so the rate survives
+  chapter changes, language switches and leave-and-return;
+  `setSpeed` applies it the moment it changes, mid-playback
+  included. A language switch also re-runs `speedSync()` from
+  `setLang`, in the same family as the mute button and the
+  volume label, so the pill's aria-label speaks the new UI
+  language (the visible label is a bare rate and needs nothing).
+- **The read-along needed no re-timing — and the suite proves
+  it.** Word and sentence maps key off the audio's own
+  currentTime, which a faster rate simply advances sooner. The
+  harness lights the word at two timestamps and the sentence at
+  one, at 1×, 1.5× and 2×, and the lit word/sentence is
+  byte-identical across rates — the same light, reached sooner.
+  No timing-map files changed.
+
+## Listen Together: the rate is a local choice
+
+- **Host:** nothing published changes — positions come from
+  currentTime, and the suite pins a publish at 2× carrying
+  exactly the clock's position.
+- **Guest — the interaction the brief predicted was real.**
+  `ltDriftTick`'s constants were absolute (1.05 / 0.95, settling
+  to 1, teardown resetting to 1), which would have silently
+  overridden a guest's own speed. The discipline now works
+  AROUND the guest's base rate: the nudge is base×1.05 /
+  base×0.95, the settled rate is the base itself, and the
+  hard-seek threshold (4 s) is unchanged. `ltTeardown` likewise
+  returns the element to the listener's base, not to a
+  hardcoded 1×. Choosing a new base mid-room sets the element
+  to that base at once; the next drift tick (≤4 s) re-derives
+  its nudge relative to it. At base 1× the math reduces to the
+  classic constants exactly — the suite checks both worlds.
+  The honest consequence, unchanged from Phase 17's design: a
+  room is a conductor, so a guest who picks 1.5× inside one
+  will be drift-corrected back toward the room's position —
+  their speed is for solo listening, and the discipline now at
+  least centres on it instead of erasing it.
+
+## Verification (all green, twice)
+
+Harness REBUILT at `/tmp/harness26` — /tmp had been wiped again,
+taking the Phase 25 tree with it (the recurring loss, recorded
+here again). The rebuild is the established pattern: jsdom, a
+disk-backed fetch stub over the real files, an in-memory
+Firestore fake with live room docs, a scripted auth fake, and
+media fakes (a stored clock and rate; a src set fires
+loadedmetadata async, as a real load does). **TOTAL: 80 pass /
+0 fail, run twice:**
+
+- **P26 core (32):** the rate list exact; fresh base 1×; set /
+  cycle / wrap; off-list rates rejected at set-time and at
+  boot; persistence in liga-biblio-v1; the pill in the seek
+  row; six orb pills with one lit, clicks moving both controls
+  together; #music and #amb pinned at 1 through a change to
+  2×; segment next/prev and both language switches holding
+  1.5× (ES→EN→ES, real segment files); the rate applying while
+  the player wears its mini class.
+- **P26 reload (4):** a stored 1.75 boots as the base, labels
+  the pill, and plays the first segment at 1.75×; a stored 2.5
+  falls back to 1.
+- **P26 read-along (5):** the word stream wraps (>1000 words);
+  the lit word at two timestamps and the lit sentence at one
+  are identical at 1× / 1.5× / 2× in word and sentence modes.
+- **P26 Listen Together (17):** host publish rate-free; guest
+  sync; behind → 1.575 and ahead → 1.425 at base 1.5; settled
+  → 1.5; gap > 4 s hard-seeks and returns to base; host-paused
+  returns to base, not 1; a mid-room base change applies at
+  once; leaving restores the base from a nudged rate; at base
+  1 the classic 1.05 nudge returns.
+- **Lite regressions** for the suites the wipe took, re-proving
+  the invariants this phase could touch — **P25-lite (8):** no
+  in-player panel, the status line at rest, the sheet opening
+  and closing, create settling it, the line naming the host.
+  **P24-lite (4):** speedLabel paired in both dictionaries, no
+  preservesPitch assignment anywhere, the EN brand reading
+  "The Breakfast League", the pill's aria in English.
+  **P23-lite (3):** a committed down-scroll hides the chrome,
+  ±5px jitter never toggles, a committed up-scroll after the
+  dwell restores. **SMOKE (4):** a no-Firebase boot still
+  lands, reader and speed pills working offline. Plus the
+  version trio at 33 together (3 file-level checks; the v33
+  footer is also the boot gate of every suite above).
+- Inline script + sw.js `node --check` clean.
+- One real defect found and fixed en route, caught by the
+  suite: after a language switch the pill's aria-label stayed
+  in the old language (nothing re-ran the sync) — `setLang`
+  now calls `speedSync()`, beside the mute/volume re-labels
+  Phase 24 already made there.
+- NOT verified (no headless browser on this VM): the pill's
+  fit in the seek row at a real 360px, the orb row's six pills
+  on a real phone, and pitch preservation in a real browser
+  (it is the platform default and nothing overrides it — but
+  the parent's live fingerprint should still play a chapter at
+  1.5× on Victor's phone, confirm the cast sounds like
+  themselves in a hurry, watch the read-along keep up, and
+  check the footer reads v33.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`. No data files, no rules
+changes, no binaries. Nothing has been pushed from this phase
+yet.

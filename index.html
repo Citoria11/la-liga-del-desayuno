@@ -297,6 +297,13 @@ main img{max-width:100%}
 .pbtn.main{background:var(--gold-hi);border-color:var(--gold-hi);color:#2a1607;width:48px;height:48px;font-size:1.25rem;box-shadow:0 0 12px rgba(217,164,65,.45)}
 #player .seekrow{display:flex;align-items:center;gap:.55rem;font-size:.85rem;color:var(--wood-muted)}
 #player input[type=range]{flex:1;accent-color:var(--gold-hi)}
+/* Phase 26: the narration speed pill rides the seek row — a compact
+   cycle button (tap steps through the rates) whose label IS the
+   current rate. The seek slider flexes, so the pill costs it a
+   fixed few rem and nothing crowds at 360px. In the mini fold the
+   whole seek row hides (Phase 22) — the rate stays on the element,
+   control or no control. */
+#player .pbtn.rate{width:auto;height:32px;border-radius:999px;padding:0 .65rem;font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.03em}
 .hidden{display:none !important}
 .empty{color:var(--muted);font-style:italic;margin-top:2rem;text-align:center}
 .secttl{font-size:1.45rem;margin:2.4rem 0 .2rem;padding-bottom:.4rem;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--gold),transparent 78%) 1}
@@ -1086,6 +1093,7 @@ footer.site{transition:padding .22s ease}
       <span id="pCur">0:00</span>
       <input type="range" id="pSeek" min="0" max="100" step="0.1" value="0">
       <span id="pDur">0:00</span>
+      <button class="pbtn rate" id="pRate" type="button" aria-label="Velocidad / Speed">1×</button>
     </div>
     <!-- Listen Together (Phase 17; Phase 25): one slim STATUS LINE
          under the seek bar — glyph, the room's state in a few words,
@@ -1216,7 +1224,7 @@ const STR = {
       welcomeTitle:'Bienvenido a la taberna', welcomeSub:'Entra y siéntate junto al fuego: las crónicas y la música de la casa ya están servidas.',
       welcomeBack:'Qué bueno verte', welcomeBackSub:'La mesa te estaba esperando.',
       welcomeEnter:'Entrar', welcomeSwitch:'Cambiar', welcomeSkip:'Solo vengo de visita',
-      ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', ctlLabel:'Controles de lectura',
+      ambVolLabel:'Volumen del ambiente', volumeLabel:'Volumen', speedLabel:'Velocidad', ctlLabel:'Controles de lectura',
       muteAll:'Silenciar todo', unmuteAll:'Activar sonido',
       jukebox:'La rockola de la taberna', jukeboxSub:'Todas las melodías de la casa: pon una y quédate junto al fuego.',
       board:'El tablón', quoteDay:'La frase del día', vote:'Votar', seeResults:'Ver resultados',
@@ -1346,7 +1354,7 @@ const STR = {
       welcomeTitle:'Welcome to the tavern', welcomeSub:'Come in and sit by the fire: the chronicles and the house music are already served.',
       welcomeBack:'Good to see you', welcomeBackSub:'The table was waiting for you.',
       welcomeEnter:'Come in', welcomeSwitch:'Switch', welcomeSkip:'Just visiting',
-      ambVolLabel:'Ambience volume', volumeLabel:'Volume', ctlLabel:'Reading controls',
+      ambVolLabel:'Ambience volume', volumeLabel:'Volume', speedLabel:'Speed', ctlLabel:'Reading controls',
       muteAll:'Mute all', unmuteAll:'Unmute',
       jukebox:'Tavern jukebox', jukeboxSub:'Every tune in the house: put one on and stay by the fire.',
       board:'The notice board', quoteDay:'Line of the day', vote:'Vote', seeResults:'See results',
@@ -1416,10 +1424,15 @@ const STR = {
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false,
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false, speed:1,
   rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
+/* Phase 26: the narration's listening speeds — the one list both
+   controls (the player-bar pill and the orb's segmented row) render
+   from, and the only values S.speed may hold. Defined here, above
+   the state validation, because the validation consults it. */
+const SPEED_RATES=[0.75,1,1.25,1.5,1.75,2];
 /* Phase 15 (Part C corrective): the read-along is TWO independent
    switches now — S.raWord (Palabra por palabra) and S.raSent (Por
    frases) — and both may be on at once (the sentence washes softly
@@ -1456,6 +1469,7 @@ if(S.volV!==2){
 }
 if(typeof S.bookVol!=='number' || !(S.bookVol>=0 && S.bookVol<=1.6)) S.bookVol=1.35;
 if(typeof S.ambVol!=='number' || !(S.ambVol>=0 && S.ambVol<=1)) S.ambVol=0.6;
+if(SPEED_RATES.indexOf(S.speed)<0) S.speed=1; /* Phase 26: a stored speed off the list falls back to 1× */
 S.muted=!!S.muted; /* Phase 12: the master mute rides the same state (see the mute block at the player) */
 /* Phase 16: the reader comfort pack + bookmarks ride the same state.
    A stored state predating them simply lacks the keys — the defaults
@@ -1516,6 +1530,7 @@ function setLang(l){
   document.getElementById('footNote').innerHTML=esc(t().foot)+' <span class="vtag">v'+SHELL_VERSION+'</span>';
   applyMuteBtn(); /* the mute button's aria-label speaks the UI language too */
   const pvl=document.getElementById('pVolLbl'); if(pvl) pvl.textContent=t().volumeLabel;
+  speedSync(); /* Phase 26: the speed pill's aria-label speaks the UI language too (its label is a bare rate, but the aria carries the word) */
   document.querySelectorAll('[data-nl]').forEach(el=>{ const k=el.getAttribute('data-nl'); if(t().nav[k]) el.textContent=t().nav[k]; });
   renderApp();
   if(P.book) updatePlayerMeta();
@@ -3733,6 +3748,12 @@ function ctlFill(b, ch){
     +'<div class="ctlrow"><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
     +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="160" step="1" value="'+Math.round(S.bookVol*100)+'" aria-label="'+esc(t().volumeLabel)+'"></span>'
     +'<div class="fontctl"><button id="fDown" type="button">A−</button><button id="fUp" type="button">A+</button></div></div>'
+    /* Phase 26: the listening speed — all six rates as a segmented
+       row in the comfort pills' family, under the volume it keeps
+       company with. It renders from the same S.speed as the player
+       bar's pill; speedSync() keeps both lit together. */
+    +'<div class="ctlrow raset"><span class="ralabel">⏩ '+esc(t().speedLabel)+'</span><div class="seg3" role="radiogroup" aria-label="'+esc(t().speedLabel)+'">'
+    +SPEED_RATES.map(r=>'<button type="button" class="segbtn'+(speedBase()===r?' on':'')+'" data-speed="'+r+'" role="radio" aria-checked="'+(speedBase()===r?'true':'false')+'">'+speedText(r)+'</button>').join('')+'</div></div>'
     /* Phase 16: bookmarks — one toggle for the paragraph the
        reader is on, and this book's bookmark shelf beneath it. */
     +'<div class="ctlrow"><button class="btn" id="bkMarkBtn" type="button">'+esc(t().bmMark)+'</button></div>'
@@ -3772,6 +3793,9 @@ function ctlFill(b, ch){
   if(ambV) ambV.addEventListener('input', ()=>{ S.ambVol=(parseInt(ambV.value,10)||0)/100; save(); applyAmbVolume(); });
   const pV=document.getElementById('pVol');
   if(pV) pV.addEventListener('input', ()=>{ S.bookVol=(parseInt(pV.value,10)||0)/100; ensureGain(); applyBookVolume(); save(); });
+  /* Phase 26: the orb's speed pills — setSpeed persists, applies to
+     #audio at once, and re-lights both controls via speedSync. */
+  ctlPanel.querySelectorAll('[data-speed]').forEach(x=>x.onclick=()=>{ setSpeed(parseFloat(x.getAttribute('data-speed'))); });
   refreshAmbienceButton();
 }
 
@@ -4364,6 +4388,14 @@ window.__p23Test={
   state:{ view:()=>({name:view.name, bookId:view.bookId, ch:view.ch}),
           player:()=>({book:P.book? P.book.id : null, idx:P.idx, ch:(P.queue[P.idx]||{}).chapter||null}) }
 };
+/* Test hooks (Phase 26): the playback speed — the rate list, the
+   validated base, and the one setter both controls call — exposed
+   the same way as the earlier phases' hooks. Not used by the page
+   itself. */
+window.__p26Test={
+  speed:{ rates:()=>SPEED_RATES.slice(), base:speedBase, value:()=>S.speed,
+          set:setSpeed, cycle:speedCycle, sync:speedSync, apply:applySpeed }
+};
 
 function renderShelf(){
   view={name:'shelf', bookId:null};
@@ -4687,6 +4719,7 @@ function applySource(seg, n, tPos, go){
   const s=segSources(seg)[n]; if(!s) return false;
   if(s.cors){ audio.crossOrigin='anonymous'; } else { audio.crossOrigin=null; audio.removeAttribute('crossorigin'); }
   audio.src=s.url;
+  applySpeed(); /* Phase 26: the source-fallback chain keeps the listener's rate too */
   if(tPos>0){ const sk=()=>{ try{ audio.currentTime=tPos; }catch(e){} audio.removeEventListener('loadedmetadata', sk); }; audio.addEventListener('loadedmetadata', sk); }
   if(go) audio.play().catch(()=>{});
   return true;
@@ -4699,6 +4732,7 @@ function loadSegment(i, atTime, autoplay){
   P.autoplayWanted=!!autoplay && !S.muted; /* master mute: the segment loads and the player opens, but silent */
   const seg=P.queue[i];
   audio.src=seg.src;
+  applySpeed(); /* Phase 26: the listener's rate rides every segment load — chapter changes, language switches, leave-and-return */
   audio.dataset.segKey=P.book.id+':'+S.lang+':'+i;
   const seek=()=>{ if(atTime && atTime>0){ try{ audio.currentTime=atTime; }catch(e){} } audio.removeEventListener('loadedmetadata', seek); };
   audio.addEventListener('loadedmetadata', seek);
@@ -4792,6 +4826,54 @@ document.getElementById('pNext').onclick=()=>{ unmuteForPlay(); loadSegment(P.id
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
+/* ---------- Playback speed (Phase 26) ----------
+   Victor: "allow a faster speed of listening and reading along."
+   The rate belongs to the NARRATION element (#audio) alone: the
+   soundtrack and ambience (#music, #amb) and the character voice
+   clips (which ride #music) are never touched by it, and the
+   browser's default pitch preservation stands (nothing here sets
+   preservesPitch=false), so the cast speeds up without turning
+   into chipmunks. S.speed persists per device in liga-biblio-v1,
+   like the volumes; loadSegment stamps it on every segment load,
+   so it survives chapter changes, language switches and
+   leave-and-return, and setSpeed applies it the moment it changes,
+   mid-playback included. The read-along needs no re-timing: its
+   word and sentence maps are keyed to the audio's own currentTime,
+   which a faster rate simply advances sooner — the lit word at a
+   given currentTime is the same word at any rate (the harness
+   proves it at 1.5× and 2×). Two controls render from the one
+   state and stay in sync through speedSync(): the player bar's
+   compact cycle pill (its label IS the rate) and the orb panel's
+   segmented row of all six rates. Listen Together: the rate is a
+   LOCAL listening choice — a host publishes positions from
+   currentTime, untouched — and a guest's drift discipline works
+   AROUND their base rate (see ltDriftTick): choosing a new base
+   mid-room sets the element to that base at once, and the next
+   drift tick re-derives its nudge relative to it. */
+function speedBase(){ return SPEED_RATES.indexOf(S.speed)>=0? S.speed : 1; }
+function speedText(r){ return String(r)+'×'; }
+function applySpeed(){ audio.playbackRate=speedBase(); }
+function setSpeed(r){
+  if(SPEED_RATES.indexOf(r)<0) return;
+  S.speed=r; save();
+  audio.playbackRate=r; /* immediate, mid-playback included — #audio only */
+  speedSync();
+}
+function speedCycle(){
+  const i=SPEED_RATES.indexOf(speedBase());
+  setSpeed(SPEED_RATES[(i+1)%SPEED_RATES.length]);
+}
+function speedSync(){
+  const b=document.getElementById('pRate');
+  if(b){ b.textContent=speedText(speedBase()); b.setAttribute('aria-label', t().speedLabel+' '+speedText(speedBase())); }
+  if(ctlPanel) ctlPanel.querySelectorAll('[data-speed]').forEach(x=>{
+    const on=parseFloat(x.getAttribute('data-speed'))===speedBase();
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-checked', on? 'true':'false');
+  });
+}
+document.getElementById('pRate').onclick=()=>{ speedCycle(); };
+speedSync(); /* the pill's first label is the stored rate, not the markup's 1× */
 /* ---------- Narration loudness (Phase 10) ----------
    Victor: "make the audiobook louder by default so it stands out
    cleanly from the ambience." An element's volume caps at 1.0, so
@@ -4951,7 +5033,9 @@ if('mediaSession' in navigator){
    while playing. A GUEST subscribes and mirrors: the expected
    position is pos + the time elapsed since the write while the
    host plays, and a ~4 s drift check keeps the guest honest
-   (rate nudge 0.95/1.05 for small gaps, a hard seek past 4 s).
+   (a rate nudge for small gaps, a hard seek past 4 s — since
+   Phase 26 the nudge is relative to the guest's own base rate:
+   base×1.05 / base×0.95, settling back to the base itself).
    The guest cannot drive: their play/pause steps OUT instead,
    with a Rejoin button to resync. Solo playback is the untouched
    default — nothing here runs unless a room exists — and a guest's
@@ -5026,7 +5110,10 @@ function ltTeardown(){
   ltStopTimers();
   LT.mode=null; LT.code=null; LT.room=null; LT.members={};
   LT.steppedOut=false; LT.closedSeen=false; LT.appliedKey=null; LT.justClosed=false;
-  if(audio.playbackRate!==1) audio.playbackRate=1;
+  /* Phase 26: leaving a room returns the element to the listener's
+     own base rate, not to a hardcoded 1× — solo listening resumes
+     at the speed they chose. */
+  if(audio.playbackRate!==speedBase()) audio.playbackRate=speedBase();
 }
 function ltHostStart(){
   if(!FB.ok){ renderLT(); return; }
@@ -5094,11 +5181,17 @@ function ltApplyRoom(d){
 function ltDriftTick(){
   if(LT.mode!=='guest' || LT.steppedOut || !LT.room || LT.room.closed) return;
   const d=LT.room;
-  if(!d.playing || audio.paused){ if(audio.playbackRate!==1) audio.playbackRate=1; return; }
+  /* Phase 26: the discipline works AROUND the guest's chosen base
+     rate — the nudge is base×1.05 / base×0.95, the settled rate is
+     the base itself, and the hard-seek threshold (4 s) is
+     unchanged. (Pre-26 the constants were absolute: 1.05/0.95/1 —
+     which would have silently overridden a guest's own speed.) */
+  const base=speedBase();
+  if(!d.playing || audio.paused){ if(audio.playbackRate!==base) audio.playbackRate=base; return; }
   const gap=ltExpected(d)-(audio.currentTime||0);
-  if(Math.abs(gap)>4){ try{ audio.currentTime=ltExpected(d); }catch(e){} audio.playbackRate=1; }
-  else if(Math.abs(gap)>1.5){ audio.playbackRate= gap>0? 1.05 : 0.95; }
-  else if(Math.abs(gap)<0.3){ audio.playbackRate=1; }
+  if(Math.abs(gap)>4){ try{ audio.currentTime=ltExpected(d); }catch(e){} audio.playbackRate=base; }
+  else if(Math.abs(gap)>1.5){ audio.playbackRate= gap>0? base*1.05 : base*0.95; }
+  else if(Math.abs(gap)<0.3){ audio.playbackRate=base; }
 }
 function ltGuestClosed(){
   LT.closedSeen=true;
@@ -7413,7 +7506,7 @@ document.querySelectorAll('[data-navtab]').forEach(b=>{ b.onclick=()=>goTab(b.ge
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=32;
+const SHELL_VERSION=33;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

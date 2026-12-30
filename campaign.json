@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 49,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "La taberna ahora tiene dos puertas: ésta, y otra por la red de Google. Si un día este camino te falla, la otra puerta queda abierta — tu cuenta y tu avance viven en el mismo lugar detrás de las dos. La otra puerta te espera en Comunidad."
+        ],
+        "en": [
+          "The tavern now has two doors: this one, and another by way of Google's network. If this road ever fails you, the other door stands open — your account and progress live in the same place behind both. The other door waits for you in Community."
+        ]
+      }
+    },
+    {
       "v": 48,
       "date": "2026-12-30",
       "notes": {

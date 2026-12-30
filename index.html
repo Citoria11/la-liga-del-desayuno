@@ -1542,6 +1542,8 @@ const STR = {
       instBtn:'Instalar la taberna', instNotNow:'Ahora no',
       instIos1:'Toca el botón Compartir (el cuadrado con la flecha hacia arriba).', instIos2:'Elige «Añadir a pantalla de inicio».', instIos3:'Toca «Añadir»: la taberna queda en tu pantalla, con su icono.',
       instGen1:'Abre el menú de tu navegador (los tres puntos o las rayitas).', instGen2:'Elige «Instalar app» o «Añadir a pantalla de inicio».', instGen3:'Confirma: la taberna queda en tu pantalla, con su icono.',
+      doorTitle:'La otra puerta', doorBtn:'Entrar por la otra puerta',
+      doorBody:'La taberna tiene dos puertas: ésta, y otra por la red de Google. Si un día este camino te falla, la otra puerta queda abierta — y tu cuenta y tu avance viven en el mismo lugar detrás de las dos.',
       acctAnon:'Estás de visita, sin cuenta: todo se guarda en este aparato.',
       acctNote:'Tu cuenta es la llave de tu rincón: tu análisis, tu diario y tus marcadores, solo para ti.',
       acctOffline:'Las cuentas necesitan conexión.',
@@ -1705,6 +1707,8 @@ const STR = {
       instBtn:'Install the tavern', instNotNow:'Not now',
       instIos1:'Tap the Share button (the square with the arrow pointing up).', instIos2:'Choose “Add to Home Screen”.', instIos3:'Tap “Add”: the tavern is on your home screen, with its icon.',
       instGen1:'Open your browser menu (the three dots or lines).', instGen2:'Choose “Install app” or “Add to Home Screen”.', instGen3:'Confirm: the tavern is on your home screen, with its icon.',
+      doorTitle:'The other door', doorBtn:'Come in by the other door',
+      doorBody:'The tavern has two doors: this one, and another by way of Google’s network. If this road ever fails you, the other door stands open — and your account and your progress live in the same place behind both.',
       acctAnon:'You are visiting without an account: everything is kept on this device.',
       acctNote:'Your account is the key to your corner: your analysis, your diary and your bookmarks, yours alone.',
       acctOffline:'Accounts need a connection.',
@@ -2733,34 +2737,19 @@ function renderApp(){
   else if(tab==='cronica') renderCronica();
   else if(tab==='comunidad') renderComunidad();
   else {
-    /* Phase 16 (Part 4): returning to El libro while the audiobook
-       plays — the reader lands on the voice: its chapter and its
-       narrated paragraph, whether the reader was left open on
-       another chapter or closed to the shelf. The landing is driven
-       by the PLAYER's live segment on a real tab return
-       (libroReturn), never by the saved read position alone, and a
-       paused player never hijacks the shelf. Ordinary re-renders
-       while already in El libro keep Phase 13's gentler rule
-       (follow only when the voice crossed a chapter). After the
-       render, the light is re-engaged at the current clock
-       immediately — not on the next ticker tick — the manual-scroll
-       hold is cleared so the follow-scroll resumes, and raSetup
-       (inside renderReader) has already re-wrapped the fresh DOM
-       if the old wrap died with the previous render.
-       Phase 29 (addition 2): the target is playerLandingTarget
-       now — the ONE computation behind every Read — and the
-       rule's letter extends the return landing to a PAUSED
-       player when the reader already stands open on its book:
-       playing or paused mid-book, the landing is the audio's
-       live position; the ended state yields no target and the
-       stored position rules again. The shelf branch below keeps
-       its Phase 16 gate — it fires only while playing, so a
-       paused book never hijacks the shelf; the rule governs
-       the reader opening a book, and the shelf is not the
-       reader. On a return with the reader open on the player's
-       book, the light is re-engaged at the live clock whether
-       the voice is playing or paused (a paused light sits at
-       the paused word). */
+    /* Phase 16 (Part 4) + Phase 29: returning to El libro, the
+   reader lands on the voice — the PLAYER's live segment and
+   narrated paragraph (playerLandingTarget, the ONE computation
+   behind every Read). A playing player drives the landing on a
+   real tab return (libroReturn); a PAUSED player lands the
+   reader too when it already stands open on its book (the light
+   re-engages at the live clock at once, the manual-scroll hold
+   clears), but never hijacks the SHELF — the shelf branch keeps
+   its playing-only gate. The ended state yields no target; the
+   stored read position rules again. Ordinary re-renders inside
+   El libro keep Phase 13's gentler rule (follow only when the
+   voice crossed a chapter); raSetup (inside renderReader)
+   re-wraps the fresh DOM if the old wrap died in the render. */
     const ret=libroReturn; libroReturn=false;
     const pseg=(P.book && P.queue.length)? P.queue[P.idx] : null;
     const playing=!!(pseg && !audio.paused);
@@ -2982,30 +2971,20 @@ function bindDeck(root){
   refreshDeck();
 }
 /* ---------- Tavern diorama v2 (Phase 10): the tavern, bigger and alive ----------
-   The Phase 8 strip grew up: the tavern is now its own stage on
-   Inicio (512×240 internal, drawn + animated entirely in code — the
-   same palette-map sprites at ×2, no image assets) and the company
-   actually LIVES in it. Each character keeps two posts and a tiny
-   state machine: idle at a post (with their signature loop), then —
-   on a staggered timer, never more than two walking at once — stroll
-   to the other post (2-frame leg shuffle via a hand-edited walk map
-   where the sprite has legs, a faster bob where it doesn't, sprite
-   flipped by direction) and settle there. Groto carries a bowl from
-   the counter to the table and sets it down; Braunduril reads by the
-   fire and fetches nothing but pages at the shelf; Arlet mostly sits
-   by candlelight; Divad leans in the doorway flipping his coin, or
-   warms himself by the fire; Tlahco stands at the window in his
-   stillness and crosses the whole room, slowly, at long intervals;
-   Velken flies his loops and sometimes lands on the counter to rest.
-   Every ~9–15 s someone speaks: a parchment bubble with one of THEIR
-   OWN verbatim lines from campaign.json's quote wall (speaker-filtered,
-   current language, short enough for two lines — the wording is never
-   altered). Tlahco, who wasn't there that night, rarely says "…";
-   Velken, who wasn't either, a rare "✦". Tapping the canvas makes the
-   nearest sprite speak. The loop runs only while the stage is on
-   screen (self-terminates off-Inicio / hidden / re-rendered away;
-   visibilitychange restarts it, room state intact); prefers-reduced-
-   motion gets one static frame and no bubbles. */
+   Inicio's own stage (512×240 internal, drawn + animated in
+   code; palette-map sprites at ×2, no image assets). Each
+   character keeps two posts and a tiny state machine: idle at a
+   post with a signature loop, then — staggered, never more than
+   two walking at once — stroll to the other (walk map where the
+   sprite has legs, a bob where it doesn't, flipped by
+   direction) and settle. Every ~9–15 s someone speaks: a
+   parchment bubble with one of THEIR OWN verbatim lines from
+   campaign.json's quote wall (speaker-filtered, current
+   language, never altered). Tapping the canvas makes the
+   nearest sprite speak. The loop runs only while the stage is
+   on screen (self-terminates off-Inicio / hidden / re-rendered
+   away; visibilitychange restarts it, room state intact);
+   prefers-reduced-motion gets one static frame, no bubbles. */
 /* Phase 22: the stage grew UP — TVH 240 → 384 (1.6×), all of it
    headroom. The room itself did not stretch: every ground-anchored
    y in drawTavern and in the posts moved down by TVDY as one rigid
@@ -4065,7 +4044,7 @@ function renderComunidad(){
      introduce it. Phase 27: the What's New archive stands just
      before the DM's Corner — the record of what each version
      brought, re-readable after the Inicio card is dismissed. */
-  app.innerHTML=identityHTML()+accountHTML()+installSectionHTML()+cornerSectionHTML()+ltSectionHTML()+newsArchiveHTML()+dmCornerSectionHTML()+guestbookHTML();
+  app.innerHTML=identityHTML()+accountHTML()+installSectionHTML()+doorSectionHTML()+cornerSectionHTML()+ltSectionHTML()+newsArchiveHTML()+dmCornerSectionHTML()+guestbookHTML();
   bindIdentity();
   bindAccount();
   renderInstall(); /* Phase 38: the install card fills its slot (or stays absent) */
@@ -8008,31 +7987,23 @@ const FB={
     }catch(e){ done(); }
   },
   /* --- Google sign-in (Phase 19; REWORKED Phase 20, urgent) ---
-     Victor's phone (Android in-app browser/WebView) made the v26
-     button a dead tap: popup sign-in is unreliable in webviews,
-     and every failure was swallowed by empty catches. The rework:
-     · REDIRECT-FIRST wherever a popup stands little chance —
-       mobile UA, an in-app webview marker, a coarse pointer, or a
-       standalone PWA (authPrefersRedirect). Desktop keeps the
-       popup first, with an automatic redirect fallback for the
-       environment error codes (blocked / cancelled / unsupported).
-     · Whichever method runs SECOND was reached because the first
-       failed; if it also fails, authErr.both is set and the strip
-       adds the practical fallback (open the site in Chrome proper).
-       The tried set lives in sessionStorage so it survives the
-       redirect round-trip and a getRedirectResult error on return
-       still knows both methods were attempted.
-     · NOTHING fails silently: every rejection lands in authFail,
-       which renders a human, bilingual message in the account
-       strip with the raw error code in small type. A popup the
-       USER closed is not an error and not a fallback trigger —
-       it earns a gentle "the window closed" note instead.
-     · The button shows its busy state from the first tap
-       (FB.authBusy), so a tap is never a visual no-op.
-     Signing out returns the visitor to the anonymous flow —
-     onAuthStateChanged above re-runs the owner-keyed syncs under
-     whichever uid is current, so local progress and bookmarks
-     follow the person, not the login. --- */
+     Victor's phone (Android in-app browser/WebView) made the
+     popup button a dead tap, its failures swallowed by empty
+     catches. The rework: REDIRECT-FIRST wherever a popup stands
+     little chance — mobile UA, a webview marker, a coarse
+     pointer, a standalone PWA (authPrefersRedirect); desktop
+     keeps the popup, with automatic redirect fallback for the
+     environment error codes. If BOTH methods fail, authErr.both
+     is set and the strip adds the practical fallback (open the
+     site in Chrome proper); the tried set lives in
+     sessionStorage so it survives the redirect round-trip.
+     NOTHING fails silently: every rejection lands in authFail —
+     a human, bilingual message with the raw code in small type;
+     a popup the USER closed earns only a gentle note, never an
+     error or a fallback. The button shows its busy state from
+     the first tap (FB.authBusy). Signing out returns the
+     visitor to the anonymous flow; onAuthStateChanged re-runs
+     the owner-keyed syncs under the current uid. --- */
   authTry(m){
     try{
       const raw=sessionStorage.getItem('liga-auth-tried')||'';
@@ -8735,6 +8706,33 @@ window.__p38Test={
   simulateBIP:installSimulateBIP, fakePrompted:()=>!!(fakeBIP && fakeBIP.prompted),
   raLoaded:()=>!!RA, libOrder:()=>LIB.map(b=>b.id)
 };
+/* ---------- Phase 42: the other door ----------
+   The tavern now stands behind two doors: GitHub Pages (the
+   first) and Firebase Hosting, on Google's network (the second,
+   mirrored by .github/workflows/firebase-mirror.yml). Dec 30
+   taught why: one carrier's road to one host can black-hole
+   while every other road stands — and no player should depend
+   on a single road. This small block lives in Comunidad beside
+   the install kit and offers the OTHER door, chosen by the
+   host you arrived through; behind both doors stand the same
+   books and the same Firebase home, so an account and its
+   progress are one and the same. On any other host (a local
+   preview, a future third door) the block does not exist. */
+const DOOR_GH='citoria11.github.io', DOOR_FB='la-liga-del-desayuno.web.app', DOOR_FB2='la-liga-del-desayuno.firebaseapp.com';
+function doorOther(host){
+  if(host===undefined){ host=''; try{ host=location.host||''; }catch(e){} }
+  if(host===DOOR_GH) return 'https://'+DOOR_FB;
+  if(host===DOOR_FB || host===DOOR_FB2) return 'https://'+DOOR_GH+'/la-liga-del-desayuno/';
+  return null;
+}
+function doorSectionHTML(host){
+  const other=doorOther(host);
+  if(!other) return '';
+  return '<section class="board doorboard" id="doorBoard"><h2 class="board-ttl">'+esc(t().doorTitle)+'</h2>'
+    +'<div class="inst"><p>'+esc(t().doorBody)+'</p>'
+    +'<div class="instrow"><a class="btn" href="'+other+'">'+esc(t().doorBtn)+'</a></div></div></section>';
+}
+window.__p42Test={ other:doorOther, html:doorSectionHTML };
 /* Test hooks (Phase 39): the two-door data load — what the shelf
    actually holds, whether the campaign and the cast arrived, and
    the retry itself, so the suite can watch the shelf heal in
@@ -9376,7 +9374,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=48;
+const SHELL_VERSION=49;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

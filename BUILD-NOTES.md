@@ -5545,8 +5545,8 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. (The harness/ folder is local tooling
 and is not part of the site.)
-
 ---
+
 
 # Phase 32 — The DM's Corner changes its key: an account, not a PIN on a device (shell v39)
 
@@ -7411,3 +7411,165 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. (The harness/ folder is local tooling
 and is not part of the site.)
+
+# Phase 42 — The second door: the tavern also stands on Google's network (shell v49)
+
+## Why
+
+Phase 41 made the tavern survive a sick road for a phone
+that already held its books — but the road itself was still
+the only one. Dec 30's whole afternoon said it plainly: the
+owner's carrier route to GitHub Pages black-holed for hours
+while Google's services loaded on the same phone, on the
+same data, every time; another phone on data failed the same
+way. A party-facing house cannot stand on a single host's
+network. Victor's ruling: build the second door — nobody
+should depend on one road. The door is Firebase Hosting, on
+Google's network: the very infrastructure that never failed
+him that day (his Firebase data, sign-in and three console
+trips all rode it without a stumble).
+
+## The console side (done in the Firebase/Google consoles, recorded here so the record is complete)
+
+- **Firebase Hosting default site** created:
+  https://la-liga-del-desayuno.web.app (with its
+  la-liga-del-desayuno.firebaseapp.com twin) — a placeholder
+  page until the first deploy lands.
+- **Auth authorized domains** already include
+  la-liga-del-desayuno.web.app and
+  la-liga-del-desayuno.firebaseapp.com, so sign-in works
+  behind the second door from its first day.
+- **Deployer service account**
+  github-hosting-deployer@la-liga-del-desayuno.iam.gserviceaccount.com
+  with the role **Firebase Hosting Admin**. NO key exists
+  for it — keyless by design, nothing to leak or rotate.
+- **Workload Identity Federation**: pool `github-pool`,
+  provider
+  projects/416060125869/global/workloadIdentityPools/github-pool/providers/github-provider,
+  attribute condition
+  `attribute.repository == "Citoria11/la-liga-del-desayuno"`;
+  the repo's principalSet already holds **Service Account
+  Token Creator** on the deployer account. GitHub's OIDC
+  token for THIS repo — and no other — is the only credential
+  that ever exists, and it lives for minutes.
+
+## What ships in the repo
+
+- **`firebase.json`** — hosting config for the default site:
+  `"site": "la-liga-del-desayuno"`, `"public": "."` (the repo
+  root is the shelf, exactly as Pages serves it), and an
+  ignore fence that keeps the workshop out of the doorway:
+  firebase.json itself, .github/**, harness/**, v4-staging/**,
+  space-bodies/**, **/*.md, **/*.py, insights-seed.json,
+  firestore.rules, .git/**, .firebase/**. Cache headers:
+  /version.json and /sw.js get
+  `no-cache, no-store, must-revalidate` (the update probe and
+  the worker must never be served stale behind the new door
+  either); the data JSONs (/library.json, /campaign.json,
+  /*.book.json, /voices.json, /readalong.json) get
+  `no-cache`. There is deliberately NO firestore section —
+  the rules are published through the console and are not
+  this config's business.
+- **`.github/workflows/firebase-mirror.yml`** — "Mirror to
+  Firebase Hosting". Triggers: workflow_dispatch, and any
+  push to main that touches version.json — a phase bump IS
+  the mirror's cue, so the second door follows the shell
+  automatically. Steps: checkout v4 →
+  google-github-actions/auth v2 with the WIF provider and
+  deployer account above (ADC lands in a credentials file;
+  `id-token: write` is granted so the OIDC exchange can
+  happen) → Node 20 → `npm install -g firebase-tools` →
+  `firebase deploy --only hosting --project
+  la-liga-del-desayuno --non-interactive`. No secrets, no
+  keys, nothing to rotate.
+- **index.html — "La otra puerta / The other door"**: a
+  small house-styled block in Comunidad, immediately after
+  the Phase 38 install kit, wearing the install card's own
+  clothes (board + inst + btn). It renders ONLY a link to
+  the door you did NOT arrive through, chosen by
+  location.host (`doorOther`): on citoria11.github.io it
+  offers https://la-liga-del-desayuno.web.app; on web.app or
+  the firebaseapp twin it offers
+  https://citoria11.github.io/la-liga-del-desayuno/; on any
+  other host it does not exist. Bilingual STR copy in the
+  tavern's voice: two doors, one road may fail, the other
+  stands open — and your account and progress live in the
+  same place behind both (they do: accounts, progress,
+  corners and grades are Firebase's, and both doors were
+  whitelisted for sign-in before the first deploy).
+
+## The budget, held
+
+index.html lands at **534,890 B** — inside Phase 38's
+535,000 pin. The door cost ~2.1 KB; the room came the
+Phase 41 way, by condensing three historical comment blocks
+(Phase 16/29 landing, Phase 10 diorama, Phase 19/20
+sign-in) with their substance kept. CORE unique weight
+~578.8 KB, inside the 585,000 ceiling.
+
+## Verification (each suite run twice, identical results)
+
+- **test42.js (Phase 42, NEW): 55 pass / 0 fail** — F the
+  firebase.json contract (parses; site + public root; every
+  ignore entry present; version.json/sw.js no-store headers;
+  all five data sources no-cache; NO firestore section) ·
+  W the workflow (its name; both triggers, the push narrowed
+  to version.json; checkout/auth/setup-node versions; the
+  EXACT WIF provider string and deployer email; the deploy
+  command; and a hard absence — no PRIVATE KEY block, no
+  private_key, no secrets reference anywhere) · D the door
+  (doorOther in both directions plus the firebaseapp twin;
+  an unknown host offered nothing; the rendered block
+  standing in Comunidad immediately after the install kit —
+  document order pinned — linking to web.app from the
+  harness's github.io host, titled in Spanish, then in
+  English after the language switch, link unharmed) ·
+  V the trio at 49.
+- Regressions, twice each, unchanged except the version
+  pins (advanced 48 → 49 in test32 G, test34 V, test35
+  A2/B5, test37 V, test38 V, test39 H/V, test40 V,
+  test41 seed/V, sw-sim V/I; the changelog-content checks
+  now pin the v49 note's wording — puerta/door): test29
+  18/0 · test30 44/0 · test31 69/0 · test32 66/0 · test33
+  79/0 · test34 104/0 · test35 64/0 · test36 45/0 · test37
+  175/0 · test38 66/0 · test39 39/0 · test40 57/0 · test41
+  35/0 · sw-sim 30/0. **946 checks in all, twice.**
+- During this phase, campaign.json was briefly rewritten by
+  a whole-file JSON dump that flattened its patchwork
+  formatting; it was restored byte-for-byte from the live
+  file and the v49 entry inserted textually in the v48
+  block's own style — the shipped campaign.json is the old
+  file plus one entry, nothing else moved.
+
+## Version
+
+Trio → 49 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v49`, version.json `{"shell": 49}`) with
+the bilingual v49 changelog entry in campaign.json in the
+same change: the tavern now has two doors — this one, and
+another by way of Google's network; if one road ever fails
+you, the other stands open. No Firestore rules changes, no
+CORE membership changes, no binaries.
+
+## The model's honesty
+
+The suite proves the repo side: the config parses and says
+what it must, the workflow names the right identities and
+carries no key, the door renders both ways. It does NOT
+prove the first real deploy — the workflow run is triggered
+centrally after this phase (the build has no browser or
+token to press it), and the Firebase door's live fingerprint
+(the web.app shelf loading, sign-in behind the new domain,
+a chapter playing over the owner's mobile data — the road
+that started all this) is owed once that deploy lands. The
+GitHub Pages door at v49 is verified live from here, as
+every phase before it.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `campaign.json`, `BUILD-NOTES.md`,
+`firebase.json`, `.github/workflows/firebase-mirror.yml`.
+No rules changes, no binaries. (The harness/ folder is
+local tooling and is not part of the site — but the workflow
+under .github/ IS part of the repo and ships.)

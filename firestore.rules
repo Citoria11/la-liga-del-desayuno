@@ -68,6 +68,44 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Error beacon (Phase 35): errors/{doc} — the app's own
+    // voice when something breaks. Docs are {kind, msg, shell,
+    // page, ts}: a technical signal, scrubbed and truncated in
+    // the client, carrying NO identity and NO user content.
+    // Any signed-in visitor (the anonymous one included) may
+    // REPORT one — create-only; nobody edits or deletes through
+    // the site. READS belong to the DM alone (the config/dm uid,
+    // the same pattern as grades): the corner's Señales block is
+    // the only window, and the console remains Victor's fallback.
+    match /errors/{doc} {
+      allow create: if request.auth != null;
+      allow read: if request.auth != null
+                  && exists(/databases/$(database)/documents/config/dm)
+                  && get(/databases/$(database)/documents/config/dm).data.uid
+                     == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Aggregate counters (Phase 35): stats/{name} — one {count}
+    // doc per event kind (app_open, chapter_play_<book>, …),
+    // bumped by any signed-in visitor with FieldValue.increment.
+    // Stated plainly, in the house's tradition: this is
+    // PARTY-SCALE TRUST. The rules cannot see an increment
+    // transform to prove a write only ever moves a counter up,
+    // so any signed-in client may create/update these docs —
+    // the counts are ADVISORY (the tavern's pulse, read by the
+    // DM alone, same pattern as grades), never a record anyone
+    // is judged by. No uid or identity is ever stored in them;
+    // that part is the client's discipline, kept in FB.stat.
+    match /stats/{doc} {
+      allow read: if request.auth != null
+                  && exists(/databases/$(database)/documents/config/dm)
+                  && get(/databases/$(database)/documents/config/dm).data.uid
+                     == request.auth.uid;
+      allow create, update: if request.auth != null;
+      allow delete: if false;
+    }
+
     // Graded marks (Phase 19): gradedMarks/{uid}_{bookId} — the
     // grader's OWN proof that they graded a book, written at submit
     // time. The grade itself stays DM-only (above); this mark is

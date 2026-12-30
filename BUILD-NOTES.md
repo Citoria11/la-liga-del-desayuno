@@ -5921,3 +5921,208 @@ Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `BUILD-NOTES.md`, `campaign.json`. No rules
 changes, no binaries. (The harness/ folder is local tooling
 and is not part of the site.)
+
+---
+
+# Phase 35 — The tavern gets a voice: error beacon, counters, self-hosted icons (shell v42)
+
+The last Horizon 1 item of the professional roadmap (Route 7
++ the icon half of Route 4), and the one that changes how
+every later phase is planned: for 34 phases the app was
+BLIND. No `window.onerror`, no usage signal — every defect
+(the blinking chrome, the stale What's New, the dead sign-in
+button, the reader desync, the invisible pills) was found by
+Victor, on his phone, after shipping. This phase gives the
+app a voice of its own, in the house's privacy discipline:
+technical signals only, aggregate only, and the DM is the
+only reader.
+
+## 1. The error beacon (`errors` collection)
+
+- **Capture:** `window` `error` + `unhandledrejection`
+  listeners, plus the manual hook **`FB.reportError(kind,
+  msg)`** the house's catch paths call where it is cheap —
+  wired today into the audio element's failure walk (a
+  segment that fails to load reports once per source; the
+  retry chain's repeats are deduped away) and the
+  campaign.json fetch failure in `load()`.
+- **The doc:** ONE create-only doc per report —
+  `{kind, msg, shell, page, ts}` (serverTimestamp). `msg` is
+  scrubbed by `beaconScrub` (anything that looks like an
+  email → `[correo]`; a URL keeps its path, loses its query
+  string) and truncated to 300 chars. `page` is the current
+  window's tab id. NO identity, NO user content, NO book
+  text — the suite pins the doc's exact key set.
+- **The discipline:** fire-and-forget, always. `reportError`
+  wraps everything in try/catch — the beacon can never
+  become the error. When Firebase is unreachable or the
+  visitor is offline, reports queue in memory (at most 3)
+  and `FB._onReady` flushes them via `beaconFlush()`; the
+  rest are dropped, silently. **Throttle:** at most 5
+  reports per session, and an identical kind+message is
+  reported once per session (`BEACON.seen`) — a broken loop
+  cannot become a flood.
+- **The self-test:** opening the site with **`?errtest=1`**
+  fires exactly ONE synthetic report (kind `selftest`,
+  through `FB.ready`, so it waits for the backend like any
+  real one). The parent can prove the whole pipeline —
+  client → Firestore → the corner's readout — on the live
+  site without breaking anything on purpose.
+
+## 2. Aggregate counters (`stats` collection)
+
+- **One seam, one shape:** `FB.stat(name)` bumps
+  `stats/{name}` = `{count}` with `FieldValue.increment(1)`
+  + merge — the reactions pattern. Fire-and-forget exactly
+  like the beacon; a down backend simply doesn't count.
+- **The counters, wired at their existing seams (no feature
+  was refactored):** `app_open` + `app_open_v<shell>` in
+  `FB._onReady` (once per load — which also answers "which
+  shell is the table actually running"); `book_open` +
+  `book_open_<bookId>` in `openReader`; `chapter_play` +
+  `chapter_play_<bookId>` in `loadSegment` where autoplay
+  starts a segment; `lt_room_created` in `ltHostStart`;
+  `grade_submitted` in `persistGrade` (the single grade
+  seam — counted there, NOT inside `FB.postGrade`, whose
+  queue-flush would double-count); `download_done` in
+  `dlGet` after the chapter is safely in the cache.
+- **What a counter is:** an EVENT with a number. No uid, no
+  identity, no position, no timestamps per event — the app
+  can now say "the tavern was opened 40 times this week"
+  and can never say who opened it. This is the deliberate
+  replacement for the Analytics the roadmap refused: five
+  friends' tavern gets counted, not tracked.
+
+## 3. The readout — "Señales de la taberna" in the DM Corner
+
+- A new block at the foot of `dmContentsHTML()`: the counter
+  totals (app opens, with the current shell's share beside
+  them; books opened; chapters played; rooms created;
+  grades submitted; downloads), a per-book line for any book
+  with opens/plays, and **Errores recientes** — the count
+  plus the latest 5 beacon reports (kind · shell · page ·
+  when, message excerpt). Empty collections say so in house
+  words (`dmSignalsEmpty` / `dmSigNoErrors`).
+- **The fetch discipline is the grades discipline:**
+  `FB.dmFetchSignals` runs ONLY from the owner's open paths
+  (claim / open / accept, and the corner's Refresh), the
+  state resets on lock, on release and on uid change, and
+  the suite proves ZERO stats/errors reads for the anonymous
+  visitor and for a non-owner account. Error Timestamps are
+  normalised to epoch ms in the fetch so `gbTime` renders
+  them like everything else.
+- One honest line under the block (`dmSigNote`) tells the
+  DM what the counters are: technical and anonymous —
+  how often, never who, never what is read.
+
+## 4. Rules (firestore.rules — ⚠️ CONSOLE PUBLISH STILL REQUIRED)
+
+The repo file is updated; **pushing it does not deploy it.**
+Until it is published in the Firebase console, the live
+rules (Phase 32's) have no `errors`/`stats` matches at all:
+beacon writes and counter bumps will be DENIED and dropped
+silently (by design — the app will not notice), and the
+Señales block will read as empty. The phase is not live
+until the publish lands; the parent publishes via the
+device browser, as with Phases 19/32. The new matches:
+- **`errors/{doc}`** — create for any signed-in visitor
+  (anonymous included); read = the config/dm uid only (the
+  grades pattern); update/delete = false.
+- **`stats/{doc}`** — read = the config/dm uid only;
+  create/update = any signed-in visitor. The comment says
+  plainly why: Firestore rules cannot inspect an increment
+  transform to prove a write only moves a counter up, so
+  this is PARTY-SCALE TRUST and the counts are ADVISORY —
+  the tavern's pulse, never a record anyone is judged by.
+
+## 5. Self-hosted icons (Route 4, closed)
+
+- The manifest's icons were Google Drive thumbnail URLs —
+  a third party's cache stood between the party and their
+  home-screen icon. The repo already held the right asset:
+  **`img/icon-512.jpg`** (the party poster, square
+  1248×1248, in the repo since Phase 8). The manifest now
+  points both entries (192×192 and 512×512, `purpose:
+  "any"`, image/jpeg) at `img/icon-512.jpg` — browsers
+  downscale the one file honestly. **No maskable entry is
+  claimed:** the poster is full-bleed art with no safe-zone
+  padding, and dressing it as maskable would crop faces;
+  if a padded maskable variant is ever wanted, it is a new
+  binary for the parent's browser upload, not an invention
+  here. The `<link rel="icon">` and `apple-touch-icon` in
+  index.html left Drive for the same file.
+- **Not precached:** the house rule stands (images are
+  never in CORE — Phase 4); the icon is runtime-fetched
+  same-origin like every other image, and the manifest
+  itself is in CORE as always.
+
+## Invariants kept
+
+- Version trio → 42 together (`SHELL_VERSION`, sw CACHE
+  `liga-biblioteca-v42`, version.json `{"shell": 42}`) with
+  the bilingual v42 changelog entry in campaign.json in the
+  same change — from a player's seat this version is quiet
+  housekeeping, and the entry says exactly that (the tavern
+  speaks up when something breaks; its icon lives at home).
+- Spoiler quarantine untouched: the beacon carries no book
+  text by construction (error messages only, scrubbed), the
+  counters name no content, and the readout lives behind
+  the DM's account gate.
+- No feature was refactored for a seam: every counter is a
+  one-line call at the place the event already happened.
+
+## Verification (each suite run twice, identical results)
+
+- **test35.js (Phase 35, NEW): 64 pass / 0 fail** — A:
+  app_open counted once per load, in total and under v42
+  (2). B: one report → exactly one doc with the exact key
+  set {kind, msg, page, shell, ts}; the email and the URL
+  query scrubbed out of a planted message; the 300-char
+  truncation (10). C: the identical message reported once;
+  `FB.reportError` writes through the same beacon; the
+  window error and unhandledrejection listeners both land;
+  the 5-per-session budget is a hard stop, in state and in
+  written docs (8). D: every counter at its seam —
+  openReader, a segment set playing, persistGrade, a room
+  created, a download finished — each landing its total and
+  its per-book doc (7). E: with NO Firebase at all, reports
+  never throw, at most 3 wait in memory, and the app renders
+  on untouched (5). F: with the errors write refused, same
+  silence, counters unaffected (4). G: the readout —
+  anonymous and other-account boots fetch ZERO stats/errors;
+  the owner's open fetches, and the block renders the totals
+  (the seeded 12 app opens + this load's own count = 13),
+  the per-book line and an error excerpt (13). H:
+  `?errtest=1` (a new `urlSuffix` option in boot.js) fires
+  exactly one synthetic report that names itself (3). I:
+  statics — the rules carry both collections with the
+  create-only errors write and the plainly-stated stats
+  trust; the manifest and the favicon are off Drive and on
+  `img/icon-512.jpg` at 192 + 512; the file exists (11).
+- **Regressions, identical on both runs:** test34 104/0,
+  test33 79/0, test32 66/0, test31 69/0, test30 44/0,
+  test29 18/0, sw-sim 24/0. The version pins in test32
+  (G8–G12), test34 (V1–V5) and sw-sim (V1–V3, I1–I2)
+  advanced 41 → 42 with the trio, as each phase does.
+- Inline script + sw.js `node --check` clean; campaign.json
+  parses, changelog head v42 (round-trip verified before
+  the insert).
+- NOT verified (no headless browser on this VM): the live
+  pipeline end-to-end — that is precisely what `?errtest=1`
+  is for: the parent opens the live site with the flag,
+  then reads the Señales block (after the rules publish) or
+  the console, and the synthetic report should be there.
+  Real-device icon rendering (home-screen install) is
+  Victor's phone's word, as ever.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `BUILD-NOTES.md`, `campaign.json`,
+`manifest.webmanifest`, `firestore.rules`. No binaries —
+the icon was already in the repo. **`firestore.rules` must
+ALSO be published in the Firebase console** — the repo push
+does not deploy it, and until it lands, the beacon and the
+counters write into a void the rules deny (silently, by
+design) and Señales reads empty. (The harness/ folder is
+local tooling and is not part of the site.)

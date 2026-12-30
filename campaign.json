@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 42,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "La taberna ahora avisa sola si algo se rompe, sin que nadie tenga que descubrirlo en su teléfono, y su icono de inicio ya vive en casa, servido por la propia taberna."
+        ],
+        "en": [
+          "The tavern now speaks up on its own if something breaks — nobody has to discover it on their phone first — and its home-screen icon lives at home now, served by the tavern itself."
+        ]
+      }
+    },
+    {
       "v": 41,
       "date": "2026-12-30",
       "notes": {

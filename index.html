@@ -7,8 +7,8 @@
 <meta name="description" content="Las novelas y audiolibros de nuestras sesiones, en español e inglés. / The novels and audiobooks of our sessions, in Spanish and English.">
 <meta name="theme-color" content="#241610">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="https://drive.google.com/thumbnail?id=1ze7cnDi-BDITnVrUsf1PIau_y3w78sg8&sz=w192">
-<link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1ze7cnDi-BDITnVrUsf1PIau_y3w78sg8&sz=w192">
+<link rel="icon" href="img/icon-512.jpg">
+<link rel="apple-touch-icon" href="img/icon-512.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
@@ -1443,6 +1443,11 @@ const STR = {
       dmPrep:'Tu preparación', dmPrepWitch:'Carpeta de la campaña (Drive)', dmPrepShelf:'El estante de libros (Drive)',
       dmNext:'Próxima sesión', dmRefresh:'Actualizar', dmLock:'Cerrar el rincón',
       dmClaims:'Rincones reclamados', dmClaimsEmpty:'Nadie ha reclamado su rincón todavía.',
+      dmSignals:'Señales de la taberna', dmSignalsEmpty:'Todavía no hay señales: la taberna está en silencio.',
+      dmSigApp:'Aperturas de la app', dmSigBook:'Libros abiertos', dmSigPlay:'Capítulos escuchados',
+      dmSigLt:'Salas de Escuchar juntos creadas', dmSigGrades:'Calificaciones enviadas', dmSigDl:'Capítulos descargados',
+      dmSigErrors:'Errores recientes', dmSigNoErrors:'Ningún error registrado: la casa está sana.',
+      dmSigNote:'Solo cuentas técnicas y anónimas: cuántas veces se abre la app, se escucha o se descarga — nunca quién, nunca qué se lee.',
       dmRelease:'Liberar', dmReleased:'Rincón liberado.',
       dmImport:'Importar análisis', dmImportDone:'Análisis importados a los rincones.',
       dmImportFail:'No se pudo importar el análisis.',
@@ -1592,6 +1597,11 @@ const STR = {
       dmPrep:'Your prep', dmPrepWitch:'Campaign folder (Drive)', dmPrepShelf:'The book shelf (Drive)',
       dmNext:'Next session', dmRefresh:'Refresh', dmLock:'Lock the corner',
       dmClaims:'Claimed corners', dmClaimsEmpty:'Nobody has claimed their corner yet.',
+      dmSignals:'Signals from the tavern', dmSignalsEmpty:'No signals yet: the tavern is quiet.',
+      dmSigApp:'App opens', dmSigBook:'Books opened', dmSigPlay:'Chapters played',
+      dmSigLt:'Listen Together rooms created', dmSigGrades:'Grades submitted', dmSigDl:'Chapters downloaded',
+      dmSigErrors:'Recent errors', dmSigNoErrors:'No errors recorded: the house is healthy.',
+      dmSigNote:'Technical, anonymous counts only: how often the app opens, a chapter plays or downloads — never who, never what is read.',
       dmRelease:'Release', dmReleased:'Corner released.',
       dmImport:'Import insights', dmImportDone:'Insights imported into the corners.',
       dmImportFail:'The insights could not be imported.',
@@ -1841,7 +1851,7 @@ function langSwitchApply(sw){
 }
 
 async function load(){
-  try{ CAMP=await (await fetch('campaign.json')).json(); }catch(e){ CAMP=null; }
+  try{ CAMP=await (await fetch('campaign.json')).json(); }catch(e){ CAMP=null; try{ FB.reportError('data', 'campaign.json failed to load'); }catch(e2){} }
   /* Phase 28: the moment campaign data exists, repair the two
      Inicio slots that render from it. A render can beat load() to
      the screen — a Firebase callback paints the restored window
@@ -4648,7 +4658,7 @@ window.__p17Test={
    what it always was: the key to a friends' library, not a
    vault — the Firebase console is still Victor's fallback. */
 const DM={cfg:null, load:'idle', open:false, grades:null, err:'', claims:null, importMsg:'',
-          transferMsg:'', releaseArm:false};
+          transferMsg:'', releaseArm:false, signals:null};
 /* A config/dm doc counts as an ACCOUNT claim only in the new
    shape — uid AND email. Anything else (an anonymous-era doc,
    which carries a hash instead of an email) is a superseded
@@ -4674,6 +4684,12 @@ function dmLoadGrades(){
 function dmLoadClaims(){
   FB.cnAllClaims(list=>{ DM.claims=list; if(DM.open) renderDM(); });
 }
+/* Phase 35: the signals readout rides the same load cycle as the
+   inbox and the claims — fetched only once the gate has opened
+   for the owning account, never before, never for anyone else. */
+function dmLoadSignals(){
+  FB.dmFetchSignals(res=>{ DM.signals=res; if(DM.open) renderDM(); });
+}
 function dmImportInsights(btn){
   fetch('insights-seed.json').then(r=>r.json()).then(seed=>{
     Object.keys(seed||{}).forEach(bookId=>{
@@ -4682,7 +4698,7 @@ function dmImportInsights(btn){
     DM.importMsg=t().dmImportDone; renderDM();
   }).catch(()=>{ DM.importMsg=t().dmImportFail; renderDM(); });
 }
-function dmLock(){ DM.open=false; DM.grades=null; DM.claims=null; DM.err=''; DM.transferMsg=''; DM.releaseArm=false; renderDM(); }
+function dmLock(){ DM.open=false; DM.grades=null; DM.claims=null; DM.signals=null; DM.err=''; DM.transferMsg=''; DM.releaseArm=false; renderDM(); }
 function dmCornerSectionHTML(){
   if(S.identity!=='dm') return '';
   return '<section class="board dmcorner"><h2 class="board-ttl">'+esc(t().dmTitle)+'</h2>'
@@ -4745,7 +4761,7 @@ function renderDM(){
   }
   slot.innerHTML=dmContentsHTML();
   const rf=document.getElementById('dmRefresh');
-  if(rf) rf.onclick=()=>{ DM.grades=null; DM.claims=null; renderDM(); dmLoadGrades(); dmLoadClaims(); };
+  if(rf) rf.onclick=()=>{ DM.grades=null; DM.claims=null; DM.signals=null; renderDM(); dmLoadGrades(); dmLoadClaims(); dmLoadSignals(); };
   const lk=document.getElementById('dmLockBtn');
   if(lk) lk.onclick=dmLock;
   const im=document.getElementById('dmImport');
@@ -4776,14 +4792,14 @@ function dmDoClaim(){
   const doc={uid:FB.uid, email:dmMyEmail(), claimedAt:Date.now()};
   FB.dmWriteCfg(doc, ok=>{
     if(!ok){ DM.err=t().dmWriteFail; renderDM(); return; }
-    DM.cfg=doc; DM.open=true; DM.grades=null; DM.claims=null;
+    DM.cfg=doc; DM.open=true; DM.grades=null; DM.claims=null; DM.signals=null;
     DM.transferMsg=''; DM.releaseArm=false;
-    renderDM(); dmLoadGrades(); dmLoadClaims();
+    renderDM(); dmLoadGrades(); dmLoadClaims(); dmLoadSignals();
   });
 }
 function dmDoOpen(){
-  DM.err=''; DM.open=true; DM.grades=null; DM.claims=null;
-  renderDM(); dmLoadGrades(); dmLoadClaims();
+  DM.err=''; DM.open=true; DM.grades=null; DM.claims=null; DM.signals=null;
+  renderDM(); dmLoadGrades(); dmLoadClaims(); dmLoadSignals();
 }
 function dmDoAccept(){
   if(!FB.isGoogle) return;
@@ -4791,9 +4807,9 @@ function dmDoAccept(){
   const doc={uid:FB.uid, email:dmMyEmail(), claimedAt:Date.now()};
   FB.dmWriteCfg(doc, ok=>{
     if(!ok){ DM.err=t().dmWriteFail; renderDM(); return; }
-    DM.cfg=doc; DM.open=true; DM.grades=null; DM.claims=null;
+    DM.cfg=doc; DM.open=true; DM.grades=null; DM.claims=null; DM.signals=null;
     DM.transferMsg=''; DM.releaseArm=false;
-    renderDM(); dmLoadGrades(); dmLoadClaims();
+    renderDM(); dmLoadGrades(); dmLoadClaims(); dmLoadSignals();
   });
 }
 function dmDoTransfer(){
@@ -4816,7 +4832,7 @@ function dmDoTransferCancel(){
 function dmDoRelease(){
   FB.dmDeleteCfg(ok=>{
     if(!ok){ DM.transferMsg=t().dmWriteFail; DM.releaseArm=false; renderDM(); return; }
-    DM.cfg=null; DM.open=false; DM.grades=null; DM.claims=null;
+    DM.cfg=null; DM.open=false; DM.grades=null; DM.claims=null; DM.signals=null;
     DM.err=''; DM.transferMsg=''; DM.releaseArm=false;
     renderDM();
   });
@@ -4908,6 +4924,47 @@ function dmContentsHTML(){
     h+='<div class="dmrow"><button class="btn" id="dmReleaseArm" type="button">'+esc(t().dmReleaseCorner)+'</button></div>';
   }
   h+='<p class="dmnote">'+esc(t().dmGateNote)+'</p>';
+  /* Phase 35: Señales — the tavern's pulse and its bumps, read
+     from the stats counters and the error beacon. Aggregate and
+     anonymous by construction (see FB.stat and the beacon): this
+     block can say the house was opened, never who opened it. */
+  h+='<h3 class="dmsec">'+esc(t().dmSignals)+'</h3>';
+  if(DM.signals===null){ h+='<p class="gbnote">'+esc(t().dmLoading)+'</p>'; }
+  else{
+    const st=DM.signals.stats||{};
+    const num=k=>st[k]||0;
+    const rows=[
+      [t().dmSigApp, num('app_open'), num('app_open_v'+SHELL_VERSION)],
+      [t().dmSigBook, num('book_open'), 0],
+      [t().dmSigPlay, num('chapter_play'), 0],
+      [t().dmSigLt, num('lt_room_created'), 0],
+      [t().dmSigGrades, num('grade_submitted'), 0],
+      [t().dmSigDl, num('download_done'), 0]
+    ];
+    const anyCount=rows.some(r=>r[1]>0);
+    if(!anyCount && !(DM.signals.errors && DM.signals.errors.length)){
+      h+='<p class="gbnote">'+esc(t().dmSignalsEmpty)+'</p>';
+    }else{
+      h+='<div class="dmavg">'+rows.map(r=>'<span>'+esc(r[0])+' <b>'+r[1]+'</b>'
+        +(r[2]? ' <span class="dmnote">(v'+SHELL_VERSION+': '+r[2]+')</span>' : '')+'</span>').join('')+'</div>';
+      LIB.forEach(b=>{
+        const bo=num('book_open_'+b.id), cp=num('chapter_play_'+b.id);
+        if(bo||cp) h+='<p class="gbnote">'+esc(dmBookTitle(b.id))+' — '+esc(t().dmSigBook)+' <b>'+bo+'</b> · '+esc(t().dmSigPlay)+' <b>'+cp+'</b></p>';
+      });
+      h+='<h3 class="dmsec">'+esc(t().dmSigErrors)+'</h3>';
+      const errs=DM.signals.errors||[];
+      if(!errs.length){ h+='<p class="gbnote">'+esc(t().dmSigNoErrors)+'</p>'; }
+      else{
+        errs.slice(0,5).forEach(er=>{
+          h+='<div class="dmgentry"><div class="dmghead"><span class="dmgwho">'+esc(er.kind||'error')+'</span>'
+            +'<span class="dmgbook">v'+esc(String(er.shell||''))+(er.page? ' · '+esc(er.page):'')+(er.ts? ' · '+esc(gbTime(er.ts)) : '')+'</span></div>'
+            +'<div class="dmgcomment">'+esc(er.msg||'')+'</div></div>';
+        });
+        if(errs.length>5) h+='<p class="dmnote">+'+(errs.length-5)+'</p>';
+      }
+    }
+    h+='<p class="dmnote">'+esc(t().dmSigNote)+'</p>';
+  }
   h+='<div class="dmrow"><button class="btn" id="dmRefresh" type="button">'+esc(t().dmRefresh)+'</button>'
     +'<button class="btn" id="dmLockBtn" type="button">'+esc(t().dmLock)+'</button></div>';
   return h;
@@ -5071,6 +5128,7 @@ function readPos(bookId){ const p=(S.read[bookId]||{})[S.lang]; return p? p.ch :
    chronicler hit — is a deliberate deeper link and outranks
    the player's position; it is never overwritten here. */
 function openReader(bookId){
+  FB.stat('book_open'); FB.stat('book_open_'+bookId); /* Phase 35: the tavern counts its doors */
   if(!followTarget){
     const tgt=playerLandingTarget(bookId);
     if(tgt) followTarget=tgt;
@@ -5615,7 +5673,10 @@ function loadSegment(i, atTime, autoplay){
      path (followVoiceChapter, below) that every segment change
      reaches the reader through. */
   followVoiceChapter(seg, i, atTime||0);
-  if(autoplay && !S.muted) audio.play().catch(()=>{});
+  if(autoplay){ /* Phase 35: a chapter set playing is counted — aggregate only, never who or where they stopped */
+    FB.stat('chapter_play'); FB.stat('chapter_play_'+P.book.id);
+    if(!S.muted) audio.play().catch(()=>{});
+  }
   ltOnSegment(); /* Phase 17: a host's room follows every segment change */
 }
 /* The reader follows the voice (Phase 13, Part B; named and shared
@@ -5995,6 +6056,7 @@ async function dlGet(seg){
     await c.put(key, res);
     const got=await c.match(key);
     DL.map[key]= got? (await got.blob()).size : dlApproxBytes(seg);
+    FB.stat('download_done'); /* Phase 35: a chapter safely on the device is counted */
   }catch(e){ DL.err=t().dlError; }
   delete DL.busy[key];
   dlRenderList();
@@ -6030,6 +6092,17 @@ window.__p32Test={
        transfer:dmDoTransfer, cancelTransfer:dmDoTransferCancel,
        release:dmDoRelease, lock:dmLock },
   auth:{ state:()=>({uid:FB.uid, isGoogle:FB.isGoogle, email:dmMyEmail()}) }
+};
+/* Test hooks (Phase 35): the beacon and the counters — their
+   state, the scrubber, the one report entry point and the stat
+   seam, plus the DM signals state — exposed the same way as the
+   earlier phases' hooks. Not used by the page itself. */
+window.__p35Test={
+  beacon:{ state:()=>({sent:BEACON.sent, queued:BEACON.queue.length, seen:Object.keys(BEACON.seen).length}),
+           report:reportError, scrub:beaconScrub, flush:beaconFlush,
+           hook:(k,m)=>FB.reportError(k,m) },
+  stat:(name)=>FB.stat(name),
+  dm:{ signals:()=>DM.signals, loadSignals:dmLoadSignals }
 };
 /* ---------- Phase 30: the volume speaks percent ----------
    S.bookVol stores the WebAudio GAIN (0..1.6, Phase 10), but no
@@ -6182,6 +6255,9 @@ audio.addEventListener('error', ()=>{
   // Walk the source chain for this segment: primary host, then the alternate, then plain mode.
   if(!P.book) return;
   const seg=P.queue[P.idx]; if(!seg) return;
+  /* Phase 35: the beacon hears it too — deduped per source, so
+     the retry walk below reports a failing segment once. */
+  try{ FB.reportError('audio', 'segment failed to load: '+(seg.src||'')); }catch(e){}
   P.attempt=(P.attempt||0)+1;
   const tPos=audio.currentTime||0; const go=P.autoplayWanted || !audio.paused;
   applySource(seg, P.attempt, tPos, go);
@@ -6312,6 +6388,7 @@ function ltHostStart(){
      SHEET's flag now.) */
   LT.open=false;
   ltPublish(); /* set-with-merge creates the doc */
+  FB.stat('lt_room_created'); /* Phase 35: rooms are counted as they are made */
   ltJoinPresence();
   ltStartTimers();
   renderLT();
@@ -7264,7 +7341,7 @@ const FB={
           if(wasReady && prevUid && prevUid!==user.uid){
             FB.syncProgress(); FB.syncBookmarks();
             if(typeof CN!=='undefined' && CN.onUidChange) CN.onUidChange();
-            if(typeof DM!=='undefined'){ DM.cfg=null; DM.load='idle'; DM.open=false; DM.grades=null; DM.claims=null; DM.err=''; DM.transferMsg=''; DM.releaseArm=false; }
+            if(typeof DM!=='undefined'){ DM.cfg=null; DM.load='idle'; DM.open=false; DM.grades=null; DM.claims=null; DM.signals=null; DM.err=''; DM.transferMsg=''; DM.releaseArm=false; }
           }
           FB._onReady();
           renderAccount(); renderCorner();
@@ -7275,6 +7352,13 @@ const FB={
   },
   _onReady(){
     if(this.ok) return; this.ok=true;
+    /* Phase 35: the app counts its own opening — once per load,
+       in total and under this shell's number, so the DM corner
+       can see which shells the table is actually running. */
+    this.stat('app_open'); this.stat('app_open_v'+SHELL_VERSION);
+    /* Phase 35: errors reported before the backend woke are
+       flushed now (the beacon keeps at most a couple in memory). */
+    try{ beaconFlush(); }catch(e){}
     const cbs=this._readyCbs.splice(0); cbs.forEach(cb=>{ try{ cb(); }catch(e){} });
     this.syncProgress();
     this.syncBookmarks();
@@ -7422,6 +7506,21 @@ const FB={
         .set({count: firebase.firestore.FieldValue.increment(1)}, {merge:true}).catch(()=>{});
     }catch(e){}
   },
+  /* --- Signals (Phase 35): aggregate counters in stats/{name},
+     each a single {count} doc bumped with FieldValue.increment —
+     the reactions pattern, pointed at the tavern's own pulse.
+     ANONYMOUS AND AGGREGATE ONLY: a counter names an EVENT (the
+     app opened, a chapter played), never a person — no uid, no
+     identity, no book position is ever written here. Fire-and-
+     forget exactly like the beacon: if the backend is down the
+     count is simply not taken, and nothing on screen changes. --- */
+  stat(name){
+    if(!this.ok || !this.db || !name) return;
+    try{
+      this.db.collection('stats').doc(String(name))
+        .set({count: firebase.firestore.FieldValue.increment(1)}, {merge:true}).catch(()=>{});
+    }catch(e){}
+  },
   /* --- Listen Together (Phase 17): rooms/{code} carries the shared
      playback state; rooms/{code}/members/{uid} is presence, written
      only by its owner (see firestore.rules). All transport lives
@@ -7548,6 +7647,39 @@ const FB={
         .then(snap=>{ const out=[]; snap.forEach(d=>out.push(d.data())); cb(out); })
         .catch(()=>cb(null));
     }catch(e){ cb(null); }
+  },
+  /* --- Signals readout (Phase 35): the DM corner's one look at
+     the stats counters and the error beacon's catch. Read ONLY
+     from the corner, ONLY for the owner (the rules open both
+     collections to the config/dm uid alone) — the same discipline
+     as dmFetchGrades. Error timestamps arrive as Firestore
+     Timestamps; they are normalised to epoch ms here so the
+     corner renders them with the house's gbTime. --- */
+  dmFetchSignals(cb){
+    if(!this.db){ cb(null); return; }
+    const out={stats:{}, errors:null};
+    let pending=2;
+    const done=()=>{ if(--pending===0) cb(out); };
+    try{
+      this.db.collection('stats').get()
+        .then(snap=>{ snap.forEach(d=>{ out.stats[d.id]=(d.data()||{}).count||0; }); done(); })
+        .catch(()=>done());
+    }catch(e){ done(); }
+    try{
+      this.db.collection('errors').orderBy('ts','desc').limit(50).get()
+        .then(snap=>{
+          const list=[];
+          snap.forEach(d=>{
+            const v=d.data()||{};
+            let ts=v.ts;
+            if(ts && typeof ts.toMillis==='function'){ try{ ts=ts.toMillis(); }catch(e){} }
+            else if(ts && typeof ts.seconds==='number'){ ts=ts.seconds*1000; }
+            list.push({kind:v.kind||'', msg:v.msg||'', shell:v.shell||'', page:v.page||'', ts:(typeof ts==='number'? ts : null)});
+          });
+          out.errors=list; done();
+        })
+        .catch(()=>done());
+    }catch(e){ done(); }
   },
   /* --- Google sign-in (Phase 19; REWORKED Phase 20, urgent) ---
      Victor's phone (Android in-app browser/WebView) made the v26
@@ -7850,6 +7982,81 @@ try{
 }catch(e){}
 window.addEventListener('load', fbBoot);
 setTimeout(fbBoot, 2500);
+
+/* ---------- The tavern's own voice (Phase 35): error beacon ----------
+   For 34 phases every defect was found by Victor, on his phone,
+   after shipping — the app had no way to say "I broke". This
+   beacon is that voice, and it is deliberately a small one:
+   · WHAT it sends: ONE create-only doc in the `errors`
+     collection — {kind, msg, shell, page, ts}. The message is
+     scrubbed (anything that looks like an email or a URL query
+     string is cut) and truncated to ~300 chars. NO identity,
+     NO user content, NO book text — a technical signal, never
+     a diary.
+   · HOW it behaves: fire-and-forget, always. It never throws,
+     never blocks the UI, and silently no-ops when Firebase is
+     unreachable or the visitor is offline — reports made
+     before the backend wakes are kept in memory (at most a
+     couple) and flushed by FB._onReady; the rest are dropped.
+   · HOW MUCH: at most 5 reports per session, and an identical
+     message is reported once per session — a broken loop must
+     not become a flood.
+   · WHO reads it: only the DM, in his corner (firestore.rules
+     opens `errors` reads to the config/dm uid alone).
+   The self-test: opening the site with ?errtest=1 fires ONE
+   synthetic report (kind 'selftest'), so the pipeline can be
+   proven end-to-end on the live site without breaking
+   anything on purpose. */
+const BEACON={ sent:0, seen:{}, queue:[] };
+function beaconScrub(msg){
+  let m=String(msg==null? '' : msg);
+  m=m.replace(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/g, '[correo]');
+  m=m.replace(/((?:https?:\/\/|www\.)[^\s?#'"]+)\?[^\s'"]*/g, '$1');
+  m=m.replace(/\s+/g, ' ').trim();
+  return m.slice(0, 300);
+}
+function beaconPage(){ try{ return curTab()||''; }catch(e){ return ''; } }
+function beaconSend(doc){
+  if(!FB.ok || !FB.db){
+    if(BEACON.queue.length<3) BEACON.queue.push(doc);
+    return;
+  }
+  try{ FB.db.collection('errors').add(doc).catch(()=>{}); }catch(e){}
+}
+function beaconFlush(){
+  const q=BEACON.queue.splice(0);
+  q.forEach(d=>beaconSend(d));
+}
+function reportError(kind, msg){
+  try{
+    const clean=beaconScrub(msg);
+    const key=String(kind||'error')+':'+clean;
+    if(BEACON.seen[key]) return;          /* the same break, once */
+    if(BEACON.sent>=5) return;            /* a session's whole budget */
+    BEACON.seen[key]=1; BEACON.sent++;
+    beaconSend({
+      kind:String(kind||'error'), msg:clean, shell:SHELL_VERSION, page:beaconPage(),
+      ts:(typeof firebase!=='undefined' && firebase.firestore && firebase.firestore.FieldValue)
+        ? firebase.firestore.FieldValue.serverTimestamp() : Date.now()
+    });
+  }catch(e){ /* the beacon itself must never become the error */ }
+}
+/* The manual hook the house's catch paths call where it is cheap
+   (the audio element's failure walk, the campaign fetch) — the
+   same reportError, wearing the FB name those paths already use. */
+FB.reportError=(kind, msg)=>reportError(kind, msg);
+window.addEventListener('error', e=>{
+  reportError('error', (e && (e.message || (e.error && e.error.message))) || '');
+});
+window.addEventListener('unhandledrejection', e=>{
+  const r=e && e.reason;
+  reportError('rejection', (r && r.message) || r || '');
+});
+try{
+  if(/[?&]errtest=1(?:&|$)/.test(window.location.search||'')){
+    FB.ready(()=>reportError('selftest', 'Synthetic beacon test — fired on purpose (?errtest=1).'));
+  }
+}catch(e){}
 
 /* ---------- Identity: "¿Quién eres?" (display name only, zero friction) ---------- */
 function identityName(){
@@ -8559,6 +8766,7 @@ function loadGrades(){ try{ return JSON.parse(localStorage.getItem(GRADES_KEY))|
 function persistGrade(bookId, entry){
   const all=loadGrades(); all[bookId]=entry;
   try{ localStorage.setItem(GRADES_KEY, JSON.stringify(all)); }catch(e){}
+  FB.stat('grade_submitted'); /* Phase 35: submissions are counted at this single seam — the grade itself stays DM-only */
   FB.postGrade(bookId, entry);
   /* Phase 19: the owner's own unlock proof, readable back by the
      owner (gradedMarks) — the grade doc itself stays DM-only. */
@@ -8728,7 +8936,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    target version: even if the SW somehow serves the old shell
    again after the reload, this page will not reload twice for the
    same version. Offline or a failed check: silence. */
-const SHELL_VERSION=41;
+const SHELL_VERSION=42;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

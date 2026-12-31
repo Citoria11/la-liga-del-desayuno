@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 51,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "El libro ya tiene mapa: en el reproductor, en los controles y junto al título verás todos los capítulos con su duración, cuáles ya terminaste y dónde vas — y un toque en cualquiera te lleva directo a él, en la página y en la voz."
+        ],
+        "en": [
+          "The book has a map now: in the player, in the controls and beside the title you will see every chapter with its length, which ones you have finished and where you are — and one tap on any of them takes you straight there, on the page and in the voice."
+        ]
+      }
+    },
+    {
       "v": 50,
       "date": "2026-12-30",
       "notes": {

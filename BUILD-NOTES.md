@@ -7802,3 +7802,127 @@ workflow file is NOT in the push paths — its local edit is
 source parity only (see the completion note above); the
 harness/ folder is local tooling and is not part of the
 site. No rules changes, no binaries.
+
+
+# Phase 44 — The book has a map: one chapter list for player and reader (shell v51)
+
+## Why
+
+Horizon 1 is exhausted (Phases 30/31 listening basics, 31+35
+offline + icons, 35 beacon + counters; Route 2's mastering was
+done in the book pipeline itself — the v4 files ship mastered).
+The highest-leverage unfinished move was Horizon 2 #7
+(Routes 1+3): the chapter map. A 24-minute chapter was opaque:
+the player had segment prev/next and a slider, the reader had
+the orb's dropdown, and neither surface could show the book's
+shape — its chapters, their lengths, where you stand in them.
+Route 6's push half waits on infrastructure this run may not
+touch (Firebase console settings), so the map went first.
+
+## What was built
+
+- **One derived component.** `chapMapRows(b)` computes the map
+  from data the app already keeps — nothing new is stored:
+  durations from the book's own segment list; per-chapter state
+  from the same S.read / S.listen state `bookProgress` reads (a
+  chapter counts as passed exactly where bookProgress counts
+  it, so the map and the Inicio ring can never disagree); the
+  in-progress chapter's heard fraction from the stored listen
+  position, drawn as a slim bar on its row. The sheet's head
+  carries the book progress (done of total, %).
+- **Two doors, one jump.** The sheet (`#chapSheetWrap`, the LT
+  sheet's walnut skin and dismissal family — scrim, ✕, Esc,
+  swipe-down on the head; focus lands on the current row) opens
+  from the reader chrome and from the player bar's new Chapters
+  pill (`#pChaps`, in the pill row beside Find-me, sharing its
+  inert-until-a-book-loads rule via findSync). The reader
+  chrome gains the progress line Route 3 asked for: "Capítulo
+  X de Y · Z% del libro", a slim bar, and the map button —
+  always visible, no orb needed. A tap on a row takes the ONE
+  shared jump (`jumpToChapter`): the page moves (setChapter)
+  and, unless a Listen Together guest (whose voice belongs to
+  the room), the player moves to the same chapter — playing
+  stays playing, paused stays paused. The orb's chapter select
+  was refactored onto the same jump (its Phase 30 rule,
+  promoted to the shared path), so select, sheet and pill can
+  never diverge.
+- **Two invariants bit, and were honoured.** The first build
+  put a map row in the orb's Escuchar drawer: test33's height
+  model went 551 → 596 against the 592 budget (a real Phase 36
+  constraint — the panel head must survive on a cluttered
+  phone). Moving the button into the select's own row broke
+  test34 C3 instead (Phase 34: the select is the only child of
+  its row, so nothing squeezes it). The orb door was dropped:
+  the map's doors are the player and the reader chrome, which
+  is what the roadmap's "build once, use in both" names. Both
+  suites pass unmodified.
+- **chromeBlocked learns the sheet**: while the map is open
+  the chrome stays put, like the LT sheet and the orb panel.
+- **The budget, held the established way.** index.html lands
+  at 530,609 B — inside Phase 38's 535,000 pin. The room came
+  from condensing 27 historical comment blocks (Phases
+  9–38) with their substance kept, the Phase 41/42 method.
+
+## Verification (each suite run twice, identical results)
+
+- **test44.js (Phase 44, NEW): 47 pass / 0 fail** — D the
+  derived data against seeded progress (durations 15:11 /
+  22:13 from the real segments; finished / current / ahead
+  states in ES; the sheet head's "2 de 6 · 33%") · F the
+  half-heard chapter's bar at exactly 50% (666 of 1,333 s) and
+  NOT called finished · R the reader chrome line (chapter x
+  of y + book %) · S the sheet (opens, titled, focus lands on
+  a row, Esc + scrim dismiss) · J the jump (sheet closes,
+  page AND voice land on chapter 4, paused stays paused) · P
+  the player pill (inert with no book, wakes with one, opens
+  its book's map) · O the orb select (still the only child of
+  its row; its change takes the shared jump, voice follows) ·
+  E the map in English · V the trio at 51.
+- Regressions, twice each, unmodified except the version pins
+  (advanced 50 → 51 in test32 G, test34 V, test35 A2/B5,
+  test37 V, test38 V, test39 H/V, test40 V, test41 seed/V,
+  test42 V, test43 V, sw-sim V/I; the changelog-content checks
+  now pin the v51 note's wording — mapa/map): test29 18/0 ·
+  test30 44/0 · test31 69/0 · test32 66/0 · test33 79/0 ·
+  test34 104/0 · test35 64/0 · test36 45/0 · test37 175/0 ·
+  test38 66/0 · test39 39/0 · test40 57/0 · test41 35/0 ·
+  test42 55/0 · test43 57/0 · sw-sim 30/0. **1,050 checks in
+  all, twice.** (Two single-check failures seen mid-build —
+  test36 once, test34 once — did not reproduce in either full
+  run or in isolation; the two that DID reproduce, test33 G1
+  and test34 C3, were real and are the story above.)
+- Spoiler grep on the shipped files: zero occurrences of the
+  other hags' names, the thief names, the workshop location,
+  or the four recovered-item names. The map reads nothing but
+  the book's own chapter list, by construction.
+
+## Version
+
+Trio → 51 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v51`, version.json `{"shell": 51}`) with the
+bilingual v51 changelog entry in campaign.json in the same
+change: the book has a map now — every chapter with its
+length, which ones you have finished and where you are, and
+one tap takes you straight there, on the page and in the
+voice. No Firestore rules changes, no CORE membership
+changes, no binaries. The version.json push is the mirror
+workflow's cue: the Firebase door should reach v51 on its
+own within minutes.
+
+## The model's honesty
+
+The harness proves the derived rows, the states, the jump and
+the dismissal family against the real shipped files, in both
+languages. It cannot prove the sheet's feel on a phone — its
+height against a FULL player at 360px, the pill row's wrap
+with a third pill in it (the row wraps by design since Phase
+34, but Victor's phone is the witness), or VoiceOver's path
+through the rows. The live fingerprint owed is Victor's: open
+a book, tap Capítulos in the player, jump mid-book, and
+confirm page and voice land together.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `campaign.json`, `BUILD-NOTES.md`,
+`ROADMAP-PROFESSIONAL.md`. No rules changes, no binaries.

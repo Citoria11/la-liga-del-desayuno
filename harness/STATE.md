@@ -5,17 +5,13 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 54** (Phase 48). The number lives ONLY in `version.json`;
+- **Shell 55** (Phase 50). The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
-- **Phase 49, Stage 1 DONE (Stage 2 pending):** the complete
-  site tree now also lives in `docs/` and **`docs/` is
-  canonical** — all rig tooling reads/stamps `docs/`. The root
-  copies of the site files are the **frozen v54 fallback**:
-  both doors still serve them, and NO app change may be made
-  to a root copy from here on. Stage 2 (authorized separately)
-  flips the Pages source to /docs, points firebase.json's
-  public at docs/, re-aims the mirror trigger at
-  docs/version.json, and only then deletes the root copies.
+- **Phase 49 DONE (both stages):** **`docs/` is the served tree
+  on both doors** — all rig tooling reads/stamps `docs/`. The
+  root copies of the site files remain in the repo as unserved
+  duplicates (hygiene follow-up); NO app change may be made
+  to a root copy.
 - **Doors (same bytes, two networks):**
   GitHub Pages — https://citoria11.github.io/la-liga-del-desayuno/
   Firebase Hosting — https://la-liga-del-desayuno.web.app
@@ -63,7 +59,7 @@ re-teach what this file should say, fix this file.
   doors' version.json until they serve the shell or time out.
 - `harness/FINGERPRINT-LEDGER.md` — owed real-device checks.
   **A phase is not done until its new owed checks are entered.**
-- Suites: `harness/test29.js` … `test46.js` + `sw-sim.js`, all
+- Suites: `harness/test29.js` … `test50.js` + `sw-sim.js`, all
   booting the real app through `harness/boot.js` (jsdom).
 
 ## File map
@@ -79,7 +75,7 @@ re-teach what this file should say, fix this file.
   web identifiers (safe to ship).
 - **Repo root holds the workshop, not the site:**
   `firebase.json` — the Firebase door's hosting config (public
-  still "." until Stage 2; its ignore list fences the workshop
+  "docs" since Stage 2; its ignore list fences the workshop
   out of that door meanwhile). `firestore.rules` — repo copy
   only; publishing happens in the Firebase console, by hand,
   every time. `gen_readalong.py`, `crop_portraits.py`,

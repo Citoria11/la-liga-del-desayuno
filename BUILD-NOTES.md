@@ -8687,3 +8687,81 @@ docs/voices/*.mp3, docs/*.mp3. No shell bump, no rules
 changes — the version.json in this push is docs/version.json
 only, so the mirror does not stir and the doors keep serving
 the frozen root shell 54.
+
+## Phase 49 — Stage 2 COMPLETE (2026-12-30 ~23:39 CST)
+- Binary drip finished: 21 batches, all 102 binaries in repo docs/; tree verification script (harness/verify-docs-tree.py) — local docs/ vs repo docs/: 125/125 files, zero size mismatches.
+- (a) Pages source flipped to main + /docs (settings, verified persisted). (b) firebase.json public "." -> "docs" + harness/test42.js W4 pin advanced to docs/version.json (commit 8c4d16e). (c) Workflow trigger edited via web UI to paths: ["docs/version.json"] (commit 5cb2c85); manual workflow_dispatch run #8 succeeded (1m21s) — Firebase redeployed from docs/.
+- (d) VERIFIED both doors: version.json shell 54; index 200; chapter MP3 200; BUILD-NOTES.md 404 on BOTH doors; harness/STATE.md 404 on BOTH doors. (The GitHub door answered 200 for BUILD-NOTES for ~4 minutes after the flip — deploy lag, then settled to 404.)
+- REMAINING HYGIENE (not served anywhere): the root copies of the site files still exist in the repo (~350 MB of duplicate binaries + the text files). Deletion is a follow-up cleanup; it affects nothing public. The served tree — the audit's concern — is now exactly docs/.
+
+## Phase 50 — The animation starter pack (2026-12-31)
+
+Victor approved the starter pack whole (2026-12-31 09:32): three
+native pieces, no video, no new assets, no blue. Shell 54 → 55.
+
+- **Hearth life (the tavern canvas).** A particle layer inside the
+  existing diorama: embers rise off the hearth's mouth (x 30–85,
+  y 330 — the fire's own coordinates) and fade; dust motes drift
+  in the window light. Caps are hard: ≤12 embers, ≤9 motes.
+  Particles step only inside `tvUpdate`, which runs only inside
+  the rAF loop — and the loop already refuses to run hidden,
+  off-tab, or under `prefers-reduced-motion` (one still frame),
+  so the still scene stays still and no new pause logic exists.
+  The cast gains idle life inside `tvDrawChar`/`tvStepChar`: the
+  binary bob is now a rounded sine (a breath), and an idle char
+  occasionally stretches (16 ticks, +2px rise). Tlahco is exempt
+  in BOTH places — his stillness is characterization, pinned by
+  test50 T9. A literal blink was NOT built: the sprite maps carry
+  no eye layer to close, so breath + stretch is the honest form
+  of the brief's "blink/stretch."
+- **End-of-book ember rain.** A `<canvas id="finEmbers">` inside
+  #finWrap (pointer-events: none — it can never take a tap) and a
+  ~3.4 s fall of gold embers fired from `bookFinish` itself —
+  exactly one call site (test50 E3), so re-opening the sheet,
+  however it happens, never re-fires it. Ember positions are a
+  pure function of elapsed time; closing the sheet mid-rain
+  stops the pen on the next frame. DPR-aware, capped at 2.
+  Silent under reduced motion (E9).
+- **Shelf→reader cover morph.** The reader header gained the
+  book's own cover (`.readercover`, the fincov treatment) — it
+  had none; the morph needs its target, and the header is better
+  with it. `openReader` now looks up the shelf card's cover via
+  `vtCoverSrc` and, only when a View Transition is available AND
+  motion is allowed, runs the same `renderReader` inside
+  `document.startViewTransition`, naming the two covers
+  `vtcover` via inline style only for the run's duration (no
+  permanent `view-transition-name` anywhere — test50 V7). The
+  audio element lives outside the swapped page: test50 M13–M16
+  pin book, segment, src and second across a stubbed morph. No
+  new localStorage keys (M17).
+- **Byte discipline.** The pack cost ~3.7 KB against 2,961 B of
+  headroom; the difference was paid by condensing historical
+  comment blocks (Phases 6/10/13/16/20/21/22/29/30 narrative) to
+  their invariant lines — the narrative lives here, per the
+  Phase 47 rule. Final: 534,820 B of the 535,000 pin.
+- **Repair found en route (pre-existing, not Phase 50's).** The
+  first rig run failed test42 F3/W4: the LOCAL tree's test42
+  still expected firebase.json `public: "."` and the local
+  workflow copy still carried the pre-Stage-2 trigger
+  (`paths: ["version.json"]` — the web-UI edit, commit 5cb2c85,
+  never flowed back into this tree). Both were aligned to the
+  Stage-2 configuration verified live on both doors on
+  2026-12-30 (public "docs", trigger docs/version.json). The
+  workflow file itself is NOT in this push — the connector
+  cannot write workflows, and the remote already carries the
+  corrected content; only the local copy and the F3 pin moved.
+- **Rig:** 1,309 pass / 0 fail across 21 suites, run twice,
+  identical. New suite test50 (52 checks): trio + changelog
+  structure, particle census and caps, stretch geometry
+  (Groto +2px, Tlahco 0), rain wiring (one call site, frames
+  drawn, no re-fire, reduced-motion refusal), morph naming
+  during/after, audio continuity, no new storage keys.
+- **Honesty — what jsdom cannot prove** (all in the fingerprint
+  ledger, rows 38–41): real 60 fps feel of the particle layer
+  and its cost on a low-end phone; VT smoothness on a mid-range
+  phone (and Chrome's snapshot behavior with the reader's
+  programmatic scroll); the ember rain's look over the real
+  sheet at 360px; the stretch reading as life rather than
+  glitch at real size. The tavern canvas is a fixed 512×384
+  pixel-art stage by design — particles are tuned to it, and
+  DPR-awareness applies to the fin canvas, not the stage.

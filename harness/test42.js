@@ -48,7 +48,7 @@ const FB_DOOR = 'https://la-liga-del-desayuno.web.app';
     s.check(!!cfg, 'F1 firebase.json parses');
     const h = (cfg && cfg.hosting) || {};
     s.eq(h.site, 'la-liga-del-desayuno', 'F2 the hosting site is the tavern’s own');
-    s.eq(h.public, '.', 'F3 the public root is the repo root — the same shelf Pages serves');
+    s.eq(h.public, 'docs', 'F3 the public root is docs/ — the same tree Pages serves (Phase 49 Stage 2)');
     const ignore = h.ignore || [];
     for (const need of ['firebase.json', '.github/**', 'harness/**', 'v4-staging/**', 'space-bodies/**',
                         '**/*.md', '**/*.py', 'insights-seed.json', 'firestore.rules', '.git/**', '.firebase/**']) {

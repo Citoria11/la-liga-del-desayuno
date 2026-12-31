@@ -228,6 +228,7 @@ main img{max-width:100%}
 .btn[disabled]{opacity:.45;cursor:default}
 .readerhead{margin:.4rem 0 0}
 .readerhead .back{margin-bottom:.6rem}
+.readercover{float:right;width:52px;height:78px;object-fit:cover;border-radius:6px;border:1px solid var(--gold-soft);margin:.1rem 0 .5rem .9rem}
 .readerhead h2{font-size:1.7rem;margin:.2rem 0 .1rem;line-height:1.2}
 .readerhead .sub{color:var(--muted);font-style:italic;margin-bottom:.8rem}
 /* Phase 10: the sticky chapter bar is GONE from the reading
@@ -833,12 +834,9 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 footer.site{max-width:760px;margin:0 auto;padding:0 1rem calc(var(--chrome-h, 0px) + 1rem);color:var(--muted);font-size:.92rem;text-align:center}
 /* ---------- Welcome window (fades in over the tavern on every fresh load) ----------
    Phase 9 geometry: a fixed, grid-centred sheet sized by the
-   DYNAMIC viewport (100dvh, 100vh fallback) so mobile URL-bar
-   chrome can never push it off-centre; the card is width-capped
-   in vw with its own internal scroll. It is only REVEALED (the
-   .win class) after window load + one rAF, so the first paint
-   is already centred. While open, a visualViewport listener
-   keeps its height/top in step with the visible area. */
+   DYNAMIC viewport (100dvh) so mobile chrome can never push
+   it off-centre; revealed (.win) only after window load + one
+   rAF; a visualViewport listener keeps it in step. */
 #welcome, #welcome *{box-sizing:border-box}
 #welcome{position:fixed;inset:0;z-index:70;display:grid;place-items:center;height:100vh;height:100dvh;padding:16px;
   background:radial-gradient(720px 420px at 50% 108%, rgba(201,106,36,.30), transparent 62%),rgba(20,10,4,.62);
@@ -1035,6 +1033,7 @@ html.lb-open, body.lb-open{overflow:hidden}
 #finWrap .ltscrim{position:absolute;inset:0;background:rgba(20,10,4,.45);opacity:0;transition:opacity .25s ease}
 #finWrap.win .ltscrim{opacity:1}
 #finWrap.win .ltsheet{opacity:1;transform:none}
+#finEmbers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .finhero{display:flex;gap:.85rem;align-items:center;margin:.2rem 0 .55rem}
 .fincov{flex:none;width:58px;height:87px;object-fit:cover;border-radius:6px;border:1px solid var(--gold-soft)}
 .finttl{font-family:Cinzel,serif;font-size:1.3rem;letter-spacing:.03em;color:#f2cf7e}
@@ -1434,6 +1433,7 @@ footer.site{transition:padding .22s ease}
      dismissal family as the other sheets. -->
 <div id="finWrap" class="hidden">
   <div class="ltscrim" id="finScrim"></div>
+  <canvas id="finEmbers" aria-hidden="true"></canvas>
   <section class="ltsheet" id="finSheetSec" role="dialog" aria-modal="true" aria-label="Fin del libro">
     <div class="ltsheet-head" id="finSheetHead">
       <span class="ltsheet-grab" aria-hidden="true"></span>
@@ -2804,14 +2804,10 @@ function renderApp(){
   syncChrome();
 }
 /* ---------- Tavern bundle (Inicio): jukebox, El tablón, guestbook peek, progress ring ----------
-   All four are additive Inicio sections riding existing
-   machinery: the jukebox uses data-trackbtn / data-ambbtn on
-   #music, the board's poll teaser reads the same POLL tallies
-   as Crónica (renderPoll keeps it in sync — no second voting
-   path), the guestbook peek renders from the same GB.entries
-   the Comunidad listener fills, and the progress ring reads
-   the same S.read / S.listen state as the continue card.
-   No new storage. */
+   All four ride existing machinery — the board's poll teaser
+   reads the same POLL tallies as Crónica (no second voting
+   path), the peek renders the same GB.entries, the ring the
+   same S.read / S.listen state. No new storage. */
 function featuredBook(){ return LIB.find(b=>coverOf(b)) || LIB[0] || null; }
 /* Chapters completed in the language being read: the read cursor counts the
    chapters before the current one; a stored listen position counts every
@@ -2950,14 +2946,10 @@ if(chapHeadEl){
 }
 /* chromeBlocked learns the new sheet: while the map is open the
    chrome stays put, like the LT sheet and the orb panel. */
-/* Phase 22: the old hearth strip is now the MANTEL — the same
-   three functions (next-session countdown, the featured book's
-   progress ring, the continue card) composed as ONE slim bar of
-   dark wood that hangs directly under the tavern frame, reading
-   as the fireplace's own mantelpiece: cover thumb, countdown,
-   a smaller ring, and the two continue buttons in a single row.
-   The renderer keeps its name (renderInicio and the countdown
-   driver below read the same ids: #cdTime, [data-cont]). */
+/* Phase 22: the old hearth strip is now the MANTEL — countdown,
+   progress ring and continue card composed as ONE slim bar
+   under the tavern frame. The renderer keeps its name (the
+   countdown driver reads the same ids: #cdTime, [data-cont]). */
 function hearthHTML(){
   const feat=featuredBook();
   if(!feat){
@@ -3003,15 +2995,11 @@ function hearthHTML(){
 }
 /* ---------- Jukebox deck (Phase 6): the 13 tracks as ONE featured plaque +
    a slim chip row. The featured track is DERIVED from the
-   shared #music state (curTrack / curAmb) — the same single
-   source of truth the hero button, card theme buttons, reader
-   ambience toggle and the autoplay fade-in sync through
-   refreshTrackButtons / refreshAmbienceButton, both of which
-   also call refreshDeck(). deckSel only remembers the
-   selection while nothing deck-shaped is loaded. Chips keep
-   the old plaque toggle semantics; prev/next step through the
-   shipped order and start the track they land on, wrapping,
-   skipping src-less entries. ---------- */
+   shared #music state (curTrack / curAmb) — the one source of
+   truth every play surface syncs through refreshTrackButtons
+   / refreshAmbienceButton (both also call refreshDeck()).
+   Chips keep the old plaque toggle semantics; prev/next step
+   the shipped order, wrapping, skipping src-less entries. --- */
 let deckSel=0;
 function deckTracks(){
   if(!CAMP) return [];
@@ -3131,7 +3119,7 @@ function bindDeck(root){
    sprite scale and baselines are untouched; the new band
    above (y 0–144) is high tavern wall. */
 const TVW=512, TVH=384, TVDY=144, TVFLOOR=344, TVCTOP=294, TVSC=2;
-const tav={raf:0, run:0, ctx:null, cvEl:null, tick:0, last:0, trail:[], chars:[], velk:null, bubble:null, nextBubble:0};
+const tav={raf:0, run:0, ctx:null, cvEl:null, tick:0, last:0, trail:[], chars:[], velk:null, bubble:null, nextBubble:0, parts:[]};
 function tavReduced(){ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
 function tvR(x,y,w,h,c){ const C=tav.ctx; C.fillStyle=c; C.fillRect(x,y,w,h); }
 function tvSpr(map, pal, x, y, sc, flip){
@@ -3436,11 +3424,11 @@ const TV_CHARS=[
          {x:66,base:TVFLOOR,layer:'front',face:-1,idle:[500,800]}]}
 ];
 function tvInitRoom(){
-  tav.tick=0; tav.trail=[]; tav.bubble=null; tav.nextBubble=150;
+  tav.tick=0; tav.trail=[]; tav.bubble=null; tav.nextBubble=150; tav.parts=[];
   tav.chars=TV_CHARS.map((d,i)=>{
     const p=d.posts[0];
     return {def:d, post:0, x:p.x, base:p.base, layer:p.layer, face:p.face,
-      state:'idle', timer:50+i*45+Math.floor(Math.random()*50), legs:[], destPost:0,
+      state:'idle', timer:50+i*45+Math.floor(Math.random()*50), legs:[], destPost:0, stretch:0,
       hasBowl:false, bowlRest:0, ph:Math.random()*6.28, dx:p.x, dy:p.base-d.h*TVSC, cx:p.x+d.w, topY:p.base-d.h*TVSC};
   });
   tav.velk={isVelk:true, mode:'fly', va:0.6, t:300+Math.floor(Math.random()*160),
@@ -3460,6 +3448,8 @@ function tvStartWalk(c){
 }
 function tvStepChar(c){
   if(c.state==='idle'){
+    if(c.stretch>0) c.stretch--;
+    else if(c.def.id!=='tlahco' && Math.random()<0.0016) c.stretch=16; /* Phase 50: now and then, a stretch (never Tlahco — his stillness is his) */
     if(--c.timer<=0){
       if(tvWalkers()>=2) c.timer=40+Math.floor(Math.random()*40);
       else tvStartWalk(c);
@@ -3532,15 +3522,11 @@ function tvThreadsFor(id){
     .map(q=>({title:q.title[S.lang], status:q.status[S.lang]})).filter(x=>x.title);
 }
 function tvThreadText(th){ return th.title+' · '+th.status; }
-/* Phase 20 (third addition): the table's PREDICTION is tavern
-   talk too. The lines live in campaign.json beside the
-   prediction itself (prediction.bubbleLines {open|waiting:
-   {charId: {es, en}}}) — short in-character musings ABOUT the
-   question (opinions and wagers, never invented plot facts;
-   Bavlorna is discussed, never depicted), so when K swaps the
-   prediction per book the talk follows the data. Two sets:
-   `open` while the table can still bet, `waiting` once it is
-   locked or revealed. No lines → the pool is empty. */
+/* Phase 20: the table's PREDICTION is tavern talk too. The
+   lines live in campaign.json (prediction.bubbleLines
+   {open|waiting: {charId: {es, en}}}) — musings ABOUT the
+   question, never invented plot facts; Bavlorna is discussed,
+   never depicted. No lines → the pool is empty. */
 function tvPredFor(id){
   const p=CAMP&&CAMP.prediction; if(!p || !p.bubbleLines) return [];
   const set=(predPhase()==='open')? p.bubbleLines.open : p.bubbleLines.waiting;
@@ -3602,6 +3588,7 @@ function tvUpdate(){
   tvStepVelk();
   tav.chars.forEach(c=>{ if(c.bowlRest>0) c.bowlRest--; });
   tvBubbleStep();
+  tvParts();
 }
 function tavTap(e){
   if(tavReduced()) return;
@@ -3624,7 +3611,8 @@ function tvDrawChar(c){
   let bob=0;
   if(d.id==='tlahco' && !walking) bob=0; /* his stillness */
   else if(walking) bob=((tk>>1)%2)? -1 : 0;
-  else bob=(Math.sin(tk*0.07+c.ph)>0.2)? 1 : 0;
+  else bob=Math.round(Math.sin(tk*0.07+c.ph)); /* Phase 50: a breath, not a switch */
+  if(!walking && c.stretch>0 && d.id!=='tlahco') bob-=2; /* Phase 50: the stretch rises above the breath */
   let map=d.map;
   if(walking && d.walk) map=((tk>>2)%2)? d.walk : d.map;
   const x=Math.round(c.x), y=Math.round(c.base-d.h*TVSC+bob);
@@ -3759,6 +3747,26 @@ function drawTavern(){
       }
     }
   }
+  tvDrawParts();
+}
+/* Phase 50: hearth life — embers rise off the fire (x 30–85,
+   y 330, the hearth's own mouth) and dust motes drift in the
+   window light. tvUpdate runs only inside the loop — never
+   hidden, never off-tab, never under reduced motion — so the
+   still scene stays still and the counts stay small on
+   purpose: at most a dozen embers, nine motes. */
+function tvParts(){
+  const P=tav.parts, tk=tav.tick;
+  let ne=0, nd=0;
+  for(let i=P.length-1;i>=0;i--){ const p=P[i]; p.l++; p.x+=p.w+Math.sin((tk+p.m)*0.05)*0.15; p.y-=p.v; if(p.l>=p.m) P.splice(i,1); else if(p.e) ne++; else nd++; }
+  if(tk%8===0 && ne<12) P.push({e:1, x:30+Math.random()*55, y:330, v:0.5+Math.random()*0.8, w:(Math.random()-0.5)*0.2, l:0, m:70+Math.random()*50});
+  if(tk%29===0 && nd<9) P.push({e:0, x:40+Math.random()*430, y:150+Math.random()*170, v:-(0.05+Math.random()*0.08), w:(Math.random()-0.5)*0.12, l:0, m:220+Math.random()*120});
+}
+function tvDrawParts(){
+  const C=tav.ctx; if(!C) return;
+  tav.parts.forEach(p=>{ const f=1-p.l/p.m;
+    C.fillStyle= p.e? 'rgba(247,180,84,'+(0.75*f).toFixed(3)+')' : 'rgba(240,223,186,'+(0.16*f).toFixed(3)+')';
+    C.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); });
 }
 function stopTavern(){ tav.run++; if(tav.raf){ cancelAnimationFrame(tav.raf); tav.raf=0; } }
 function startTavern(){
@@ -4253,14 +4261,11 @@ function renderPartida(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
   /* Phase 10: the open-threads board moved to Inicio, under the
-     tavern stage (its lines now also feed the tavern's
-     bubbles); La partida keeps the company and the NPC gallery.
-     Phase 19: the campaign diary LEFT this window for the
-     owner's Player Corner — all that remains here is the
-     shared-entry mirror on each card (renderDiaryMirrors).
-     Phase 20 (Victor's ruling): LAS VOCES arrived from the
-     reader — the cast belongs with the company, after the
-     cards and the NPC gallery, as its own plaque section. */
+     tavern stage (its lines also feed the tavern's bubbles);
+     Phase 19: the campaign diary LEFT for the owner's Player
+     Corner — only the shared-entry mirror remains here
+     (renderDiaryMirrors). Phase 20: LAS VOCES sits with the
+     company in La partida, after the cards and NPC gallery. */
   app.innerHTML=charsHTML()+npcsHTML()+voicesSectionHTML();
   bindFolds(app);
   bindTrackButtons(app);
@@ -5578,18 +5583,36 @@ function openReader(bookId){
     const tgt=playerLandingTarget(bookId);
     if(tgt) followTarget=tgt;
   }
-  renderReader(bookId, true);
+  const src=vtCoverSrc(bookId);
+  if(!src || !document.startViewTransition || tavReduced()){ renderReader(bookId, true); return; }
+  /* Phase 50: the shelf cover grows into the reader's own
+     cover. The shared name exists only while the transition
+     runs — set on the shelf cover before the call, on the
+     reader's cover inside it, cleared when it settles. The
+     render inside is the very same renderReader, and the
+     audio element lives outside the swapped page, so the
+     voice and its position never notice the morph. */
+  src.style.viewTransitionName='vtcover';
+  const vt=document.startViewTransition(()=>{
+    renderReader(bookId, true);
+    const rd=document.getElementById('rdCover');
+    if(rd) rd.style.viewTransitionName='vtcover';
+  });
+  const done=()=>{ src.style.viewTransitionName=''; const rd=document.getElementById('rdCover'); if(rd) rd.style.viewTransitionName=''; };
+  if(vt && vt.finished && vt.finished.then) vt.finished.then(done, done); else done();
 }
-/* Phase 13 (Part B): Continue READING follows the audio. The
-   target is the chapter the audiobook is in right now (its
-   live segment and clock) when this book is loaded in the
-   player; otherwise the saved listen position's chapter and
-   time; otherwise the reader opens where it always did (the
-   saved read chapter). The landing paragraph comes from the
-   read-along's own timing data (raParaFor). Phase 29: the
-   live-position branch is playerLandingTarget — the one
-   computation every Read shares (ended state and 0:00 edges
-   included). */
+/* The shelf card's cover for this book, if the shelf is what
+   is on screen — the morph's only source. */
+function vtCoverSrc(bookId){
+  const btn=app.querySelector('button[data-act="read"][data-id="'+bookId+'"]');
+  if(!btn || !btn.closest) return null;
+  const art=btn.closest('article');
+  return art? art.querySelector('img.cover') : null;
+}
+/* Phase 13/29: Continue READING follows the audio — the
+   live-position branch is playerLandingTarget, the one
+   computation every Read shares; the landing paragraph comes
+   from the read-along's timing data (raParaFor). */
 function continueReading(b){
   let tgt=playerLandingTarget(b.id);
   if(!tgt){
@@ -5617,7 +5640,9 @@ function renderReader(bookId, scrollTop){
   const c=chaps[ch-1];
   const segs=b.segments[S.lang]||[];
   const hasSeg=segs.some(s=>s.chapter===ch);
+  const covR=coverOf(b);
   app.innerHTML='<div class="readerhead"><button class="btn back" id="bkBack">'+esc(t().back)+'</button>'
+    +(covR? '<img class="readercover" id="rdCover" src="'+esc(imgW(covR))+'" alt="">' : '')
     +'<h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div></div>'
     +(()=>{ const pr=bookProgress(b); return '<div class="readerprog"><span>'+esc(t().chapter)+' '+ch+' '+esc(t().ofText)+' '+chaps.length+' \u00b7 '+pr.pct+'% '+esc(t().chapOfBook)+'</span><span class="rpbar" aria-hidden="true"><i style="width:'+pr.pct+'%"></i></span><button class="btn" id="rdMapBtn" type="button">\u2263 '+esc(t().chapMap)+'</button></div>'; })()
     +'<div class="chapter-body'+comfortCls()+'" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'
@@ -5695,14 +5720,10 @@ function syncChrome(){
     chrome=dockH;
   }
   /* Phase 22: chrome that has stepped aside publishes only what
-     still occupies the bottom edge — nothing, or the
-     mini-strip's height while the narration plays — so the
-     page's end clearance is reclaimed along with the screen.
-     Phase 29: a MANUAL fold is rendered in place by the
-     listener's own choice, so a manual FULL or MINI player
-     keeps occupying its height while the rest of the chrome is
-     away; an automatic FULL player has slid away with it, and
-     the PILL floats free, claiming nothing. */
+     still occupies the bottom edge. Phase 29: a MANUAL fold is
+     rendered in place by the listener's own choice, so a manual
+     FULL or MINI player keeps its height while the rest of the
+     chrome is away; the PILL floats free, claiming nothing. */
   if(chromeAway) chrome=(playerOpen && (pFoldCls==='mini' || (S.pfold && pFoldCls==='full')))? (playerEl.offsetHeight||0) : 0;
   document.documentElement.style.setProperty('--chrome-h', chrome+'px');
   /* Phase 30: the tab bar's own height, published on its own so
@@ -6146,12 +6167,8 @@ document.getElementById('plVol').addEventListener('input', e=>{ setBookVolPct(pa
 document.getElementById('pPrev').onclick=()=>{ if(audio.currentTime>8){ audio.currentTime=0; } else { unmuteForPlay(); loadSegment(P.idx-1, 0, true); armManualFollow(); } };
 document.getElementById('pNext').onclick=()=>{ unmuteForPlay(); loadSegment(P.idx+1, 0, true); armManualFollow(); };
 document.getElementById('pClose').onclick=()=>{ audio.pause(); playerEl.classList.add('hidden'); saveListenPos(); syncChrome(); };
-/* Phase 29: the fold chevron walks the cycle one step at a
-   time. Phase 30 (the live audit's trap): the cycle now CLOSES —
-   FULL → MINI → PILL → FULL — because the shipped grammar cycled
-   MINI ↔ PILL forever and left FULL reachable only by a strip
-   tap whose real hit area proved vestigial (see the fold module
-   above). The bubble's own tap still steps back one, to MINI.
+/* Phase 29/30: the fold chevron walks the cycle one step at
+   a time, and the cycle CLOSES — FULL → MINI → PILL → FULL.
    Every press is a manual choice: it writes S.pfold, and from
    that press on the automatic fold stands down for the player. */
 document.getElementById('pFold').onclick=()=>{
@@ -6695,6 +6712,40 @@ function bookFinish(b){
   S.finished[b.id]=Date.now(); save();
   FB.stat('book_finished'); FB.stat('book_finished_'+b.id);
   openFinSheet(b);
+  finEmbers();
+}
+/* Phase 50: a short rain of gold embers greets the finish —
+   fired from bookFinish itself, never from the sheet opening
+   (a re-open is not a finish), silent under reduced motion,
+   and the canvas never takes a tap (pointer-events: none).
+   Positions are a pure function of elapsed time, so closing
+   the sheet mid-rain just stops the pen. */
+let finEmberRun=0;
+function finEmbers(){
+  if(tavReduced()) return;
+  const cv=document.getElementById('finEmbers'); if(!cv) return;
+  let C=null; try{ C=cv.getContext('2d'); }catch(e){}
+  if(!C) return;
+  const dpr=Math.min(window.devicePixelRatio||1, 2);
+  const W=cv.clientWidth||window.innerWidth||300, H=cv.clientHeight||window.innerHeight||500;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  const run=++finEmberRun, ps=[];
+  for(let i=0;i<40;i++) ps.push({x:Math.random()*W, y:-Math.random()*H*0.6, v:26+Math.random()*38, w:(Math.random()-0.5)*14, s:1.5+Math.random()*2.2, p:Math.random()*6.3});
+  let t0=0;
+  const frame=ts=>{
+    if(run!==finEmberRun) return;
+    if(!t0) t0=ts;
+    const el=(ts-t0)/1000;
+    C.clearRect(0, 0, cv.width, cv.height);
+    if(!finBook || el>3.4) return;
+    const fade= el>2.6? (3.4-el)/0.8 : 1;
+    C.save(); C.scale(dpr, dpr);
+    ps.forEach(p=>{ const y=p.y+p.v*el, x=p.x+Math.sin(el*1.4+p.p)*8+p.w*el;
+      if(y<H+8){ C.fillStyle='rgba(247,197,110,'+(0.8*fade).toFixed(3)+')'; C.fillRect(x, y, p.s, p.s); } });
+    C.restore();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }
 window.addEventListener('scroll', ()=>{
   if(view.name!=='reader' || !view.bookId || finBook) return;
@@ -6823,6 +6874,19 @@ if(finBodyEl) finBodyEl.addEventListener('click', e=>{
 window.__p48Test={ fin:{ state:()=>({book:finBook? finBook.id : null, marks:Object.assign({}, S.finished||{})}),
   open:openFinSheet, close:closeFinSheet, isOpen:finSheetOpen, finish:bookFinish,
   heard:()=>finHeard, hear:(sec)=>{ finHeard+=(+sec||0); } } };
+/* Test hooks (Phase 50): the animation starter pack — the
+   tavern's particle census, the cast's stretch state, the fin
+   rain's run counter and the cover morph's source lookup.
+   Not used by the page itself. */
+window.__p50Test={
+  tav:{ init:tvInitRoom, parts:()=>tav.parts.map(p=>({e:p.e, l:p.l, m:p.m})),
+        step:(n)=>{ for(let i=0;i<(n||1);i++){ tav.tick++; tvParts(); } },
+        setCtx:(c)=>{ tav.ctx=c; }, draw:drawTavern,
+        stretch:(id,n)=>{ const c=tav.chars.find(x=>x.def.id===id); if(c) c.stretch=(n==null? 10 : n); },
+        chars:()=>tav.chars.map(c=>({id:c.def.id, stretch:c.stretch||0, state:c.state, dy:c.dy})) },
+  embers:{ runs:()=>finEmberRun, fire:finEmbers },
+  vt:{ src:vtCoverSrc, supported:()=>!!document.startViewTransition }
+};
 
 audio.addEventListener('ended', ()=>{
   finOnEnded(); /* Phase 48: the finish is judged before the advance moves the cursor */
@@ -7805,14 +7869,10 @@ const FB={
          (authFail), never a silent dead end. A resolved user arrives
          through onAuthStateChanged below, as always. */
       /* Phase 21: EVERY load also asks whether this URL is the
-         return leg of an EMAIL LINK (isSignInWithEmailLink). The
-         check runs before the redirect probe: a mail return with
-         a stored email starts completing at once (finishMailLink
-         owns authReturning while it flies); without one, the
-         strip will ask for the address inline. A mail URL is not
-         a redirect result, so the probe below still resolves —
-         it just must not clear the completing state out from
-         under the mail leg. */
+         return leg of an EMAIL LINK (isSignInWithEmailLink),
+         before the redirect probe: a mail return with a stored
+         email starts completing at once (finishMailLink owns
+         authReturning); the probe must not clear that state. */
       this.checkMailLink();
       this.authReturning=true;
       try{
@@ -8664,14 +8724,10 @@ function bindPollButtons(root){
 function bindPoll(){ FB.startPoll(); renderPoll(); }
 
 /* ---------- The prediction (Phase 17; data: campaign.json) ----------
-   The table bets on the next session before it happens. Three
-   phases, all read off the data's own clock: OPEN (vote; your
-   pick is thanked, tallies stay hidden), LOCKED at closesAt
-   (the session's start), and REVEALED after revealAfter (the
-   session's end), when the tallies show and K's `verdict` line
-   — null in the data until the book is final — tells how it
-   actually went. Votes ride the predictions collection: one
-   create-only doc per uid per prediction. */
+   Three phases off the data's own clock: OPEN (vote; tallies
+   hidden), LOCKED at closesAt, REVEALED after revealAfter with
+   K's `verdict` (null until the book is final). One
+   create-only vote doc per uid per prediction. */
 const PRED={tallies:null, total:0};
 let P17_NOW=null; /* test seam: a stubbed clock for the phases (null = the real one) */
 function predNow(){ return P17_NOW!=null? P17_NOW : Date.now(); }
@@ -9227,14 +9283,11 @@ try{
 }catch(e){}
 
 /* ---------- Shareable quote cards (Phase 17) ----------
-   A WhatsApp-ready portrait card (1080×1350), painted entirely
-   on a client-side canvas: the quote's painting cover-cropped
-   over a walnut frame, the verbatim line in the site's serif
-   on the parchment band, speaker + chapter beneath, and the
-   library's name + address in small type at the foot. Shared
-   through navigator.share with the image file where the
-   platform allows; otherwise the PNG simply downloads. No
-   server work — the painting is same-origin, never tainted. */
+   A WhatsApp-ready portrait card (1080×1350) painted on a
+   client-side canvas: painting, verbatim line, speaker +
+   chapter, the library's name at the foot. Shared via
+   navigator.share where allowed, else a PNG download. The
+   painting is same-origin, never tainted. */
 function shareWrap(ctx, text, maxW){
   const words=String(text||'').split(/\s+/).filter(Boolean);
   const lines=[]; let cur='';
@@ -9518,7 +9571,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    nudge the registration and reload ONCE; the loop guard is a
    sessionStorage flag keyed to the target version. Offline or
    a failed check: silence. */
-const SHELL_VERSION=54;
+const SHELL_VERSION=55;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

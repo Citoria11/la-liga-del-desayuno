@@ -398,6 +398,13 @@ is a drill, not an incident.
 5. **Listen Together's session-day doorway** (Lens 1.3): one action on Inicio on
    session day + a shareable join link. *(S–M)*
 
+**Phase 50 — the animation starter pack (Victor-approved 2026-12-31, shipped
+same day, shell v55):** hearth life (embers + dust in the tavern canvas, the
+cast breathing and stretching), the end-of-book ember rain over the Phase 48
+sheet, and the shelf→reader cover morph (View Transitions, guarded). NOT one
+of the five moves above — moves 4 and 5 remain the sequence's next work; the
+weekly professional pass should not re-take this pack.
+
 ### Start here: Route 1 + the Route 2 measurement, together, first
 The player is where every user, every session, spends the irreplaceable minutes — and
 it's the only route whose absence is *felt* rather than noticed. A sleep timer and a

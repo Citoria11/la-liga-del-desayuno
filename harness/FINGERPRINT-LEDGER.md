@@ -52,3 +52,7 @@ at seeding: **owed**.
 | 35 | Grading from the sheet end-to-end on a device: finish the book, grade in the sheet, land in the corner with the analysis unlocked | Phase 48 | both | owed |
 | 36 | The reader-path finish on a real long final chapter: scroll the last chapter to its end and watch the sheet rise; also glance at a short final chapter that fits the screen (the documented dwell gap) | Phase 48 | both | owed |
 | 37 | A screen reader's path through the completion sheet: title, duration, form labels and the corner button announce by their proper names | Phase 48 | both | owed |
+| 38 | Hearth life on a real phone: embers and dust read as calm, not busy; the cast's stretch reads as life, not glitch; ten minutes on Inicio on a low-end phone — frame rate and warmth | Phase 50 | both | owed |
+| 39 | The ember rain over the finish sheet on a device: it falls gently, the grade form takes taps through it, closing mid-rain leaves nothing behind | Phase 50 | both | owed |
+| 40 | The cover morph on real Android Chrome: shelf → reader grows smoothly and lands on the header cover; repeat with narration playing — the voice and its second never jump; on an unsupported browser the open is the plain one | Phase 50 | both | owed |
+| 41 | Phase 50 under system reduce-motion: no particles, no rain, no morph — the tavern is a still painting and every open is plain | Phase 50 | both | owed |

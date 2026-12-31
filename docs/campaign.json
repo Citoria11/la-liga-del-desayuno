@@ -843,6 +843,22 @@
  ],
  "changelog": [
   {
+   "v": 55,
+   "date": "2026-12-31",
+   "notes": {
+    "es": [
+     "La taberna respira: brasas que suben de la chimenea, polvo dorado en la luz, y la compañía que respira y se estira de vez en cuando.",
+     "Al terminar un libro, una lluvia suave de brasas doradas celebra el momento sobre la hoja de honor.",
+     "Y al abrir un libro desde el estante, su portada crece hasta convertirse en la cabecera del lector."
+    ],
+    "en": [
+     "The tavern breathes: embers rising from the hearth, golden dust in the light, and the company breathing, now and then stretching.",
+     "When you finish a book, a gentle rain of gold embers celebrates the moment over the sheet of honor.",
+     "And opening a book from the shelf, its cover grows into the reader’s own header."
+    ]
+   }
+  },
+  {
    "v": 54,
    "date": "2026-12-30",
    "notes": {

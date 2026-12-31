@@ -5,7 +5,7 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 53** (Phase 46). The number lives ONLY in `version.json`;
+- **Shell 54** (Phase 48). The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
 - **Doors (same bytes, two networks):**
   GitHub Pages — https://citoria11.github.io/la-liga-del-desayuno/

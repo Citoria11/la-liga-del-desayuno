@@ -1029,6 +1029,21 @@ html.lb-open, body.lb-open{overflow:hidden}
 .chaprow .cbar{flex:none;width:52px;height:5px;border-radius:999px;background:rgba(240,223,186,.18);overflow:hidden}
 .chaprow .cbar i{display:block;height:100%;background:var(--gold-hi)}
 .chapsub{font-size:.85rem;color:var(--wood-muted);margin:.1rem 0 .6rem}
+
+/* Phase 48: the end-of-book sheet — the LT skin under its own wrap. */
+#finWrap{position:fixed;inset:0;z-index:67}
+#finWrap .ltscrim{position:absolute;inset:0;background:rgba(20,10,4,.45);opacity:0;transition:opacity .25s ease}
+#finWrap.win .ltscrim{opacity:1}
+#finWrap.win .ltsheet{opacity:1;transform:none}
+.finhero{display:flex;gap:.85rem;align-items:center;margin:.2rem 0 .55rem}
+.fincov{flex:none;width:58px;height:87px;object-fit:cover;border-radius:6px;border:1px solid var(--gold-soft)}
+.finttl{font-family:Cinzel,serif;font-size:1.3rem;letter-spacing:.03em;color:#f2cf7e}
+.finbook{font-size:1.02rem;margin-top:.1rem}
+.finmeta{font-size:.86rem;color:var(--wood-muted);margin-top:.15rem;font-variant-numeric:tabular-nums}
+.finline{font-style:italic;margin:.2rem 0 .8rem}
+.finnote{margin:.4rem 0 .7rem}
+#finBody .gradepanel{margin:0}
+#finBody .idbar{margin:0}
 /* The reader chrome's progress line: chapter x of y + book %. */
 .readerprog{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.2rem 0 .9rem;font-size:.9rem;color:var(--muted)}
 .readerprog .rpbar{flex:1 1 90px;height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}
@@ -1285,6 +1300,7 @@ footer.site{transition:padding .22s ease}
   .foldbody,.foldsec.folded .foldbody,.foldring .foldchev,.foldring .newschev,.foldhead,
   #ltSheetWrap .ltscrim,#ltSheetWrap .ltsheet,
   #chapSheetWrap .ltscrim,#chapSheetWrap .ltsheet,
+  #finWrap .ltscrim,#finWrap .ltsheet,
   #welcome,.wcard,#lightbox,.tav-bubble,
   .chapter-body p,.chapter-body .rw,#progress{transition:none}
   #app.vin,.chapter-body p.bm-pulse,.ltentry.invite .ltdot,.ltstatmain .ltdot.invite,.fvpulse{animation:none}
@@ -1413,6 +1429,21 @@ footer.site{transition:padding .22s ease}
     <div class="ltsheet-body"><div class="chapsub" id="chapSheetSub"></div><div class="chaplist" id="chapList"></div></div>
   </section>
 </div>
+<!-- End-of-book sheet (Phase 48): the finish, celebrated — and the
+     grade invitation standing at the moment it means most. Same
+     dismissal family as the other sheets. -->
+<div id="finWrap" class="hidden">
+  <div class="ltscrim" id="finScrim"></div>
+  <section class="ltsheet" id="finSheetSec" role="dialog" aria-modal="true" aria-label="Fin del libro">
+    <div class="ltsheet-head" id="finSheetHead">
+      <span class="ltsheet-grab" aria-hidden="true"></span>
+      <span class="ltsheet-glyph" aria-hidden="true">★</span>
+      <span class="ltsheet-title" id="finSheetTitle">Lo terminaste</span>
+      <button class="wx" id="finSheetClose" type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="ltsheet-body" id="finBody"></div>
+  </section>
+</div>
 <!-- Reader controls (Phase 10): the old sticky chapter bar is gone from
      the reading flow. While the reader is open, ONE gold orb floats at
      the lower-right, above the combined chrome; tapping it opens the
@@ -1469,6 +1500,12 @@ const STR = {
       dmHints:{pacing:'¿La sesión avanzó siempre, sin tramos muertos?', improv:'Cuando los planes se rompieron, ¿el mundo se dobló sin romperse?', agency:'¿Tus decisiones cambiaron de verdad lo que pasó?', npcs:'¿La gente se sintió viva y distinta entre sí?', desc:'¿Pudiste ver, oír y oler los lugares?', mech:'¿Las reglas fueron justas, claras y rápidas?', emo:'¿Te hizo sentir algo de verdad?', table:'¿Todos tuvieron su momento y se sintieron bienvenidos?'},
       yourChar:'¿Qué personaje es el tuyo?', comment:'Comentario (opcional)', submitGrade:'Enviar y desbloquear',
       gradeDone:'¡Gracias! Tu análisis te espera en tu rincón, en Comunidad.', insightTitle:'Tu personaje en esta campaña',
+      finTitle:'Lo terminaste', finLabel:'Fin del libro',
+      finLine:'El libro entero, hasta la última página. La casa lo apunta en su libro de honor.',
+      finGradeInvite:'Una cosa queda: califica la sesión. Tu calificación abre tu análisis en tu rincón.',
+      finGraded:'Ya calificaste este libro — tu análisis te espera en tu rincón.',
+      finCornerBtn:'Ver mi rincón', finWhoFirst:'Antes de calificar, dinos quién eres.',
+      finDmNote:'La casa no se califica a sí misma: las calificaciones de la mesa te esperan en tu rincón de DM, en Comunidad.',
       analysis:'Análisis', analysisLocked:'Se desbloquea calificando al DM en Inicio.', arcLabel:'Su arco', edgeLabel:'Hacia dónde va',
       readalong:'Leer con audio', raOff:'Apagado', raSent:'Por frases', raWord:'Palabra por palabra',
       reading:'Lectura', fontSerif:'Serif', fontSans:'Lectura clara', fontDys:'Dislexia',
@@ -1637,6 +1674,12 @@ const STR = {
       dmHints:{pacing:'Did the session keep moving, with no dead stretches?', improv:'When plans broke, did the world bend without breaking?', agency:'Did your choices actually change what happened?', npcs:'Did the people feel alive and distinct?', desc:'Could you see, hear and smell the places?', mech:'Were the rules fair, clear and quick?', emo:'Did it make you feel something real?', table:'Did everyone get their moment and feel welcome?'},
       yourChar:'Which character is yours?', comment:'Comment (optional)', submitGrade:'Submit & unlock',
       gradeDone:'Thank you! Your analysis waits in your corner, in Community.', insightTitle:'Your character in this campaign',
+      finTitle:'You finished it', finLabel:'End of the book',
+      finLine:'The whole book, to the very last page. The house writes it in its book of honor.',
+      finGradeInvite:'One thing remains: grade the session. Your grade opens your analysis in your corner.',
+      finGraded:'You have already graded this book — your analysis waits in your corner.',
+      finCornerBtn:'See my corner', finWhoFirst:'Before grading, tell us who you are.',
+      finDmNote:'The house does not grade itself: the table\u2019s grades wait for you in your DM corner, in Community.',
       analysis:'Analysis', analysisLocked:'Unlocks by grading the DM on Home.', arcLabel:'Their arc', edgeLabel:'Where the story pulls them',
       readalong:'Read along', raOff:'Off', raSent:'By sentence', raWord:'Word by word',
       reading:'Reading', fontSerif:'Serif', fontSans:'Clear reading', fontDys:'Dyslexia',
@@ -1790,7 +1833,7 @@ const STR = {
 };
 const KEY='liga-biblio-v1';
 let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false, speed:1,
-  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0, newsFold:null, folds:{}, lastVisit:null, pfold:null, ctlSecs:null, installOff:false, rate:'full', rateSet:false};
+  rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0, newsFold:null, folds:{}, lastVisit:null, pfold:null, ctlSecs:null, installOff:false, rate:'full', rateSet:false, finished:{}};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
 /* Phase 26: the narration's listening speeds — the one list both
@@ -1798,15 +1841,13 @@ try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); 
    from, and the only values S.speed may hold. Defined here, above
    the state validation, because the validation consults it. */
 const SPEED_RATES=[0.75,1,1.25,1.5,1.75,2];
-/* Phase 15 (Part C corrective): the read-along is TWO independent
-   switches — S.raWord (Palabra por palabra) and S.raSent (Por
-   frases) — both may be on at once (the sentence washes softly
-   underneath, the word rides on top). Fresh defaults: word ON,
-   sentence off, ambience ON (S.ambOn). Stored preferences stand
-   verbatim; a pill-era state (S.raMode, or the older readalong
-   boolean) migrates once — 'word' → word only, 'sent' →
-   sentence only, 'off'/false → both off, true → sentence only.
-   S.readalong stays as the synced boolean for its older readers. */
+/* Phase 15 Part C: the read-along is TWO switches —
+   S.raWord / S.raSent, both may be on. Defaults: word ON,
+   sentence off, ambience ON (S.ambOn). A pill-era state
+   (S.raMode / readalong boolean) migrates once: 'word' →
+   word only, 'sent' → sentence only, 'off'/false → both
+   off, true → sentence only. S.readalong stays as the
+   synced boolean for older readers. */
 if(storedState && storedState.raWord===undefined && storedState.raSent===undefined){
   if(storedState.raMode==='word'){ S.raWord=true; S.raSent=false; }
   else if(storedState.raMode==='sent'){ S.raWord=false; S.raSent=true; }
@@ -2463,16 +2504,13 @@ function maybeAutoHome(){
   if(curTab()!=='inicio'){ autoHomeSpent=true; return; }
   startHomeFade();
 }
-/* ---------- Welcome window: the greeting is the key ----------
-   On every fresh page load a greeting card asks the six
-   identities ("Quien eres?"); it never locks scroll and closes
-   via X, the just-visiting skip, backdrop, Esc, or ~200px of
-   scroll. ANY dismissal is the welcome gesture: it also starts
-   the home theme's fade-in (the user gesture sound requires).
-   Picking an identity SETS it via the Comunidad picker's own
-   setIdentity(). With an identity set the card is shorter and
-   personal, with a Switch link. Once per load; nothing
-   persisted beyond the identity itself. */
+/* Welcome window: on every fresh load a greeting card
+   asks the six identities; it never locks scroll and
+   closes via X, skip, backdrop, Esc, or ~200px of scroll.
+   ANY dismissal is the welcome gesture — it also starts
+   the home theme's fade-in (sound needs a gesture).
+   Picking SETS the identity via setIdentity(). Once per
+   load; nothing persisted beyond the identity. */
 let welcomeEl=null, welcomeOpen=false, welcomeDone=false;
 let welcomeScrollAcc=0, welcomeTouchY=null;
 function welcomePickerHTML(){
@@ -2738,17 +2776,12 @@ function renderApp(){
   else if(tab==='cronica') renderCronica();
   else if(tab==='comunidad') renderComunidad();
   else {
-    /* Phase 16 (Part 4) + Phase 29: returning to El libro, the
-   reader lands on the voice — the PLAYER's live segment and
-   narrated paragraph (playerLandingTarget, the ONE computation
-   behind every Read). A playing player drives the landing on a
-   real tab return (libroReturn); a PAUSED player lands the
-   reader too when it stands open on its book, but never
-   hijacks the SHELF — its branch keeps the playing-only gate.
-   The ended state yields no target; the stored read position
-   rules again. Ordinary re-renders keep Phase 13's gentler
-   rule (follow only across a chapter); raSetup re-wraps the
-   fresh DOM if the old wrap died. */
+    /* Ph. 16/29: returning to El libro lands on the voice —
+   playerLandingTarget is the ONE computation behind every
+   Read. A playing player drives it on tab return
+   (libroReturn); a PAUSED player lands the reader too but
+   never hijacks the SHELF. Ended state yields no target;
+   the stored read position rules again. */
     const ret=libroReturn; libroReturn=false;
     const pseg=(P.book && P.queue.length)? P.queue[P.idx] : null;
     const playing=!!(pseg && !audio.paused);
@@ -2805,15 +2838,12 @@ function bookProgress(b){
   done=Math.min(done, total);
   return {done, total, pct:Math.round(done*100/total)};
 }
-/* ---------- Phase 44: the chapter map (Routes 1+3, Horizon 2 #7) ----------
-   ONE component, two doors: the reader chrome's progress line
-   and map button, and the player bar's Chapters pill, open the
-   same sheet; the orb's chapter select takes the same jump. The
-   data is derived, never stored: durations from the book's own
-   segment list, per-chapter state from the same S.read/S.listen
-   state bookProgress reads, the in-progress chapter's heard
-   fraction from the stored listen position. No new storage, no
-   new data source — the spoiler quarantine is untouched. */
+/* Phase 44: the chapter map — ONE component, two doors
+   (reader progress line + map button; player Chapters
+   pill); the orb's chapter select takes the same jump.
+   Data derived, never stored: durations from the book's
+   segment list, state from the same S.read/S.listen
+   bookProgress reads. Spoiler quarantine untouched. */
 function chapMapRows(b){
   const chaps=b.chapters[S.lang]||[];
   const q=(b.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
@@ -3088,16 +3118,13 @@ function bindDeck(root){
   });
   refreshDeck();
 }
-/* ---------- Tavern diorama v2 (Phase 10): the tavern, bigger and alive ----------
-   Inicio's stage (drawn in code; palette-map sprites at ×2, no
-   image assets). Each character keeps two posts and a tiny
-   state machine: idle with a signature loop, then — staggered,
-   never more than two walking — stroll to the other post and
-   settle. Every ~9–15 s someone speaks a verbatim line of
-   THEIR OWN from the quote wall (speaker-filtered, current
-   language); tapping the canvas makes the nearest sprite
-   speak. The loop runs only while the stage is on screen;
-   prefers-reduced-motion gets one static frame, no bubbles. */
+/* Tavern diorama v2 (Phase 10): code-drawn stage,
+   palette-map sprites at ×2, no image assets. Two posts
+   per character, a tiny state machine (idle loop, stroll,
+   settle; never more than two walking). Every ~9–15s
+   someone speaks a verbatim line of THEIR OWN from the
+   quote wall; tap = nearest sprite speaks. Runs only on
+   screen; reduced motion = one static frame. */
 /* Phase 22: the stage grew UP — TVH 240 → 384 (1.6×), all of
    it headroom. The room did not stretch: every ground-anchored
    y moved down by TVDY as one rigid shift, so the Phase 12
@@ -3479,16 +3506,13 @@ function tvStepVelk(){
   }
   v.dx=v.x; v.dy=v.y; v.cx=v.x+TV_VELK_A[0].length*TVSC/2; v.topY=v.y;
 }
-/* ---------- Speech: their own words, and their open threads ----------
-   Sources, both straight from campaign.json, nothing invented
-   (plus Phase 20's prediction musings, see tvPredFor). (a)
-   QUOTES: the character's verbatim quote-wall lines, current
-   language, <=64 chars (longer skipped, never trimmed). (b)
-   THREADS: status-board entries concerning the character (name
-   in title/body, either language), rendered as headline +
-   status exactly as written, NO guillemets. Quotes outweigh
-   threads ~70/30. Tlahco (no quotes): "..." or a thread line.
-   Velken: a rare sparkle. */
+/* Speech: (a) QUOTES — the character's verbatim
+   quote-wall lines, current language, <=64 chars (longer
+   skipped, never trimmed). (b) THREADS — status-board
+   entries concerning them, headline + status exactly as
+   written, NO guillemets. Quotes outweigh threads ~70/30.
+   Tlahco (no quotes): "..." or a thread line. Sources:
+   campaign.json only. */
 const TV_SPEAKERS={groto:'Groto', braunduril:'Braunduril', arlet:'Arlet', divad:'Divad'};
 function tvSpeakerName(q){ return typeof q.speaker==='string'? q.speaker : (q.speaker? q.speaker[S.lang] : null); }
 function tvQuotesFor(id){
@@ -3862,16 +3886,12 @@ function eveningStackHTML(){
     +(board? '<div class="stack-part stack-board">'+board+'</div>':'')
     +'</div>';
 }
-/* ---------- Phase 24: the guided first visit ("tu primera noche") ----------
-   For a company identity (five PCs or Velken) that has not
-   finished it, Inicio carries ONE slim three-step strip. Each
-   step checks itself off from the ACTION itself (clip
-   starting, wall visit / own line's lightbox, vote landing).
-   No-clip / no-line characters complete by VISITING their
-   card / the wall; step three settles once the prediction
-   locks or reveals. State per identity in S.fv; guests and
-   the DM never see it. All done → one congratulatory line,
-   then it retires (X retires it any time). */
+/* Phase 24: the guided first visit — for a company
+   identity not finished with it, Inicio carries ONE slim
+   three-step strip; each step checks off from the ACTION
+   itself (clip, wall visit/lightbox, vote). State per
+   identity in S.fv; guests and the DM never see it. All
+   done → one congratulatory line, then it retires. */
 function fvChar(){
   if(!S.identity || S.identity==='guest' || S.identity==='dm') return null;
   return ((CAMP&&CAMP.characters)||[]).find(c=>c.id===S.identity) || null;
@@ -3996,21 +4016,12 @@ function fvGo(step){
   }
 }
 
-/* ---------- Phase 46: the house fold (Standard 1) ----------
-   Victor (2026-12-30 20:55): collapsibility is the house
-   standard — elegant, and a bit more obvious. Every SECONDARY
-   page section wears ONE component: a full-width tappable
-   head (title, a one-line teaser shown only while folded, a
-   circular gold-ringed chevron button that turns when folded)
-   over a body that tucks the Phase 33 way (never display:none
-   — controls inside stay live). The choice persists per
-   section in S.folds; manual beats automatic everywhere —
-   nothing ever unfolds a section the reader folded. Primary
-   content never folds; sections whose folding would hide a
-   mid-task control stay OUT (grading form, LT controls,
-   sign-in, corner gates, guestbook form) — the inventory and
-   its exceptions live in BUILD-NOTES, Phase 46. The Phase 45
-   What's New card keeps its own binder but wears this skin. */
+/* Phase 46: the house fold — every SECONDARY section wears
+   ONE component (foldSecHTML/foldHeadHTML/bindFolds); body
+   tucks, never display:none; choice persists in S.folds and
+   manual beats automatic. Primary content and mid-task
+   controls (grade form, LT, sign-in, gates) never fold.
+   Inventory: BUILD-NOTES Ph. 46. */
 const FOLD_DEFAULTS={ quests:false, board:false, deck:true, roadmap:true,
                       gbpeek:false, npcs:false, voices:false, quotes:true, newsarchive:true };
 function foldIs(id){
@@ -4054,18 +4065,13 @@ function foldOpen(id, root){
 window.__p46Test={ folds:{ state:()=>S.folds, is:foldIs, defaults:Object.assign({}, FOLD_DEFAULTS) },
   dm:{ uid:()=>FB.dmUid, isSelf:()=>FB._dmIsSelf(), hold:()=>FB._statHold.length, resolve:()=>FB.dmResolve() } };
 
-/* ---------- Phase 27: What's New ("Novedades") ----------
-   campaign.json's `changelog` (newest first: {v, date,
-   notes:{es:[], en:[]}} — player-facing, warm, never dev-speak;
-   standing rule: a version without notes doesn't ship). Inicio
-   shows ONE slim card with the NEWEST entry; the full run lives
-   in Comunidad's archive (newsArchiveHTML); the footer's
-   version tag jumps to it. Phase 45: the card FOLDS — head =
-   one real button (title, short title, gold Nuevo/New tag
-   while the entry is newer than S.newsSeen, chevron); the fold
-   is the reader's: S.newsFold beats every default, a newer
-   version NEVER unfolds it, and touching the head marks the
-   entry seen. */
+/* Phase 27/45: What's New — campaign.json `changelog`
+   (newest first; a version without notes doesn't ship).
+   Inicio shows the newest entry in a FOLDING card (real
+   button head; S.newsFold beats every default; a newer
+   version never unfolds it, only lights the Nuevo tag);
+   the archive lives in Comunidad; the footer tag jumps
+   to it. */
 function newsEntries(){ return (CAMP && Array.isArray(CAMP.changelog))? CAMP.changelog : []; }
 function newsLatest(){ const l=newsEntries(); return l.length? l[0] : null; }
 function newsNotes(e){ return (e && e.notes && (e.notes[S.lang] || e.notes.es)) || []; }
@@ -4151,17 +4157,12 @@ function goNewsArchive(){
   }));
 }
 
-/* ---------- Phase 45: since your last visit ----------
-   Once per load, after the data lands, sylvCompute reads the
-   PREVIOUS visit's record (S.lastVisit {t, shell, prog}) and
-   derives what changed from data the app already holds: (a)
-   the changelog entries newer than that visit's shell (top
-   two, by short title), (b) the book whose progress advanced
-   furthest past the snapshot. Only then is the record
-   rewritten for THIS visit. Nothing changed → no strip:
-   silence is correct. Inicio only, high (under the tavern,
-   above the news card); its ✕ hides it for this visit alone
-   (module state, never persisted). No server data, no identity. */
+/* Phase 45: since your last visit — once per load,
+   sylvCompute reads the PREVIOUS S.lastVisit {t, shell,
+   prog} and derives changes from local data (changelog
+   entries newer than that shell; furthest-advanced book),
+   THEN rewrites the record. Nothing changed → no strip.
+   Inicio only; ✕ is session-only. */
 let SYLV=null;        /* this load's strip: {news:[v,...], book:{pct}|null}; null = nothing to say */
 let sylvGone=false;   /* the ✕ — this visit only */
 let visitDone=false;  /* the record is written once per load */
@@ -4478,17 +4479,12 @@ function npcsHTML(){
   return foldSecHTML('npcs', t().npcs, teaser, body);
 }
 
-/* ---------- Reader controls: the gold orb + panel (Phase 10) ----------
-   Every reader control lives behind ONE floating gold orb
-   (#readerCtl, lower-right above the chrome via --chrome-h),
-   present only while the reader is open. Collapsed by default
-   on chapter open; a genuine PAGE scroll collapses it at once
-   (the code's own scrolls are exempt via markProgScroll), as
-   do outside tap and Esc. Phase 20: the idle timer is 30s of
-   TOTAL non-interaction (every panel interaction resets it);
-   panel scrolls don't chain to the page; a standing wish
-   (ctlWanted) per book — set by a deliberate open, cleared by
-   a deliberate close — restores the panel as left. */
+/* Reader controls: the gold orb + panel (Phase 10).
+   Present only while the reader is open; a genuine PAGE
+   scroll collapses it at once (own scrolls exempt via
+   markProgScroll), as do outside tap and Esc. Phase 20:
+   30s idle of TOTAL non-interaction; a standing wish
+   (ctlWanted) per book restores the panel as left. */
 const ctlEl=document.getElementById('readerCtl');
 const ctlOrb=document.getElementById('ctlOrb');
 const ctlPanel=document.getElementById('ctlPanel');
@@ -4605,16 +4601,12 @@ function ctlFill(b, ch){
     +(hasSeg? '<button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button>':'')
     +'<button class="ctlx" id="ctlCloseBtn" type="button" aria-label="'+esc(t().closeLbl)+'">✕</button></div>'
     +'<div class="ctlbody">'
-    /* Phase 33: the body is a composed sheet of four folded
-       sections — Escuchar (the chapter's voice; its Escuchar
-       button lives in the fixed head above), Lectura, Sin
-       conexión (the downloads), Tus cosas (bookmarks and
-       Listen Together). Same controls, hooks and order — only
-       the presentation changed (the CSS note at .ctlPanel
-       carries the tuck rules). Phase 36: the ambience pair
-       moved from Lectura up into Escuchar — a listening
-       control (it ducks under the narration); folded in
-       Lectura it read as hidden. */
+    /* Phase 33/36: the orb panel body is four folded
+   sections — Escuchar, Lectura, Sin conexión, Tus cosas
+   (same controls, hooks, order; tuck rules at .ctlPanel).
+   Phase 36 moved the ambience pair from Lectura up into
+   Escuchar — a listening control (it ducks under the
+   narration); folded in Lectura it read as hidden. */
     + ctlSecHead('listen', t().secListen)
     +'<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>'
     /* Phase 26: the listening speed — all six rates as a segmented
@@ -4810,17 +4802,13 @@ function ctlComfortSync(){
   sync('data-cfont', S.rfont); sync('data-clh', S.rlh); sync('data-ctheme', S.rtheme);
 }
 
-/* ---------- Phase 16: bookmarks & margin notes ----------
-   A bookmark is {id, book, lang, chapter, para, excerpt, note,
-   ts, upd} — para indexes the chapter's <p> stream, the same
-   indexing the read-along and the chronicler use. Bookmarks
-   persist in liga-biblio-v1 (S.bookmarks; S.bmGone holds
-   deletion tombstones for the merge) and sync via FB to the
-   owner-only bookmarks/{uid} doc when the backend is up; FB
-   absent, they are simply local. The affordance is a RIBBON
-   BUTTON on each paragraph's top-right corner — over
-   long-press and over paragraph taps (a stray tap while
-   reading must never change state). */
+/* Phase 16: bookmarks {id, book, lang, chapter, para,
+   excerpt, note, ts, upd} — para indexes the chapter's
+   <p> stream (same indexing as read-along/chronicler).
+   Persist in S.bookmarks (+ S.bmGone tombstones); sync via
+   FB to bookmarks/{uid} when up. The affordance is a
+   RIBBON BUTTON per paragraph — never long-press or
+   paragraph taps. */
 const BM_RIBBON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V21l-5-4.2L7 21z"/></svg>';
 let bmEditId=null;
 function bmId(){ return 'bm'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36); }
@@ -4976,16 +4964,12 @@ function mergeBmCloud(cloud){
   if(view.name==='reader'){ bmDecorate(); bmRenderList(); bmMarkBtnSync(); }
 }
 
-/* ---------- Phase 16: Ask the chronicler ----------
-   A search over every finalized book on the shelf, in the current
-   UI language. The index is built lazily from the book JSONs the
-   shelf already fetched — one entry per paragraph, carrying its
-   plain text plus a diacritic-free, lowercased twin and a map from
-   each normalized character back to its source character, so a
-   query typed without accents ("cancion") finds its accented text
-   ("canción") and the snippet can still bold the ORIGINAL letters.
-   Matching is a plain substring over the normalized twin; a hit
-   opens the book at that chapter and lands on that paragraph. */
+/* Phase 16: Ask the chronicler — search over every
+   finalized book, current language. Lazy index from the
+   shelf's book JSONs: one entry per paragraph, plain text
+   + a diacritic-free twin with a char map back to source,
+   so "cancion" finds "canción" and snippets bold the
+   ORIGINAL letters. A hit opens book/chapter/paragraph. */
 let chronIdx=null, chronIdxLang=null;
 function chronNormMap(s){
   let n=''; const map=[];
@@ -5099,17 +5083,12 @@ window.__p17Test={
   share:{ draw:drawShareCard, wrap:shareWrap, quote:shareQuote }
 };
 
-/* ---------- DM's Corner (Phase 18; gate rebuilt Phase 32) ----------
-   A Victor-only block in Comunidad: renders ONLY for the DM
-   identity, and NO grades data is fetched until the gate opens.
-   THE GATE (Phase 32): the claim lives in config/dm as {uid,
-   email, claimedAt} of a real ACCOUNT (Google or email-link;
-   FB.isGoogle is the full-account test) -- Phase 18's PIN,
-   hashed to one device's anonymous uid, locked Victor out when
-   he signed in with Google. No PIN, no device. An anonymous-era
-   claim (no email) may be claimed over. The owner can TRANSFER
-   the role or RELEASE it. Rules let only the claim's uid READ
-   grades. */
+/* DM's Corner (Ph. 18; gate rebuilt Ph. 32): renders
+   ONLY for the DM identity; NO grades fetched until the
+   gate opens. The claim lives in config/dm {uid, email,
+   claimedAt} of a real ACCOUNT (FB.isGoogle) — no PIN, no
+   device (Phase 18's PIN locked Victor out). Anonymous-era
+   claims may be claimed over; owner can TRANSFER/RELEASE. */
 const DM={cfg:null, load:'idle', open:false, grades:null, err:'', claims:null, importMsg:'',
           transferMsg:'', releaseArm:false, signals:null};
 /* A config/dm doc counts as an ACCOUNT claim only in the new
@@ -5586,16 +5565,13 @@ function renderShelf(){
 }
 
 function readPos(bookId){ const p=(S.read[bookId]||{})[S.lang]; return p? p.ch : 1; }
-/* Phase 29 (addition 2): EVERY Read entry point lands by the
-   one rule — the shelf's Leer, the book cards, the bookmark
-   shelf's openers, Continue reading (below) and the El libro
-   tab return (renderApp) all open through here or through the
-   same target. When the player holds THIS book (playing or
-   paused mid-book, not ended), the reader opens on the
-   AUDIO's live position, not the stored reading position.
-   A followTarget the caller already set — a bookmark jump, a
-   chronicler hit — is a deliberate deeper link and outranks
-   the player's position; it is never overwritten here. */
+/* Phase 29: EVERY Read entry point lands by the one
+   rule — shelf Leer, book cards, bookmark openers,
+   Continue, the El libro tab return all open through here
+   or the same target. Player holds THIS book (playing or
+   paused, not ended) → the AUDIO's live position. A
+   caller-set followTarget (bookmark/chronicler jump)
+   outranks it; never overwritten here. */
 function openReader(bookId){
   FB.stat('book_open'); FB.stat('book_open_'+bookId); /* Phase 35: the tavern counts its doors */
   if(!followTarget){
@@ -5746,27 +5722,21 @@ window.addEventListener('resize', syncChrome);
    observer cannot loop: syncChrome never resizes the player. */
 if(window.ResizeObserver){ try{ new ResizeObserver(()=>syncChrome()).observe(playerEl); }catch(e){} }
 
-/* ---------- Chrome that steps aside (Phase 22, all windows) ----------
-   ONE boolean (chromeAway), rendered by chromeApply() into a
-   class on <html> (.chrome-away) plus the topwrap's negative
-   margin. The bottom unit is Phase 9's combined chrome: tab
-   bar and player slide away together — EXCEPT while the
-   narration plays, when the player folds to a mini-strip.
-   Scroll DOWN past the top zone hides; scroll UP, the top, or
-   an edge tap restores. The code's OWN scrolls never flap it
-   (progScrollActive(), the Phase 18/19 fence). It NEVER hides
-   while the welcome, the orb panel, the lightbox, the LT sheet
-   or a focused field is up (chromeBlocked). */
+/* Chrome steps aside (Phase 22): ONE boolean
+   (chromeAway) → chromeApply() → .chrome-away + topwrap
+   margin. Tab bar and player slide together — except
+   while playing, when the player folds to MINI. Own
+   scrolls never flap it (progScrollActive); NEVER hides
+   while welcome/panel/lightbox/LT sheet/field is up
+   (chromeBlocked). */
 var chromeAway=false, chromeLastY=0;
-/* Phase 23: chrome toggling discipline. Phase 22 toggled on
-   any single scroll event and chromeApply() itself moves the
-   layout, so the browser's answering scroll events read as
-   the OPPOSITE direction and the furniture blinked on real
-   phones. Three guards: ACCUMULATOR + HYSTERESIS (dy banks per
-   direction; a toggle needs >=24px banked one way); DWELL (any
-   flip stamps chromeLockUntil, suppressing the opposite toggle
-   for 700ms; positional restores stay immediate); SELF-FENCE
-   (a flip marks the shared prog-scroll timestamp ~450ms). */
+/* Phase 23: chrome toggling discipline — Phase 22
+   toggled on any scroll event and chromeApply() itself
+   moves the layout, so answering scroll events read as
+   the OPPOSITE direction (the blink). Guards: ACCUMULATOR
+   + HYSTERESIS (>=24px banked one way); DWELL (chromeLock-
+   Until, 700ms; positional restores immediate); SELF-FENCE
+   (a flip marks the prog-scroll timestamp ~450ms). */
 var chromeAcc=0, chromeAccDir=0, chromeLockUntil=0;
 const CHROME_TOGGLE_PX=24, CHROME_DWELL_MS=700, CHROME_SELF_FENCE_MS=450;
 function chromeBlocked(){
@@ -5780,6 +5750,7 @@ function chromeBlocked(){
      state, so the typeof probe is safe here). */
   if(typeof ltSheetOpen==='function' && ltSheetOpen()) return true;
   if(typeof chapSheetOpen==='function' && chapSheetOpen()) return true;
+  if(typeof finSheetOpen==='function' && finSheetOpen()) return true;
   const ae=document.activeElement;
   if(ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA' || ae.tagName==='SELECT' || ae.isContentEditable)) return true;
   return false;
@@ -5827,17 +5798,13 @@ function chromeFrozen(){
 window.addEventListener('scroll', ()=>{
   const y=window.scrollY||0, dy=y-chromeLastY;
   chromeLastY=y;
-  /* The two positional restores are checked BEFORE the fence
-     (Phase 23): a flip stamps the fence for ~450ms, and a modal
-     opening — or the reader reaching the very top — inside
-     that window must still restore the furniture on the next
-     scroll. Phase 22's safety rules ("a blocked scroll
-     restores", "reaching the top restores") outrank the fence:
-     a landing's own marked scroll ending at the top, or under
-     an open modal, restoring the chrome is those rules working,
-     not a flap — and a hide's own layout echo cannot
-     counterfeit them (a hide needs y>140; its echo shifts by
-     the topwrap's height, never a trip to y<=8). */
+  /* Positional restores BEFORE the fence (Phase 23): a
+     flip stamps the fence ~450ms, but a modal opening or
+     reaching the very top inside that window must still
+     restore the furniture — Phase 22's safety rules
+     outrank the fence (a hide's own echo can't counterfeit
+     them: a hide needs y>140, its echo never reaches
+     y<=8). */
   if(chromeBlocked()){ chromeAcc=0; chromeAccDir=0; chromeShow(); return; }
   if(y<=8){ chromeAcc=0; chromeAccDir=0; chromeShow(); return; }
   if(progScrollActive()) return; /* a landing/glide in flight: not the reader's hand */
@@ -5886,17 +5853,12 @@ audio.addEventListener('play', ()=>chromeApply());
 audio.addEventListener('pause', ()=>chromeApply());
 audio.addEventListener('ended', ()=>chromeApply());
 
-/* ---------- The player folds at will (Phase 29) ----------
-   Victor's standing law: anything persistent folds at the
-   user's will, and automatic behaviors never fight a manual
-   choice. Three states: FULL (every control) / MINI (the
-   strip: play/pause + title; auto while chrome is away, or by
-   hand) / PILL (one floating play/pause bubble, LEFT while
-   the reader is open so it never meets the orb, chevron as
-   badge). Hand cycle (Phase 30): FULL → MINI → PILL → FULL;
-   in MINI the TITLE is the Find-me door. S.pfold holds the
-   choice; while set, the chrome machinery never re-folds the
-   PLAYER. Null = automatic. */
+/* The player folds at will (Phase 29/30): FULL / MINI /
+   PILL; hand cycle FULL → MINI → PILL → FULL; in MINI the
+   TITLE is the Find-me door. S.pfold holds the choice;
+   while set, the chrome machinery never re-folds the
+   PLAYER. Null = automatic. Automatic behaviors never
+   fight a manual choice. */
 function foldEffective(){
   if(S.pfold) return S.pfold;
   /* Phase 30: in AUTO the chrome stepping aside folds the
@@ -5965,16 +5927,13 @@ function findSync(){
     cb.setAttribute('aria-label', t().chapMap); }
 }
 
-/* ---------- One landing for every Read (Phase 29, addition 2) ----------
-   Victor's rule: when the reader opens the book loaded in the
-   player (playing OR paused mid-book), the landing is the
-   AUDIO's live position -- chapter, narrated paragraph, live
-   word in word mode -- NOT the stored reading position. The
-   stored position rules only when the player holds a different
-   book, holds nothing, or has FINISHED the book. 0:00 of a
-   chapter lands at its start (para:-1). Player and reader share
-   S.lang. playerLandingTarget computes it; landOnPlayerPosition
-   is the ONE landing; Find-me is the player-side door into it. */
+/* One landing for every Read (Phase 29): when the
+   reader opens the book loaded in the player (playing OR
+   paused mid-book), land on the AUDIO's live position —
+   chapter, paragraph, live word — NOT the stored reading
+   position. Stored rules only when the player holds
+   another book, nothing, or has FINISHED. 0:00 lands at
+   the chapter start (para:-1). */
 function playerLandingTarget(bookId){
   if(!P.book || P.book.id!==bookId || !P.queue || !P.queue.length) return null;
   if(audio.ended) return null;
@@ -6000,15 +5959,13 @@ function landOnPlayerPosition(){
   raHoldUntil=0; raUpdate(true);
   return true;
 }
-/* ---------- Find me in the book (Phase 29, addition 1) ----------
-   The player bar's Find-me button (and MINI's title): take me
-   to where the voice is -- the playing book/chapter/paragraph,
-   with word mode turned ON if it was off (persisted, setRaWord)
-   and the exact current word lit. The fallback chain is the
-   read-along's own (raEffMode); the landing lands either way.
-   While paused the landing itself lights the word at the paused
-   clock (raUpdate(true)); the ticker takes over on play. LT
-   guests follow the room's position with no special case. */
+/* Find me in the book (Phase 29): the player bar's
+   Find-me button (and MINI's title) — take me to where
+   the voice is, with word mode ON if it was off
+   (persisted, setRaWord) and the exact current word lit.
+   Paused: the landing lights the word at the paused
+   clock (raUpdate(true)). LT guests follow the room's
+   position, no special case. */
 function findInBook(){
   if(!P.book || !P.queue || !P.queue.length) return;
   if(!playerLandingTarget(P.book.id)) return; /* the ended state: nothing to find */
@@ -6075,6 +6032,10 @@ function loadSegment(i, atTime, autoplay){
   if(!P.book || i<0 || i>=P.queue.length) return;
   P.idx=i;
   P.attempt=0;
+  finHeardReset(); /* Phase 48: the heard total belongs to the segment */
+  /* Phase 48: a fresh play of the book from its first segment
+     re-arms the finish mark — the moment can be earned again. */
+  if(i===0 && !atTime && autoplay && S.finished && S.finished[P.book.id]){ delete S.finished[P.book.id]; save(); }
   raClear();
   P.autoplayWanted=!!autoplay && !S.muted; /* master mute: the segment loads and the player opens, but silent */
   const seg=P.queue[i];
@@ -6108,15 +6069,13 @@ function loadSegment(i, atTime, autoplay){
   }
   ltOnSegment(); /* Phase 17: a host's room follows every segment change */
 }
-/* The reader follows the voice (Phase 13, Part B; named and shared
-   in Phase 23). When a segment loads whose chapter differs from
-   the one on screen — and the reader is the visible Libro window
-   for this very book — the reader turns to the voice's chapter
-   and lands on the narrated paragraph. (Behind another window,
-   or open on a different book, nothing is churned: renderApp
-   applies the same follow on return.) The re-render is
-   renderReader itself, so the orb panel's standing wish (Phase
-   20's ctlWanted) is respected as for any reader render. */
+/* The reader follows the voice (Ph. 13/23): a segment
+   loads whose chapter differs from the one on screen —
+   and the reader is the visible Libro window for THIS
+   book — the reader turns to the voice's chapter and
+   lands on the narrated paragraph. Behind another window
+   or another book, nothing is churned. The re-render is
+   renderReader (ctlWanted respected). */
 function followVoiceChapter(seg, i, atTime){
   if(!seg || !P.book) return;
   if(view.name==='reader' && view.bookId===P.book.id && curTab()==='libro' && seg.chapter!==view.ch){
@@ -6124,17 +6083,12 @@ function followVoiceChapter(seg, i, atTime){
     renderReader(P.book.id, false);
   }
 }
-/* Phase 23: a MANUAL segment change (Next/Previous, the Media
-   Session keys) also arms this one-shot deferred verification
-   of the same follow. The inline follow in loadSegment is a
-   single mid-load check; the closing inspection caught it lost
-   on a real phone — Next moved the audio to chapter 2 while
-   the text stayed on chapter 1 — and once lost, nothing
-   re-synced until the next chapter boundary. A beat later
-   (350ms) the check runs again against the player's CURRENT
-   segment: follow landed → no-op; lost → the reader turns now.
-   Previous: past 8s it restarts the segment; at a segment's
-   start it steps to the previous one. */
+/* Phase 23: a MANUAL segment change also arms a one-shot
+   deferred (350ms) verification of the reader follow — the
+   inline check was caught lost on a real phone (audio on
+   ch. 2, text on ch. 1, nothing re-synced until the next
+   boundary). Previous: past 8s restarts the segment; at
+   its start, steps to the previous one. */
 let manualFollowTimer=0;
 function armManualFollow(){
   if(manualFollowTimer) clearTimeout(manualFollowTimer);
@@ -6211,16 +6165,12 @@ document.getElementById('pFind').onclick=()=>{ findInBook(); };
 document.getElementById('pChaps').onclick=()=>{ if(P.book) openChapSheet(P.book); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
-/* ---------- Playback speed (Phase 26) ----------
-   The rate belongs to the NARRATION element (#audio) alone —
-   #music/#amb and the voice clips are never touched, and pitch
-   preservation stands (nothing sets preservesPitch=false).
-   S.speed persists per device; loadSegment stamps it on every
-   load, setSpeed applies it at once, mid-playback included.
-   The read-along needs no re-timing: its maps key off the
-   audio's own currentTime. Two controls render from the one
-   state via speedSync(): the player's cycle pill and the orb's
-   segmented row. Listen Together: the rate is LOCAL. */
+/* Playback speed (Phase 26): the rate belongs to
+   #audio ALONE (#music/#amb/clips untouched; nothing sets
+   preservesPitch=false). S.speed persists; loadSegment
+   stamps it on every load; setSpeed applies at once.
+   Read-along needs no re-timing (maps key off
+   currentTime). Two faces via speedSync(). LT: LOCAL. */
 function speedBase(){ return SPEED_RATES.indexOf(S.speed)>=0? S.speed : 1; }
 function speedText(r){ return String(r)+'×'; }
 function applySpeed(){ audio.playbackRate=speedBase(); }
@@ -6250,17 +6200,12 @@ function speedSync(){
 }
 document.getElementById('pRate').onclick=()=>{ speedCycle(); };
 speedSync(); /* the pill's first label is the stored rate, not the markup's 1× */
-/* ---------- Data rate (Phase 40): Calidad / Ligera ----------
-   Chapter audio is the heaviest thing the tavern serves
-   (10–23 MB a chapter at 128 kbps). Every chapter also exists
-   at 64 kbps — same masters, same loudness — under a '-64'
-   twin name, and segSrc() is the ONE place that decides which
-   file a segment means: loadSegment, the prefetch, the
-   fallback walk and the downloads all resolve through it. The
-   choice (the orb's Datos row) persists in S, is THIS device's
-   alone (rooms never publish a rate), and an unchosen device
-   follows the road: a slow link makes rateMode() answer Ligera
-   for that session — S.rateSet then makes their word law. */
+/* Data rate (Phase 40): every chapter also exists at
+   64 kbps ('-64' twin, same loudness); segSrc() is the
+   ONE decider (load/prefetch/walk/downloads). Persists in
+   S.rate/S.rateSet; an unchosen device on a slow link
+   defaults to Ligera for the session. Never published
+   to a room. */
 function slowLink(){
   try{ const c=navigator.connection; return !!(c && (c.saveData || ['slow-2g','2g','3g'].indexOf(c.effectiveType||'')>=0)); }
   catch(e){ return false; }
@@ -6274,18 +6219,12 @@ function segFile(seg){
   if(rateMode()!=='lite') return seg.src;
   return seg.src.replace(/\.mp3($|[?#])/i, '-64.mp3$1');
 }
-/* ---------- Phase 43: the connection chooses the door ----------
-   GitHub Pages is IPv4-only; on mobile data (IPv6-first
-   carriers, a NAT64 translator between) its road can
-   black-hole while Google's answers directly. Behind the
-   Firebase door the chapters adapt: Wi-Fi/wired draws them
-   from the GitHub shelf (no daily allowance spent), a cellular
-   or unreported link — every iPhone — from the Firebase shelf
-   the listener stands in. Behind the GitHub door the local
-   file leads, but the fallback walk crosses to Firebase before
-   Drive. A cross-door base that fails once is down for the
-   SESSION (doorDown, module state, never persisted).
-   Downloads never cross: they key on segFile (see dlKey). */
+/* Phase 43: connection picks the audio door — behind
+   Firebase, wifi/wired draws from GitHub, cellular/absent
+   (iPhone) from Firebase; behind GitHub, local leads and
+   the walk crosses to Firebase before Drive. A failed
+   cross-door base is down for the SESSION (doorDown, never
+   persisted). Downloads never cross (dlKey/segFile). */
 const DOOR_GH_BASE='https://citoria11.github.io/la-liga-del-desayuno/';
 const DOOR_FB_BASE='https://la-liga-del-desayuno.web.app/';
 const doorDown={};
@@ -6333,18 +6272,12 @@ function rateSync(){
     x.setAttribute('aria-checked', on? 'true':'false');
   });
 }
-/* ---------- Sleep timer (Phase 31) ----------
-   A cycle pill in the player's pill row (#pSleep) and a
-   segmented row in the orb panel — two faces of one choice,
-   kept in step by sleepSync(). Steps: off / 15 / 30 / 45 / 60
-   min / end of chapter. A TONIGHT choice: module state, never
-   S. Minute modes run on the wall clock. The last ~8s fade
-   through the loudness graph, then the pause lands and the
-   level is restored; end-of-chapter declines the advance in
-   the ended listener, same fade. LT: this device's alone — it
-   never calls ltPublish; its pause is swallowed via the
-   consume-once ltSleepMute flag, and a guest's firing steps
-   them out (LT.steppedOut). */
+/* Sleep timer (Phase 31): #pSleep pill + orb row, one
+   choice via sleepSync(); steps off/15/30/45/60/end-of-
+   chapter. Tonight-only module state, never S. Last ~8s
+   fade through the loudness graph. LT: never published;
+   its pause is swallowed via ltSleepMute; a guest's
+   firing steps them out (LT.steppedOut). */
 const SLEEP_STEPS=['off',15,30,45,60,'chapter'];
 const SLEEP_FADE_S=8;
 let sleepMode='off';
@@ -6452,16 +6385,12 @@ audio.addEventListener('timeupdate', ()=>{
 audio.addEventListener('play', ()=>{ if(sleepFading) sleepRestoreGain(); });
 document.getElementById('pSleep').onclick=()=>{ sleepCycle(); };
 sleepSync(); /* the pill's first face: off, honestly */
-/* ---------- Offline chapter downloads (Phase 31) ----------
-   A downloaded chapter is fetched once into a DEDICATED cache
-   ('liga-audio-v1', NOT shell-versioned; the activate sweep
-   spares it by name) and sw.js serves that URL from cache from
-   then on, Range included — a saved chapter plays AND seeks
-   with no signal. Nothing is downloaded unasked; a miss
-   streams as ever. The orb panel lists the open book's
-   chapters: an honest approx. size before, the true stored
-   size after, Quitar beside what was taken. A failed download
-   changes nothing else; no Cache Storage, the section says so. */
+/* Offline downloads (Phase 31): fetched once into the
+   DEDICATED cache 'liga-audio-v1' (NOT shell-versioned;
+   the activate sweep spares it by name); sw.js serves
+   that URL from cache, Range included — a saved chapter
+   plays AND seeks offline. Nothing downloads unasked.
+   No Cache Storage → the section says so. */
 const DL_CACHE='liga-audio-v1';
 const DL={ map:{}, busy:{}, err:'', book:null };
 function dlSupported(){ try{ return typeof caches!=='undefined' && !!caches && typeof caches.open==='function'; }catch(e){ return false; } }
@@ -6595,17 +6524,14 @@ function volSync(){
   const lp=document.getElementById('plVolPct'); if(lp) lp.textContent=p+'%';
 }
 
-/* ---------- Narration loudness (Phase 10) ----------
-   Victor: "make the audiobook louder by default." An element's
-   volume caps at 1.0, so #audio routes through a WebAudio gain
-   stage (element -> MediaElementSource -> GainNode ->
-   destination); S.bookVol stores the GAIN (0..1.6, default
-   1.35). The context is created LAZILY on first play/slider
-   touch and resumed on every play. No WebAudio (or the once-
-   only source hookup throws): plain element volume,
-   min(gain,1.0). Caveat: a MediaElementSource needs CORS-clean
-   audio -- the resolver (Phases 40/43) asks for CORS exactly
-   when a segment's URL crosses origins. */
+/* Narration loudness (Phase 10): #audio routes through
+   a WebAudio gain stage; S.bookVol stores the GAIN
+   (0..1.6, default 1.35). Context created LAZILY on first
+   play/slider touch, resumed on every play. Fallback:
+   plain element volume, min(gain,1.0). A
+   MediaElementSource needs CORS-clean audio — the
+   resolver asks for CORS exactly when a URL crosses
+   origins. */
 let AC=null, bookGain=null, gainTried=false;
 function ensureGain(){
   if(bookGain) return true;
@@ -6634,16 +6560,12 @@ function applyBookVolume(){
 applyBookVolume();
 audio.addEventListener('play', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='⏸'; pb.setAttribute('aria-label', t().pauseLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); ltOnPlayState(); });
 audio.addEventListener('pause', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='▶'; pb.setAttribute('aria-label', t().playLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); ltOnPlayState(); });
-/* ---------- Master mute (Phase 12, semantics reversed in Phase 15 Part D) ----------
-   One speaker in the brand bar drives S.muted. While set: every
-   feed pauses on the spot, remembering what played (muteResume);
-   the narration's gain drops to 0; a house muted at load stays
-   silent. Phase 15 Part D REVERSED the Phase 12 rule: any
-   DELIBERATE play while muted first auto-unmutes via
-   unmuteForPlay() (flag cleared + persisted, gain restored, the
-   resume set DISCARDED). What does NOT un-mute: the welcome
-   fade-in, autoplay/resume-on-load. The button itself: muting
-   stops all; un-muting resumes exactly the remembered set. */
+/* Master mute (Ph. 12; reversed Ph. 15 Part D): S.muted
+   pauses every feed (muteResume remembers what played) and
+   drops the narration gain to 0. Any DELIBERATE play while
+   muted auto-unmutes first (unmuteForPlay; resume set
+   discarded) — the welcome fade-in and resume-on-load do
+   NOT. Un-muting resumes exactly the remembered set. */
 const SVG_SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9.8a3.6 3.6 0 0 1 0 4.4"/><path d="M18.2 7.2a7.4 7.4 0 0 1 0 9.6"/></svg>';
 const SVG_SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.8l5 4.4M21 9.8l-5 4.4"/></svg>';
 let muteResume={audio:false, music:false, amb:false};
@@ -6733,7 +6655,177 @@ audio.addEventListener('error', ()=>{
   const tPos=audio.currentTime||0; const go=P.autoplayWanted || !audio.paused;
   applySource(seg, P.attempt, tPos, go);
 });
+/* ---------- Phase 48: the end-of-book moment ----------
+   A finish is earned, not inferred: the final segment ends
+   having actually been heard (at least half its length in
+   unbroken play — a seek to the end leaves the heard total
+   near zero), or the reader reaches the foot of the last
+   chapter. Once per book per device (S.finished); a fresh
+   play from the first segment re-arms the mark. A Listen
+   Together guest's finish belongs to the room — no mark, no
+   surface, while they follow it; the host's is their own. */
+let finBook=null, finTimer=0;
+let finHeard=0, finLastT=-1;
+function finHeardReset(){ finHeard=0; finLastT=-1; }
+audio.addEventListener('timeupdate', ()=>{
+  const c=audio.currentTime||0;
+  if(finLastT>=0){ const d=c-finLastT; if(d>0 && d<=2) finHeard+=d; }
+  finLastT=c;
+});
+audio.addEventListener('seeked', ()=>{ finLastT=audio.currentTime||0; });
+function finNatural(seg){
+  let dur=audio.duration;
+  if(!isFinite(dur) || !(dur>0)) dur=seg? (seg.duration||0) : 0;
+  if(!(dur>0)) return true; /* no clock to judge by: the ended event is the evidence */
+  return finHeard>=dur/2;
+}
+function finOnEnded(){
+  if(!P.book || !P.queue.length) return;
+  const seg=P.queue[P.idx]; if(!seg) return;
+  if(!finNatural(seg)) return;
+  const nx=P.queue[P.idx+1];
+  if(!nx || nx.chapter!==seg.chapter){ FB.stat('chapter_finished'); FB.stat('chapter_finished_'+P.book.id); }
+  if(P.idx===P.queue.length-1) bookFinish(P.book);
+}
+function bookFinish(b){
+  if(!b) return;
+  if(typeof LT!=='undefined' && LT && LT.mode==='guest' && !LT.steppedOut) return;
+  S.finished=S.finished||{};
+  if(S.finished[b.id]) return;
+  S.finished[b.id]=Date.now(); save();
+  FB.stat('book_finished'); FB.stat('book_finished_'+b.id);
+  openFinSheet(b);
+}
+window.addEventListener('scroll', ()=>{
+  if(view.name!=='reader' || !view.bookId || finBook) return;
+  const b=LIB.find(x=>x.id===view.bookId); if(!b) return;
+  const total=(b.chapters[S.lang]||[]).length;
+  if(!total || view.ch!==total) return;
+  const d=document.documentElement, max=d.scrollHeight-window.innerHeight;
+  if(max<=0 || window.scrollY>=max-4) bookFinish(b);
+}, {passive:true});
+/* The Inicio panel's own markup, re-id'd for the sheet: one
+   source for the form, two homes, and persistGrade beneath
+   both. */
+function finGradeHTML(b){
+  return gradeHTML(b).replace('id="gradeSection"','id="finGrade"')
+    .replace(/id="g/g,'id="fg').replace(/for="g/g,'for="fg');
+}
+function finBodyHTML(b){
+  const cov=coverOf(b);
+  const total=(b.segments[S.lang]||[]).reduce((a,s)=>a+(s.duration||0),0);
+  const nch=(b.chapters[S.lang]||[]).length;
+  let h='<div class="finhero">'
+    +(cov? '<img class="fincov" src="'+esc(imgW(cov))+'" alt="'+esc(b.title[S.lang])+'">' : '')
+    +'<div><div class="finttl">'+esc(t().finTitle)+'</div>'
+    +'<div class="finbook">'+esc(b.title[S.lang])+'</div>'
+    +'<div class="finmeta">'+(total? fmt(total)+' · ' : '')+nch+' '+esc(t().chapters)+'</div></div></div>'
+    +'<p class="finline">'+esc(t().finLine)+'</p>';
+  const feat=featuredBook();
+  if(feat && b.id===feat.id){
+    if(gradeFor(b.id)){
+      h+='<p class="finnote">'+esc(t().finGraded)+'</p>'
+        +'<button class="btn primary" id="finCorner" type="button">'+esc(t().finCornerBtn)+'</button>';
+    } else if(!S.identity){
+      h+='<p class="finnote">'+esc(t().finWhoFirst)+'</p>'+identityHTML();
+    } else if(S.identity==='dm'){
+      h+='<p class="finnote">'+esc(t().finDmNote)+'</p>';
+    } else {
+      h+='<p class="finnote">'+esc(t().finGradeInvite)+'</p>'+finGradeHTML(b);
+    }
+  }
+  return h;
+}
+function finRender(){
+  if(!finBook) return;
+  const title=document.getElementById('finSheetTitle'); if(title) title.textContent=t().finTitle;
+  const sec=document.getElementById('finSheetSec'); if(sec) sec.setAttribute('aria-label', t().finLabel);
+  const x=document.getElementById('finSheetClose'); if(x) x.setAttribute('aria-label', t().closeLbl);
+  const body=document.getElementById('finBody'); if(!body) return;
+  body.innerHTML=finBodyHTML(finBook);
+  if(body.querySelector('[data-idchip]')) bindIdentity();
+  const corner=document.getElementById('finCorner');
+  if(corner) corner.onclick=()=>{ closeFinSheet(); gotoCorner(); };
+  bindFinGrade(finBook);
+}
+function bindFinGrade(b){
+  const submit=document.getElementById('fgSubmit'); if(!submit) return;
+  DM_AXES.forEach(k=>{
+    const inp=document.getElementById('fg-'+k);
+    if(inp) inp.addEventListener('input', ()=>{ const v=document.getElementById('fgv-'+k); if(v) v.textContent=inp.value; });
+  });
+  if(S.identity){
+    const sel=document.getElementById('fgChar');
+    if(sel && sel.options){ for(let i=0;i<sel.options.length;i++){ if(sel.options[i].value===S.identity){ sel.value=S.identity; break; } } }
+  }
+  submit.onclick=()=>{
+    const entry={axes:{}, character:document.getElementById('fgChar').value,
+                 comment:document.getElementById('fgComment').value.trim(), at:Date.now()};
+    DM_AXES.forEach(k=>{ entry.axes[k]=parseInt(document.getElementById('fg-'+k).value,10); });
+    persistGrade(b.id, entry);
+    playFanfare();
+    finRender(); /* graded now: the corner pointer takes the form's place */
+  };
+}
+function gotoCorner(){
+  goTab('comunidad');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const el=document.querySelector('.board.corner');
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }));
+}
+function openFinSheet(b){
+  if(!b) return;
+  finBook=b;
+  finRender();
+  const wrap=document.getElementById('finWrap'); if(!wrap) return;
+  if(finTimer){ clearTimeout(finTimer); finTimer=0; }
+  if(wrap.classList.contains('hidden')){
+    wrap.classList.remove('hidden');
+    requestAnimationFrame(()=>{ if(finBook) wrap.classList.add('win'); });
+  } else wrap.classList.add('win');
+  const x=document.getElementById('finSheetClose'); if(x && x.focus) x.focus();
+}
+function closeFinSheet(){
+  if(!finBook) return;
+  finBook=null;
+  const wrap=document.getElementById('finWrap'); if(!wrap) return;
+  wrap.classList.remove('win');
+  if(finTimer) clearTimeout(finTimer);
+  finTimer=setTimeout(()=>{ finTimer=0; if(!finBook) wrap.classList.add('hidden'); }, 300);
+}
+function finSheetOpen(){ return !!finBook; }
+const finScrimEl=document.getElementById('finScrim');
+if(finScrimEl) finScrimEl.addEventListener('click', ()=>closeFinSheet());
+const finCloseBtn=document.getElementById('finSheetClose');
+if(finCloseBtn) finCloseBtn.onclick=()=>closeFinSheet();
+document.addEventListener('keydown', e=>{ if(finBook && (e.key==='Escape' || e.key==='Esc')) closeFinSheet(); });
+const finHeadEl=document.getElementById('finSheetHead');
+if(finHeadEl){
+  let fsY=null;
+  finHeadEl.addEventListener('touchstart', e=>{ fsY=(e.touches&&e.touches[0])? e.touches[0].clientY : null; }, {passive:true});
+  finHeadEl.addEventListener('touchend', e=>{
+    if(fsY==null) return;
+    const y=(e.changedTouches&&e.changedTouches[0])? e.changedTouches[0].clientY : null;
+    if(y!=null && y-fsY>60) closeFinSheet();
+    fsY=null;
+  }, {passive:true});
+}
+/* An identity picked inside the sheet moves the invitation
+   forward at once — the form (or the DM's note) takes the
+   picker's place. Delegated on the body, so it survives the
+   re-render it causes. */
+const finBodyEl=document.getElementById('finBody');
+if(finBodyEl) finBodyEl.addEventListener('click', e=>{
+  const chip=(e.target && e.target.closest)? e.target.closest('[data-idchip]') : null;
+  if(chip && finBook && S.identity) finRender();
+});
+window.__p48Test={ fin:{ state:()=>({book:finBook? finBook.id : null, marks:Object.assign({}, S.finished||{})}),
+  open:openFinSheet, close:closeFinSheet, isOpen:finSheetOpen, finish:bookFinish,
+  heard:()=>finHeard, hear:(sec)=>{ finHeard+=(+sec||0); } } };
+
 audio.addEventListener('ended', ()=>{
+  finOnEnded(); /* Phase 48: the finish is judged before the advance moves the cursor */
   applyAmbVolume();
   /* Phase 31: the sleep timer's end-of-chapter mode — the voice
      stops here, on purpose: no advance, the level restored, the
@@ -6755,17 +6847,13 @@ if('mediaSession' in navigator){
   set('seekto', d=>{ if(d.seekTime!=null) audio.currentTime=d.seekTime; });
 }
 
-/* ---------- Listen Together (Phase 17): synced playback in a room ----------
-   One Firestore doc, rooms/{code}, carries the shared state;
-   presence in members/{uid} (owner-writable only, per rules).
-   The HOST conducts: play/pause/seek/segment/language publishes
-   {book, lang, seg, chapter, pos, playing, at, updatedAt,
-   hostName, hostUid} plus a ~5s heartbeat while playing. A
-   GUEST mirrors (expected = pos + elapsed; ~4s drift check —
-   rate nudge for small gaps, hard seek past 4s, relative to
-   the guest's own base rate since Phase 26); their play/pause
-   steps OUT, with Rejoin. A guest never writes their own
-   progress. Master-mute holds in rooms. */
+/* Listen Together (Phase 17): rooms/{code} carries the
+   state; presence in members/{uid} (owner-writable only).
+   The HOST publishes {book, lang, seg, chapter, pos,
+   playing, at, updatedAt, hostName, hostUid} + ~5s
+   heartbeat. A GUEST mirrors (~4s drift: rate nudge, hard
+   seek past 4s); their play/pause steps OUT (Rejoin). A
+   guest never writes their own progress. */
 function ltRoomLink(code){ try{ return location.origin+location.pathname+'?room='+code; }catch(e){ return '?room='+code; } }
 function ltCodeGen(){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
 function ltCharOf(who){ return ((CAMP&&CAMP.characters)||[]).find(c=>c.id===who)||null; }
@@ -7019,16 +7107,12 @@ function ltBind(root){
     };
   });
 }
-/* ---------- Phase 25: the status line + the sheet ----------
-   The resting face of Listen Together is ONE slim line,
-   rendered identically into the player bar and the reader orb
-   from the same state: glyph, the state in a few words, the
-   member count in a room, an Open affordance — and, in a room,
-   a small Leave/End that works without opening anything.
-   Opening either line presents the SHEET (one instance,
-   body-level): the full panel in a walnut card floating above
-   the chrome. Creating or joining a room settles the sheet on
-   its own; an error keeps it open with its message showing. */
+/* Phase 25: Listen Together's resting face is ONE slim
+   status line, rendered identically into the player bar
+   and the orb from the same state; opening either
+   presents the SHEET (one instance, body-level). Creating
+   or joining settles the sheet; an error keeps it open
+   with its message showing. */
 function ltStatusText(){
   if(!FB.ok) return t().ltTitle;
   if(LT.mode==='host') return t().ltHostWord+' · '+LT.code;
@@ -7165,16 +7249,13 @@ try{
 }catch(e){}
 window.addEventListener('load', ltInit);
 
-/* ---------- Read-along: follow the narration in the text ----------
-   Two independent switches (S.raWord / S.raSent, orb panel —
-   Phase 15 Part C): word mode lights the current word gold;
-   sentence mode lights its sentence together; both may be on
-   (sentence washes faint underneath). Both run on WORD-LEVEL
-   timings in readalong-words/ (forced alignment against the
-   reader's exact word stream), fetched lazily per
-   book/language/chapter. Fallback — loading, failed, or
-   unverified: the original paragraph mode (readalong.json's
-   estimates). Playback never breaks; the light gets coarser. */
+/* Read-along: two independent switches (S.raWord /
+   S.raSent — Phase 15 Part C); both may be on (sentence
+   washes faint underneath). Word-level timings in
+   readalong-words/ (forced alignment), fetched lazily
+   per book/language/chapter. Fallback — loading, failed,
+   unverified: paragraph mode (readalong.json estimates).
+   Playback never breaks. */
 const READALONG_OFFSET_S=-1.0;  // paragraph-mode calibration only: seconds added to the match time (negative = highlight earlier)
 const RA_WORD_OFFSET_S=0;       // word/sentence modes: the aligned times are real, so the offset defaults to 0
 let raCur=-1;          // paragraph index currently highlighted (-1 = none)
@@ -7183,16 +7264,13 @@ let libroReturn=false; // Phase 16 (Part 4): goTab sets this on a genuine switch
 let followLanded=false; // Phase 16 (Part 4): renderReader sets this when a follow landing just seated the scroll; goTab's scroll restore must not yank it back
 let raLastLand=null;   // Phase 13 (Part B): the last followed landing {bookId, ch, para} (also the harness's witness)
 let raHoldUntil=0;     // auto-scroll suspended until this timestamp (the reader scrolled by hand)
-/* Programmatic-scroll suppression (Phase 18): the reader's own
-   code scrolls the page (read-along glides, followTarget
-   landings, chronicler/bookmark jumps) and those are NOT the
-   reader's hand. Every such scroll marks itself through
-   markProgScroll() BEFORE moving: a TIMESTAMP
-   (raSelfScrollUntil) held for the whole animation plus grace,
-   re-marking EXTENDS it (never shortens). The orb's
-   collapse-on-scroll and the read-along's manual-scroll hold
-   consult progScrollActive(). (The old fixed 900ms boolean
-   could be outrun by a long glide.) */
+/* Programmatic-scroll suppression (Phase 18): the
+   reader's own scrolls mark themselves via
+   markProgScroll() BEFORE moving — a TIMESTAMP
+   (raSelfScrollUntil) held for the animation plus grace;
+   re-marking EXTENDS, never shortens. The orb's
+   collapse-on-scroll and the read-along's manual hold
+   consult progScrollActive(). */
 const RA_PROG_SCROLL_MS=1600; // smooth-glide duration + grace
 let raSelfScroll=false, raSelfScrollUntil=0, raSelfTimer=0;
 function markProgScroll(holdMs){
@@ -7308,16 +7386,13 @@ function raSplitSentences(text){
    the same stream Python's [^\W_]+ produced for the word files:
    letters, numbers and combining marks (ñ, á, ü are single words). */
 const RA_WORD_RE=/[\p{L}\p{N}\p{M}]+/gu;
-/* Wrap every word of the open chapter in a .rw span, aligned
-   to the word file's stream: paragraph by paragraph, text node
-   by text node (so inline markup like <em> keeps its shape,
-   and the chapter's epigraph — a <div>, never a <p> — is never
-   touched). Each paragraph's original innerHTML is stashed for
-   a clean unwrap. Any mismatch between the DOM stream and the
-   file's (count or word) aborts the whole wrap: the caller
-   restores the DOM and marks the file 'fail', degrading the
-   chapter to paragraph mode. Sentence ranges are computed over
-   the same pass. */
+/* Wrap every word of the open chapter in a .rw span,
+   aligned to the word file's stream, text node by text
+   node (<em> keeps its shape; the epigraph — a <div>,
+   never a <p> — is never touched). Original innerHTML is
+   stashed for a clean unwrap. ANY mismatch (count or
+   word) aborts the wrap: restore, mark 'fail', degrade
+   to paragraph mode. */
 function raWrapChapter(data){
   const ps=document.querySelectorAll('.chapter-body p');
   if(!data || !data.paragraphs || ps.length!==data.paragraphs.length) return false;
@@ -7395,15 +7470,13 @@ function raSetup(){
   if(!raAnyOn()){ if(raBuiltKey) raUnwrapAll(); bmDecorate(); return; }
   const entry=raEnsureWords();
   if(!entry || entry.state!=='ok'){ if(raBuiltKey && raBuiltKey!==raViewKey()) raUnwrapAll(); raUpdate(true); bmDecorate(); return; }
-  /* The built key alone is NOT proof the wrap exists (Part 4 root
-     cause): renderReader re-assigns innerHTML on every render — tab
-     switches included — discarding every wrapped span, while
-     raBuiltKey and the word/sentence lists keep pointing at the dead
-     DOM. The ticker then lights nodes nobody can see, in word AND
-     sentence modes alike, until the chapter happens to change. The
-     invariant lives here, at the state layer: a built chapter whose
-     spans are no longer connected is not built — drop the stale
-     state and wrap the fresh DOM. */
+  /* The built key alone is NOT proof the wrap exists
+     (Part 4 root cause): renderReader re-assigns innerHTML
+     on every render, discarding wrapped spans while
+     raBuiltKey and the lists point at dead DOM — the
+     ticker lights nodes nobody can see. Invariant: a
+     built chapter whose spans are disconnected is NOT
+     built — drop the state, wrap the fresh DOM. */
   if(raBuiltKey===raViewKey() && raWordList.length && raWordList[0].el.isConnected){ raUpdate(true); bmDecorate(); return; }
   raUnwrapAll();
   if(raWrapChapter(entry.data)) raBuiltKey=raViewKey();
@@ -7466,15 +7539,12 @@ function raClear(){
   }
   raCurW=-1; raCurS=-1;
 }
-/* Phase 9: the read-along never JUMPS the page. If the narrated
-   paragraph is already visible in the free band between the chrome
-   (top: the sticky brand bar; bottom: tab bar + player), nothing
-   scrolls at all — enabling the toggle included. Only when it sits
-   outside that band does the page glide so the paragraph lands just
-   below the brand bar. Phase 10: the band's top edge no longer
-   includes a chapter bar — the reader controls collapsed into the
-   orb, whose footprint is zero while it floats at the lower-right,
-   so the safe top is the topwrap alone. */
+/* Phase 9/10: the read-along never JUMPS — if the
+   narrated paragraph is visible in the free band (top:
+   topwrap alone since the orb era; bottom: tab bar +
+   player), nothing scrolls, enabling the toggle included.
+   Outside the band, the page glides so the paragraph
+   lands just below the brand bar. */
 function raSafeTop(){
   const tw=document.querySelector('.topwrap');
   return (tw? tw.offsetHeight:0) + 12;
@@ -7504,16 +7574,12 @@ function raLandOnPara(pIdx){
   raMaybeScroll(el);
   raHoldUntil=hold;
 }
-/* Phase 19 (Part 0): the auto-scroll FENCE. The screen moves
-   on its own ONLY inside the book window. Every automatic
-   scroll — the read-along's keep-in-view glide and, through
-   raLandOnPara, every followed landing (followTarget, tab
-   returns, segment advances, language switches, bookmark and
-   chronicler jumps, Continue) — funnels through raMaybeScroll,
-   the one choke point. In any other window the tracking keeps
-   running silently, nothing scrolls, and entering El libro
-   lands once at the narrated spot via the Phase 16 machinery.
-   Deliberate taps are not fenced. */
+/* Phase 19: the auto-scroll FENCE — the screen moves on
+   its own ONLY inside the book window. Every automatic
+   scroll funnels through raMaybeScroll (the one choke
+   point). Elsewhere tracking runs silently; entering El
+   libro lands once at the narrated spot via the Phase 16
+   machinery. Deliberate taps are not fenced. */
 function progScrollFence(){ return curTab()==='libro'; }
 function raMaybeScroll(el){
   if(!el || Date.now()<raHoldUntil) return;
@@ -7760,15 +7826,12 @@ const FB={
       this.startDiary();
       firebase.auth().onAuthStateChanged(user=>{
         if(user){
-          /* Phase 19: TWO kinds of user now — the anonymous visitor
-             (the Phase 3 default, unchanged) and a Google account
-             (the key to a Player Corner). The uid CAN CHANGE under a
-             running page: anonymous → Google on sign-in, Google →
-             a fresh anonymous uid on sign-out. When it does, the
-             owner-keyed syncs (progress, bookmarks) re-run under
-             the new uid — local state is the source both merges
-             start from, so nothing local is ever lost in the move —
-             and the corner re-gates itself against the new uid. */
+          /* Phase 19: TWO kinds of user — anonymous (Phase 3
+   default) and a Google account. The uid CAN CHANGE under
+   a running page (sign-in / sign-out); when it does, the
+   owner-keyed syncs re-run under the new uid — local state
+   is the source both merges start from, so nothing local
+   is lost — and the corner re-gates. */
           const prevUid=FB.uid, wasReady=FB.ok;
           FB.user=user; FB.uid=user.uid; FB.isGoogle=!!(user && user.isAnonymous===false);
           if(FB.isGoogle){ /* a completed sign-in retires every trace of the attempts */
@@ -7957,20 +8020,12 @@ const FB={
      identity, no book position is ever written here.
      Fire-and-forget like the beacon: if the backend is down the
      count is simply not taken, and nothing on screen changes. --- */
-  /* --- Phase 46: the DM does not count himself (Standard 2).
-     Victor (2026-12-30 20:55): "we must ignore me for the data
-     of who uses the app — I think it was all me." The counters
-     measure the TABLE; the owner's own visits are his test
-     bench. The guard lives at this ONE seam so every call site
-     inherits it: once the config/dm claim is resolved, a stat
-     from the claiming account (uid match, non-anonymous — the
-     Phase 32 house test) is never written. Until it resolves,
-     a signed-in visitor's stats WAIT in a small held queue —
-     the claim read starts with the first signed-in stat, so
-     app_open itself is judged by the same rule; anonymous boots
-     count at once, as ever. A failed read resolves as "no claim
-     known" and the held counts are taken. dmSyncStatGuard
-     keeps the cached uid honest. --- */
+  /* Phase 46: the DM does not count himself — the guard
+     lives at this ONE seam (FB.stat): once config/dm
+     resolves, stats from the claiming uid (non-anonymous)
+     are never written; until then a signed-in visitor's
+     stats wait in a held queue (anonymous counts at once;
+     a failed read takes the held counts). */
   dmUid:undefined, _dmReading:false, _statHold:[],
   _dmIsSelf(){ return !!(this.isGoogle && this.uid && this.dmUid && this.uid===this.dmUid); },
   dmResolve(){
@@ -8080,17 +8135,12 @@ const FB={
     if(!this.db || !this.uid) return;
     try{ this.db.collection('diary').add(entry).catch(()=>{}); }catch(e){}
   },
-  /* --- DM's Corner (Phase 18; account gate Phase 32): the claim
-     doc config/dm and the one place the site ever READS grades
-     back. dmGetCfg's callback distinguishes the three answers
-     the gate needs: a doc (claimed), null (unclaimed), undefined
-     (could not load — the gate shows its connection note and a
-     retry, never a claim form over someone else's claim). The
-     rules let only the claim's uid read grades, so
-     dmFetchGrades fails closed (null) for any other account.
-     Phase 32: claim/transfer writes report their own outcome
-     (dmWriteCfg's ok flag) — a denied write is said in house
-     words, never painted as a success that never landed. --- */
+  /* DM's Corner claim doc config/dm. dmGetCfg's callback:
+     a doc (claimed) / null (unclaimed) / undefined (could
+     not load — show the connection note, NEVER a claim
+     form over someone else's claim). Rules let only the
+     claim's uid read grades (dmFetchGrades fails closed).
+     Writes report their own outcome (dmWriteCfg ok). --- */
   dmGetCfg(cb){
     if(!this.db){ cb(undefined); return; }
     try{
@@ -8155,18 +8205,12 @@ const FB={
         .catch(()=>done());
     }catch(e){ done(); }
   },
-  /* --- Google sign-in (Phase 19; REWORKED Phase 20, urgent) ---
-   Redirect-first wherever a popup stands little chance (mobile
-   UA, webview marker, coarse pointer, standalone PWA —
-   authPrefersRedirect); desktop keeps the popup with automatic
-   redirect fallback on environment error codes. Both methods
-   fail: authErr.both is set and the strip adds the practical
-   fallback (open in Chrome proper); the tried set lives in
-   sessionStorage across the redirect round-trip. NOTHING fails
-   silently: every rejection lands in authFail (bilingual
-   message, raw code in small type); a popup the USER closed
-   earns a gentle note. Busy state from the first tap
-   (FB.authBusy). --- */
+  /* Google sign-in (Ph. 19/20): redirect-first where
+   popups fail (mobile/webview/coarse/standalone —
+   authPrefersRedirect), desktop popup with redirect
+   fallback; the tried set survives the round-trip in
+   sessionStorage. Nothing fails silently: every rejection
+   lands in authFail (bilingual, raw code shown). --- */
   authTry(m){
     try{
       const raw=sessionStorage.getItem('liga-auth-tried')||'';
@@ -8238,18 +8282,12 @@ const FB={
   signOutUser(){
     try{ if(typeof firebase!=='undefined' && firebase.auth) firebase.auth().signOut().catch(()=>{}); }catch(e){}
   },
-  /* --- Email-link sign-in (Phase 21) ---
-   The webview-proof door on the SAME accounts: an email link
-   carries its credential IN the URL and completes ON THIS
-   ORIGIN (the Google return leg's storage is partitioned away
-   by in-app webviews). sendSignInLinkToEmail mails it;
-   isSignInWithEmailLink recognises the return. Firebase wants
-   the address again — same-device returns read it from
-   localStorage (MAIL_EMAIL_KEY); a link opened elsewhere is
-   asked inline (mailNeedsEmail). Same email via Google or link
-   = SAME account; an email-link user is a full account for
-   FB.isGoogle and every Phase 19/20 path. Failures land in
-   mailFail → the same visible alert. --- */
+  /* Email-link sign-in (Phase 21): the webview-proof door —
+   the credential rides IN the URL and completes on THIS
+   origin. Same-device returns read the address from
+   localStorage (MAIL_EMAIL_KEY); a link opened elsewhere
+   is asked inline (mailNeedsEmail). Same email via Google
+   or link = same account; failures land in mailFail. --- */
   mailStoredEmail(){
     try{ return localStorage.getItem(MAIL_EMAIL_KEY)||null; }catch(e){ return null; }
   },
@@ -8751,16 +8789,12 @@ function renderDiaryMirrors(){
    the anonymous flow ever did — keeps working signed out; the
    account exists so a Player Corner can belong to a person
    instead of a device. */
-/* ---------- Phase 38: the install kit ----------
-   One honest card in Comunidad (never a banner or popup), in
-   three states and a fourth absence: a captured
-   beforeinstallprompt → the browser's own install dialog
-   behind one house button (the card never fakes an install);
-   iOS (no prompt API) → the three Share-sheet steps, in words;
-   every other browser → the same journey through its own menu;
-   already installed or dismissed (S.installOff) → the card
-   does not exist. Wrapper-ready: same-origin manifest,
-   self-hosted icons (Phase 35). */
+/* Phase 38: the install kit — one honest card in
+   Comunidad (never a banner/popup): captured
+   beforeinstallprompt → the browser's own dialog behind
+   one house button; iOS → the three Share-sheet steps in
+   words; other browsers → their own menu; installed or
+   dismissed (S.installOff) → the card does not exist. */
 let bipEvent=null;        /* the captured beforeinstallprompt, or null */
 let instAccepted=false;   /* this session only: an install was accepted */
 let instChoice=null;      /* the last prompt outcome (the house's tests read it) */
@@ -8834,16 +8868,13 @@ window.__p38Test={
   simulateBIP:installSimulateBIP, fakePrompted:()=>!!(fakeBIP && fakeBIP.prompted),
   raLoaded:()=>!!RA, libOrder:()=>LIB.map(b=>b.id)
 };
-/* ---------- Phase 42: the other door ----------
-   The tavern stands behind two doors: GitHub Pages (the first)
-   and Firebase Hosting, on Google's network (the second,
-   mirrored by .github/workflows/firebase-mirror.yml). Dec 30
-   taught why: one carrier's road to one host can black-hole
-   while every other road stands. This block lives in Comunidad
-   beside the install kit and offers the OTHER door, chosen by
-   the host you arrived through; behind both doors stand the
-   same books and the same Firebase home. On any other host
-   the block does not exist. */
+/* Phase 42: the other door — GitHub Pages (first) and
+   Firebase Hosting (second, mirrored by
+   .github/workflows/firebase-mirror.yml). One carrier's
+   road to one host can black-hole while every other road
+   stands. The block lives in Comunidad and offers the
+   OTHER door for the host you arrived through; on any
+   other host it does not exist. */
 const DOOR_GH='citoria11.github.io', DOOR_FB='la-liga-del-desayuno.web.app', DOOR_FB2='la-liga-del-desayuno.firebaseapp.com';
 function doorOther(host){
   if(host===undefined){ host=''; try{ host=location.host||''; }catch(e){} }
@@ -9027,18 +9058,12 @@ function renderAccount(){
 }
 function bindAccount(){ renderAccount(); }
 
-/* ---------- Player Corners (Phase 19; Comunidad) ----------
-   "Mi rincón / My corner" — a Comunidad sub-view. THE GATE:
-   pick your character → sign in with Google → the first
-   account to claim writes corners/{charId} {uid, name,
-   claimedAt}; rules make that binding real (updates are the
-   claimant's or the DM's alone). A non-claimant is told the
-   corner has an owner and NO corner data is fetched for them;
-   the DM can release a claim from his corner. CONTENTS (owner
-   only): (a) the deep per-book analysis from the insights
-   collection (NOT in the public book JSON; inside the corner
-   it still waits for the grade); (b) the campaign diary;
-   (c) the owner's bookmarks and grade status per book. */
+/* Player Corners (Phase 19): pick character → Google
+   sign-in → first claim writes corners/{charId} {uid, name,
+   claimedAt} (rules bind it). Non-claimants fetch NO corner
+   data. Contents: the deep analysis (Firestore insights,
+   still grade-gated), the campaign diary, bookmarks +
+   grade status. The DM can release a claim. */
 const CN={ char:null, claim:undefined, load:'idle', insights:{}, marks:{}, diary:null, err:'',
   onUidChange(){ this.char=null; this.claim=undefined; this.load='idle'; this.insights={}; this.marks={}; this.diary=null; this.err=''; } };
 function cornerChars(){ return ((CAMP&&CAMP.characters)||[]); }
@@ -9493,7 +9518,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
    nudge the registration and reload ONCE; the loop guard is a
    sessionStorage flag keyed to the target version. Offline or
    a failed check: silence. */
-const SHELL_VERSION=53;
+const SHELL_VERSION=54;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

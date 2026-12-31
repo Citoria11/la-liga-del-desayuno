@@ -1,1156 +1,1170 @@
 {
-  "characters": [
-    {
-      "gift": {
-        "en": "A little box that keeps silent for her: it stores a truth whispered in her own voice and speaks it aloud, in her voice, to whoever opens it. She must guard it well.",
-        "es": "Una cajita que calla por ella: guarda una verdad susurrada con su propia voz y la dice en voz alta, en su voz, ante quien la abra. Hay que guardarla bien."
-      },
-      "id": "arlet",
-      "lost": {
-        "es": "La capacidad de mentir",
-        "en": "The ability to lie"
-      },
-      "name": "Arlet Cardinal",
-      "portrait": "img/arlet.jpg",
-      "role": {
-        "en": "Human · Light Cleric",
-        "es": "Humana · Clériga de la Luz"
-      },
-      "status": {
-        "en": "Accepted, and awake since the star was lit.",
-        "es": "Aceptada y despierta desde que la estrella se encendió."
-      },
-      "tagline": {
-        "en": "The cleric who cannot keep silent: her body sneezes at every lie.",
-        "es": "La clériga que no puede callarse: su cuerpo estornuda ante cada mentira."
-      },
-      "ddb": {
-        "level": 3,
-        "race": {
-          "es": "Humana",
-          "en": "Human"
-        },
-        "class": {
-          "es": "Clériga (Dominio de la Luz)",
-          "en": "Cleric (Light Domain)"
-        },
-        "hp": {
-          "current": 21,
-          "max": 21
-        },
-        "ac": 14,
-        "speed": 30,
-        "abilities": {
-          "STR": 13,
-          "DEX": 11,
-          "CON": 14,
-          "INT": 14,
-          "WIS": 18,
-          "CHA": 15
-        },
-        "proficiencyBonus": 2,
-        "passivePerception": 14,
-        "background": {
-          "es": "Acólita",
-          "en": "Acolyte"
-        },
-        "xp": 900
-      },
-      "handicap": {
-        "es": "Estornuda cuando le mienten",
-        "en": "She sneezes when she is lied to."
-      },
-      "art": "img/art-arlet.jpg",
-      "ddbUrl": "https://www.dndbeyond.com/characters/167708996"
+ "characters": [
+  {
+   "gift": {
+    "en": "A little box that keeps silent for her: it stores a truth whispered in her own voice and speaks it aloud, in her voice, to whoever opens it. She must guard it well.",
+    "es": "Una cajita que calla por ella: guarda una verdad susurrada con su propia voz y la dice en voz alta, en su voz, ante quien la abra. Hay que guardarla bien."
+   },
+   "id": "arlet",
+   "lost": {
+    "es": "La capacidad de mentir",
+    "en": "The ability to lie"
+   },
+   "name": "Arlet Cardinal",
+   "portrait": "img/arlet.jpg",
+   "role": {
+    "en": "Human · Light Cleric",
+    "es": "Humana · Clériga de la Luz"
+   },
+   "status": {
+    "en": "Accepted, and awake since the star was lit.",
+    "es": "Aceptada y despierta desde que la estrella se encendió."
+   },
+   "tagline": {
+    "en": "The cleric who cannot keep silent: her body sneezes at every lie.",
+    "es": "La clériga que no puede callarse: su cuerpo estornuda ante cada mentira."
+   },
+   "ddb": {
+    "level": 3,
+    "race": {
+     "es": "Humana",
+     "en": "Human"
     },
-    {
-      "gift": {
-        "en": "A broad leaf that gives back the words of others: it returns them when they are spoken aloud.",
-        "es": "Una hoja que devuelve las palabras de los otros: las regresa cuando se dicen en voz alta."
-      },
-      "id": "braunduril",
-      "lost": {
-        "es": "La Piedra Rúnica de Traducción",
-        "en": "The Translation Rune Stone"
-      },
-      "name": "Braunduril Stonecaller",
-      "portrait": "img/braunduril.jpg",
-      "role": {
-        "en": "Dwarf · Bard and sage",
-        "es": "Enano · Bardo y sabio"
-      },
-      "status": {
-        "en": "Open price: Tinsel named it only as 'something true'; the night never said what.",
-        "es": "Precio abierto: Tinsel solo lo nombró «algo verdadero»; la noche no dijo qué."
-      },
-      "tagline": {
-        "en": "The company's chronicler: everything is written down in his notebook.",
-        "es": "El cronista de la compañía: todo queda apuntado en su libreta."
-      },
-      "ddb": {
-        "level": 3,
-        "race": {
-          "es": "Enano",
-          "en": "Dwarf"
-        },
-        "class": {
-          "es": "Bardo (Colegio del Saber)",
-          "en": "Bard (College of Lore)"
-        },
-        "hp": {
-          "current": 24,
-          "max": 24
-        },
-        "ac": 12,
-        "abilities": {
-          "STR": 12,
-          "DEX": 14,
-          "CON": 13,
-          "INT": 16,
-          "WIS": 10,
-          "CHA": 16
-        },
-        "proficiencyBonus": 2,
-        "passivePerception": 11,
-        "background": {
-          "es": "Sabio",
-          "en": "Sage"
-        }
-      },
-      "ddbPortrait": "img/braunduril-ddb.jpg",
-      "handicap": {
-        "es": "Los saberes antiguos se le escapan",
-        "en": "Ancient lore slips away from him."
-      },
-      "art": "img/art-braunduril.jpg",
-      "ddbUrl": "https://www.dndbeyond.com/characters/170807221"
+    "class": {
+     "es": "Clériga (Dominio de la Luz)",
+     "en": "Cleric (Light Domain)"
     },
-    {
-      "gift": {
-        "en": "A little glass jar: three mouthfuls, only three, and each one costs a true memory.",
-        "es": "Un frasquito de cristal: tres bocados, solo tres, y cada uno cuesta un recuerdo verdadero."
-      },
-      "id": "groto",
-      "lost": {
-        "es": "El sentido del gusto",
-        "en": "The sense of taste"
-      },
-      "name": "Groto",
-      "portrait": "img/groto.jpg",
-      "role": {
-        "en": "Tortle · Warlock and cook",
-        "es": "Tortle · Brujo y cocinero"
-      },
-      "status": {
-        "en": "Awake under the star. All three mouthfuls still unused.",
-        "es": "Despierto bajo la estrella. Los tres bocados siguen intactos."
-      },
-      "tagline": {
-        "en": "The cook who seasons from memory and from hope.",
-        "es": "El cocinero que sazona de memoria y de esperanza."
-      },
-      "ddb": {
-        "level": 3,
-        "race": {
-          "es": "Tortle",
-          "en": "Tortle"
-        },
-        "class": {
-          "es": "Brujo (patrón archifata)",
-          "en": "Warlock (Archfey patron)"
-        },
-        "hp": {
-          "current": 27,
-          "max": 27
-        },
-        "ac": 17,
-        "abilities": {
-          "STR": 8,
-          "DEX": 10,
-          "CON": 16,
-          "INT": 8,
-          "WIS": 10,
-          "CHA": 17
-        },
-        "proficiencyBonus": 2,
-        "passivePerception": 10,
-        "background": {
-          "es": "Tortle chef de gran dedicación y aún más hambre",
-          "en": "A tortle chef of great dedication and even greater hunger"
-        }
-      },
-      "handicap": {
-        "es": "La sangre de las hadas lo llama",
-        "en": "The blood of the fey calls to him."
-      },
-      "art": "img/art-groto.jpg",
-      "ddbUrl": "https://www.dndbeyond.com/characters/171064978"
+    "hp": {
+     "current": 21,
+     "max": 21
     },
-    {
-      "gift": {
-        "en": "The collar, returned as a memento of the one he lost gambling — his grandmother's. He took it… but refused to put it on.",
-        "es": "El collar, devuelto como recuerdo del que perdió apostando — el de su abuela. Lo tomó… pero se negó a ponérselo."
-      },
-      "id": "divad",
-      "lost": {
-        "es": "El collar mágico de su abuela",
-        "en": "His grandmother's magical collar"
-      },
-      "name": "Divad",
-      "portrait": "img/divad.jpg",
-      "role": {
-        "en": "Human · Swashbuckler",
-        "es": "Humano · Espadachín"
-      },
-      "status": {
-        "en": "In his keeping, unworn and unpaid for. Tinsel accepted it so — and wrote it down in his little notebook.",
-        "es": "En su poder, sin usar y sin pagar. Tinsel lo aceptó así — y lo anotó en su cuadernito."
-      },
-      "tagline": {
-        "en": "The duelist who always steps up front when there is an offense to answer.",
-        "es": "El duelista que siempre va al frente cuando hay una ofensa de por medio."
-      },
-      "ddb": {
-        "level": 3,
-        "race": {
-          "es": "Humano variante",
-          "en": "Variant Human"
-        },
-        "class": {
-          "es": "Pícaro (aún sin arquetipo)",
-          "en": "Rogue (no archetype chosen yet)"
-        },
-        "hp": {
-          "current": 21,
-          "max": 21
-        },
-        "ac": 14,
-        "abilities": {
-          "STR": 12,
-          "DEX": 16,
-          "CON": 13,
-          "INT": 8,
-          "WIS": 10,
-          "CHA": 15
-        },
-        "proficiencyBonus": 2,
-        "passivePerception": 12,
-        "background": {
-          "es": "Noble",
-          "en": "Noble"
-        }
-      },
-      "handicap": {
-        "es": "El terror le cala hondo",
-        "en": "Fright takes a deep hold on him."
-      },
-      "art": "img/art-divad.jpg",
-      "ddbUrl": "https://www.dndbeyond.com/characters/171370574"
+    "ac": 14,
+    "speed": 30,
+    "abilities": {
+     "STR": 13,
+     "DEX": 11,
+     "CON": 14,
+     "INT": 14,
+     "WIS": 18,
+     "CHA": 15
     },
-    {
-      "gift": {
-        "en": "No gift waited for him at the table: only his chair, with his name carved into its back, keeping his place.",
-        "es": "Ningún regalo lo esperaba a la mesa: solo su silla, con su nombre tallado en el respaldo, guardándole el sitio."
-      },
-      "id": "tlahco",
-      "lost": {
-        "es": "Un lugar al que pertenecer",
-        "en": "A place to belong"
-      },
-      "name": "Tlahco Atl",
-      "portrait": "img/tlahco.jpg",
-      "role": {
-        "en": "Orc · Druid",
-        "es": "Orco · Druida"
-      },
-      "status": {
-        "en": "Absent: he slept through the whole feast, ill, while his empty chair kept his place.",
-        "es": "Ausente: durmió la fiesta entera, enfermo, mientras su silla vacía le guardaba el sitio."
-      },
-      "tagline": {
-        "en": "The one who missed the feast: he slept through his fever while the night went on without him.",
-        "es": "El que faltó a la fiesta: durmió su fiebre mientras la noche pasaba sin él."
-      },
-      "ddb": {
-        "level": 1,
-        "race": {
-          "es": "Orco",
-          "en": "Orc"
-        },
-        "class": {
-          "es": "Druida (aún sin círculo)",
-          "en": "Druid (no circle yet)"
-        },
-        "hp": {
-          "current": 13,
-          "max": 13
-        },
-        "ac": 15,
-        "abilities": {
-          "STR": 10,
-          "DEX": 12,
-          "CON": 17,
-          "INT": 13,
-          "WIS": 14,
-          "CHA": 10
-        },
-        "proficiencyBonus": 2,
-        "passivePerception": 14,
-        "background": {
-          "es": "Granjero",
-          "en": "Farmer"
-        }
-      },
-      "handicap": null,
-      "art": "img/art-tlahco.jpg",
-      "ddbUrl": "https://www.dndbeyond.com/characters/171066596"
+    "proficiencyBonus": 2,
+    "passivePerception": 14,
+    "background": {
+     "es": "Acólita",
+     "en": "Acolyte"
     },
-    {
-      "gift": null,
-      "guest": true,
-      "id": "velken",
-      "lost": null,
-      "name": "Velken Selester",
-      "portrait": "img/velken.jpg",
-      "role": {
-        "en": "Winged faerie · Guest of the League",
-        "es": "Hada alada · Invitado de la Liga"
-      },
-      "status": {
-        "en": "Guest",
-        "es": "Invitado"
-      },
-      "tagline": {
-        "en": "The tiny faerie who rides on Braunduril's shoulder in the company portrait. His story is told at another table.",
-        "es": "El hada diminuta que viaja sobre el hombro de Braunduril en el retrato de la compañía. Su historia se cuenta en otra mesa."
-      },
-      "ddb": {
-        "level": 1,
-        "race": {
-          "es": "Hada",
-          "en": "Fairy"
-        },
-        "class": {
-          "es": "Brujo (Pacto de la Hoja; patrón sin nombre)",
-          "en": "Warlock (Pact of the Blade; patron not named)"
-        },
-        "hp": {
-          "current": 8,
-          "max": 9
-        },
-        "ac": 13,
-        "abilities": {
-          "STR": 10,
-          "DEX": 15,
-          "CON": 12,
-          "INT": 10,
-          "WIS": 10,
-          "CHA": 17
-        },
-        "proficiencyBonus": 2,
-        "passivePerception": 10,
-        "background": {
-          "es": "Mano del Witchlight",
-          "en": "Witchlight Hand"
-        },
-        "xp": 0
-      },
-      "art": "img/art-velken.jpg",
-      "ddbUrl": "https://www.dndbeyond.com/characters/172208526"
+    "xp": 900
+   },
+   "handicap": {
+    "es": "Estornuda cuando le mienten",
+    "en": "She sneezes when she is lied to."
+   },
+   "art": "img/art-arlet.jpg",
+   "ddbUrl": "https://www.dndbeyond.com/characters/167708996"
+  },
+  {
+   "gift": {
+    "en": "A broad leaf that gives back the words of others: it returns them when they are spoken aloud.",
+    "es": "Una hoja que devuelve las palabras de los otros: las regresa cuando se dicen en voz alta."
+   },
+   "id": "braunduril",
+   "lost": {
+    "es": "La Piedra Rúnica de Traducción",
+    "en": "The Translation Rune Stone"
+   },
+   "name": "Braunduril Stonecaller",
+   "portrait": "img/braunduril.jpg",
+   "role": {
+    "en": "Dwarf · Bard and sage",
+    "es": "Enano · Bardo y sabio"
+   },
+   "status": {
+    "en": "Open price: Tinsel named it only as 'something true'; the night never said what.",
+    "es": "Precio abierto: Tinsel solo lo nombró «algo verdadero»; la noche no dijo qué."
+   },
+   "tagline": {
+    "en": "The company's chronicler: everything is written down in his notebook.",
+    "es": "El cronista de la compañía: todo queda apuntado en su libreta."
+   },
+   "ddb": {
+    "level": 3,
+    "race": {
+     "es": "Enano",
+     "en": "Dwarf"
+    },
+    "class": {
+     "es": "Bardo (Colegio del Saber)",
+     "en": "Bard (College of Lore)"
+    },
+    "hp": {
+     "current": 24,
+     "max": 24
+    },
+    "ac": 12,
+    "abilities": {
+     "STR": 12,
+     "DEX": 14,
+     "CON": 13,
+     "INT": 16,
+     "WIS": 10,
+     "CHA": 16
+    },
+    "proficiencyBonus": 2,
+    "passivePerception": 11,
+    "background": {
+     "es": "Sabio",
+     "en": "Sage"
     }
-  ],
-  "nextSession": {
-    "campaign": {
-      "en": "Wild Beyond the Witchlight",
-      "es": "Wild Beyond the Witchlight"
+   },
+   "ddbPortrait": "img/braunduril-ddb.jpg",
+   "handicap": {
+    "es": "Los saberes antiguos se le escapan",
+    "en": "Ancient lore slips away from him."
+   },
+   "art": "img/art-braunduril.jpg",
+   "ddbUrl": "https://www.dndbeyond.com/characters/170807221"
+  },
+  {
+   "gift": {
+    "en": "A little glass jar: three mouthfuls, only three, and each one costs a true memory.",
+    "es": "Un frasquito de cristal: tres bocados, solo tres, y cada uno cuesta un recuerdo verdadero."
+   },
+   "id": "groto",
+   "lost": {
+    "es": "El sentido del gusto",
+    "en": "The sense of taste"
+   },
+   "name": "Groto",
+   "portrait": "img/groto.jpg",
+   "role": {
+    "en": "Tortle · Warlock and cook",
+    "es": "Tortle · Brujo y cocinero"
+   },
+   "status": {
+    "en": "Awake under the star. All three mouthfuls still unused.",
+    "es": "Despierto bajo la estrella. Los tres bocados siguen intactos."
+   },
+   "tagline": {
+    "en": "The cook who seasons from memory and from hope.",
+    "es": "El cocinero que sazona de memoria y de esperanza."
+   },
+   "ddb": {
+    "level": 3,
+    "race": {
+     "es": "Tortle",
+     "en": "Tortle"
     },
-    "date": "2027-01-03T18:00:00-06:00",
+    "class": {
+     "es": "Brujo (patrón archifata)",
+     "en": "Warlock (Archfey patron)"
+    },
+    "hp": {
+     "current": 27,
+     "max": 27
+    },
+    "ac": 17,
+    "abilities": {
+     "STR": 8,
+     "DEX": 10,
+     "CON": 16,
+     "INT": 8,
+     "WIS": 10,
+     "CHA": 17
+    },
+    "proficiencyBonus": 2,
+    "passivePerception": 10,
+    "background": {
+     "es": "Tortle chef de gran dedicación y aún más hambre",
+     "en": "A tortle chef of great dedication and even greater hunger"
+    }
+   },
+   "handicap": {
+    "es": "La sangre de las hadas lo llama",
+    "en": "The blood of the fey calls to him."
+   },
+   "art": "img/art-groto.jpg",
+   "ddbUrl": "https://www.dndbeyond.com/characters/171064978"
+  },
+  {
+   "gift": {
+    "en": "The collar, returned as a memento of the one he lost gambling — his grandmother's. He took it… but refused to put it on.",
+    "es": "El collar, devuelto como recuerdo del que perdió apostando — el de su abuela. Lo tomó… pero se negó a ponérselo."
+   },
+   "id": "divad",
+   "lost": {
+    "es": "El collar mágico de su abuela",
+    "en": "His grandmother's magical collar"
+   },
+   "name": "Divad",
+   "portrait": "img/divad.jpg",
+   "role": {
+    "en": "Human · Swashbuckler",
+    "es": "Humano · Espadachín"
+   },
+   "status": {
+    "en": "In his keeping, unworn and unpaid for. Tinsel accepted it so — and wrote it down in his little notebook.",
+    "es": "En su poder, sin usar y sin pagar. Tinsel lo aceptó así — y lo anotó en su cuadernito."
+   },
+   "tagline": {
+    "en": "The duelist who always steps up front when there is an offense to answer.",
+    "es": "El duelista que siempre va al frente cuando hay una ofensa de por medio."
+   },
+   "ddb": {
+    "level": 3,
+    "race": {
+     "es": "Humano variante",
+     "en": "Variant Human"
+    },
+    "class": {
+     "es": "Pícaro (aún sin arquetipo)",
+     "en": "Rogue (no archetype chosen yet)"
+    },
+    "hp": {
+     "current": 21,
+     "max": 21
+    },
+    "ac": 14,
+    "abilities": {
+     "STR": 12,
+     "DEX": 16,
+     "CON": 13,
+     "INT": 8,
+     "WIS": 10,
+     "CHA": 15
+    },
+    "proficiencyBonus": 2,
+    "passivePerception": 12,
+    "background": {
+     "es": "Noble",
+     "en": "Noble"
+    }
+   },
+   "handicap": {
+    "es": "El terror le cala hondo",
+    "en": "Fright takes a deep hold on him."
+   },
+   "art": "img/art-divad.jpg",
+   "ddbUrl": "https://www.dndbeyond.com/characters/171370574"
+  },
+  {
+   "gift": {
+    "en": "No gift waited for him at the table: only his chair, with his name carved into its back, keeping his place.",
+    "es": "Ningún regalo lo esperaba a la mesa: solo su silla, con su nombre tallado en el respaldo, guardándole el sitio."
+   },
+   "id": "tlahco",
+   "lost": {
+    "es": "Un lugar al que pertenecer",
+    "en": "A place to belong"
+   },
+   "name": "Tlahco Atl",
+   "portrait": "img/tlahco.jpg",
+   "role": {
+    "en": "Orc · Druid",
+    "es": "Orco · Druida"
+   },
+   "status": {
+    "en": "Absent: he slept through the whole feast, ill, while his empty chair kept his place.",
+    "es": "Ausente: durmió la fiesta entera, enfermo, mientras su silla vacía le guardaba el sitio."
+   },
+   "tagline": {
+    "en": "The one who missed the feast: he slept through his fever while the night went on without him.",
+    "es": "El que faltó a la fiesta: durmió su fiebre mientras la noche pasaba sin él."
+   },
+   "ddb": {
+    "level": 1,
+    "race": {
+     "es": "Orco",
+     "en": "Orc"
+    },
+    "class": {
+     "es": "Druida (aún sin círculo)",
+     "en": "Druid (no circle yet)"
+    },
+    "hp": {
+     "current": 13,
+     "max": 13
+    },
+    "ac": 15,
+    "abilities": {
+     "STR": 10,
+     "DEX": 12,
+     "CON": 17,
+     "INT": 13,
+     "WIS": 14,
+     "CHA": 10
+    },
+    "proficiencyBonus": 2,
+    "passivePerception": 14,
+    "background": {
+     "es": "Granjero",
+     "en": "Farmer"
+    }
+   },
+   "handicap": null,
+   "art": "img/art-tlahco.jpg",
+   "ddbUrl": "https://www.dndbeyond.com/characters/171066596"
+  },
+  {
+   "gift": null,
+   "guest": true,
+   "id": "velken",
+   "lost": null,
+   "name": "Velken Selester",
+   "portrait": "img/velken.jpg",
+   "role": {
+    "en": "Winged faerie · Guest of the League",
+    "es": "Hada alada · Invitado de la Liga"
+   },
+   "status": {
+    "en": "Guest",
+    "es": "Invitado"
+   },
+   "tagline": {
+    "en": "The tiny faerie who rides on Braunduril's shoulder in the company portrait. His story is told at another table.",
+    "es": "El hada diminuta que viaja sobre el hombro de Braunduril en el retrato de la compañía. Su historia se cuenta en otra mesa."
+   },
+   "ddb": {
+    "level": 1,
+    "race": {
+     "es": "Hada",
+     "en": "Fairy"
+    },
+    "class": {
+     "es": "Brujo (Pacto de la Hoja; patrón sin nombre)",
+     "en": "Warlock (Pact of the Blade; patron not named)"
+    },
+    "hp": {
+     "current": 8,
+     "max": 9
+    },
+    "ac": 13,
+    "abilities": {
+     "STR": 10,
+     "DEX": 15,
+     "CON": 12,
+     "INT": 10,
+     "WIS": 10,
+     "CHA": 17
+    },
+    "proficiencyBonus": 2,
+    "passivePerception": 10,
+    "background": {
+     "es": "Mano del Witchlight",
+     "en": "Witchlight Hand"
+    },
+    "xp": 0
+   },
+   "art": "img/art-velken.jpg",
+   "ddbUrl": "https://www.dndbeyond.com/characters/172208526"
+  }
+ ],
+ "nextSession": {
+  "campaign": {
+   "en": "Wild Beyond the Witchlight",
+   "es": "Wild Beyond the Witchlight"
+  },
+  "date": "2027-01-03T18:00:00-06:00",
+  "note": {
+   "en": "The company returns to Prismeer.",
+   "es": "La compañía vuelve a Prismeer."
+  }
+ },
+ "npcs": [
+  {
+   "desc": {
+    "en": "A little sprite who studied the customs of humanoids in other planes and prepared Christmas like an exam: three rules, handmade gifts, and a table set for five and a half. Arlet looked at him with her inner eyes and saw him honest to the marrow, without a shadow of malice. He carries a little notebook where he writes down what he learns.",
+    "es": "Un pequeño duendecillo que estudió las costumbres de los humanoides en otros planos y preparó la Navidad como quien prepara un examen: tres reglas, regalos hechos a mano y una mesa puesta para cinco y medio. Arlet lo miró con los ojos de adentro y lo vio honesto hasta la médula, sin una sombra de malicia. Lleva un cuadernito donde anota lo que aprende."
+   },
+   "id": "tinsel",
+   "name": "Tinsel",
+   "portrait": "img/tinsel.jpg",
+   "role": {
+    "en": "Host of the feast",
+    "es": "Anfitrión de la fiesta"
+   }
+  },
+  {
+   "desc": {
+    "en": "The dark green hag who rules this corner of the marsh. She has eyes all over Hither: she sent the quicklings to spy on the feast and watched it herself through Tlahco's eyes. An invisible hand shuts the mouth of anyone who tries to tell what she has done to them.",
+    "es": "La hag verde y oscura que gobierna este rincón del pantano. Tiene ojos en todo Hither: envió a los quicklings a espiar la fiesta y ella misma la miró por los ojos de Tlahco. Una mano invisible cierra la boca de quien intenta contar lo que les ha hecho."
+   },
+   "id": "bavlorna",
+   "locked": true,
+   "name": "Bavlorna Blightstraw",
+   "portrait": null,
+   "role": {
+    "en": "The hag of Hither — known of, not yet met",
+    "es": "La bruja de Hither — conocida, aún no encontrada"
+   }
+  },
+  {
+   "desc": {
+    "en": "The marsh keeps its creatures. This chair is still empty.",
+    "es": "El pantano guarda a sus criaturas. Esta silla sigue vacía."
+   },
+   "id": "desconocido-1",
+   "locked": true,
+   "name": "???",
+   "portrait": null,
+   "role": {
+    "en": "Not yet in the story",
+    "es": "Aún no aparece en el relato"
+   }
+  },
+  {
+   "desc": {
+    "en": "The marsh keeps its creatures. This chair is still empty.",
+    "es": "El pantano guarda a sus criaturas. Esta silla sigue vacía."
+   },
+   "id": "desconocido-2",
+   "locked": true,
+   "name": "???",
+   "portrait": null,
+   "role": {
+    "en": "Not yet in the story",
+    "es": "Aún no aparece en el relato"
+   }
+  }
+ ],
+ "quests": [
+  {
+   "body": {
+    "en": "Tinsel said it plainly: every gift is paid for with something true. Braunduril asked the price of his leaf — the one that gives back the words of others when they are spoken aloud — and the answer was only that: something true. The night never said what; the price is still open.",
+    "es": "Tinsel lo dijo claro: todo regalo se paga con algo verdadero. Braunduril preguntó el precio de su hoja — la que devuelve las palabras de los otros cuando se dicen en voz alta — y la respuesta fue solo eso: algo verdadero. La noche nunca dijo qué; el precio sigue abierto."
+   },
+   "id": "historia-braunduril",
+   "status": {
+    "en": "Open price",
+    "es": "Precio abierto"
+   },
+   "title": {
+    "en": "The price of the leaf",
+    "es": "El precio de la hoja"
+   }
+  },
+  {
+   "body": {
+    "en": "Tlahco slept through the whole feast, ill, wrapped in his fever, apart from the table. But his chair — the fifth, with his name carved into its back — stayed set all night, keeping his place.",
+    "es": "Tlahco durmió la fiesta entera, enfermo, envuelto en su fiebre, ajeno a la mesa. Pero su silla — la quinta, con su nombre tallado en el respaldo — quedó puesta toda la noche, guardándole el sitio."
+   },
+   "id": "silla-tlahco",
+   "status": {
+    "en": "Waiting",
+    "es": "Esperando"
+   },
+   "title": {
+    "en": "Tlahco's chair",
+    "es": "La silla de Tlahco"
+   }
+  },
+  {
+   "body": {
+    "en": "Without chair, plate or invitation, Bavlorna watched and listened through Tlahco's sick eyes, learned at last what Christmas is, and carried all the feast's secrets back with her.",
+    "es": "Sin silla, sin plato y sin invitación, Bavlorna miró y escuchó por los ojos enfermos de Tlahco, aprendió por fin qué es la Navidad, y se llevó de regreso todos los secretos de la fiesta."
+   },
+   "id": "bavlorna-miro",
+   "status": {
+    "en": "She knows",
+    "es": "Ella lo sabe"
+   },
+   "title": {
+    "en": "Bavlorna was at the table",
+    "es": "Bavlorna estuvo en la mesa"
+   }
+  },
+  {
+   "body": {
+    "en": "Divad took the collar, but refused to wear it and had nothing to give in return. Tinsel did not argue: he took out his little notebook and began to write.",
+    "es": "Divad tomó el collar, pero se negó a ponérselo y no tenía nada que dar a cambio. Tinsel no discutió: sacó su cuadernito y empezó a anotar."
+   },
+   "id": "cuaderno-tinsel",
+   "status": {
+    "en": "Noted down",
+    "es": "Anotado"
+   },
+   "title": {
+    "en": "Tinsel's little notebook",
+    "es": "El cuadernito de Tinsel"
+   }
+  },
+  {
+   "body": {
+    "en": "The quicklings and their faerie dragons accepted the invitation, shared their fairy dust, and one of them placed the star. But they are still Bavlorna's — and they are afraid of her.",
+    "es": "Los quicklings y sus dragones feéricos aceptaron la invitación, compartieron su polvo de hadas, y uno de ellos colocó la estrella. Pero siguen siendo de Bavlorna — y tienen miedo de ella."
+   },
+   "id": "quicklings-invitados",
+   "status": {
+    "en": "Guests… for now",
+    "es": "Invitados… por ahora"
+   },
+   "title": {
+    "en": "The thieves who arrived late",
+    "es": "Los ladrones que llegaron tarde"
+   }
+  }
+ ],
+ "quotes": [
+  {
+   "book": "la-torre-que-quiso-celebrar",
+   "chapter": 4,
+   "en": "The second rule of Christmas is that nobody eats alone.",
+   "es": "La segunda regla de la Navidad es que nadie come solo.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q01.jpg"
+  },
+  {
+   "book": "la-torre-que-quiso-celebrar",
+   "chapter": 2,
+   "en": "At last I was able to taste something.",
+   "es": "Por fin pude saborear algo.",
+   "speaker": "Groto",
+   "img": "img/quotes/q02.jpg"
+  },
+  {
+   "book": "la-torre-que-quiso-celebrar",
+   "chapter": 2,
+   "en": "Nothing a good meal cannot improve,",
+   "es": "Nada que una buena comida no pueda mejorar —",
+   "speaker": "Groto",
+   "img": "img/quotes/q03.jpg"
+  },
+  {
+   "book": "la-torre-que-quiso-celebrar",
+   "chapter": 2,
+   "en": "It tastes of the warmth of the forge in the morning,",
+   "es": "Sabe al calor de la forja por la mañana —",
+   "speaker": "Braunduril",
+   "img": "img/quotes/q04.jpg"
+  },
+  {
+   "book": "la-torre-que-quiso-celebrar",
+   "chapter": 4,
+   "en": "We little ones like you and I, Braunduril, should know better than anything that height does not make the magic.",
+   "es": "Los pequeños como tú y yo, Braunduril, deberíamos saber más que nada que la altura no hace la magia.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q05.jpg"
+  },
+  {
+   "book": "la-torre-que-quiso-celebrar",
+   "chapter": 4,
+   "en": "Nobody ever invites us!",
+   "es": "¡A nosotros nunca nos invitan!",
+   "speaker": {
+    "en": "The quicklings",
+    "es": "Los quicklings"
+   },
+   "img": "img/quotes/q06.jpg"
+  },
+  {
+   "book": "la-torre-que-quiso-celebrar",
+   "chapter": 5,
+   "en": "Only keep this in mind: nobody can take Christmas away.",
+   "es": "Solo ten en cuenta esto: nadie se puede llevar la Navidad.",
+   "speaker": "Arlet",
+   "img": "img/quotes/q07.jpg"
+  },
+  {
+   "book": "la-torre-que-quiso-celebrar",
+   "chapter": 5,
+   "en": "Why don't you celebrate with us?",
+   "es": "¿Por qué no festejan con nosotros?",
+   "speaker": "Braunduril",
+   "img": "img/quotes/q08.jpg"
+  },
+  {
+   "book": "la-torre-que-quiso-celebrar",
+   "chapter": 6,
+   "en": "You remind me of my grandmother,",
+   "es": "Me recuerdas a mi abuelita —",
+   "speaker": "Divad",
+   "img": "img/quotes/q09.jpg"
+  },
+  {
+   "book": "la-torre-que-quiso-celebrar",
+   "chapter": 6,
+   "en": "Bavlorna can taste this too, if she wants.",
+   "es": "Bavlorna también puede probar esto, si quiere.",
+   "speaker": "Groto",
+   "img": "img/quotes/q10.jpg"
+  }
+ ],
+ "recaps": {
+  "la-torre-que-quiso-celebrar": {
+   "en": "On Christmas night, beside the Crooked Tower, the company accepted the invitation of Tinsel, a little sprite who had studied human customs and prepared a feast with three rules: every gift is paid for with something true, nobody eats alone, and whoever is named good must prove it. Each companion received a memento of what they had lost in Prismeer — Arlet's little box, Braunduril's leaf, Groto's little jar, Divad's collar — and the chair of Tlahco, ill and absent, kept his place for him. When the quicklings and their faerie dragons stole the star from the tree, the chase ended not in battle, but in an invitation: the thieves only wanted to take part. And with the star lit and the gifts awake, the table opened to everyone — while Bavlorna, without chair or invitation, watched it all through Tlahco's closed eyes and carried the secrets of Christmas away with her.",
+   "es": "En la noche de Navidad, junto a la Torre Chueca, la compañía aceptó la invitación de Tinsel, un duendecillo que había estudiado las costumbres humanas y preparó un festín con tres reglas: todo regalo se paga con algo verdadero, nadie come solo, y quien sea nombrado bueno debe probarlo. Cada compañero recibió un recuerdo de lo que perdió en Prismeer — la cajita de Arlet, la hoja de Braunduril, el frasquito de Groto, el collar de Divad — y la silla de Tlahco, enfermo y ausente, quedó guardándole el sitio. Cuando los quicklings y sus dragones feéricos robaron la estrella del árbol, la caza terminó no en batalla, sino en invitación: los ladrones solo querían participar. Y con la estrella encendida y los regalos despiertos, la mesa se abrió para todos — mientras Bavlorna, sin silla ni invitación, lo observaba todo por los ojos cerrados de Tlahco y se llevaba consigo los secretos de la Navidad."
+  }
+ },
+ "version": 1,
+ "soundtrack": {
+  "campaignTheme": {
+   "title": {
+    "es": "The Adventurers' Welcome",
+    "en": "The Adventurers' Welcome"
+   },
+   "src": "music/campaign.mp3",
+   "note": {
+    "es": "El tema principal de la campaña.",
+    "en": "The campaign's main theme."
+   }
+  },
+  "characterThemes": [
+   {
+    "character": "arlet",
+    "title": {
+     "es": "Bell of the Ascending Light",
+     "en": "Bell of the Ascending Light"
+    },
+    "src": "music/arlet.mp3",
     "note": {
-      "en": "The company returns to Prismeer.",
-      "es": "La compañía vuelve a Prismeer."
+     "es": "",
+     "en": ""
     }
-  },
-  "npcs": [
-    {
-      "desc": {
-        "en": "A little sprite who studied the customs of humanoids in other planes and prepared Christmas like an exam: three rules, handmade gifts, and a table set for five and a half. Arlet looked at him with her inner eyes and saw him honest to the marrow, without a shadow of malice. He carries a little notebook where he writes down what he learns.",
-        "es": "Un pequeño duendecillo que estudió las costumbres de los humanoides en otros planos y preparó la Navidad como quien prepara un examen: tres reglas, regalos hechos a mano y una mesa puesta para cinco y medio. Arlet lo miró con los ojos de adentro y lo vio honesto hasta la médula, sin una sombra de malicia. Lleva un cuadernito donde anota lo que aprende."
-      },
-      "id": "tinsel",
-      "name": "Tinsel",
-      "portrait": "img/tinsel.jpg",
-      "role": {
-        "en": "Host of the feast",
-        "es": "Anfitrión de la fiesta"
-      }
+   },
+   {
+    "character": "braunduril",
+    "title": {
+     "es": "Stone-and-Fire Lore",
+     "en": "Stone-and-Fire Lore"
     },
-    {
-      "desc": {
-        "en": "The dark green hag who rules this corner of the marsh. She has eyes all over Hither: she sent the quicklings to spy on the feast and watched it herself through Tlahco's eyes. An invisible hand shuts the mouth of anyone who tries to tell what she has done to them.",
-        "es": "La hag verde y oscura que gobierna este rincón del pantano. Tiene ojos en todo Hither: envió a los quicklings a espiar la fiesta y ella misma la miró por los ojos de Tlahco. Una mano invisible cierra la boca de quien intenta contar lo que les ha hecho."
-      },
-      "id": "bavlorna",
-      "locked": true,
-      "name": "Bavlorna Blightstraw",
-      "portrait": null,
-      "role": {
-        "en": "The hag of Hither — known of, not yet met",
-        "es": "La bruja de Hither — conocida, aún no encontrada"
-      }
-    },
-    {
-      "desc": {
-        "en": "The marsh keeps its creatures. This chair is still empty.",
-        "es": "El pantano guarda a sus criaturas. Esta silla sigue vacía."
-      },
-      "id": "desconocido-1",
-      "locked": true,
-      "name": "???",
-      "portrait": null,
-      "role": {
-        "en": "Not yet in the story",
-        "es": "Aún no aparece en el relato"
-      }
-    },
-    {
-      "desc": {
-        "en": "The marsh keeps its creatures. This chair is still empty.",
-        "es": "El pantano guarda a sus criaturas. Esta silla sigue vacía."
-      },
-      "id": "desconocido-2",
-      "locked": true,
-      "name": "???",
-      "portrait": null,
-      "role": {
-        "en": "Not yet in the story",
-        "es": "Aún no aparece en el relato"
-      }
+    "src": "music/braunduril.mp3",
+    "note": {
+     "es": "",
+     "en": ""
     }
-  ],
-  "quests": [
-    {
-      "body": {
-        "en": "Tinsel said it plainly: every gift is paid for with something true. Braunduril asked the price of his leaf — the one that gives back the words of others when they are spoken aloud — and the answer was only that: something true. The night never said what; the price is still open.",
-        "es": "Tinsel lo dijo claro: todo regalo se paga con algo verdadero. Braunduril preguntó el precio de su hoja — la que devuelve las palabras de los otros cuando se dicen en voz alta — y la respuesta fue solo eso: algo verdadero. La noche nunca dijo qué; el precio sigue abierto."
-      },
-      "id": "historia-braunduril",
-      "status": {
-        "en": "Open price",
-        "es": "Precio abierto"
-      },
-      "title": {
-        "en": "The price of the leaf",
-        "es": "El precio de la hoja"
-      }
+   },
+   {
+    "character": "groto",
+    "title": {
+     "es": "Tortle's Simmering Menu",
+     "en": "Tortle's Simmering Menu"
     },
-    {
-      "body": {
-        "en": "Tlahco slept through the whole feast, ill, wrapped in his fever, apart from the table. But his chair — the fifth, with his name carved into its back — stayed set all night, keeping his place.",
-        "es": "Tlahco durmió la fiesta entera, enfermo, envuelto en su fiebre, ajeno a la mesa. Pero su silla — la quinta, con su nombre tallado en el respaldo — quedó puesta toda la noche, guardándole el sitio."
-      },
-      "id": "silla-tlahco",
-      "status": {
-        "en": "Waiting",
-        "es": "Esperando"
-      },
-      "title": {
-        "en": "Tlahco's chair",
-        "es": "La silla de Tlahco"
-      }
-    },
-    {
-      "body": {
-        "en": "Without chair, plate or invitation, Bavlorna watched and listened through Tlahco's sick eyes, learned at last what Christmas is, and carried all the feast's secrets back with her.",
-        "es": "Sin silla, sin plato y sin invitación, Bavlorna miró y escuchó por los ojos enfermos de Tlahco, aprendió por fin qué es la Navidad, y se llevó de regreso todos los secretos de la fiesta."
-      },
-      "id": "bavlorna-miro",
-      "status": {
-        "en": "She knows",
-        "es": "Ella lo sabe"
-      },
-      "title": {
-        "en": "Bavlorna was at the table",
-        "es": "Bavlorna estuvo en la mesa"
-      }
-    },
-    {
-      "body": {
-        "en": "Divad took the collar, but refused to wear it and had nothing to give in return. Tinsel did not argue: he took out his little notebook and began to write.",
-        "es": "Divad tomó el collar, pero se negó a ponérselo y no tenía nada que dar a cambio. Tinsel no discutió: sacó su cuadernito y empezó a anotar."
-      },
-      "id": "cuaderno-tinsel",
-      "status": {
-        "en": "Noted down",
-        "es": "Anotado"
-      },
-      "title": {
-        "en": "Tinsel's little notebook",
-        "es": "El cuadernito de Tinsel"
-      }
-    },
-    {
-      "body": {
-        "en": "The quicklings and their faerie dragons accepted the invitation, shared their fairy dust, and one of them placed the star. But they are still Bavlorna's — and they are afraid of her.",
-        "es": "Los quicklings y sus dragones feéricos aceptaron la invitación, compartieron su polvo de hadas, y uno de ellos colocó la estrella. Pero siguen siendo de Bavlorna — y tienen miedo de ella."
-      },
-      "id": "quicklings-invitados",
-      "status": {
-        "en": "Guests… for now",
-        "es": "Invitados… por ahora"
-      },
-      "title": {
-        "en": "The thieves who arrived late",
-        "es": "Los ladrones que llegaron tarde"
-      }
+    "src": "music/groto.mp3",
+    "note": {
+     "es": "",
+     "en": ""
     }
-  ],
-  "quotes": [
-    {
-      "book": "la-torre-que-quiso-celebrar",
-      "chapter": 4,
-      "en": "The second rule of Christmas is that nobody eats alone.",
-      "es": "La segunda regla de la Navidad es que nadie come solo.",
-      "speaker": "Tinsel",
-      "img": "img/quotes/q01.jpg"
+   },
+   {
+    "character": "divad",
+    "title": {
+     "es": "Duelist's Strut",
+     "en": "Duelist's Strut"
     },
-    {
-      "book": "la-torre-que-quiso-celebrar",
-      "chapter": 2,
-      "en": "At last I was able to taste something.",
-      "es": "Por fin pude saborear algo.",
-      "speaker": "Groto",
-      "img": "img/quotes/q02.jpg"
-    },
-    {
-      "book": "la-torre-que-quiso-celebrar",
-      "chapter": 2,
-      "en": "Nothing a good meal cannot improve,",
-      "es": "Nada que una buena comida no pueda mejorar —",
-      "speaker": "Groto",
-      "img": "img/quotes/q03.jpg"
-    },
-    {
-      "book": "la-torre-que-quiso-celebrar",
-      "chapter": 2,
-      "en": "It tastes of the warmth of the forge in the morning,",
-      "es": "Sabe al calor de la forja por la mañana —",
-      "speaker": "Braunduril",
-      "img": "img/quotes/q04.jpg"
-    },
-    {
-      "book": "la-torre-que-quiso-celebrar",
-      "chapter": 4,
-      "en": "We little ones like you and I, Braunduril, should know better than anything that height does not make the magic.",
-      "es": "Los pequeños como tú y yo, Braunduril, deberíamos saber más que nada que la altura no hace la magia.",
-      "speaker": "Tinsel",
-      "img": "img/quotes/q05.jpg"
-    },
-    {
-      "book": "la-torre-que-quiso-celebrar",
-      "chapter": 4,
-      "en": "Nobody ever invites us!",
-      "es": "¡A nosotros nunca nos invitan!",
-      "speaker": {
-        "en": "The quicklings",
-        "es": "Los quicklings"
-      },
-      "img": "img/quotes/q06.jpg"
-    },
-    {
-      "book": "la-torre-que-quiso-celebrar",
-      "chapter": 5,
-      "en": "Only keep this in mind: nobody can take Christmas away.",
-      "es": "Solo ten en cuenta esto: nadie se puede llevar la Navidad.",
-      "speaker": "Arlet",
-      "img": "img/quotes/q07.jpg"
-    },
-    {
-      "book": "la-torre-que-quiso-celebrar",
-      "chapter": 5,
-      "en": "Why don't you celebrate with us?",
-      "es": "¿Por qué no festejan con nosotros?",
-      "speaker": "Braunduril",
-      "img": "img/quotes/q08.jpg"
-    },
-    {
-      "book": "la-torre-que-quiso-celebrar",
-      "chapter": 6,
-      "en": "You remind me of my grandmother,",
-      "es": "Me recuerdas a mi abuelita —",
-      "speaker": "Divad",
-      "img": "img/quotes/q09.jpg"
-    },
-    {
-      "book": "la-torre-que-quiso-celebrar",
-      "chapter": 6,
-      "en": "Bavlorna can taste this too, if she wants.",
-      "es": "Bavlorna también puede probar esto, si quiere.",
-      "speaker": "Groto",
-      "img": "img/quotes/q10.jpg"
+    "src": "music/divad.mp3",
+    "note": {
+     "es": "",
+     "en": ""
     }
-  ],
-  "recaps": {
-    "la-torre-que-quiso-celebrar": {
-      "en": "On Christmas night, beside the Crooked Tower, the company accepted the invitation of Tinsel, a little sprite who had studied human customs and prepared a feast with three rules: every gift is paid for with something true, nobody eats alone, and whoever is named good must prove it. Each companion received a memento of what they had lost in Prismeer — Arlet's little box, Braunduril's leaf, Groto's little jar, Divad's collar — and the chair of Tlahco, ill and absent, kept his place for him. When the quicklings and their faerie dragons stole the star from the tree, the chase ended not in battle, but in an invitation: the thieves only wanted to take part. And with the star lit and the gifts awake, the table opened to everyone — while Bavlorna, without chair or invitation, watched it all through Tlahco's closed eyes and carried the secrets of Christmas away with her.",
-      "es": "En la noche de Navidad, junto a la Torre Chueca, la compañía aceptó la invitación de Tinsel, un duendecillo que había estudiado las costumbres humanas y preparó un festín con tres reglas: todo regalo se paga con algo verdadero, nadie come solo, y quien sea nombrado bueno debe probarlo. Cada compañero recibió un recuerdo de lo que perdió en Prismeer — la cajita de Arlet, la hoja de Braunduril, el frasquito de Groto, el collar de Divad — y la silla de Tlahco, enfermo y ausente, quedó guardándole el sitio. Cuando los quicklings y sus dragones feéricos robaron la estrella del árbol, la caza terminó no en batalla, sino en invitación: los ladrones solo querían participar. Y con la estrella encendida y los regalos despiertos, la mesa se abrió para todos — mientras Bavlorna, sin silla ni invitación, lo observaba todo por los ojos cerrados de Tlahco y se llevaba consigo los secretos de la Navidad."
+   },
+   {
+    "character": "tlahco",
+    "title": {
+     "es": "Lagoon Longing",
+     "en": "Lagoon Longing"
+    },
+    "src": "music/tlahco.mp3",
+    "note": {
+     "es": "",
+     "en": ""
     }
-  },
-  "version": 1,
-  "soundtrack": {
-    "campaignTheme": {
-      "title": {
-        "es": "The Adventurers' Welcome",
-        "en": "The Adventurers' Welcome"
-      },
-      "src": "music/campaign.mp3",
-      "note": {
-        "es": "El tema principal de la campaña.",
-        "en": "The campaign's main theme."
-      }
+   },
+   {
+    "character": "velken",
+    "title": {
+     "es": "The Warlock's Prank",
+     "en": "The Warlock's Prank"
     },
-    "characterThemes": [
-      {
-        "character": "arlet",
-        "title": {
-          "es": "Bell of the Ascending Light",
-          "en": "Bell of the Ascending Light"
-        },
-        "src": "music/arlet.mp3",
-        "note": {
-          "es": "",
-          "en": ""
-        }
-      },
-      {
-        "character": "braunduril",
-        "title": {
-          "es": "Stone-and-Fire Lore",
-          "en": "Stone-and-Fire Lore"
-        },
-        "src": "music/braunduril.mp3",
-        "note": {
-          "es": "",
-          "en": ""
-        }
-      },
-      {
-        "character": "groto",
-        "title": {
-          "es": "Tortle's Simmering Menu",
-          "en": "Tortle's Simmering Menu"
-        },
-        "src": "music/groto.mp3",
-        "note": {
-          "es": "",
-          "en": ""
-        }
-      },
-      {
-        "character": "divad",
-        "title": {
-          "es": "Duelist's Strut",
-          "en": "Duelist's Strut"
-        },
-        "src": "music/divad.mp3",
-        "note": {
-          "es": "",
-          "en": ""
-        }
-      },
-      {
-        "character": "tlahco",
-        "title": {
-          "es": "Lagoon Longing",
-          "en": "Lagoon Longing"
-        },
-        "src": "music/tlahco.mp3",
-        "note": {
-          "es": "",
-          "en": ""
-        }
-      },
-      {
-        "character": "velken",
-        "title": {
-          "es": "The Warlock's Prank",
-          "en": "The Warlock's Prank"
-        },
-        "src": "music/velken.mp3",
-        "note": {
-          "es": "",
-          "en": ""
-        }
-      }
-    ]
-  },
-  "poll": {
-    "id": "mejor-momento-torre-1",
-    "book": "la-torre-que-quiso-celebrar",
-    "question": {
-      "es": "¿El mejor momento de La Torre?",
-      "en": "The best moment of The Tower?"
-    },
-    "options": [
-      {
-        "id": "cocina-groto",
-        "label": {
-          "es": "La cocina de Groto",
-          "en": "Groto's feast"
-        }
-      },
-      {
-        "id": "caza-estrella",
-        "label": {
-          "es": "La caza de la estrella",
-          "en": "The hunt for the star"
-        }
-      },
-      {
-        "id": "sermon-arlet",
-        "label": {
-          "es": "El sermón de Arlet",
-          "en": "Arlet's sermon"
-        }
-      },
-      {
-        "id": "invitacion-quicklings",
-        "label": {
-          "es": "La invitación a los quicklings",
-          "en": "Inviting the quicklings"
-        }
-      }
-    ],
-    "closes": "2027-01-10"
-  },
-  "prediction": {
-    "id": "bavlorna-mirando-2",
-    "book": "la-torre-que-quiso-celebrar",
-    "question": {
-      "es": "¿Estará Bavlorna mirando la próxima sesión?",
-      "en": "Will Bavlorna be watching the next session?"
-    },
-    "options": [
-      {
-        "id": "si-siempre",
-        "label": {
-          "es": "Sí, como siempre",
-          "en": "Yes, as always"
-        }
-      },
-      {
-        "id": "no-esta-vez",
-        "label": {
-          "es": "No, esta vez no",
-          "en": "Not this time"
-        }
-      },
-      {
-        "id": "peor-que-mirar",
-        "label": {
-          "es": "Será peor que mirar",
-          "en": "Worse than watching"
-        }
-      }
-    ],
-    "closesAt": "2027-01-03T18:00:00-06:00",
-    "revealAfter": "2027-01-03T22:00:00-06:00",
-    "verdict": null,
-    "bubbleLines": {
-      "open": {
-        "groto": {
-          "es": "Si está mirando, que mire: mi cocina no se esconde.",
-          "en": "If she's watching, let her watch: my kitchen hides nothing."
-        },
-        "braunduril": {
-          "es": "Apuesto una canción a que está mirando. Siempre mira.",
-          "en": "I'll wager a song she's watching. She always watches."
-        },
-        "arlet": {
-          "es": "¿Mirará la próxima vez? Que mire: aquí nadie come solo.",
-          "en": "Will she watch next time? Let her: nobody eats alone here."
-        },
-        "divad": {
-          "es": "Peor que mirar sería que bajara a cenar sin invitación.",
-          "en": "Worse than watching would be her coming down uninvited."
-        }
-      },
-      "waiting": {
-        "groto": {
-          "es": "La mesa ya apostó. Ahora, a esperar la sesión.",
-          "en": "The table has bet. Now we wait for the session."
-        },
-        "braunduril": {
-          "es": "Las apuestas cerraron. Mi canción espera el resultado.",
-          "en": "The bets are closed. My song awaits the outcome."
-        },
-        "arlet": {
-          "es": "Ya no se vota: se espera. Y se prepara la mesa.",
-          "en": "No more voting: we wait. And we set the table."
-        },
-        "divad": {
-          "es": "Que venga lo que venga: yo ya hice mi predicción.",
-          "en": "Come what may: I've already made my prediction."
-        }
-      }
+    "src": "music/velken.mp3",
+    "note": {
+     "es": "",
+     "en": ""
     }
-  },
-  "roadmap": [
-    {
-      "es": "Lectura palabra por palabra",
-      "en": "Word-by-word read-along",
-      "status": "done"
-    },
-    {
-      "es": "Escuchar juntos — la misma historia, al mismo tiempo, en dos casas",
-      "en": "Listen together — the same story, at the same time, in two homes",
-      "status": "done"
-    },
-    {
-      "es": "Marcadores y notas al margen",
-      "en": "Bookmarks and margin notes",
-      "status": "done"
-    },
-    {
-      "es": "Pregúntale al cronista — busca una frase en todos los libros",
-      "en": "Ask the chronicler — search a phrase across every book",
-      "status": "done"
-    },
-    {
-      "es": "Tarjetas de frases para compartir",
-      "en": "Shareable quote cards",
-      "status": "done"
-    },
-    {
-      "es": "Diario de campaña, en la voz de tu personaje",
-      "en": "Campaign diary, in your character's voice",
-      "status": "done"
-    },
-    {
-      "es": "La predicción de la mesa, antes de cada sesión",
-      "en": "The table's prediction, before every session",
-      "status": "done"
-    },
-    {
-      "es": "Cuentas de Google y tu rincón: tu análisis, tu diario y tu foto, solo para ti",
-      "en": "Google accounts and your own corner: your analysis, your diary and your photo, yours alone",
-      "status": "done"
-    },
-    {
-      "es": "Retratos nuevos con cada libro",
-      "en": "New portraits with every book",
-      "status": "always"
-    }
-  ],
-  "changelog": [
-    {
-      "v": 53,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "Cada sección de la taberna ahora se pliega con un toque: busca el círculo dorado junto a cada título — la recoge o la despliega, y la casa recuerda tu elección.",
-          "Y una honestidad de la casa: a partir de ahora, las visitas del propio posadero ya no se cuentan entre las de la taberna."
-        ],
-        "en": [
-          "Every section of the tavern now folds away at a tap: look for the gold ring beside each title — it tucks the section in or opens it out, and the house remembers your choice.",
-          "And a piece of house honesty: from now on, the innkeeper's own visits no longer count among the tavern's."
-        ]
-      }
-    },
-    {
-      "v": 52,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "La taberna cuida su espacio y te recibe al volver: la tarjeta de novedades ahora se pliega con un toque — y recuerda tu elección — con un aviso dorado cuando haya algo nuevo por leer.",
-          "Si pasaste un tiempo fuera, al entrar verás lo que cambió mientras no estabas: las novedades nuevas y cómo va tu libro. Si nada cambió, la taberna no dice nada."
-        ],
-        "en": [
-          "The tavern minds its space and greets you back: the What's New card now folds away with one tap — and remembers your choice — with a small gold tag when there is something new to read.",
-          "If you have been away a while, coming back shows you what changed while you were gone: the new notes and how your book is coming along. If nothing changed, the tavern says nothing."
-        ]
-      }
-    },
-    {
-      "v": 51,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "El libro ya tiene mapa: en el reproductor, en los controles y junto al título verás todos los capítulos con su duración, cuáles ya terminaste y dónde vas — y un toque en cualquiera te lleva directo a él, en la página y en la voz."
-        ],
-        "en": [
-          "The book has a map now: in the player, in the controls and beside the title you will see every chapter with its length, which ones you have finished and where you are — and one tap on any of them takes you straight there, on the page and in the voice."
-        ]
-      }
-    },
-    {
-      "v": 50,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "La taberna aprendió a leer tu señal: si estás en wifi, los capítulos llegan por un camino; si estás con datos, por el de Google, que es el que nunca se cae. Ella elige sola, según tu conexión — tú solo escucha."
-        ],
-        "en": [
-          "The tavern has learned to read your signal: on Wi-Fi the chapters travel one road; on mobile data, Google's road — the one that never falls. It chooses on its own, by your connection — you just listen."
-        ]
-      }
-    },
-    {
-      "v": 49,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "La taberna ahora tiene dos puertas: ésta, y otra por la red de Google. Si un día este camino te falla, la otra puerta queda abierta — tu cuenta y tu avance viven en el mismo lugar detrás de las dos. La otra puerta te espera en Comunidad."
-        ],
-        "en": [
-          "The tavern now has two doors: this one, and another by way of Google's network. If this road ever fails you, the other door stands open — your account and progress live in the same place behind both. The other door waits for you in Community."
-        ]
-      }
-    },
-    {
-      "v": 48,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "Si tu señal se queda colgada, la taberna ya no espera: abre con los libros que ya viven en tu teléfono, y los capítulos que descargaste suenan sin pedirle nada a la red. Lo nuevo llega solo, en cuanto el camino vuelve a responder."
-        ],
-        "en": [
-          "If your signal stalls, the tavern no longer waits: it opens with the books already living on your phone, and the chapters you downloaded play without asking the network for anything. What's new arrives on its own, as soon as the road answers again."
-        ]
-      }
-    },
-    {
-      "v": 47,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "La taberna adelgazó para el camino: las imágenes pesan una fracción de lo que pesaban y las portadas ya no detienen la entrada. Y el reproductor trae una opción nueva, «Datos»: en Ligera, los capítulos se escuchan a mitad de datos — y si tu señal llega lenta, la taberna la elige sola por esa visita."
-        ],
-        "en": [
-          "The tavern packed lighter for the road: the pictures weigh a fraction of what they did and the covers no longer hold up the door. And the player has a new choice, “Data”: on Light, the chapters play at half the data — and if your signal arrives slow, the tavern picks it for that visit on its own."
-        ]
-      }
-    },
-    {
-      "v": 46,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "Arreglado: tras una actualización, la estantería podía quedarse vacía; ahora los libros vuelven solos y, si algo falla, la estantería te ofrece reintentar."
-        ],
-        "en": [
-          "Fixed: after an update, the shelf could come up empty; now the books come back on their own and, if anything fails, the shelf offers you a retry."
-        ]
-      }
-    },
-    {
-      "v": 45,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "La taberna abre más ligera: el equipaje de la primera visita adelgazó y las portadas ya no pesan al entrar. Y en Comunidad vive ahora «Instala la taberna»: la biblioteca puede mudarse a tu pantalla de inicio, con su icono y todo, y abrirse como una app de verdad."
-        ],
-        "en": [
-          "The tavern opens lighter: the first visit’s luggage slimmed down and the covers no longer weigh it down at the door. And Comunidad now keeps “Install the tavern”: the library can move onto your home screen, icon and all, and open like a real app."
-        ]
-      }
-    },
-    {
-      "v": 44,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "La letra de la taberna se lee mejor a plena luz: los dorados y los textos pequeños ganaron fuerza sin perder el color de siempre, los botones crecieron un poco para que el dedo no falle, y quien navega con teclado o con lector de pantalla encuentra cada control con su nombre."
-        ],
-        "en": [
-          "The tavern's lettering reads better in bright light: the golds and the small print gained strength without losing their colour, the buttons grew a little so a finger can't miss, and anyone browsing by keyboard or screen reader now finds every control by name."
-        ]
-      }
-    },
-    {
-      "v": 43,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "El ambiente volvió a Escuchar, junto a la voz del libro, y el panel de controles responde bien aunque la pantalla esté llena: nada se le pone encima ni se le sale por arriba."
-        ],
-        "en": [
-          "Ambience is back in Listening, beside the book's voice, and the control panel answers properly even with a full screen: nothing covers it, and it never slides off the top."
-        ]
-      }
-    },
-    {
-      "v": 42,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "La taberna ahora avisa sola si algo se rompe, sin que nadie tenga que descubrirlo en su teléfono, y su icono de inicio ya vive en casa, servido por la propia taberna."
-        ],
-        "en": [
-          "The tavern now speaks up on its own if something breaks — nobody has to discover it on their phone first — and its home-screen icon lives at home now, served by the tavern itself."
-        ]
-      }
-    },
-    {
-      "v": 41,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "Los controles del libro y del reproductor se ajustan a la pantalla: todo cabe, todo se lee completo — la velocidad, el temporizador y el botón de ir al libro se ven de nuevo en el reproductor, y ninguna etiqueta queda cortada en el panel."
-        ],
-        "en": [
-          "The book and player controls now fit the screen properly: everything fits and reads in full — speed, the sleep timer and the find-me button are back in sight on the player, and no label is cut off in the panel."
-        ]
-      }
-    },
-    {
-      "v": 40,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "El panel de controles del libro se ordena como una casa bien puesta: Escuchar, Lectura, Sin conexión y Tus cosas, cada cosa en su cajón — lo de escuchar abierto al llegar, lo demás a un toque de distancia, y nada se pierde en el cambio."
-        ],
-        "en": [
-          "The book's control panel is tidied like a well-kept house: Listening, Reading, Offline and Your things, everything in its own drawer — listening open when you arrive, the rest one tap away, and nothing lost in the change."
-        ]
-      }
-    },
-    {
-      "v": 39,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "El Rincón del DM cambia de llave: ya no vive en un aparato con un PIN, sino en la cuenta del DM — se abre en cualquier pantalla con tu cuenta, y el rol puede pasarse a otra cuenta cuando la mesa lo necesite."
-        ],
-        "en": [
-          "The DM's Corner changes its key: it no longer lives on one device behind a PIN, but in the DM's account — sign in on any screen and it is there, and the role can be passed to another account when the table needs it."
-        ]
-      }
-    },
-    {
-      "v": 38,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "Para la cama y para donde no llega la señal: el reproductor gana un temporizador para dormir — de 15 a 60 minutos, o hasta que acabe el capítulo — y los capítulos del libro ahora se pueden descargar para escucharlos sin conexión."
-        ],
-        "en": [
-          "For bedtime and for where the signal never reaches: the player gains a sleep timer — 15 to 60 minutes, or until the chapter ends — and book chapters can now be downloaded to listen offline."
-        ]
-      }
-    },
-    {
-      "v": 37,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "El reproductor se deja encontrar: volver a verlo completo cuesta un toque, el volumen vive en el reproductor, la mini barra gana saltos de 30 segundos y capítulos, y la letra del libro tiene cinco tamaños."
-        ],
-        "en": [
-          "The player is easy to find again: one tap brings it back in full, volume lives on the player, the mini bar gains 30-second skips and chapter buttons, and book type now comes in five sizes."
-        ]
-      }
-    },
-    {
-      "v": 36,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "El reproductor ahora se pliega cuando tú quieres: completo, mini, o una sola bolita de play — y la pantalla se despeja a tu palabra.",
-          "La Torre que Quiso Celebrar llega en su edición recortada (v4): la misma historia, contada más al grano, con el audio remasterizado."
-        ],
-        "en": [
-          "The player now folds when you say so: full, mini, or a single play bubble — the screen clears at your word.",
-          "The Tower That Wanted to Celebrate arrives in its trimmed edition (v4): the same story, told tighter, with remastered audio."
-        ]
-      }
-    },
-    {
-      "v": 35,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "Corregido un lío de cocina: las novedades y los datos de la campaña ahora llegan siempre frescos, sin quedarse copias viejas."
-        ],
-        "en": [
-          "Fixed a kitchen mix-up: what's-new notes and campaign data now always arrive fresh — no stale copies left behind."
-        ]
-      }
-    },
-    {
-      "v": 34,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "Ahora la taberna te cuenta qué hay de nuevo con cada versión — y puedes esconder el aviso hasta la próxima."
-        ],
-        "en": [
-          "The tavern now tells you what's new in each version — and you can hide the note until the next one."
-        ]
-      }
-    },
-    {
-      "v": 33,
-      "date": "2026-12-30",
-      "notes": {
-        "es": [
-          "La narración ahora puede escucharse de 0.75× a 2× — el control está en el reproductor y en el panel del libro; el resaltado sigue tu velocidad.",
-          "Escuchar en grupo respeta la velocidad de cada quien."
-        ],
-        "en": [
-          "The narration now plays from 0.75× to 2× — the control lives in the player and the book panel; the read-along keeps up with your speed.",
-          "Listen Together respects each listener's own speed."
-        ]
-      }
-    },
-    {
-      "v": 32,
-      "date": "2026-12-29",
-      "notes": {
-        "es": [
-          "Escuchar juntos ahora es una línea discreta y una hoja que se abre solo cuando la necesitas — ya no tapa la pantalla."
-        ],
-        "en": [
-          "Listen Together is now a quiet one-line status with a sheet that opens only when you need it — no more covering the screen."
-        ]
-      }
-    },
-    {
-      "v": 31,
-      "date": "2026-12-29",
-      "notes": {
-        "es": [
-          "La biblioteca habla inglés completo: en inglés todo se llama The Breakfast League.",
-          "¿Primera visita? La taberna te guía: escucha tu voz, encuentra tu frase en el muro y vota la predicción."
-        ],
-        "en": [
-          "The library speaks full English now: in English everything is The Breakfast League.",
-          "First visit? The tavern walks you in: hear your voice, find your line on the wall, and vote the prediction."
-        ]
-      }
-    },
-    {
-      "v": 30,
-      "date": "2026-12-29",
-      "notes": {
-        "es": [
-          "Las barras de arriba y abajo dejaron de parpadear: se quedan quietas mientras lees y escuchas."
-        ],
-        "en": [
-          "The top and bottom bars stopped blinking: they hold still while you read and listen."
-        ]
-      }
-    },
-    {
-      "v": 29,
-      "date": "2026-12-29",
-      "notes": {
-        "es": [
-          "La taberna creció: escenario más grande, predicción bajo la chimenea y las barras que se esconden al bajar y vuelven al subir."
-        ],
-        "en": [
-          "The tavern grew: a bigger stage, the prediction under the mantel, and bars that hide as you scroll down and return as you scroll up."
-        ]
-      }
-    }
+   }
   ]
+ },
+ "poll": {
+  "id": "mejor-momento-torre-1",
+  "book": "la-torre-que-quiso-celebrar",
+  "question": {
+   "es": "¿El mejor momento de La Torre?",
+   "en": "The best moment of The Tower?"
+  },
+  "options": [
+   {
+    "id": "cocina-groto",
+    "label": {
+     "es": "La cocina de Groto",
+     "en": "Groto's feast"
+    }
+   },
+   {
+    "id": "caza-estrella",
+    "label": {
+     "es": "La caza de la estrella",
+     "en": "The hunt for the star"
+    }
+   },
+   {
+    "id": "sermon-arlet",
+    "label": {
+     "es": "El sermón de Arlet",
+     "en": "Arlet's sermon"
+    }
+   },
+   {
+    "id": "invitacion-quicklings",
+    "label": {
+     "es": "La invitación a los quicklings",
+     "en": "Inviting the quicklings"
+    }
+   }
+  ],
+  "closes": "2027-01-10"
+ },
+ "prediction": {
+  "id": "bavlorna-mirando-2",
+  "book": "la-torre-que-quiso-celebrar",
+  "question": {
+   "es": "¿Estará Bavlorna mirando la próxima sesión?",
+   "en": "Will Bavlorna be watching the next session?"
+  },
+  "options": [
+   {
+    "id": "si-siempre",
+    "label": {
+     "es": "Sí, como siempre",
+     "en": "Yes, as always"
+    }
+   },
+   {
+    "id": "no-esta-vez",
+    "label": {
+     "es": "No, esta vez no",
+     "en": "Not this time"
+    }
+   },
+   {
+    "id": "peor-que-mirar",
+    "label": {
+     "es": "Será peor que mirar",
+     "en": "Worse than watching"
+    }
+   }
+  ],
+  "closesAt": "2027-01-03T18:00:00-06:00",
+  "revealAfter": "2027-01-03T22:00:00-06:00",
+  "verdict": null,
+  "bubbleLines": {
+   "open": {
+    "groto": {
+     "es": "Si está mirando, que mire: mi cocina no se esconde.",
+     "en": "If she's watching, let her watch: my kitchen hides nothing."
+    },
+    "braunduril": {
+     "es": "Apuesto una canción a que está mirando. Siempre mira.",
+     "en": "I'll wager a song she's watching. She always watches."
+    },
+    "arlet": {
+     "es": "¿Mirará la próxima vez? Que mire: aquí nadie come solo.",
+     "en": "Will she watch next time? Let her: nobody eats alone here."
+    },
+    "divad": {
+     "es": "Peor que mirar sería que bajara a cenar sin invitación.",
+     "en": "Worse than watching would be her coming down uninvited."
+    }
+   },
+   "waiting": {
+    "groto": {
+     "es": "La mesa ya apostó. Ahora, a esperar la sesión.",
+     "en": "The table has bet. Now we wait for the session."
+    },
+    "braunduril": {
+     "es": "Las apuestas cerraron. Mi canción espera el resultado.",
+     "en": "The bets are closed. My song awaits the outcome."
+    },
+    "arlet": {
+     "es": "Ya no se vota: se espera. Y se prepara la mesa.",
+     "en": "No more voting: we wait. And we set the table."
+    },
+    "divad": {
+     "es": "Que venga lo que venga: yo ya hice mi predicción.",
+     "en": "Come what may: I've already made my prediction."
+    }
+   }
+  }
+ },
+ "roadmap": [
+  {
+   "es": "Lectura palabra por palabra",
+   "en": "Word-by-word read-along",
+   "status": "done"
+  },
+  {
+   "es": "Escuchar juntos — la misma historia, al mismo tiempo, en dos casas",
+   "en": "Listen together — the same story, at the same time, in two homes",
+   "status": "done"
+  },
+  {
+   "es": "Marcadores y notas al margen",
+   "en": "Bookmarks and margin notes",
+   "status": "done"
+  },
+  {
+   "es": "Pregúntale al cronista — busca una frase en todos los libros",
+   "en": "Ask the chronicler — search a phrase across every book",
+   "status": "done"
+  },
+  {
+   "es": "Tarjetas de frases para compartir",
+   "en": "Shareable quote cards",
+   "status": "done"
+  },
+  {
+   "es": "Diario de campaña, en la voz de tu personaje",
+   "en": "Campaign diary, in your character's voice",
+   "status": "done"
+  },
+  {
+   "es": "La predicción de la mesa, antes de cada sesión",
+   "en": "The table's prediction, before every session",
+   "status": "done"
+  },
+  {
+   "es": "Cuentas de Google y tu rincón: tu análisis, tu diario y tu foto, solo para ti",
+   "en": "Google accounts and your own corner: your analysis, your diary and your photo, yours alone",
+   "status": "done"
+  },
+  {
+   "es": "Retratos nuevos con cada libro",
+   "en": "New portraits with every book",
+   "status": "always"
+  }
+ ],
+ "changelog": [
+  {
+   "v": 54,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "La taberna ahora celebra el final de un libro: cuando escuches o leas la última página, la casa te recibe con la portada, las horas del viaje y un lugar en su libro de honor.",
+     "Y en ese mismo momento, si aún no lo has hecho, podrás calificar la partida ahí mismo — tu rincón guarda tu análisis en cuanto lo hagas."
+    ],
+    "en": [
+     "The tavern now marks the finishing of a book: when you hear or read the very last page, the house greets you with the cover, the hours of the journey, and a place in its book of honor.",
+     "And at that same moment, if you have not yet, you can grade the session right there — your corner keeps your analysis waiting the moment you do."
+    ]
+   }
+  },
+  {
+   "v": 53,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "Cada sección de la taberna ahora se pliega con un toque: busca el círculo dorado junto a cada título — la recoge o la despliega, y la casa recuerda tu elección.",
+     "Y una honestidad de la casa: a partir de ahora, las visitas del propio posadero ya no se cuentan entre las de la taberna."
+    ],
+    "en": [
+     "Every section of the tavern now folds away at a tap: look for the gold ring beside each title — it tucks the section in or opens it out, and the house remembers your choice.",
+     "And a piece of house honesty: from now on, the innkeeper's own visits no longer count among the tavern's."
+    ]
+   }
+  },
+  {
+   "v": 52,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "La taberna cuida su espacio y te recibe al volver: la tarjeta de novedades ahora se pliega con un toque — y recuerda tu elección — con un aviso dorado cuando haya algo nuevo por leer.",
+     "Si pasaste un tiempo fuera, al entrar verás lo que cambió mientras no estabas: las novedades nuevas y cómo va tu libro. Si nada cambió, la taberna no dice nada."
+    ],
+    "en": [
+     "The tavern minds its space and greets you back: the What's New card now folds away with one tap — and remembers your choice — with a small gold tag when there is something new to read.",
+     "If you have been away a while, coming back shows you what changed while you were gone: the new notes and how your book is coming along. If nothing changed, the tavern says nothing."
+    ]
+   }
+  },
+  {
+   "v": 51,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "El libro ya tiene mapa: en el reproductor, en los controles y junto al título verás todos los capítulos con su duración, cuáles ya terminaste y dónde vas — y un toque en cualquiera te lleva directo a él, en la página y en la voz."
+    ],
+    "en": [
+     "The book has a map now: in the player, in the controls and beside the title you will see every chapter with its length, which ones you have finished and where you are — and one tap on any of them takes you straight there, on the page and in the voice."
+    ]
+   }
+  },
+  {
+   "v": 50,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "La taberna aprendió a leer tu señal: si estás en wifi, los capítulos llegan por un camino; si estás con datos, por el de Google, que es el que nunca se cae. Ella elige sola, según tu conexión — tú solo escucha."
+    ],
+    "en": [
+     "The tavern has learned to read your signal: on Wi-Fi the chapters travel one road; on mobile data, Google's road — the one that never falls. It chooses on its own, by your connection — you just listen."
+    ]
+   }
+  },
+  {
+   "v": 49,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "La taberna ahora tiene dos puertas: ésta, y otra por la red de Google. Si un día este camino te falla, la otra puerta queda abierta — tu cuenta y tu avance viven en el mismo lugar detrás de las dos. La otra puerta te espera en Comunidad."
+    ],
+    "en": [
+     "The tavern now has two doors: this one, and another by way of Google's network. If this road ever fails you, the other door stands open — your account and progress live in the same place behind both. The other door waits for you in Community."
+    ]
+   }
+  },
+  {
+   "v": 48,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "Si tu señal se queda colgada, la taberna ya no espera: abre con los libros que ya viven en tu teléfono, y los capítulos que descargaste suenan sin pedirle nada a la red. Lo nuevo llega solo, en cuanto el camino vuelve a responder."
+    ],
+    "en": [
+     "If your signal stalls, the tavern no longer waits: it opens with the books already living on your phone, and the chapters you downloaded play without asking the network for anything. What's new arrives on its own, as soon as the road answers again."
+    ]
+   }
+  },
+  {
+   "v": 47,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "La taberna adelgazó para el camino: las imágenes pesan una fracción de lo que pesaban y las portadas ya no detienen la entrada. Y el reproductor trae una opción nueva, «Datos»: en Ligera, los capítulos se escuchan a mitad de datos — y si tu señal llega lenta, la taberna la elige sola por esa visita."
+    ],
+    "en": [
+     "The tavern packed lighter for the road: the pictures weigh a fraction of what they did and the covers no longer hold up the door. And the player has a new choice, “Data”: on Light, the chapters play at half the data — and if your signal arrives slow, the tavern picks it for that visit on its own."
+    ]
+   }
+  },
+  {
+   "v": 46,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "Arreglado: tras una actualización, la estantería podía quedarse vacía; ahora los libros vuelven solos y, si algo falla, la estantería te ofrece reintentar."
+    ],
+    "en": [
+     "Fixed: after an update, the shelf could come up empty; now the books come back on their own and, if anything fails, the shelf offers you a retry."
+    ]
+   }
+  },
+  {
+   "v": 45,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "La taberna abre más ligera: el equipaje de la primera visita adelgazó y las portadas ya no pesan al entrar. Y en Comunidad vive ahora «Instala la taberna»: la biblioteca puede mudarse a tu pantalla de inicio, con su icono y todo, y abrirse como una app de verdad."
+    ],
+    "en": [
+     "The tavern opens lighter: the first visit’s luggage slimmed down and the covers no longer weigh it down at the door. And Comunidad now keeps “Install the tavern”: the library can move onto your home screen, icon and all, and open like a real app."
+    ]
+   }
+  },
+  {
+   "v": 44,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "La letra de la taberna se lee mejor a plena luz: los dorados y los textos pequeños ganaron fuerza sin perder el color de siempre, los botones crecieron un poco para que el dedo no falle, y quien navega con teclado o con lector de pantalla encuentra cada control con su nombre."
+    ],
+    "en": [
+     "The tavern's lettering reads better in bright light: the golds and the small print gained strength without losing their colour, the buttons grew a little so a finger can't miss, and anyone browsing by keyboard or screen reader now finds every control by name."
+    ]
+   }
+  },
+  {
+   "v": 43,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "El ambiente volvió a Escuchar, junto a la voz del libro, y el panel de controles responde bien aunque la pantalla esté llena: nada se le pone encima ni se le sale por arriba."
+    ],
+    "en": [
+     "Ambience is back in Listening, beside the book's voice, and the control panel answers properly even with a full screen: nothing covers it, and it never slides off the top."
+    ]
+   }
+  },
+  {
+   "v": 42,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "La taberna ahora avisa sola si algo se rompe, sin que nadie tenga que descubrirlo en su teléfono, y su icono de inicio ya vive en casa, servido por la propia taberna."
+    ],
+    "en": [
+     "The tavern now speaks up on its own if something breaks — nobody has to discover it on their phone first — and its home-screen icon lives at home now, served by the tavern itself."
+    ]
+   }
+  },
+  {
+   "v": 41,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "Los controles del libro y del reproductor se ajustan a la pantalla: todo cabe, todo se lee completo — la velocidad, el temporizador y el botón de ir al libro se ven de nuevo en el reproductor, y ninguna etiqueta queda cortada en el panel."
+    ],
+    "en": [
+     "The book and player controls now fit the screen properly: everything fits and reads in full — speed, the sleep timer and the find-me button are back in sight on the player, and no label is cut off in the panel."
+    ]
+   }
+  },
+  {
+   "v": 40,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "El panel de controles del libro se ordena como una casa bien puesta: Escuchar, Lectura, Sin conexión y Tus cosas, cada cosa en su cajón — lo de escuchar abierto al llegar, lo demás a un toque de distancia, y nada se pierde en el cambio."
+    ],
+    "en": [
+     "The book's control panel is tidied like a well-kept house: Listening, Reading, Offline and Your things, everything in its own drawer — listening open when you arrive, the rest one tap away, and nothing lost in the change."
+    ]
+   }
+  },
+  {
+   "v": 39,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "El Rincón del DM cambia de llave: ya no vive en un aparato con un PIN, sino en la cuenta del DM — se abre en cualquier pantalla con tu cuenta, y el rol puede pasarse a otra cuenta cuando la mesa lo necesite."
+    ],
+    "en": [
+     "The DM's Corner changes its key: it no longer lives on one device behind a PIN, but in the DM's account — sign in on any screen and it is there, and the role can be passed to another account when the table needs it."
+    ]
+   }
+  },
+  {
+   "v": 38,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "Para la cama y para donde no llega la señal: el reproductor gana un temporizador para dormir — de 15 a 60 minutos, o hasta que acabe el capítulo — y los capítulos del libro ahora se pueden descargar para escucharlos sin conexión."
+    ],
+    "en": [
+     "For bedtime and for where the signal never reaches: the player gains a sleep timer — 15 to 60 minutes, or until the chapter ends — and book chapters can now be downloaded to listen offline."
+    ]
+   }
+  },
+  {
+   "v": 37,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "El reproductor se deja encontrar: volver a verlo completo cuesta un toque, el volumen vive en el reproductor, la mini barra gana saltos de 30 segundos y capítulos, y la letra del libro tiene cinco tamaños."
+    ],
+    "en": [
+     "The player is easy to find again: one tap brings it back in full, volume lives on the player, the mini bar gains 30-second skips and chapter buttons, and book type now comes in five sizes."
+    ]
+   }
+  },
+  {
+   "v": 36,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "El reproductor ahora se pliega cuando tú quieres: completo, mini, o una sola bolita de play — y la pantalla se despeja a tu palabra.",
+     "La Torre que Quiso Celebrar llega en su edición recortada (v4): la misma historia, contada más al grano, con el audio remasterizado."
+    ],
+    "en": [
+     "The player now folds when you say so: full, mini, or a single play bubble — the screen clears at your word.",
+     "The Tower That Wanted to Celebrate arrives in its trimmed edition (v4): the same story, told tighter, with remastered audio."
+    ]
+   }
+  },
+  {
+   "v": 35,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "Corregido un lío de cocina: las novedades y los datos de la campaña ahora llegan siempre frescos, sin quedarse copias viejas."
+    ],
+    "en": [
+     "Fixed a kitchen mix-up: what's-new notes and campaign data now always arrive fresh — no stale copies left behind."
+    ]
+   }
+  },
+  {
+   "v": 34,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "Ahora la taberna te cuenta qué hay de nuevo con cada versión — y puedes esconder el aviso hasta la próxima."
+    ],
+    "en": [
+     "The tavern now tells you what's new in each version — and you can hide the note until the next one."
+    ]
+   }
+  },
+  {
+   "v": 33,
+   "date": "2026-12-30",
+   "notes": {
+    "es": [
+     "La narración ahora puede escucharse de 0.75× a 2× — el control está en el reproductor y en el panel del libro; el resaltado sigue tu velocidad.",
+     "Escuchar en grupo respeta la velocidad de cada quien."
+    ],
+    "en": [
+     "The narration now plays from 0.75× to 2× — the control lives in the player and the book panel; the read-along keeps up with your speed.",
+     "Listen Together respects each listener's own speed."
+    ]
+   }
+  },
+  {
+   "v": 32,
+   "date": "2026-12-29",
+   "notes": {
+    "es": [
+     "Escuchar juntos ahora es una línea discreta y una hoja que se abre solo cuando la necesitas — ya no tapa la pantalla."
+    ],
+    "en": [
+     "Listen Together is now a quiet one-line status with a sheet that opens only when you need it — no more covering the screen."
+    ]
+   }
+  },
+  {
+   "v": 31,
+   "date": "2026-12-29",
+   "notes": {
+    "es": [
+     "La biblioteca habla inglés completo: en inglés todo se llama The Breakfast League.",
+     "¿Primera visita? La taberna te guía: escucha tu voz, encuentra tu frase en el muro y vota la predicción."
+    ],
+    "en": [
+     "The library speaks full English now: in English everything is The Breakfast League.",
+     "First visit? The tavern walks you in: hear your voice, find your line on the wall, and vote the prediction."
+    ]
+   }
+  },
+  {
+   "v": 30,
+   "date": "2026-12-29",
+   "notes": {
+    "es": [
+     "Las barras de arriba y abajo dejaron de parpadear: se quedan quietas mientras lees y escuchas."
+    ],
+    "en": [
+     "The top and bottom bars stopped blinking: they hold still while you read and listen."
+    ]
+   }
+  },
+  {
+   "v": 29,
+   "date": "2026-12-29",
+   "notes": {
+    "es": [
+     "La taberna creció: escenario más grande, predicción bajo la chimenea y las barras que se esconden al bajar y vuelven al subir."
+    ],
+    "en": [
+     "The tavern grew: a bigger stage, the prediction under the mantel, and bars that hide as you scroll down and return as you scroll up."
+    ]
+   }
+  }
+ ]
 }

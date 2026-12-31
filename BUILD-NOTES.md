@@ -8407,3 +8407,145 @@ Text (push via the connector): `BUILD-NOTES.md`,
 `test42.js`, `test43.js`, `test44.js`, `test45.js`, `test46.js`.
 No app files, no rules changes, no binaries, no shell bump —
 the Firebase mirror will not stir (version.json untouched).
+
+# Phase 48 — The end of the book: the tavern marks a finishing (shell v54)
+
+Forward-audit move 2 (Lens 1.1), approved by Victor 2026-12-30.
+The roll call's shape was plain: listening dominates (41 plays,
+19 progress docs, 12 downloads) while only 1 of 5 players had
+graded La Torre — four deep character analyses sat locked in
+their corners because nothing in the app ever asked at the
+moment of highest intent: the moment a book is FINISHED. This
+phase builds that moment.
+
+## What shipped
+
+**Finish detection, two paths.** (a) AUDIO: the final segment
+of a book ends NATURALLY. Natural is proven, not assumed: a
+heard-tracker accumulates `timeupdate` deltas (only steps of
+0 < d ≤ 2 s count; a `seeked` event resets the baseline; every
+`loadSegment` resets the accumulator), and the end counts only
+when at least half the segment was actually heard. A
+seek-to-the-end leaves the accumulator near zero and fires
+nothing — pinned by test48 group C. When no duration is
+knowable, the `ended` event itself is the evidence. (b)
+READER: a window scroll finds the reader standing on the
+book's last chapter at the page's end. Either path calls the
+one `bookFinish(b)`.
+
+**Once per book per device, with an honest re-arm.** The mark
+lives in `S.finished = {bookId: timestamp}`; a marked book's
+finish never re-fires (no surface, no second count). The
+re-arm: starting the same book again from its FIRST segment
+with autoplay clears the mark, so a genuine second full listen
+can earn the moment again — and counts as a second finish.
+Pinned by test48 groups A (no double-fire), J (re-arm), P
+(the mark survives a reload).
+
+**The surface.** A warm sheet in the chapter map's family
+(`#finWrap`, z 67 — above the chapter map's 66 and the LT
+sheet's 65): scrim tap, ✕, Esc, and swipe-down all dismiss;
+it never traps. The body: the book's cover, "Lo terminaste /
+You finished it", the book's total narration duration in the
+current language plus its chapter count, and a line of tavern
+voice. Then the point of the phase, by visitor: the FEATURED
+book carries the grade invitation IN the surface — the form
+is `gradeHTML` itself with its ids re-prefixed (`g-` → `fg-`),
+bound by a mirror binder, and its submit builds the same
+entry shape and calls the ONE seam, `persistGrade(b.id,
+entry)` (localStorage + Firestore create-only copy + graded
+mark + `grade_submitted` stat), then re-renders into the
+corner pointer. Already graded → a celebration note and the
+"Ver mi rincón / See my corner" button (`gotoCorner`: the
+Comunidad tab, scrolled to the corner board). No identity
+yet → the invitation routes through the existing identity
+chips first; the moment a chip lands, the form takes their
+place (a delegated listener on the sheet body). Identity
+`dm` → a quiet note, no form (the DM does not grade himself).
+Non-featured books (Bienvenida) get the celebration only —
+the grade belongs to the featured book, as on Inicio. Both
+languages throughout; Phase 37 respected (real buttons,
+aria-labels from STR, ≥40px targets, reduced-motion covers
+the new wrap).
+
+**Counters, through the one seam.** `chapter_finished` (any
+chapter whose audio ends naturally — judged in `finOnEnded`,
+which runs at the TOP of the main `ended` listener, BEFORE
+the Phase 31 sleep timer's early return and before
+auto-advance moves the cursor; a chapter ending under the
+sleep timer still counts) and `book_finished` (the surface's
+trigger, either path), each with its `_<bookId>` variant —
+all via `FB.stat`, so the Phase 46 DM guard inherits with no
+new code (pinned by test48 group I: the claiming account's
+finish increments nothing; another account's counts 1).
+
+## The Listen Together decision
+
+A guest FOLLOWING a room (`LT.mode==='guest' && !LT.steppedOut`)
+gets nothing: no mark, no surface, no `book_finished` — their
+finish is the room's, and the host's own finish is the host's
+(not suppressed). The simpler honest behavior was chosen over
+deferring the surface until step-out: a room finish is never
+retroactively credited. One nuance, deliberate and pinned
+(test48 H5): `chapter_finished` DOES count a guest's natural
+chapter end — the chapter did end naturally on that device,
+and the counter measures listening, not bookkeeping. A guest
+who has stepped out is on their own device again and finishes
+normally.
+
+## Interactions and gaps, stated plainly
+
+- The finish is judged BEFORE the sleep timer's chapter-mode
+  early return in the `ended` listener: a book whose last
+  chapter ends as the timer fires still earns its moment,
+  then the timer declines the advance as ever.
+- The reader path's render-time dwell check was deliberately
+  dropped during the build: jsdom reports zero scroll
+  geometry, so a dwell check would have fired spuriously
+  across the regression suites. Accepted gap: in a real
+  browser, a final chapter short enough to fit the screen
+  without scrolling completes via the scroll path only if
+  the page can scroll at all; the audio path is unaffected.
+  Ledgered for a real-device look.
+- `chapter_finished` fires on the LAST chapter too (it is a
+  chapter end), immediately before `book_finished` — the two
+  counters answer different questions.
+
+## The size pin — where the room came from
+
+The feature as first built stood at 545,898 B — 10,898 B OVER
+the 535,000 pin, with the shell at 534,823 B before it. No
+code was cut and no substance was lost: the room came from
+the standing rule the forward audit set (phase narrative
+lives in BUILD-NOTES, never as comments in the shipped file).
+47 historical section comments (~28,300 B) were condensed to
+invariant-only form — every phase tag, state key, number and
+gotcha kept in line; the full stories were already here in
+BUILD-NOTES. Final: **532,039 B — 2,961 B under the pin.**
+The pressure BUILD-NOTES Phase 46 named is still structural:
+the Horizon 3 split conversation remains owed before another
+feature phase of this size.
+
+## Verification
+
+`harness/test48.js`: **66 checks, 0 failures** — audio finish
+(surface once, counters once), mid-book chapter end
+(chapter counter only), skip-to-end (nothing), reader finish,
+already-graded (corner pointer), ungraded submit through
+persistGrade (localStorage + Firestore add + graded mark +
+stat), identity-first flow, LT guest suppression, the DM
+guard on both new counters, the re-arm, reload persistence,
+the version trio + changelog + pin. The full rig
+(`harness/run-phases.js`): **PASS, twice — 1,257 checks, 0
+failures across 20 suites, both internal runs identical,
+size pin OK.** Deploy-verify: both doors confirmed at shell
+54 (see the sync record). Four new owed real-device checks
+entered in the fingerprint ledger (rows 34–37).
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `campaign.json`, `BUILD-NOTES.md`,
+`harness/test48.js`, `harness/FINGERPRINT-LEDGER.md`,
+`harness/STATE.md`. No binaries, no rules changes. The
+version.json push auto-fires the Firebase mirror.

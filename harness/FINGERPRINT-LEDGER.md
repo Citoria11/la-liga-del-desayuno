@@ -48,3 +48,7 @@ at seeding: **owed**.
 | 31 | A screen reader's path through the nine new fold-head buttons | Phase 46 | both | owed |
 | 32 | The DM-guard's first proof: the first visit signed in as Victor adds nothing to the counters, and the Señales readout is where he sees it | Phase 46 | both | owed |
 | 33 | A real email arriving and its link completing sign-in in Victor's Android webview — the completion half of email-link sign-in | Phase 21 | both | owed |
+| 34 | The end-of-book sheet on a real phone: it rises over a FULL player at 360px, the cover and duration line read well, scrim/✕/Esc/swipe-down all fold it away | Phase 48 | both | owed |
+| 35 | Grading from the sheet end-to-end on a device: finish the book, grade in the sheet, land in the corner with the analysis unlocked | Phase 48 | both | owed |
+| 36 | The reader-path finish on a real long final chapter: scroll the last chapter to its end and watch the sheet rise; also glance at a short final chapter that fits the screen (the documented dwell gap) | Phase 48 | both | owed |
+| 37 | A screen reader's path through the completion sheet: title, duration, form labels and the corner button announce by their proper names | Phase 48 | both | owed |

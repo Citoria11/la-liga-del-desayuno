@@ -382,6 +382,22 @@ is a drill, not an incident.
 12. The campaign-film screening room (already its own project — it slots here as a
     *presentation* of finished work, not a new system).
 
+### Forward-audit moves (2026-12-30 evening — Victor approved the sequence whole)
+
+1. **One-command phase pipeline** (Lens 2.1/2.2/2.7b): suite runner ×2 with diff,
+   single-source version, size-pin check, deploy-verify for both doors, the
+   fingerprint ledger, STATE.md. — **DONE: Phase 47, 2026-12-30** (rig phase, no
+   shell bump; the app stays v53. Runner/stamper/deploy-verify in `harness/`,
+   33 owed device checks ledgered, suites migrated to read version.json —
+   proven by a scratch 53→54 bump the rig followed with zero suite edits.)
+2. **The end-of-book moment** (Lens 1.1): completion surface + grade invitation
+   at the finish, `chapter_finished`/`book_finished` counters. *(S — next.)*
+3. **Served-root restructure** (Lens 2.5): site files only in the served tree. *(S–M)*
+4. **Push for the three events** (Lens 1.2): console groundwork, opt-in after
+   value, deep links. *(M)*
+5. **Listen Together's session-day doorway** (Lens 1.3): one action on Inicio on
+   session day + a shareable join link. *(S–M)*
+
 ### Start here: Route 1 + the Route 2 measurement, together, first
 The player is where every user, every session, spends the irreplaceable minutes — and
 it's the only route whose absence is *felt* rather than noticed. A sleep timer and a

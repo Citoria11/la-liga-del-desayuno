@@ -1,0 +1,50 @@
+# FINGERPRINT LEDGER — owed real-device checks
+
+**THE GATE RULE: a phase is not done until its new owed real-device
+checks are entered here.** Suites passing is necessary, not
+sufficient (adopted 2026-12-30, forward audit Lens 2.2). A harness
+proves arithmetic; only a phone on a real network proves the app.
+Checks are closed by a batched device session, not one at a time,
+and a closed check gets its date and door written in — never
+deleted, so the ledger stays the project's memory of what models
+could not prove.
+
+Seeded 2026-12-30 (Phase 47) from the honesty sections of
+BUILD-NOTES Phases 21–46, as written there. Status of every row
+at seeding: **owed**.
+
+| # | Check (as the phase record states it) | Owed from | Door(s) | Status |
+|---|---|---|---|---|
+| 1 | Read-along drift A/B on Victor's phone: the same chapter at 1× vs 1.25× — the A/B that settles it; the graph-bypass experiment if 1× is clean | Phase 30 | both | owed |
+| 2 | Real-phone offline playback + seek of a downloaded chapter — airplane mode is the honest test | Phase 31 | both | owed |
+| 3 | The sleep pill's fit in the seek row at 360px, beside Find-me and the speed pill | Phase 31 | both | owed |
+| 4 | The sleep-timer fade's feel through a phone speaker | Phase 31 | both | owed |
+| 5 | iOS Safari's Cache Storage quota temperament for the downloads cache | Phase 31 | both (iOS) | owed |
+| 6 | The DM claim flow on a real phone, after the rules publish: sign in with Google → claim → the corner opens (a denied write names the publish as the missing step, not a bug) | Phase 32 | both | owed |
+| 7 | The orb panel on a real phone: drawer spacing, chevron feel, the fold animation — the live device-browser fingerprint Victor demanded for the drawer redesign | Phase 33 | both | owed |
+| 8 | Live re-fingerprint of the width fixes: panel head at 360px, the FULL player's two rows, the sleep steps and letter pills inside the panel | Phase 34 | both | owed |
+| 9 | The live beacon pipeline end-to-end: open the live site with `?errtest=1`, then read the Señales block (or the console) — the synthetic report should be there | Phase 35 | both | owed |
+| 10 | Real-device icon rendering: the self-hosted icon on a real home screen after install | Phase 35 | both | owed |
+| 11 | The cluttered-screen fingerprint: FULL player out, tab bar out — open the panel, unfold drawers, tap the head, the ✕, Escuchar and the drawer heads; every one answers first-tap, and the ambience pair sits in Escuchar beside the volume | Phase 36 | both | owed |
+| 12 | Bright-light legibility: read the footer, the chips and a chapter's drop cap in real daylight | Phase 37 | both | owed |
+| 13 | A screen-reader pass (TalkBack/VoiceOver) through the player, the orb and the four drawers: every control announces by its proper name in the chosen language | Phase 37 | both | owed |
+| 14 | System reduce-motion on: the panel and drawers arrive without sliding | Phase 37 | both | owed |
+| 15 | A timed cold load on a throttled mid-range phone | Phase 38 | both | owed |
+| 16 | The install kit on Android: the button, the real Chrome install dialog, the home-screen icon | Phase 38 | both | owed |
+| 17 | The install kit on an iPhone: the steps against the real Share sheet, and a glance at the installed app opening full-screen | Phase 38 | both | owed |
+| 18 | The phone that failed in the v45 incident: let the new shell land on it and watch the shelf fill by itself | Phase 39 | GitHub | owed |
+| 19 | Airplane-mode after the hotfix: the cached books still stand | Phase 39 | both | owed |
+| 20 | One WebP and one Ligera (−64) chapter serving live at their staged byte sizes, after the binary uploads | Phase 40 | GitHub | owed |
+| 21 | Open the biblioteca on a weak connection and feel the door swing — real throttled-road load times | Phase 40 | both | owed |
+| 22 | The installed older shell self-updating over the sick mobile-data route itself; then, on data, the shelf filling from the phone and a downloaded chapter playing | Phase 41 | GitHub | owed |
+| 23 | The Firebase door's live fingerprint after the first deploy: the web.app shelf loading, sign-in behind the new authorized domains, a chapter playing over the owner's mobile data | Phase 42 | Firebase | owed |
+| 24 | The adaptive-audio A/B at the Firebase door: on Wi-Fi a chapter arrives from the GitHub shelf; on data, from Google's — with the loudness graph hearing both | Phase 43 | Firebase | owed |
+| 25 | The chapter map's feel: the sheet's height against a FULL player at 360px, the pill row's wrap with its third pill | Phase 44 | both | owed |
+| 26 | VoiceOver's path through the chapter-map rows; open a book, tap Capítulos, jump mid-book — page and voice land together | Phase 44 | both | owed |
+| 27 | The folded What's New header's height against a FULL player at 360px; the Nuevo tag's legibility in bright light | Phase 45 | both | owed |
+| 28 | VoiceOver's path through the What's New head button | Phase 45 | both | owed |
+| 29 | The return-visit greeting in the hand: fold the card, leave, come back on a new version — greeted, or not, as the record says | Phase 45 | both | owed |
+| 30 | The fold ring reads as tappable at a glance; the folded stack's rhythm against a FULL player at 360px; the teaser ellipses on narrow screens | Phase 46 | both | owed |
+| 31 | A screen reader's path through the nine new fold-head buttons | Phase 46 | both | owed |
+| 32 | The DM-guard's first proof: the first visit signed in as Victor adds nothing to the counters, and the Señales readout is where he sees it | Phase 46 | both | owed |
+| 33 | A real email arriving and its link completing sign-in in Victor's Android webview — the completion half of email-link sign-in | Phase 21 | both | owed |

@@ -8273,3 +8273,137 @@ his own footsteps should stop appearing in the house's count.
 Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `campaign.json`, `BUILD-NOTES.md`. No rules
 changes, no binaries.
+
+---
+
+# Phase 47 — The rig: one command, one number, one ledger (RIG phase — NO shell bump, built locally 2026-12-30)
+
+**This phase ships no app change and bumps no shell: the app
+stays v53** (index.html, sw.js, version.json, campaign.json are
+byte-identical to Phase 46 — md5-verified before and after).
+It is forward-audit move 1 (Lens 2.1 + 2.2 + 2.7b), approved by
+Victor 2026-12-30 20:55: build the one-command phase pipeline,
+single-source the version, and carry the owed real-device
+checks in one ledger. Everything below lives in `harness/`.
+
+## 1. The runner — `harness/run-phases.js`
+
+One command ("run the rig" in future briefs): discovers the
+suites (test29…test46 ascending, then sw-sim), runs each TWICE
+as a child process, parses its summary line + FAIL labels,
+diffs the two runs per suite, checks the index.html size pin
+(≤ 535,000 B), and prints one verdict block (per-suite counts,
+identical-runs yes/no, pin status, totals). Any failure, crash,
+non-identical run, or broken pin exits non-zero with the
+failing suite named and its FAIL labels shown. Args filter to
+a subset of suites. First full run on the real tree: **1,191
+checks, twice, identical, pin OK, VERDICT PASS** (the counts
+are Phase 46's own, unchanged — the migration below moved no
+check's meaning).
+
+## 2. Single-source version — `harness/stamp-version.js`
+
+`version.json` is now the ONLY place the shell number is
+written by hand. The stamper reads it and writes the two baked
+faces: `const SHELL_VERSION=N;` in index.html and
+`const CACHE = 'liga-biblioteca-vN';` in sw.js. Idempotent
+(at 53 it changes zero bytes — md5-verified), and it refuses
+(exit 1) if a pattern is missing or doubled. campaign.json's
+changelog head stays authored content; the suites check that
+it agrees.
+
+**Suite migration (14 files):** test32 (G8–G12), test34, 35
+(A2/B5), 37, 38, 39 (H + V), 40, 41 (seeds + V), 42, 43, 44,
+45, 46 and sw-sim (V + I) no longer restate the number: trio
+checks now read `version.json` and assert the faces MATCH it;
+functional uses (per-shell stat names, cache seeds, newsSeen /
+lastVisit fixtures, bump fixtures at SHELL+1) derive from it;
+test45's strip checks derive the expected short titles from
+the changelog itself via a mirror of the app's own
+newsShortTitle rule. Changelog-WORDING pins (the v53 note's
+'pliega'/'folds'/'posadero'/'innkeeper' strings in test32
+G12, the V5s, test46 V6) are now STRUCTURAL: the head entry
+must carry real notes (>20 chars) in both languages, in equal
+count. Historical fixtures keep their literals honestly —
+test39's poisoned v46 cache and sw-sim's swept v37 shell are
+the past, not the version. 129 replacements in all; the sweep
+afterwards finds no remaining restatement of the running
+shell in any suite.
+
+**Proof of the mechanism:** a scratch copy of the whole tree
+(/tmp, excluded from the push) was taken 53 → 54 with ONLY
+version.json edited by hand + the stamper + a bilingual v54
+changelog head entry (the authored step) — and the rig ran
+the scratch green: 1,191 checks, twice, identical, VERDICT
+PASS at shell 54, with zero suite edits. A future bump is now:
+edit version.json, stamp, write the changelog entry, run the
+rig.
+
+**The rig caught its own midwife:** the first full run failed
+test39 — my H-group rename had left one `shell50` reference
+behind (the suite crashed, exit 2, named by the runner with
+the error tail). Fixed (`shellCur`), test39 39/0 standalone,
+then the full rig green. Recorded because that is the
+pipeline working as designed on its first day.
+
+## 3. Deploy-verify — `harness/deploy-verify.sh`
+
+Given an expected shell (default: version.json's), it polls
+BOTH doors' version.json with cache-busting + no-cache headers
+every 15 s up to a timeout (default 480 s), printing a status
+line per door per poll and a truthful final state: confirmed
+(with the wait in seconds) or still serving the old shell —
+deploy lag reported as lag, never waved through. Run once
+against the live v53: **both doors confirmed at shell 53 on
+the first poll (0 s)** — GitHub Pages and Firebase Hosting
+agree with the repo.
+
+## 4. The fingerprint ledger — `harness/FINGERPRINT-LEDGER.md`
+
+Every owed real-device check harvested from the honesty
+sections of Phases 21–46, as written there: **33 rows** (check,
+phase owed from, door(s), status owed) — airplane-mode
+offline playback and seek, the sleep pill at 360px, icon and
+install-dialog rendering on Android and iPhone, the
+TalkBack/VoiceOver passes, bright-light legibility,
+reduced-motion, the email-link completion, the 1.25× drift
+A/B, the chapter-map and fold/strip feels, the fold ring's
+legibility, the DM-guard's first proof, and the rest. The
+gate rule stands at its head: **a phase is not done until its
+new owed checks are entered in the ledger.** Rows are closed
+by batched device sessions with date + door written in, never
+deleted.
+
+## 5. STATE.md — `harness/STATE.md`
+
+The one-screen brief-starter: current shell, the two doors,
+the repo and its push routes, the invariants (fold law,
+spoiler quarantine, size pin, single-source trio, changelog
+law, DM-blind counters, adaptive audio, the downloads cache,
+the probe/cap rules), the rig commands, the file map, and
+pointers to the audits and the playbook. Future phase briefs
+start from it instead of re-teaching the project.
+
+## The model's honesty
+
+The rig proves the suites and the mechanism; it does not
+prove the app on a phone — that is precisely the ledger's 33
+rows, still owed, now impossible to lose. The scratch proof
+ran on a copy whose campaign.json was re-serialized by the
+demo script (formatting differs from the shipped file's
+established format; the shipped file itself was never
+touched). Deploy-verify's 0-second confirmation says the
+doors were already settled at v53 when it ran — it has not
+yet had to out-wait a real lag; its timeout path is code-read,
+not yet field-proven.
+
+## Pending uploads
+
+Text (push via the connector): `BUILD-NOTES.md`,
+`ROADMAP-PROFESSIONAL.md`, and in `harness/`: `run-phases.js`,
+`stamp-version.js`, `deploy-verify.sh`, `FINGERPRINT-LEDGER.md`,
+`STATE.md`, `sw-sim.js`, `test32.js`, `test34.js`, `test35.js`,
+`test37.js`, `test38.js`, `test39.js`, `test40.js`, `test41.js`,
+`test42.js`, `test43.js`, `test44.js`, `test45.js`, `test46.js`.
+No app files, no rules changes, no binaries, no shell bump —
+the Firebase mirror will not stir (version.json untouched).

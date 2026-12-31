@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["version.json"]
+    paths: ["docs/version.json"]
 
 jobs:
   deploy:

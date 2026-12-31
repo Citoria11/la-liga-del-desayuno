@@ -13,6 +13,7 @@ const path = require('path');
 const { boot, suite, readRepo } = require('./boot');
 const SHELL = JSON.parse(readRepo('version.json').toString('utf8')).shell;
 const ROOT = path.join(__dirname, '..');
+const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 const BOOK = 'la-torre-que-quiso-celebrar';
 
 const VICTOR = { uid: 'victor-uid', isAnonymous: false, displayName: 'Victor Hinojosa', email: 'pohidie14@gmail.com', photoURL: null };
@@ -289,18 +290,18 @@ const sigReads = (h) => h.fbLog.filter(e => e.op === 'get' && (e.path === 'stats
 
   /* ---------- I: statics ---------- */
   {
-    const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const src = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
     const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
     s.check(rules.includes('match /errors/{doc}'), 'I1 the rules carry the errors collection');
     s.check(rules.includes('match /stats/{doc}'), 'I2 the rules carry the stats collection');
     s.check((rules.match(/match \/errors\/\{doc\} \{[\s\S]*?allow create: if request\.auth != null;/m) || []).length > 0, 'I3 errors are create-only for signed-in visitors');
     s.check(/PARTY-SCALE TRUST/.test(rules) && /ADVISORY/.test(rules), 'I4 the stats rule states its party-scale trust plainly');
-    const man = fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8');
+    const man = fs.readFileSync(path.join(SITE, 'manifest.webmanifest'), 'utf8');
     s.check(!/drive\.google/.test(man), 'I5 the manifest no longer hot-links Drive');
     s.check(man.includes('"src":"img/icon-512.jpg"') && man.includes('"sizes":"192x192"') && man.includes('"sizes":"512x512"'), 'I6 the manifest icons are same-origin, 192 + 512');
     s.check(!/drive\.google\.com\/thumbnail/.test(src), 'I7 the page\u2019s favicon and touch icon left Drive too');
     s.check(src.includes('<link rel="icon" href="img/icon-512.jpg">'), 'I8 the favicon is the house icon');
-    s.check(fs.existsSync(path.join(ROOT, 'img', 'icon-512.jpg')), 'I9 the icon file exists in the repo');
+    s.check(fs.existsSync(path.join(SITE, 'img', 'icon-512.jpg')), 'I9 the icon file exists in the repo');
     s.check(src.includes("collection('errors')") && src.includes("collection('stats')"), 'I10 the page writes both collections');
     s.check(src.includes('errtest=1'), 'I11 the self-test trigger ships in the page');
   }

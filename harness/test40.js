@@ -34,6 +34,7 @@ const path = require('path');
 const zlib = require('zlib');
 const { boot, suite, readRepo } = require('./boot');
 const ROOT = path.join(__dirname, '..');
+const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 const BOOK = 'la-torre-que-quiso-celebrar';
 const BOOKJ = JSON.parse(readRepo('la-torre.book.json').toString('utf8'));
 const SEG = BOOKJ.segments.es[0];
@@ -86,7 +87,7 @@ async function openPanel(h) {
     s.check(bootGz <= 260000, 'W4 …and gzipped (' + bootGz + ' B ≤ 260,000)');
 
     /* every converted picture: the twin exists and is lighter */
-    const imgDir = path.join(ROOT, 'img');
+    const imgDir = path.join(SITE, 'img');
     const jpgs = [];
     for (const f of fs.readdirSync(imgDir)) if (f.endsWith('.jpg') && f !== 'icon-512.jpg') jpgs.push('img/' + f);
     for (const f of fs.readdirSync(path.join(imgDir, 'quotes'))) if (f.endsWith('.jpg')) jpgs.push('img/quotes/' + f);
@@ -254,11 +255,11 @@ async function openPanel(h) {
 
   /* ---------- V: the trio (version read from version.json) ---------- */
   {
-    const vj = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+    const vj = JSON.parse(fs.readFileSync(path.join(SITE, 'version.json'), 'utf8'));
     s.check(Number.isInteger(vj.shell) && vj.shell > 0, 'V1 version.json carries the shell number (v' + vj.shell + ')');
     s.check(new RegExp('const SHELL_VERSION=' + vj.shell + ';').test(html), 'V2 SHELL_VERSION matches version.json');
     s.check(sw.includes('liga-biblioteca-v' + vj.shell), 'V3 the SW cache matches version.json');
-    const camp = JSON.parse(fs.readFileSync(path.join(ROOT, 'campaign.json'), 'utf8'));
+    const camp = JSON.parse(fs.readFileSync(path.join(SITE, 'campaign.json'), 'utf8'));
     s.eq(camp.changelog[0].v, vj.shell, 'V4 the changelog head matches the shell');
     s.check(Array.isArray(camp.changelog[0].notes.es) && Array.isArray(camp.changelog[0].notes.en)
       && camp.changelog[0].notes.es.length > 0 && camp.changelog[0].notes.en.length > 0

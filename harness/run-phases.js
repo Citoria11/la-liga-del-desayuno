@@ -16,6 +16,7 @@ const { spawnSync } = require('child_process');
 
 const HARNESS = __dirname;
 const ROOT = path.join(HARNESS, '..');
+const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 const PIN = 535000;
 
 function discover() {
@@ -56,8 +57,8 @@ function sameRun(a, b) {
     suites = suites.filter((f) => wanted.includes(f) || wanted.includes(f.replace(/\.js$/, '')));
     if (!suites.length) { console.error('no suites matched: ' + wanted.join(', ')); process.exit(2); }
   }
-  const shell = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).shell;
-  const idxBytes = fs.statSync(path.join(ROOT, 'index.html')).size;
+  const shell = JSON.parse(fs.readFileSync(path.join(SITE, 'version.json'), 'utf8')).shell;
+  const idxBytes = fs.statSync(path.join(SITE, 'index.html')).size;
   const pinOk = idxBytes <= PIN;
 
   console.log('THE RIG — running ' + suites.length + ' suites, twice each…');

@@ -8549,3 +8549,141 @@ Text (push via the connector): `index.html`, `sw.js`,
 `harness/test48.js`, `harness/FINGERPRINT-LEDGER.md`,
 `harness/STATE.md`. No binaries, no rules changes. The
 version.json push auto-fires the Firebase mirror.
+
+# Phase 49 — The served root: the site moves into docs/ (STAGE 1 of 2 — additive only, NO shell bump)
+
+Forward-audit move 3 (Lens 2.5), approved by Victor
+2026-12-30. The debt audit's first item: the repo root IS
+the public directory on the GitHub door, so the workshop —
+these notes, the harness, staging trees, generator scripts —
+has been fetchable by anyone who guesses a path, and the
+Firebase door is fenced only by its ignore list. The fix is
+structural, not code: the site gets its own served folder
+and the workshop stays out of it. This phase is STAGE 1 —
+the zero-downtime half. Nothing that serves has changed:
+both doors still serve the root copies at shell 54, and the
+party's address does not move at any point in either stage
+(Pages serves /docs at the same URL).
+
+## What Stage 1 built
+
+- **`docs/` — the complete site tree, canonical from now
+  on.** 125 files, 351,016,367 B: the shell trio and data
+  JSONs (byte-identical copies, cmp-verified), the manifest,
+  firebase-config.js, both book packages, readalong.json +
+  readalong-words/ (the 12 word files only), voices.json +
+  voices/, img/ (incl. quotes/), music/ (13 tracks), and all
+  24 chapter MP3s. The 12 full-rate chapters were never in
+  the local tree (browser-uploaded in their day); they were
+  fetched back from the live door and every byte count
+  matches the repo listing exactly (e.g. capitulo-01:
+  14,584,623 B). The inventory was taken from the REPO's own
+  listing, not the local folder — the two differ, and the
+  repo is what the doors serve.
+- **Judgment calls, all toward a smaller served tree:**
+  voices-src/ (TTS source scripts — served today, needed by
+  nothing at runtime), readalong-words/REPORT.md,
+  README.md (repo furniture), the root icon-512.jpg
+  (unreferenced duplicate of img/icon-512.jpg), and a stray
+  image-generation metadata JSON in img/quotes/ were NOT
+  copied. docs/img/quotes/ carries no .gitkeep — real files
+  keep the folder.
+- **The rig moved with the site.** harness/boot.js:
+  readRepo() now reads the SITE (docs/); a new readRoot()
+  serves the two honest exceptions (firebase.json, the
+  mirror workflow — both stay at repo root by design).
+  stamp-version.js defaults to docs/; run-phases.js reads
+  the shell + size pin from docs/; deploy-verify.sh's
+  default expectation reads docs/version.json (the doors it
+  polls are unchanged). Fifteen suites gained a SITE const
+  and point their direct file reads at it (34 replacements);
+  firestore.rules reads stay at ROOT — the rules file does
+  not move. test42's two repo-file reads go through
+  readRoot. The generators followed: gen_readalong.py reads
+  book JSONs from and writes readalong.json into docs/;
+  crop_portraits.py writes docs/img/; the word-timings
+  builder (~/workspace/readalong-work/) writes
+  docs/readalong-words/. build_pdf_v3.py never touched this
+  repo (novel folder in, PDFs out) — unchanged.
+- **Two checks met reality and were re-aimed, not
+  weakened.** test31 C8 and test43 D5 asserted a downloaded
+  chapter's stored size equals duration × 16,000 — true
+  only because the harness synthesized exactly that many
+  stand-in bytes while the tree lacked the files. With the
+  real mastered files in docs/, both now assert the stored
+  size equals the SERVED FILE's own length
+  (readRepo(...).length) — the invariant the labels always
+  claimed ("byte for byte", "at its true size"), now tested
+  against the true bytes (14,584,623, not the formula's
+  14,576,000).
+
+## Verification
+
+The full rig against the docs/ tree
+(`harness/run-phases.js`): **PASS — 1,257 checks, 0
+failures across 20 suites, both internal runs identical,
+size pin OK** (docs/index.html 532,039 B). The spoiler
+sweep over docs/ is clean (zero hits on the quarantine
+vocabulary). STATE.md now opens with the layout-in-progress
+and the rule that binds until Stage 2 lands: **docs/ is
+canonical; the root copies are frozen at v54 and no app
+change may be made to them.**
+
+## The model's honesty
+
+The rig proves the docs/ tree boots and behaves identically
+in jsdom; it cannot prove Pages will serve /docs until the
+flip happens (Stage 2, browser-side). The additive push
+below carries TEXT only — the connector cannot carry
+binaries — so the repo's docs/ gains its pictures, music,
+voice clips and all 24 chapter MP3s (102 files, ~349 MB)
+through the web-UI route, exactly as Phase 40's binaries
+and Phase 42's workflow travelled. **Stage 2 must not flip
+the Pages source until those uploads land**, or the flipped
+site would 404 its own media. Deploy-verify was not re-run:
+the doors still serve the root copies at shell 54, which is
+the design of this stage, not a lag.
+
+## Stage 2 (authorized separately — the checklist)
+
+(a) Browser: repo Settings → Pages → Build and deployment →
+    branch main, folder /docs → Save.
+(b) Follow-up commit: delete the root copies of the site
+    files (the 11 text/data files, the 24 chapter MP3s,
+    img/, music/, voices/, readalong-words/ — everything
+    docs/ now holds); firebase.json "public": "." → "docs"
+    (the ignore list becomes a formality — docs/ holds only
+    site files — but it stays as a fence); push via the
+    connector for text + web UI for any binary deletions
+    the connector refuses.
+(c) The mirror workflow (web-UI route, as in Phase 42):
+    in .github/workflows/firebase-mirror.yml replace
+        paths: ["version.json"]
+    with
+        paths: ["docs/version.json"]
+    and advance test42's W4 pin to the same string in the
+    same commit's push.
+(d) Verify: harness/deploy-verify.sh (expects docs'
+    version.json = 54) confirms BOTH doors at shell 54;
+    the GitHub door serves /, a chapter MP3 and
+    img/cover-es.webp with 200s; the Firebase door likewise;
+    and GET /BUILD-NOTES.md answers **404 on BOTH doors**
+    (likewise /harness/anything and /ROADMAP-PROFESSIONAL.md)
+    — the workshop is no longer public anywhere.
+
+## Pending uploads (Stage 1)
+
+Text (push via the connector): everything under docs/ that
+is text (index.html, sw.js, version.json,
+manifest.webmanifest, firebase-config.js, library.json,
+campaign.json, bienvenida.book.json, la-torre.book.json,
+readalong.json, voices.json, readalong-words/*.json),
+harness/ (boot.js, run-phases.js, stamp-version.js,
+deploy-verify.sh, STATE.md, test30/31/32/34/35/37/38/39/40/
+41/42/43/44/45/46/48.js), gen_readalong.py,
+crop_portraits.py, BUILD-NOTES.md. Binaries via the web UI
+(102 files, ~349 MB): docs/img/**, docs/music/*.mp3,
+docs/voices/*.mp3, docs/*.mp3. No shell bump, no rules
+changes — the version.json in this push is docs/version.json
+only, so the mirror does not stir and the doors keep serving
+the frozen root shell 54.

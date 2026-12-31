@@ -24,6 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const { boot, suite, readRepo } = require('./boot');
 const ROOT = path.join(__dirname, '..');
+const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 const BOOK = 'la-torre-que-quiso-celebrar';
 
 /* ---------- colour arithmetic (WCAG 2.x relative luminance) ---------- */
@@ -338,12 +339,12 @@ function ruleColor(re, what) {
 
   /* ---------- V: the trio (version read from version.json) ---------- */
   {
-    const vj = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+    const vj = JSON.parse(fs.readFileSync(path.join(SITE, 'version.json'), 'utf8'));
     s.check(Number.isInteger(vj.shell) && vj.shell > 0, 'V1 version.json carries the shell number (v' + vj.shell + ')');
     s.check(new RegExp('const SHELL_VERSION=' + vj.shell + ';').test(html), 'V2 SHELL_VERSION matches version.json');
-    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const sw = fs.readFileSync(path.join(SITE, 'sw.js'), 'utf8');
     s.check(sw.includes('liga-biblioteca-v' + vj.shell), 'V3 the SW cache matches version.json');
-    const camp = JSON.parse(fs.readFileSync(path.join(ROOT, 'campaign.json'), 'utf8'));
+    const camp = JSON.parse(fs.readFileSync(path.join(SITE, 'campaign.json'), 'utf8'));
     s.eq(camp.changelog[0].v, vj.shell, 'V4 the changelog head matches the shell');
     s.check(Array.isArray(camp.changelog[0].notes.es) && Array.isArray(camp.changelog[0].notes.en)
       && camp.changelog[0].notes.es.length > 0 && camp.changelog[0].notes.en.length > 0

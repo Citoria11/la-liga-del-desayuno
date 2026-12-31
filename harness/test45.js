@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { boot, suite, readRepo } = require('./boot');
 const ROOT = path.join(__dirname, '..');
+const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 const BOOK = 'la-torre-que-quiso-celebrar';
 const CAMP = JSON.parse(readRepo('campaign.json').toString('utf8'));
 const SHELL = JSON.parse(readRepo('version.json').toString('utf8')).shell;
@@ -224,7 +225,7 @@ function bumpFactory(def) {
 
   /* ---------- V: the trio (version read from version.json) ---------- */
   {
-    const vj = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+    const vj = JSON.parse(fs.readFileSync(path.join(SITE, 'version.json'), 'utf8'));
     s.check(Number.isInteger(vj.shell) && vj.shell > 0, 'V1 version.json carries the shell number (v' + vj.shell + ')');
     s.check(new RegExp('const SHELL_VERSION=' + vj.shell + ';').test(html), 'V2 SHELL_VERSION matches version.json');
     s.check(sw.includes('liga-biblioteca-v' + vj.shell), 'V3 the SW cache matches version.json');

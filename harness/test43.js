@@ -31,6 +31,7 @@ const fs = require('fs');
 const path = require('path');
 const { boot, suite, readRepo } = require('./boot');
 const ROOT = path.join(__dirname, '..');
+const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 const BOOK = 'la-torre-que-quiso-celebrar';
 const BOOKJ = JSON.parse(readRepo('la-torre.book.json').toString('utf8'));
 const SEG = BOOKJ.segments.es[0];
@@ -173,7 +174,7 @@ const corss = (list) => list.map(x => x.cors);
     const keys = Object.keys(map);
     s.eq(keys.length, 1, 'D3 the chapter landed on the device');
     s.eq(keys[0], FB_BASE + SEG.src, 'D4 …under its home URL');
-    s.eq(map[keys[0]], Math.round(SEG.duration * 16000), 'D5 at its true size, fetched from home');
+    s.eq(map[keys[0]], readRepo(SEG.src).length, 'D5 at its true size, fetched from home');
     win.__p40Test.rate.set('lite');
     s.eq(dl.key(SEG), FB_BASE + lite(SEG.src), 'D6 at Ligera the key is the light file — still at home');
     h.dom.window.close();
@@ -191,11 +192,11 @@ const corss = (list) => list.map(x => x.cors);
 
   /* ---------- V: the trio (version read from version.json) ---------- */
   {
-    const vj = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+    const vj = JSON.parse(fs.readFileSync(path.join(SITE, 'version.json'), 'utf8'));
     s.check(Number.isInteger(vj.shell) && vj.shell > 0, 'V1 version.json carries the shell number (v' + vj.shell + ')');
     s.check(new RegExp('const SHELL_VERSION=' + vj.shell + ';').test(html), 'V2 SHELL_VERSION matches version.json');
     s.check(sw.includes('liga-biblioteca-v' + vj.shell), 'V3 the SW cache matches version.json');
-    const camp = JSON.parse(fs.readFileSync(path.join(ROOT, 'campaign.json'), 'utf8'));
+    const camp = JSON.parse(fs.readFileSync(path.join(SITE, 'campaign.json'), 'utf8'));
     s.eq(camp.changelog[0].v, vj.shell, 'V4 the changelog head matches the shell');
     s.check(Array.isArray(camp.changelog[0].notes.es) && Array.isArray(camp.changelog[0].notes.en)
       && camp.changelog[0].notes.es.length > 0 && camp.changelog[0].notes.en.length > 0

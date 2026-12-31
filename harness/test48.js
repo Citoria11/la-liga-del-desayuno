@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const { boot, suite, readRepo } = require('./boot');
 const ROOT = path.join(__dirname, '..');
+const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 const BOOK = 'la-torre-que-quiso-celebrar';
 const CAMP = JSON.parse(readRepo('campaign.json').toString('utf8'));
 const SHELL = JSON.parse(readRepo('version.json').toString('utf8')).shell;
@@ -397,7 +398,7 @@ async function openReader(h) {
     s.check(html.includes("FB.stat('chapter_finished')") && html.includes("FB.stat('book_finished')"),
       'V7 both counters go through the FB.stat seam (the DM guard inherits)');
     s.check(html.includes('persistGrade(b.id, entry)'), 'V8 the sheet submits through the ONE persistGrade seam');
-    const bytes = fs.statSync(path.join(ROOT, 'index.html')).size;
+    const bytes = fs.statSync(path.join(SITE, 'index.html')).size;
     s.check(bytes <= 535000, 'V9 index.html holds the 535,000 B pin (got ' + bytes + ')');
   }
 

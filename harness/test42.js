@@ -30,8 +30,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { boot, suite, readRepo } = require('./boot');
+const { boot, suite, readRepo, readRoot } = require('./boot');
 const ROOT = path.join(__dirname, '..');
+const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 const GH_DOOR = 'https://citoria11.github.io/la-liga-del-desayuno/';
 const FB_DOOR = 'https://la-liga-del-desayuno.web.app';
 
@@ -43,7 +44,7 @@ const FB_DOOR = 'https://la-liga-del-desayuno.web.app';
   /* ---------- F: firebase.json ---------- */
   {
     let cfg = null;
-    try { cfg = JSON.parse(readRepo('firebase.json').toString('utf8')); } catch (e) {}
+    try { cfg = JSON.parse(readRoot('firebase.json').toString('utf8')); } catch (e) {}
     s.check(!!cfg, 'F1 firebase.json parses');
     const h = (cfg && cfg.hosting) || {};
     s.eq(h.site, 'la-liga-del-desayuno', 'F2 the hosting site is the tavern’s own');
@@ -69,7 +70,7 @@ const FB_DOOR = 'https://la-liga-del-desayuno.web.app';
 
   /* ---------- W: the mirror workflow ---------- */
   {
-    const wf = readRepo('.github/workflows/firebase-mirror.yml');
+    const wf = readRoot('.github/workflows/firebase-mirror.yml');
     s.check(!!wf, 'W1 the workflow file exists');
     const y = wf ? wf.toString('utf8') : '';
     s.check(y.includes('name: Mirror to Firebase Hosting'), 'W2 the workflow carries its name');
@@ -128,11 +129,11 @@ const FB_DOOR = 'https://la-liga-del-desayuno.web.app';
 
   /* ---------- V: the trio (version read from version.json) ---------- */
   {
-    const vj = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+    const vj = JSON.parse(fs.readFileSync(path.join(SITE, 'version.json'), 'utf8'));
     s.check(Number.isInteger(vj.shell) && vj.shell > 0, 'V1 version.json carries the shell number (v' + vj.shell + ')');
     s.check(new RegExp('const SHELL_VERSION=' + vj.shell + ';').test(html), 'V2 SHELL_VERSION matches version.json');
     s.check(sw.includes('liga-biblioteca-v' + vj.shell), 'V3 the SW cache matches version.json');
-    const camp = JSON.parse(fs.readFileSync(path.join(ROOT, 'campaign.json'), 'utf8'));
+    const camp = JSON.parse(fs.readFileSync(path.join(SITE, 'campaign.json'), 'utf8'));
     s.eq(camp.changelog[0].v, vj.shell, 'V4 the changelog head matches the shell');
     s.check(Array.isArray(camp.changelog[0].notes.es) && Array.isArray(camp.changelog[0].notes.en)
       && camp.changelog[0].notes.es.length > 0 && camp.changelog[0].notes.en.length > 0

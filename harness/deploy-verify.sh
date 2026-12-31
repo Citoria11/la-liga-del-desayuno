@@ -9,7 +9,7 @@
 #        expected-shell defaults to version.json's; timeout 480.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-EXPECTED="${1:-$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).shell)' "$ROOT/version.json")}"
+EXPECTED="${1:-$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).shell)' "$ROOT/docs/version.json")}"
 TIMEOUT="${2:-480}"
 INTERVAL=15
 

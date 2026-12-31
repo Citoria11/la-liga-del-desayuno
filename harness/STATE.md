@@ -7,6 +7,15 @@ re-teach what this file should say, fix this file.
 
 - **Shell 54** (Phase 48). The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Phase 49, Stage 1 DONE (Stage 2 pending):** the complete
+  site tree now also lives in `docs/` and **`docs/` is
+  canonical** — all rig tooling reads/stamps `docs/`. The root
+  copies of the site files are the **frozen v54 fallback**:
+  both doors still serve them, and NO app change may be made
+  to a root copy from here on. Stage 2 (authorized separately)
+  flips the Pages source to /docs, points firebase.json's
+  public at docs/, re-aims the mirror trigger at
+  docs/version.json, and only then deletes the root copies.
 - **Doors (same bytes, two networks):**
   GitHub Pages — https://citoria11.github.io/la-liga-del-desayuno/
   Firebase Hosting — https://la-liga-del-desayuno.web.app
@@ -47,8 +56,9 @@ re-teach what this file should say, fix this file.
 
 - `node harness/run-phases.js` — **run the rig**: all suites
   twice, runs diffed, pin checked, one verdict block.
-- `node harness/stamp-version.js` — stamps version.json's number
-  into index.html + sw.js (idempotent at the current number).
+- `node harness/stamp-version.js` — stamps docs/version.json's
+  number into docs/index.html + docs/sw.js (idempotent at the
+  current number).
 - `harness/deploy-verify.sh [shell] [timeout]` — polls both
   doors' version.json until they serve the shell or time out.
 - `harness/FINGERPRINT-LEDGER.md` — owed real-device checks.
@@ -56,19 +66,25 @@ re-teach what this file should say, fix this file.
 - Suites: `harness/test29.js` … `test46.js` + `sw-sim.js`, all
   booting the real app through `harness/boot.js` (jsdom).
 
-## File map (repo root unless noted)
+## File map
 
-- `index.html` — the whole app (one file, by design; the split
-  is Horizon 3). `sw.js` — the worker. `version.json` — the one
-  number. `campaign.json` — campaign data + changelog.
-  `library.json` — the shelf list. `*.book.json` — book packages.
-  `readalong.json` + `readalong-words/` — timings. `voices.json`
-  + `voices/` — cast clips. `img/`, `music/` — pictures, tracks.
-- `firebase-config.js` — public web identifiers (safe to ship).
-  `firestore.rules` — repo copy only; publishing happens in the
-  Firebase console, by hand, every time.
-- `firebase.json` — the Firebase door's hosting config (public =
-  repo root, with its ignore list).
+- **The served site lives in `docs/`** (Phase 49): `index.html`
+  — the whole app (one file, by design; the split is Horizon 3).
+  `sw.js` — the worker. `version.json` — the one number.
+  `campaign.json` — campaign data + changelog. `library.json` —
+  the shelf list. `*.book.json` — book packages. The chapter
+  MP3s (full + `-64`). `readalong.json` + `readalong-words/` —
+  timings. `voices.json` + `voices/` — cast clips. `img/`,
+  `music/` — pictures, tracks. `firebase-config.js` — public
+  web identifiers (safe to ship).
+- **Repo root holds the workshop, not the site:**
+  `firebase.json` — the Firebase door's hosting config (public
+  still "." until Stage 2; its ignore list fences the workshop
+  out of that door meanwhile). `firestore.rules` — repo copy
+  only; publishing happens in the Firebase console, by hand,
+  every time. `gen_readalong.py`, `crop_portraits.py`,
+  `build_pdf_v3.py` — generators (their site paths point into
+  docs/). `.github/` — the mirror workflow (repo root, always).
 - `BUILD-NOTES.md` — the phase record (history lives here,
   never as comments in the shipped file).
   `ROADMAP-PROFESSIONAL.md` — the plan and its done-marks.

@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { boot, suite } = require('./boot');
 const ROOT = path.join(__dirname, '..');
+const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 
 const VICTOR = { uid: 'victor-uid', isAnonymous: false, displayName: 'Victor Hinojosa', email: 'pohidie14@gmail.com', photoURL: null };
 const OTHER = { uid: 'other-uid', isAnonymous: false, displayName: 'Otra Cuenta', email: 'otra@example.com', photoURL: null };
@@ -253,7 +254,7 @@ const gradesReads = (h) => h.fbLog.filter(e => e.op === 'get' && e.path === 'gra
 
   /* ---------- G: statics ---------- */
   {
-    const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const src = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
     s.check(!/dmPin|dmHash|dmEnterPin|dmWrongPin/.test(src), 'G1 no PIN code paths remain in index.html');
     s.check(!/dmClaim\(/.test(src), 'G2 the old FB.dmClaim is gone');
     const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
@@ -262,12 +263,12 @@ const gradesReads = (h) => h.fbLog.filter(e => e.op === 'get' && e.path === 'gra
     s.check(rules.includes('resource.data.transferTo == request.auth.token.email'), 'G5 the rules carry the transfer-accept branch');
     s.check(/allow delete: if request\.auth != null\s*&& resource\.data\.uid == request\.auth\.uid/.test(rules), 'G6 the rules let the owner release (delete)');
     s.check(!/pinHash/.test(rules), 'G7 the rules no longer speak of the hash');
-    const vj = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+    const vj = JSON.parse(fs.readFileSync(path.join(SITE, 'version.json'), 'utf8'));
     s.check(Number.isInteger(vj.shell) && vj.shell > 0, 'G8 version.json carries the shell number (v' + vj.shell + ')');
     s.check(new RegExp('const SHELL_VERSION=' + vj.shell + ';').test(src), 'G9 SHELL_VERSION matches version.json');
-    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const sw = fs.readFileSync(path.join(SITE, 'sw.js'), 'utf8');
     s.check(sw.includes('liga-biblioteca-v' + vj.shell), 'G10 the SW cache matches version.json');
-    const camp = JSON.parse(fs.readFileSync(path.join(ROOT, 'campaign.json'), 'utf8'));
+    const camp = JSON.parse(fs.readFileSync(path.join(SITE, 'campaign.json'), 'utf8'));
     s.eq(camp.changelog[0].v, vj.shell, 'G11 the changelog head matches the shell');
     s.check(Array.isArray(camp.changelog[0].notes.es) && Array.isArray(camp.changelog[0].notes.en)
       && camp.changelog[0].notes.es.length > 0 && camp.changelog[0].notes.en.length > 0

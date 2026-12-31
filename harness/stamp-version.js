@@ -8,14 +8,15 @@
    check that it agrees with version.json — the stamper never
    invents it.
    Usage: node harness/stamp-version.js [rootDir]
-          (rootDir defaults to the repo root — the arg exists so
-          the mechanism can be proven on a scratch copy)
+          (rootDir defaults to the docs/ site tree — Phase 49
+          moved the served site there; the arg exists so the
+          mechanism can be proven on a scratch copy)
    Idempotent: stamping the current number changes no bytes.
    Refuses (exit 1) if a pattern is missing or doubled. */
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'));
+const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', 'docs'));
 let vj;
 try { vj = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')); }
 catch (e) { console.error('stamp-version: cannot read version.json under ' + ROOT); process.exit(1); }

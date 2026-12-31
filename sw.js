@@ -2,7 +2,7 @@
    CACHE name, version.json's {"shell": N} and index.html's baked
    SHELL_VERSION are three faces of one number — bump all three
    together, every phase, or the self-update check lies. */
-const CACHE = 'liga-biblioteca-v49';
+const CACHE = 'liga-biblioteca-v50';
 /* Phase 31: the downloads live in their own cache, deliberately
    NOT shell-versioned — a shell update must never evict the
    party's saved chapters, so the activate sweep below spares
@@ -48,6 +48,12 @@ const CORE = ['./', 'index.html', 'library.json', 'campaign.json', 'voices.json'
    page asked for), and the .mp3 branch treats a '-64' chapter
    like any chapter (a downloaded one serves from AUDIO_CACHE by
    its own URL). Nothing about the diet needed a worker rule. */
+/* Phase 43: the connection-adaptive audio needed no worker rule
+   either — the fetch branch below has always let cross-origin
+   requests stream straight from the network (first line of the
+   handler), which is exactly what a chapter drawn from the
+   OTHER door is; and a download stays keyed by its local URL,
+   so the .mp3 branch serves it from AUDIO_CACHE as ever. */
 
 /* Phase 41: the navigation race's cap. Five seconds of silence
    from the network is a dead road, not a slow one — the cached

@@ -7587,3 +7587,218 @@ the GitHub web UI under Victor's own account, and the
 mirror's first deploy waits on that landing. Nothing about
 the file's content is in question — only the door it must
 enter by.
+
+## Phase 42 — completion note (same day, after the push)
+
+The mirror is real and running:
+
+- The workflow entered the repo through the GitHub web UI
+  under Victor's own account (the connector's GitHub App
+  integration lacks the `workflows` permission, as the push
+  note above records) — commit `c6276c8`.
+- **Run #1 failed at the auth step**: the Workload Identity
+  provider string named in the workflow was missing its
+  `locations/global` segment, so Google would not exchange
+  the OIDC token. The console-created provider's full
+  resource name is
+  `projects/416060125869/locations/global/workloadIdentityPools/github-pool/providers/github-provider`.
+- **Fix commit `9ce9b12`** corrected the provider string in
+  the repo copy; **run #2 succeeded in 1m39s** and deployed
+  the site to Firebase Hosting.
+- **Verified live**: https://la-liga-del-desayuno.web.app
+  serves shell v49 — version.json answers `{"shell": 49}`,
+  the shelf lists both books, the footer wears v49. The
+  second door stands open.
+- Source parity: the LOCAL copy of
+  `.github/workflows/firebase-mirror.yml` and test42's W7
+  pin were aligned to the same `locations/global` provider
+  string, so the suite pins the string that actually
+  deploys. The local workflow edit is parity only — the
+  repo copy is already correct, and the file is excluded
+  from connector pushes (it cannot carry it anyway).
+
+# Phase 43 — The connection chooses the door: adaptive chapter audio (shell v50)
+
+## Why
+
+Phase 42 stood the tavern behind two doors, but a chapter
+still played from whichever shelf the listener happened to
+be standing in. The day's evidence said the two roads are
+not equal per connection: GitHub Pages is IPv4-only, and on
+mobile data — IPv6-first carrier networks with a NAT64
+translator in between — its road black-holes or stalls for
+the party in Mexico, while Google's network is reached
+directly (Google's services loaded on the owner's data at
+every step of Dec 30). Victor's design: the tavern adapts —
+Wi-Fi listeners draw chapter audio from the GitHub door (no
+daily transfer allowance there), data listeners draw it from
+the Firebase door (always reachable) — so Firebase's
+free-tier daily allowance (~360 MB/day) is spent only where
+it is needed. The shared entry link is the Firebase door;
+the adaptation happens inside the segment resolver, so no
+player ever chooses a road by hand.
+
+## What was built
+
+- **The resolver split.** Phase 40's `segSrc` is now two
+  halves: `segFile(seg)` — the rate's filename, exactly the
+  old resolver's answer — and `segSrc(seg)`, which applies
+  the door rule to that filename. Door detection is
+  `doorHere()` on `location.host`: the GitHub door, the
+  Firebase door (web.app or its firebaseapp twin), or
+  "local" for anything else (a preview, the harness), where
+  behavior is byte-for-byte the old one.
+- **The Firebase door rule.** `wifiLink()` reads
+  `navigator.connection.type`: `wifi` or `ethernet` →
+  segments resolve to the GitHub base
+  (`https://citoria11.github.io/la-liga-del-desayuno/` +
+  filename — GitHub Pages serves
+  `Access-Control-Allow-Origin: *`, verified in Phase 42's
+  design). Anything else — `cellular`, or the API absent /
+  the type unreported (every iPhone) — resolves locally:
+  the Firebase shelf the listener already stands in.
+- **The GitHub door rule.** Local first, exactly as today;
+  the fallback walk is extended (below).
+- **The walk, final order** (per filename attempt the bases
+  apply in the door's own order; the Drive alternate keeps
+  its old place at the tail):
+  - GitHub door, Calidad: local file → Firebase file →
+    Drive alt (CORS) → Drive alt (plain).
+  - GitHub door, Ligera: local −64 → local full → Firebase
+    −64 → Firebase full → Drive alt (CORS) → Drive alt
+    (plain).
+  - Firebase door on Wi-Fi: the same lists with the bases
+    swapped — GitHub files lead, the home shelf behind them.
+  - Firebase door on data: the GitHub-door order (home
+    leads, the far shelf held in the walk behind it).
+  The walk list itself never shrinks mid-walk: a downed base
+  is SKIPPED by `applySource`, not removed, so the attempt
+  indices the error walk counts on hold; `applySource`
+  writes the attempt counter back to the entry it actually
+  applied, so the next error advances from the truth.
+- **Session failure memory.** When the audio error path
+  fires, the entry that actually failed is found by the URL
+  that was assigned (`P.srcUrl`, recorded by both
+  `loadSegment` and `applySource`) — never by counting
+  attempts. If that entry's URL stands on a cross-door base,
+  the base is marked down in `doorDown` (module state, never
+  persisted): the resolver stops heading there, and the
+  walk steps over it, for the rest of the session. No new
+  timers — a stall still counts only when it surfaces
+  through the existing error path, per Phase 41's machinery.
+- **CORS, exactly where it crosses.** The narration element
+  feeds the Phase 10 loudness graph (MediaElementSource),
+  which plays a cross-origin file SILENT without CORS.
+  `loadSegment` and `applySource` now set
+  `crossOrigin='anonymous'` exactly when the resolved URL's
+  origin differs from the page's (`isCrossURL`), and remove
+  the attribute for same-origin loads; the prefetch element
+  follows the same rule, so the warmed file is the file the
+  graph will be handed. Same-origin loads keep the plain
+  request they always had.
+- **Unchanged, and pinned so:** downloads (Phase 31) key on
+  `segFile` through `dlKey` — the LOCAL filename resolved
+  against the page's own origin — so a download is fetched
+  from the door the listener stands at and played from the
+  device, whatever road playback itself is travelling
+  (test43 D proves it at the Firebase door on Wi-Fi, the
+  crossing case). Listen Together rooms publish no URLs and
+  no door state — each side resolves its own road through
+  its own `loadSegment` (test43 L source-pins the room's
+  state region clean of the door machinery). Read-along
+  timings are untouched: the twins' durations still match
+  to a frame, and a second is a second at either door. The
+  Phase 42 door block and the install kit are untouched.
+  The worker needed no rule: its fetch handler has always
+  let cross-origin requests stream straight from the
+  network, which is exactly what a chapter drawn from the
+  other door is (a comment in sw.js now says so).
+
+## The budget, held
+
+index.html lands at **534,785 B** — inside Phase 38's
+535,000 pin. The door machinery cost ~5 KB; the room came
+the Phase 41/42 way, by condensing ten historical comment
+blocks (Phases 10 orb, 12/15 mute, 17 LT, 19 corners, 21
+email-link, 22 chrome, 23 follow, 24 first visit, 26 speed,
+29 fold, 31 sleep + downloads, 32 DM gate, 35 beacon, 41
+SWR, 42 door) with their substance kept. CORE membership
+unchanged; the trio moved together.
+
+## Verification (each suite run twice, identical results)
+
+- **test43.js (Phase 43, NEW): 57 pass / 0 fail** — M the
+  resolver matrix (GitHub door local at both rates with the
+  Firebase file in the walk; Firebase door on wifi/ethernet
+  crossing to GitHub at both rates; on cellular and on an
+  unreported link pouring home; an unknown host resolving
+  exactly as before, naming no door) · F the failure memory
+  through the REAL error path (at the Firebase door on
+  Wi-Fi: one error marks GitHub down, the walk steps home,
+  the next chapter opens at home; at the GitHub door: the
+  walk crosses to Firebase, its failure marks it down, and
+  the next chapter's walk steps OVER it straight to Drive)
+  · C the CORS discipline on the element and the prefetch
+  (anonymous exactly on the crossing loads, absent at home)
+  · D the downloads at the Firebase door on Wi-Fi (keyed,
+  fetched and stored under the home URL at the true size;
+  the Ligera key the light file, still home) · L the room's
+  silence · V the trio at 50.
+- Regressions, twice each, unchanged except the version
+  pins (advanced 49 → 50 in test32 G, test34 V, test35
+  A2/B5, test37 V, test38 V, test39 H/V, test40 V, test41
+  seed/V, test42 V, sw-sim V/I; the changelog-content
+  checks now pin the v50 note's wording — wifi/Wi-Fi;
+  test40 R3 updated for the extended walk: the Calidad
+  list is now four entries — local file, the other door's
+  same file, the alternate ×2; test42 W7 pins the
+  `locations/global` provider string per the completion
+  note above): test29 18/0 · test30 44/0 · test31 69/0 ·
+  test32 66/0 · test33 79/0 · test34 104/0 · test35 64/0 ·
+  test36 45/0 · test37 175/0 · test38 66/0 · test39 39/0 ·
+  test40 57/0 · test41 35/0 · test42 55/0 · sw-sim 30/0.
+  **1,003 checks in all, twice.**
+- Harness: boot.js learned `opts.pageUrl` (a suite may boot
+  on the Firebase door), the repo-serving fetch stub
+  resolves absolute Firebase-door URLs to the same files,
+  and the resource loader serves subresources behind both
+  doors. Every earlier suite runs unmodified against it.
+
+## Version
+
+Trio → 50 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v50`, version.json `{"shell": 50}`) with
+the bilingual v50 changelog entry in campaign.json in the
+same change: the tavern has learned to read your signal —
+on Wi-Fi the chapters travel one road, on mobile data
+Google's road, the one that never falls; it chooses on its
+own. No Firestore rules changes, no CORE membership
+changes, no binaries. The version.json push is the mirror
+workflow's cue: the Firebase door should reach v50 on its
+own within minutes, and both doors are verified live after
+the push (below).
+
+## The model's honesty
+
+The harness proves the resolver matrix, the walk's order,
+the failure memory and the CORS discipline against the
+real shipped files, driving the connection through the
+Network Information seam and the doors through real boots
+on both origins. It cannot prove a real phone's switch:
+that `connection.type` reports truthfully on the party's
+Androids, that iPhones (no API — they pour home, the safe
+side) behave, or that a carrier's NAT64 treats a CORS media
+request kindly. The live fingerprint owed is Victor's A/B:
+at the Firebase door on Wi-Fi, a chapter should arrive from
+the GitHub shelf; on data, from Google's — with the
+loudness graph hearing both. Until he runs it, the
+adaptation is proven in the small, not yet in the hand.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `campaign.json`, `BUILD-NOTES.md`. The
+workflow file is NOT in the push paths — its local edit is
+source parity only (see the completion note above); the
+harness/ folder is local tooling and is not part of the
+site. No rules changes, no binaries.

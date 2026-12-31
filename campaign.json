@@ -843,6 +843,18 @@
   ],
   "changelog": [
     {
+      "v": 50,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "La taberna aprendió a leer tu señal: si estás en wifi, los capítulos llegan por un camino; si estás con datos, por el de Google, que es el que nunca se cae. Ella elige sola, según tu conexión — tú solo escucha."
+        ],
+        "en": [
+          "The tavern has learned to read your signal: on Wi-Fi the chapters travel one road; on mobile data, Google's road — the one that never falls. It chooses on its own, by your connection — you just listen."
+        ]
+      }
+    },
+    {
       "v": 49,
       "date": "2026-12-30",
       "notes": {

@@ -75,7 +75,7 @@ const FB_DOOR = 'https://la-liga-del-desayuno.web.app';
     const y = wf ? wf.toString('utf8') : '';
     s.check(y.includes('name: Mirror to Firebase Hosting'), 'W2 the workflow carries its name');
     s.check(y.includes('workflow_dispatch'), 'W3 …and a manual trigger');
-    s.check(/push:[\s\S]*?paths:\s*\["version\.json"\]/.test(y), 'W4 …and a push trigger on version.json alone');
+    s.check(/push:[\s\S]*?paths:\s*\["docs\/version\.json"\]/.test(y), 'W4 …and a push trigger on docs/version.json alone');
     s.check(y.includes('actions/checkout@v4'), 'W5 checkout v4');
     s.check(y.includes('google-github-actions/auth@v2'), 'W6 the keyless auth step');
     s.check(y.includes('projects/416060125869/locations/global/workloadIdentityPools/github-pool/providers/github-provider'),

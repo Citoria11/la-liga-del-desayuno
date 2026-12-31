@@ -8892,3 +8892,134 @@ players actually hit.
   the reorder; and the first wild authfail_* counts — the
   beacon's whole point is that the NEXT failure report is
   data, not a guess.
+
+## Phase 52 — The elegant sign-in fix (2026-12-31)
+
+Victor (2026-12-31 13:22): Google login still doesn't work on
+the downloaded (installed) app or anywhere else he tried, and
+the email link opens in the browser, defeating the purpose of
+downloading the app — "We must fix this more elegantly."
+Shell 56 → 57.
+
+**Root cause (established, not re-litigated):** the installed
+PWA is a separate storage room from the browser. Every
+Phase 51 handshake — popup, redirect, and the email link's
+click — completes OUTSIDE that room, so the installed app
+never sees the result. Phase 51's device test passed in the
+browser, the wrong environment; this phase's design rule
+follows from that mistake: a door only counts if the session
+is minted in the very context the player is standing in.
+
+- **Google by token (GIS), the new primary door.** Google
+  Identity Services renders Google's own official button
+  INSIDE the page on both sign-in surfaces (the account strip
+  and the corner gate). Its credential response is an ID
+  token; `FB.signInGoogleToken` exchanges it via
+  `GoogleAuthProvider.credential(token)` →
+  `signInWithCredential(...)` — no navigation, no popup, no
+  redirect, nothing leaves the app. The GIS script
+  (`accounts.google.com/gsi/client`, web client ID
+  416060125869-iko4d0vk6uge589qmmpu219340qnj17l… — a public
+  identifier, same class as the Firebase config) loads
+  LAZILY on first need, never at boot. One Tap is never
+  auto-prompted: button only. The house Google button stands
+  as the loading/fallback state; fallbacks keep Phase 51's
+  order — GIS load failure, GIS error, or a rejected
+  credential falls into the popup→redirect chain unchanged.
+  A failed GIS load is not a life sentence: the latch holds
+  30 s (re-renders must not thrash the network), then a fresh
+  surface may retry. In detected webviews GIS is NOT mounted
+  (Google blocks it there too) — the Phase 51 escape card
+  stands exactly as it was.
+- **Email, completed in-app (paste-to-complete).** The mail
+  sent-state gains a paste field and one plain bilingual
+  instruction line: don't open the link — long-press it in
+  the email, copy it, paste it here. The parser extracts
+  mode+oobCode from the pasted URL (a bare oobCode is also
+  accepted) and the app calls `signInWithEmailLink` with the
+  stored address against a synthetic URL — the session is
+  minted in THIS app. Both carriers share one completion
+  core (`completeMailLink`): the clicked link passes the
+  page URL and cleans it afterwards, the pasted link passes
+  the synthetic URL and cleans nothing. A bad paste is its
+  own friendly failure (`auth/invalid-paste`, method
+  'mailpaste', counted at the same beacon) — nothing breaks,
+  the sent state survives, and the emailed link still works
+  the old way. The click path's behavior is unchanged.
+- **The diagnostics line.** The account panel and the corner
+  gate show, in small type, the last sign-in attempt's
+  method + outcome ("Último intento: Google (token) · ok",
+  or the failure code), from local state only (`liga-auth-last`
+  in localStorage; no PII, nothing leaves the device). So the
+  next failure report from the installed app is a sentence K
+  can act on, read aloud off the screen. One attribution bug
+  was caught by the new suite while building this: the boot
+  probe pre-marks `_authMethod='redirect'` (Phase 51), and a
+  completed mail sign-in flipped the auth listener first, so
+  the line would have credited the redirect door for the mail
+  door's success. The completion core now claims
+  `_authMethod='mail'` before signing in — the line names
+  the door that actually carried the player.
+- **Split Step 1 (the Horizon 3 split's first cut, forced by
+  this fix).** Phase 51 ended with 59 B of headroom; this fix
+  could not fit by condensing alone. The sign-in module now
+  lives in a new served file, **`docs/authx.js`** (15,676 B):
+  the sign-in surfaces' HTML and binding, the GIS loader, the
+  whole email-link door's FB methods, and the two Phase 52
+  completions. It is loaded deferred by index.html, sits in
+  the worker's CORE precache, and is a third stamped face
+  (`AUTHX_SHELL`, from version.json, via stamp-version.js).
+  index.html keeps honest degradation: `authxReady()` gates
+  every sign-in surface — a missing module renders the
+  "connecting" state, never a dead button (pinned by
+  test52's V/X groups). index.html's own test hooks learned
+  the split's first lesson the hard way: a top-level direct
+  reference to an authx global (`parse: mailPasteParse`)
+  crashed the whole boot with a TDZ error before the deferred
+  module ran — hooks now reach across the split only through
+  lazy arrows. Historical comments were condensed further
+  (narrative lives here, per the Phase 47 rule). Final
+  accounting: index.html 520,069 B (14,931 B of headroom
+  restored), authx.js 15,676 B, CORE precache total
+  584,757 B of test38's 585,000 budget — 243 B of margin,
+  which the next changelog entry alone will spend: Split
+  Step 2 is now genuinely the next conversation.
+- **Rig:** 1,477 pass / 0 fail across 23 suites, run twice,
+  identical; size pin OK. New suite test52 (63 checks): the
+  four version faces + changelog + CORE carrying authx.js;
+  the exact client ID in the module and the mail methods
+  GONE from index.html; GIS wiring (initialize once with the
+  exact client ID, renderButton into both surfaces' slots,
+  the house button hidden on success, callback →
+  credential → signInWithCredential with the token, session
+  live, diagnostics reading "Google (token) · ok"); a
+  rejected credential engaging the popup chain; the loader
+  failing gracefully with no google stub (house button
+  stands, state reads failed); the WhatsApp webview (escape
+  card, no GIS slot, GIS never initializes even when mount
+  is called by hand); the paste parser matrix (full link,
+  extra-params link, bare code, prose, empty, codeless link,
+  mailto); paste-complete calling signInWithEmailLink with
+  the stored address against the synthetic URL, never the
+  page URL; the bad paste's own failure and surviving state;
+  the click path still passing `window.location.href`
+  exactly; and the diagnostics line (renders method +
+  outcome and nothing else — no address, no uid — persists
+  locally, both languages). test51's mail pins and
+  test50/test38 stayed green untouched.
+- **Honesty — what jsdom cannot prove** (all in the
+  fingerprint ledger, rows 46–49): EVERYTHING that matters
+  about this phase happens in Victor's installed app, which
+  no suite can open. Whether GIS renders and completes
+  there (the installed PWA's context is exactly the room
+  Phase 51's handshakes couldn't reach — the token door is
+  designed for it, but only Victor's tap settles it);
+  whether paste-to-complete works with a real mail app's
+  long-press copy on a real phone; how Google's official
+  button actually looks against the house style on a small
+  screen; and whether the fallback chain behaves in the
+  wild when GIS is blocked. The diagnostics line exists
+  precisely so the verdict comes back as data: if a door
+  fails on his phone, the line on his screen names the
+  method and the code. This phase is NOT proven until
+  ledger rows 46–49 are answered on the device.

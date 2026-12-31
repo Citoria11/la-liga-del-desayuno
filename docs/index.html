@@ -20,12 +20,7 @@
   --bg:#e9d8b4; --surface:#f8eed4; --surface2:#efdfba; --ink:#33241a; --muted:#715a3a;
   --accent:#9a4416; --accent-ink:#fdf3df; --border:#93743f;
   --gold:#a87c22; --gold-hi:#d9a441; --gold-soft:rgba(168,124,34,.45);
-  /* Phase 37 (Route 5): accessibility tokens — --gold-text is the
-   TEXT-grade gold (≥4.6:1 on every light surface; --gold is for
-   rules, not words); --page-accent is the sheet's rust (the sheet
-   is parchment in BOTH schemes); --focus-a/--focus-b are the
-   two-tone focus ring — no single colour clears 3:1 on both
-   parchment and walnut, so one band always does. */
+  /* Phase 37 (Route 5): accessibility tokens — --gold-text is TEXT-grade gold (≥4.6:1 on light surfaces; --gold is for rules, not words); --page-accent is the sheet's rust (parchment in BOTH schemes); --focus-a/b are the two-tone focus ring (no single colour clears 3:1 on parchment AND walnut). */
   --gold-text:#77590f; --danger:#a8371f; --page-accent:#9a4416;
   /* The sheet's own muted and gold: the epigraph, the
      board-note attribution and the bookmark ribbon all live ON
@@ -39,12 +34,7 @@
   --page:#f8eed3; --page2:#f3e3bd; --page-ink:#2e2013;
   --shadow:0 10px 30px rgba(46,26,12,.28);
   --fs:1.06rem;
-  /* Phase 9: measured chrome geometry, kept current by syncChrome().
-     --chrome-h = the fixed bottom chrome's height (mobile tab bar +
-     the audio player when it is open; player alone on desktop) — page
-     bottom clearance is derived from it, never a fixed guess.
-     --top-h = the sticky topwrap's height — the reader's chapter bar
-     sticks just under it. */
+  /* Phase 9: measured chrome geometry, kept current by syncChrome(). --chrome-h = the bottom chrome's height (tab bar + player when open; player alone on desktop) — page clearance derives from it, never a guess. --top-h = the topwrap's height; the chapter bar sticks just under it. */
   --chrome-h:0px;
   --top-h:104px;
 }
@@ -111,11 +101,7 @@ nav.menu .menu-inner{max-width:760px;margin:0 auto;padding:.45rem 1rem;display:f
 main{max-width:760px;margin:0 auto;padding:1rem 1rem 1.25rem}
 #app.vin{animation:vin .28s ease both}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-/* Phase 38: the Phase 6 hearth-strip rules (.hearth, .hearth-figs,
-   .hearth-cover/-poster/-main/-title/-side, .hearth-cd …) were retired
-   here — Phase 22's mantel replaced that layout and no renderer has
-   emitted those classes since; the mantel carries its own .cd-* rules
-   below. Only the still-live phone rules remain in this media block. */
+/* Phase 38: the Phase 6 hearth-strip rules were retired here — Phase 22's mantel replaced that layout and no renderer emits those classes; the mantel carries its own .cd-* rules below. Only still-live phone rules remain in this media block. */
 @media (max-width:560px){
   .chars,.npcs{grid-template-columns:1fr}
   .charcard .pwrap{aspect-ratio:4/3.4} }
@@ -189,12 +175,7 @@ main img{max-width:100%}
   nav.menu{position:fixed;left:0;right:0;bottom:0;z-index:40;border-bottom:0;border-top:2px solid var(--gold);
     padding-bottom:env(safe-area-inset-bottom)}
   nav.menu .menu-inner{padding:.4rem .15rem;flex-wrap:nowrap;gap:.15rem}
-  /* Phase 14: the label font is sized from the longest labels
-     ("La partida" / "Comunidad" / "Community") at the narrowest
-     phones, not the average one — the old clamp ellipsised
-     COMUNIDAD at ~390px. The harness re-derives the fit from
-     these very numbers at 360–540px, both languages, including
-     a 1.3x device text-scaling pass. */
+  /* Phase 14: the label font is sized from the LONGEST labels ("La partida" / "Comunidad" / "Community") at the narrowest phones — the old clamp ellipsised COMUNIDAD at ~390px. The harness re-derives the fit from these numbers at 360–540px, both languages, incl. a 1.3x text-scaling pass. */
   .mnav{flex:1 1 0;min-width:0;font-size:clamp(.54rem, 2.4vw, .78rem);padding:.45rem .05rem;text-align:center;letter-spacing:0}
 }
 #progress{position:fixed;top:0;left:0;height:3px;background:var(--gold-hi);width:0;z-index:60;transition:width .1s linear}
@@ -226,19 +207,9 @@ main img{max-width:100%}
 .readercover{float:right;width:52px;height:78px;object-fit:cover;border-radius:6px;border:1px solid var(--gold-soft);margin:.1rem 0 .5rem .9rem}
 .readerhead h2{font-size:1.7rem;margin:.2rem 0 .1rem;line-height:1.2}
 .readerhead .sub{color:var(--muted);font-style:italic;margin-bottom:.8rem}
-/* Phase 10: the sticky chapter bar is GONE from the reading
-   flow. The reader's controls live behind ONE floating gold
-   orb at the lower-right, above the combined chrome
-   (--chrome-h, kept current by syncChrome), visible only while
-   the reader is open. The panel opens upward from the orb and
-   auto-collapses on scroll / outside tap / Esc / ~6 s idle. */
+/* Phase 10: the sticky chapter bar is GONE. The reader's controls live behind ONE floating gold orb (lower-right, above the chrome), visible only while the reader is open. The panel opens upward and auto-collapses on scroll / outside tap / Esc / ~6 s idle. */
 #readerCtl{position:fixed;right:14px;bottom:calc(var(--chrome-h, 0px) + 14px);z-index:26}
-/* Phase 36: while the panel is OPEN it is the topmost
-   interactive layer in its area. Its container's resting z-26
-   sits BELOW the sticky topwrap (30) and the tab bar (40), so
-   taps landed on the chrome instead. The .panelopen class
-   (ctlExpand/ctlCollapse) lifts it to 55: above player (25),
-   topwrap (30) and tab bar (40), still below the true modals. */
+/* Phase 36: while the panel is OPEN it is the topmost layer in its area — .panelopen (ctlExpand/ctlCollapse) lifts it to z-55, above player (25), topwrap (30) and tab bar (40), below the true modals. At rest (z-26) taps landed on the chrome instead. */
 #readerCtl.panelopen{z-index:55}
 #readerCtl .orb{width:48px;height:48px;border-radius:50%;border:1px solid var(--gold-hi);
   background:radial-gradient(circle at 35% 30%, #f2cf7e, var(--gold-hi) 55%, #b97f26);
@@ -249,18 +220,8 @@ main img{max-width:100%}
   background:linear-gradient(180deg,var(--surface),var(--surface2));color:var(--ink);
   border:1px solid var(--gold);border-radius:12px;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);
   padding:.7rem .75rem;display:flex;flex-direction:column;gap:.55rem;
-  /* Phase 16: the panel now also carries the comfort group and
-     the bookmarks list — it scrolls internally instead of
-     outgrowing the phone. Phase 20: overscroll-behavior:
-     contain — an internal scroll reaching the list's end must
-     never chain into the page behind (the page-scroll collapse
-     would read it as a human page scroll and shut the panel). */
-  /* Phase 36: the panel's height cap subtracts the bottom
-   chrome (--chrome-h), the top bar (--top-h) and 96px of its
-   own furniture, floor 180px — a flat min(74vh,620px) let the
-   fixed head slide off-screen when the screen was cluttered.
-   Body scrolls internally, as ever. touch-action:manipulation
-   keeps an unsteady tap from being read as a scroll/zoom. */
+  /* Phase 16/20: the panel scrolls internally (comfort group + bookmarks) instead of outgrowing the phone; overscroll-behavior:contain — an internal scroll's end must never chain into the page behind (the collapse would read it as a human scroll and shut the panel). */
+  /* Phase 36: the panel's height cap subtracts --chrome-h, --top-h and 96px of furniture, floor 180px — a flat min(74vh,620px) let the head slide off-screen on cluttered screens. Body scrolls internally. touch-action:manipulation keeps a tap from reading as scroll/zoom. */
   max-height:min(620px, max(180px, calc(100dvh - var(--chrome-h, 0px) - var(--top-h, 0px) - 96px)));overflow:hidden;touch-action:manipulation}
 .ctlpanel[hidden]{display:none}
 /* Phase 30: the panel's head no longer scrolls away. The
@@ -270,22 +231,11 @@ main img{max-width:100%}
    stay under the thumb. */
 .ctlhead{flex:none;display:flex;align-items:center;gap:.45rem;padding-bottom:.55rem;border-bottom:1px solid var(--gold-soft)}
 .ctlhead .ctltitle{font-family:Cinzel,serif;font-size:.85rem;letter-spacing:.05em;color:var(--accent);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Phase 34: the head's button is flex:none at a slimmer
-   padding — it may never be squeezed, because a squeezed
-   nowrap button SPILLS (at v40 the full-length listen label
-   painted over the close button and out of the panel). The
-   labels were shortened to fit (ctlLabel / listenChapter);
-   this rule is the second half: what the head holds, it
-   holds whole. */
+/* Phase 34: the head's button is flex:none — never squeezed, because a squeezed nowrap button SPILLS (v40: the listen label painted over the close button). Labels were shortened to fit; what the head holds, it holds whole. */
 .ctlhead .btn{flex:none;white-space:nowrap;padding:.44rem .7rem}
 .ctlx{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold-soft);background:var(--surface);color:var(--ink);font-size:.95rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .ctlbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:.55rem}
-/* Phase 33: the body is a composed sheet of four named
-   sections (Escuchar / Lectura / Sin conexión / Tus cosas),
-   each behind a quiet Cinzel head that folds its body away. A
-   folded body is tucked — max-height 0, invisible, unhittable
-   — never removed: every control stays in the DOM with its
-   handlers bound. Hairlines divide the sections. */
+/* Phase 33: the body is a sheet of four named sections (Escuchar / Lectura / Sin conexión / Tus cosas), each behind a Cinzel head that folds its body away. A folded body is tucked (max-height 0, invisible, unhittable) — never removed: every control stays in the DOM, handlers bound. */
 .ctlsec{display:flex;flex-direction:column;gap:.55rem;border-top:1px solid var(--gold-soft);padding-top:.6rem}
 .ctlbody>.ctlsec:first-child{border-top:0;padding-top:0}
 /* Phase 36: a drawer head is the panel's primary navigation
@@ -334,12 +284,7 @@ main img{max-width:100%}
 .volpct{font-size:.82rem;color:var(--muted);min-width:2.7em;text-align:right;font-variant-numeric:tabular-nums}
 .ctlrow{display:flex;gap:.45rem;align-items:center}
 .ctlrow .btn{flex:1 1 0;min-width:0}
-/* Phase 34: two row shapes the flat row could not afford.
-   .stack — the label takes its own line and the control below
-   gets the panel's full width (the squeezed flat row ellipsised
-   every long label). .fontrow — the letter-size row wraps:
-   label + the A−/A+ pair share the first line, the five step
-   pills take the whole second line at a fittable width each. */
+/* Phase 34: two row shapes. .stack — label on its own line, control below at full width. .fontrow — the letter row wraps: label + A−/A+ on line one, the five step pills on line two. */
 .ctlrow.stack{flex-direction:column;align-items:stretch}
 .ctlrow.fontrow{flex-wrap:wrap}
 .ctlrow.fontrow .seg5{flex:1 1 100%;order:3}
@@ -375,12 +320,7 @@ main img{max-width:100%}
 .chapter-body hr.scene{border:0;text-align:center;margin:1.6em 0}
 .chapter-body hr.scene::after{content:"✦ ✦ ✦";color:var(--gold);letter-spacing:.6em;font-size:.8em}
 .navrow{display:flex;justify-content:space-between;gap:.6rem;margin-top:2rem}
-/* Phase 10 (Priority 0): the player sits BELOW the tab bar's
-   stacking layer. The nav lives inside .topwrap (sticky +
-   z-index:30, a stacking context), so a z-50 player painted
-   over the fixed nav whenever their boxes overlapped. Player
-   z-25 keeps it above page content and below the nav layer;
-   syncChrome() additionally docks the nav on the player box. */
+/* Phase 10 (Priority 0): the player sits BELOW the tab bar's layer (z-25; the nav lives in .topwrap, z-30, a stacking context — a z-50 player painted over it). syncChrome() additionally docks the nav on the player box. */
 #player{position:fixed;left:0;right:0;bottom:0;z-index:25;background:linear-gradient(180deg,var(--wood-hi),var(--wood2));border-top:2px solid var(--gold);box-shadow:0 -8px 24px rgba(0,0,0,.35);padding:.55rem .8rem calc(.55rem + env(safe-area-inset-bottom));color:var(--wood-ink)}
 #player .inner{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:.35rem}
 #player .row{display:flex;align-items:center;gap:.6rem}
@@ -396,12 +336,7 @@ main img{max-width:100%}
    clipping when the phone is narrow (see the markup note). */
 #player .pillrow{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 #player input[type=range]{flex:1;accent-color:var(--gold-hi)}
-/* Phase 26: the narration speed pill — a compact cycle button
-   (tap steps through the rates) whose label IS the current
-   rate. Phase 34: it rides the pill row under the seek line,
-   not the seek row itself (the one-line row overflowed and
-   hid it). In the mini fold the pill row hides with the seek
-   row — the rate stays on the element, control or no control. */
+/* Phase 26/34: the speed pill — a cycle button whose label IS the current rate; it rides the pill row under the seek line (the seek row overflowed and hid it). In the mini fold the pill row hides too — the rate stays on the element. */
 #player .pbtn.rate{width:auto;height:40px;border-radius:999px;padding:0 .65rem;font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.03em}
 .hidden{display:none !important}
 .empty{color:var(--muted);font-style:italic;margin-top:2rem;text-align:center}
@@ -478,12 +413,7 @@ main img{max-width:100%}
 .recap-exp[open ] summary{margin-bottom:.35rem}
 .recap-exp[open ] summary::after{content:"▴"}
 .recap-exp p{margin:0;font-size:.99rem}
-/* Chapter epigraph: ONE italic "Antes: … / Previously: …" line
-   at the very top of the chapter body (chapters 2+), naming
-   the previous chapter's closing beat — data:
-   book.previously[n]. It is a <div>, never a <p>: read-along
-   indexes the chapter's <p> stream, and the drop cap belongs
-   to the first real paragraph. */
+/* Phase 33/36: the orb panel body is four folded sections — Escuchar, Lectura, Sin conexión, Tus cosas (same controls, hooks, order; tuck rules at .ctlPanel). Phase 36 moved the ambience pair from Lectura up into Escuchar — a listening control (it ducks under the narration). */
 .epigraph{font-style:italic;color:var(--page-muted);text-align:center;font-size:.92em;line-height:1.5;margin:0 0 1.3em}
 .ost{background:var(--surface);border:1px solid var(--gold-soft);border-radius:12px;padding:1rem 1.1rem;margin:0 0 1.2rem}
 .ost h3{margin:0 0 .4rem;font-size:1.1rem}
@@ -551,12 +481,7 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
    because a bleed painted a lit sentence as one merged ribbon.
    The wrap never touches the spaces (wrapped text identical). */
 .chapter-body p.ra-ctx{background:rgba(212,175,55,.13);box-shadow:0 0 0 .38em rgba(212,175,55,.13);border-radius:4px}
-/* Phase 15 (Part C corrective): the washes are SOFT — the word
-   carries a translucent gold wash (.38) with slightly deepened
-   text, the sentence a fainter one (.18) underneath, and the
-   .18s glide stays so the light breathes. Phase 14's rule
-   stands: the sentence wash is background-only, and the word's
-   box-shadow whisper stays at .05em so no space is painted. */
+/* Phase 15 (Part C corrective): the washes are SOFT — word .38 gold, sentence .18 underneath, .18s glide. Phase 14's rule stands: sentence wash is background-only; the word's box-shadow whisper stays .05em so no space is painted. */
 .chapter-body .rw{border-radius:3px;transition:background-color .18s ease, box-shadow .18s ease, color .18s ease}
 .chapter-body .rw.ra-s{background:rgba(212,175,55,.18)}
 .chapter-body .rw.ra-w{background:rgba(236,183,62,.38);box-shadow:0 0 0 .05em rgba(236,183,62,.38);color:#6e4f0d}
@@ -786,12 +711,12 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 .aerr .aerrmsg{margin:0;color:var(--wood-ink);font-size:.95rem}
 .aerr .aerrhint{margin:.35rem 0 0;color:var(--wood-ink);font-size:.9rem}
 .aerr .aerrcode{margin:.35rem 0 0;color:var(--wood-muted);font-size:.72rem;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
-/* Phase 21: the email-link door — the second sign-in method,
-   in the same board clothes. Two methods stack in
-   .acctmethods; the mail block is a quiet sub-panel with its
-   own title row, and the "recommended here" badge is a small
-   gold pill shown only where the redirect handshake is
-   unreliable (webviews / mobile). */
+/* Phase 52: the GIS slot (Google's own button mounts here; empty
+   — and margin-less — until it does) and the diagnostics line. */
+.gisslot{display:flex;justify-content:center;margin-bottom:.5rem}
+.gisslot:empty{margin:0}
+.alast{flex:1 1 100%;margin:.45rem 0 0;color:var(--wood-muted);font-size:.72rem;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
+/* Phase 46: the house fold — every SECONDARY section wears ONE component (foldSecHTML/foldHeadHTML/bindFolds); body tucks, never display:none; choice persists in S.folds and manual beats automatic. Primary content and mid-task controls (grade form, LT, sign-in, gates) never fold. */
 .acctmethods{display:flex;flex-direction:column;gap:.8rem;flex:1 1 100%}
 .mailbox{border:1px solid rgba(217,164,65,.3);border-radius:10px;padding:.6rem .7rem}
 .mailttl{font-family:Cinzel,serif;color:#f2cf7e;font-size:.95rem;margin-bottom:.5rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
@@ -820,18 +745,9 @@ button.vtag{background:none;border:0;padding:0;font-family:inherit;color:inherit
 .prediction.compact .secsub{color:var(--wood-muted)}
 .prediction.compact .gbnote{color:var(--wood-muted)}
 .prediction.compact .pollrow{color:var(--wood-ink)}
-/* The footer is the last thing on every window: its bottom
-   padding IS the end-of-page clearance, sized from the
-   measured chrome (--chrome-h) so the footer line always
-   scrolls fully above the fixed tab bar + player stack — and
-   no further (Phase 9: the old stacked fixed paddings left
-   ~250px of dead space at the end of every window). */
+/* The footer is the last thing on every window: its bottom padding IS the end-of-page clearance, sized from the measured chrome (--chrome-h) so the footer line always scrolls fully above the fixed tab bar + player stack — and no further. */
 footer.site{max-width:760px;margin:0 auto;padding:0 1rem calc(var(--chrome-h, 0px) + 1rem);color:var(--muted);font-size:.92rem;text-align:center}
-/* ---------- Welcome window (fades in over the tavern on every fresh load) ----------
-   Phase 9 geometry: a fixed, grid-centred sheet sized by the
-   DYNAMIC viewport (100dvh) so mobile chrome can never push
-   it off-centre; revealed (.win) only after window load + one
-   rAF; a visualViewport listener keeps it in step. */
+/* Welcome window (fades in over the tavern on every fresh load). Phase 9 geometry: a fixed, grid-centred sheet sized by the DYNAMIC viewport (100dvh); revealed (.win) only after window load + one rAF; a visualViewport listener keeps it in step. */
 #welcome, #welcome *{box-sizing:border-box}
 #welcome{position:fixed;inset:0;z-index:70;display:grid;place-items:center;height:100vh;height:100dvh;padding:16px;
   background:radial-gradient(720px 420px at 50% 108%, rgba(201,106,36,.30), transparent 62%),rgba(20,10,4,.62);
@@ -869,12 +785,7 @@ html.wel-open, body.wel-open{overflow-x:clip}
 .wenter{display:block;margin:.2rem auto .55rem;min-width:11rem}
 .wskip{display:block;margin:.35rem auto 0;background:none;border:0;color:var(--wood-muted);font-family:Cinzel,serif;font-size:.84rem;letter-spacing:.05em;text-decoration:underline;text-underline-offset:3px}
 .wskip:hover{color:var(--wood-ink)}
-/* ---------- Quote lightbox (Phase 11) ----------
-   The quote wall's paintings, full-screen: same visual family as the
-   welcome (walnut backdrop, gold-framed card, grid-centred on the
-   dynamic viewport), above every other layer. While it is open the
-   page behind is scroll-locked (.lb-open), so the fixed chrome and
-   the reader never shift under it. */
+/* Quote lightbox (Phase 11): the quote wall's paintings, full-screen (walnut backdrop, gold-framed card, grid-centred on the dynamic viewport), above every other layer. While open the page behind is scroll-locked (.lb-open). */
 #lightbox, #lightbox *{box-sizing:border-box}
 #lightbox{position:fixed;inset:0;z-index:80;display:grid;place-items:center;height:100vh;height:100dvh;padding:16px;
   background:radial-gradient(720px 420px at 50% 108%, rgba(201,106,36,.30), transparent 62%),rgba(20,10,4,.80);
@@ -890,12 +801,7 @@ html.lb-open, body.lb-open{overflow:hidden}
 .lbcard blockquote::before{content:"« ";color:var(--gold)}
 .lbcard blockquote::after{content:" »";color:var(--gold)}
 .lbcard figcaption{color:var(--wood-muted);font-size:.98rem;margin-top:.5rem}
-/* Phase 14: the lightbox's ✕ shares the welcome's .wx geometry
-   (top:.45rem;right:.55rem), which parks it on the card's gold
-   frame at the dialog's very edge. In the lightbox it sits inside
-   the card's padding instead — clear of the frame and the
-   painting's corner — at a full 40px tap size, on a darker backing
-   so it stays legible over the art. */
+/* Phase 14: the lightbox's ✕ sits inside the card's padding (not on the gold frame, where the welcome's .wx geometry parks it) — a full 40px tap size on a darker backing, legible over the art. */
 #lightbox .wx{top:1rem;right:1rem;width:40px;height:40px;background:rgba(20,10,4,.55);z-index:2}
 /* ---------- Ambience mix: volume sliders (reader chapter bar + player bar) ---------- */
 .ambvol{display:inline-flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--muted);opacity:.45}
@@ -954,12 +860,7 @@ html.lb-open, body.lb-open{overflow:hidden}
 .ltentry.invite .ltdot{animation:ltpulse 1.6s ease-in-out infinite}
 @keyframes ltpulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-/* ---------- Phase 25: Listen Together, elegantly — a STATUS LINE
-   at rest and a BOTTOM SHEET for the work (the component's
-   behaviour is specified at the Phase 25 block in the script).
-   The sheet floats ABOVE the chrome: fixed, on --chrome-h,
-   never in the layout flow. Comunidad keeps the full panel
-   inline (Phase 20). */
+/* Tavern bundle (Inicio): jukebox, El tablón, guestbook peek, progress ring — all four ride existing machinery (the peek renders the same GB.entries, the ring the same S.read / S.listen state). No new storage. */
 .ltstatline{display:flex;align-items:center;gap:.5rem;width:100%}
 .ltstatmain{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;text-align:left}
 .ltstatmain .ltglyph{font-size:1rem;flex:none}
@@ -999,12 +900,7 @@ html.lb-open, body.lb-open{overflow:hidden}
 .ltsheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.35rem 1rem calc(1rem + env(safe-area-inset-bottom))}
 .ltsheet-body.ltpanel{margin-top:0;border-top:0}
 
-/* ---------- Phase 44: the chapter map (Routes 1+3) ----------
-   One sheet, two doors (the reader chrome's line and the
-   player bar's Chapters pill); the orb's chapter select takes
-   the same shared jump the sheet's rows take. It reuses the LT
-   sheet's walnut skin (.ltsheet family) under its own wrap so
-   the two sheets can never fight over state. */
+/* Phase 44: the chapter map. One sheet, two doors (the reader chrome's line, the player bar's Chapters pill); the orb's chapter select takes the same jump. It reuses the LT sheet's walnut skin (.ltsheet) under its own wrap, so the sheets never fight over state. */
 #chapSheetWrap{position:fixed;inset:0;z-index:66}
 #chapSheetWrap .ltscrim{position:absolute;inset:0;background:rgba(20,10,4,.45);opacity:0;transition:opacity .25s ease}
 #chapSheetWrap.win .ltscrim{opacity:1}
@@ -1129,11 +1025,7 @@ html.lb-open, body.lb-open{overflow:hidden}
 .newsmeta{display:flex;gap:.6rem;align-items:baseline;margin-bottom:.15rem}
 .newsver{font-family:Cinzel,serif;font-weight:700;color:var(--accent)}
 .newsdate{color:var(--muted);font-size:.85rem}
-/* Phase 45: the What's New card folds (the fold law) — its head
-   is one real button, always on show: title, the newest entry's
-   short title, the unseen tag when lit, and the chevron. The
-   body tucks the Phase 33 way — max-height/opacity/visibility,
-   never display:none — so its list never leaves the tree. */
+/* Phase 45: the What's New card folds (the fold law) — its head is one real button, always on show: title, the newest entry's short title, the unseen tag when lit, the chevron. The body tucks the Phase 33 way (max-height/opacity/visibility, never display:none). */
 .newshead{display:flex;align-items:center;gap:.55rem;width:100%;background:none;border:0;padding:.1rem 0;min-height:44px;box-sizing:border-box;color:var(--wood-ink);font:inherit;cursor:pointer;text-align:left;touch-action:manipulation}
 .newshead .fvtitle{flex:none}
 .newshead .newsshort{flex:1 1 auto;min-width:0;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1194,12 +1086,7 @@ html.lb-open, body.lb-open{overflow:hidden}
    light scheme's rust accent measures 1.9–2.6:1 — there it takes
    the candlelit tan the player's own volume label already uses. */
 .acct .ahint{color:#e6c887}
-/* CHROME THAT STEPS ASIDE (Phase 22): the top bar and the
-   bottom chrome slide away on reader scroll-down and return on
-   scroll-up, at the top, or on an edge tap; --chrome-h follows
-   the state (syncChrome), so clearance is reclaimed, not just
-   covered. While narration PLAYS the player folds to a
-   mini-strip instead of vanishing. One class (.chrome-away). */
+/* CHROME THAT STEPS ASIDE (Phase 22): top bar + bottom chrome slide away on reader scroll-down, return on scroll-up/top/edge tap; --chrome-h follows (syncChrome), so clearance is reclaimed. While narration PLAYS the player folds to a mini-strip. One class (.chrome-away). */
 .topwrap{transition:transform .22s ease, margin-bottom .22s ease}
 html.chrome-away .topwrap{transform:translateY(-101%)}
 #player{transition:transform .22s ease}
@@ -1236,12 +1123,7 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
 #player.mini .ltstatmain .ltopenlbl, #player.mini .ltleave{display:none}
 #player.mini .ptitle .b{display:none}
 #player.mini .ptitle .t{font-size:.95rem}
-/* Phase 29: the Find-me button — a labelled pill in the speed
-   pill's family. Phase 34: it rides the pill row under the
-   seek line (on the seek row it was one of the two pills the
-   v40 overflow pushed off the phone). A full 40px target; in
-   the mini fold the strip's TITLE takes over its job. Dimmed +
-   disabled while the player holds nothing. */
+/* Phase 29/34: the Find-me button — a labelled pill riding the pill row under the seek line (the seek row overflowed it off the phone at v40). A full 40px target; in the mini fold the strip's TITLE takes over its job. Dimmed + disabled while the player holds nothing. */
 #player .pbtn.find{width:auto;height:40px;border-radius:999px;padding:0 .7rem;font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.03em;gap:.35rem}
 #player .pbtn.find.off{opacity:.45}
 #player .pbtn.sleep{width:auto;height:40px;border-radius:999px;padding:0 .6rem;font-size:.78rem;letter-spacing:.02em;white-space:nowrap}
@@ -1261,12 +1143,7 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
    reader open the orb owns the right, so the pill takes the
    LEFT (.pill-left). It floats: no --chrome-h claimed. A tap
    outside the play button unfolds one step, back to MINI. */
-/* Phase 30: the bubble seats in the bottom chrome's own space —
-   above the tab bar while the chrome stands, and, while the
-   chrome is away, it keeps an inset of at least the tab bar's
-   height (--tab-h, via syncChrome) so it never settles onto
-   the page's last line. The bubble is the designed 60px
-   (border-box, per the global rule); its shadow stays tight. */
+/* Phase 30: the bubble seats in the bottom chrome's own space — above the tab bar while it stands; while it is away, an inset of at least --tab-h (via syncChrome) so it never settles onto the page's last line. Designed 60px, border-box. */
 #player.pill{left:auto;right:14px;bottom:calc(max(var(--chrome-h, 0px), var(--tab-h, 0px)) + 12px);width:60px;height:60px;padding:0;border:2px solid var(--gold);border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.38)}
 #player.pill.pill-left{right:auto;left:14px}
 #player.pill .inner{height:100%;gap:0;align-items:center;justify-content:center}
@@ -1275,12 +1152,7 @@ html.chrome-away #player:not(.mini):not(.pill):not(.stay){transform:translateY(1
 #player.pill #pFold{position:absolute;top:-10px;left:-10px;width:36px;height:36px;font-size:.9rem;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:2}
 #player.pill.pill-left #pFold{left:auto;right:-10px}
 footer.site{transition:padding .22s ease}
-/* Phase 37 (Route 5): reduced motion, honoured the way the
-   tavern canvas honours it in JS (tavReduced). A visitor who
-   asks their system for stillness gets it from the chrome
-   too: no smooth scrolling, drawers and sheets change state
-   instantly, the read-along's highlight stops cross-fading
-   (it still lands), and every decorative pulse is stilled. */
+/* Phase 37 (Route 5): reduced motion — a visitor who asks their system for stillness gets it from the chrome too: no smooth scrolling, instant drawer/sheet states, the highlight stops cross-fading (it still lands), decorative pulses stilled. */
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
   .topwrap,nav.menu,#player,footer.site,
@@ -1469,6 +1341,7 @@ footer.site{transition:padding .22s ease}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
+<script src="authx.js" defer></script>
 <script>
 'use strict';
 const STR = {
@@ -1628,6 +1501,11 @@ const STR = {
       acctMailFinish:'Terminar de entrar',
       acctMailErrMsg:'No pudimos completar la entrada por correo en este aparato.',
       acctMailBad:'Ese enlace ya no sirve: caducó o ya se usó. Pide uno nuevo aquí abajo.',
+      acctMailPasteNote:'O sin salir de la app: en tu correo, mantén presionado el enlace, cópialo y pégalo aquí — entras aquí mismo, sin abrir el navegador.',
+      acctMailPastePh:'Pega aquí el enlace de tu correo', acctMailPasteBtn:'Entrar con el enlace pegado',
+      acctMailPasteBad:'Eso no parece un enlace de entrada: copia el enlace completo desde tu correo y pégalo otra vez.',
+      acctLastTry:'Último intento: ', acctLastOk:'ok', acctLastGoogle:'Google',
+      acctLastToken:'Google (token)', acctLastPopup:'Google (ventana)', acctLastRedirect:'Google (redirección)', acctLastMail:'enlace por correo',
       cornerTitle:'Mi rincón', cornerSub:'Tu espacio en la taberna: tu análisis, tu diario y tus marcadores. Solo tú entras aquí.',
       cornerPick:'¿De quién es este rincón?', cornerNeedGoogle:'Para abrir tu rincón, entra con tu cuenta primero (Google o enlace por correo): la cuenta es la llave.',
       cornerClaim:'Reclamar este rincón', cornerClaimTxt:'Este rincón aún no tiene dueño. Si este personaje es el tuyo, reclámalo con tu cuenta.',
@@ -1807,6 +1685,11 @@ const STR = {
       acctMailFinish:'Finish signing in',
       acctMailErrMsg:"We couldn't complete the email-link sign-in on this device.",
       acctMailBad:'That link no longer works: it expired or was already used. Ask for a new one below.',
+      acctMailPasteNote:'Or without leaving the app: in your email, long-press the link, copy it, and paste it here — you sign in right here, no browser.',
+      acctMailPastePh:'Paste the link from your email here', acctMailPasteBtn:'Sign in with the pasted link',
+      acctMailPasteBad:"That doesn't look like a sign-in link: copy the full link from your email and paste it again.",
+      acctLastTry:'Last try: ', acctLastOk:'ok', acctLastGoogle:'Google',
+      acctLastToken:'Google (token)', acctLastPopup:'Google (popup)', acctLastRedirect:'Google (redirect)', acctLastMail:'email link',
       cornerTitle:'My corner', cornerSub:'Your place in the tavern: your analysis, your diary and your bookmarks. Only you come in here.',
       cornerPick:'Whose corner is this?', cornerNeedGoogle:'To open your corner, sign in with your account first (Google or email link): the account is the key.',
       cornerClaim:'Claim this corner', cornerClaimTxt:'This corner has no owner yet. If this character is yours, claim it with your account.',
@@ -1841,13 +1724,7 @@ try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); 
    from, and the only values S.speed may hold. Defined here, above
    the state validation, because the validation consults it. */
 const SPEED_RATES=[0.75,1,1.25,1.5,1.75,2];
-/* Phase 15 Part C: the read-along is TWO switches —
-   S.raWord / S.raSent, both may be on. Defaults: word ON,
-   sentence off, ambience ON (S.ambOn). A pill-era state
-   (S.raMode / readalong boolean) migrates once: 'word' →
-   word only, 'sent' → sentence only, 'off'/false → both
-   off, true → sentence only. S.readalong stays as the
-   synced boolean for older readers. */
+/* Phase 15 Part C: read-along is TWO switches — S.raWord / S.raSent, both may be on. Defaults: word ON, sentence off, ambience ON. Pill-era state migrates once ('word'→word, 'sent'→sentence, 'off'/false→both off, true→sentence); S.readalong stays the synced boolean. */
 if(storedState && storedState.raWord===undefined && storedState.raSent===undefined){
   if(storedState.raMode==='word'){ S.raWord=true; S.raSent=false; }
   else if(storedState.raMode==='sent'){ S.raWord=false; S.raSent=true; }
@@ -1857,11 +1734,7 @@ if(storedState && storedState.raWord===undefined && storedState.raSent===undefin
 }
 delete S.raMode;
 S.readalong=!!(S.raWord||S.raSent);
-/* Phase 10 volume migration: S.bookVol now stores the WebAudio
-   GAIN (0..1.6, default 1.35), not the element volume, so the
-   narration can sit above unity. A legacy value migrates ONCE
-   — gain = legacy × 1.35 — flagged by volV:2; a stored gain is
-   range-checked as a gain. S.ambVol's fresh default is 0.6. */
+/* Phase 10 volume migration: S.bookVol stores the WebAudio GAIN (0..1.6, default 1.35), not the element volume, so the narration can sit above unity. A legacy value migrates ONCE (gain = legacy × 1.35), flagged by volV:2. S.ambVol's fresh default is 0.6. */
 if(S.volV!==2){
   const legacy=(typeof S.bookVol==='number' && S.bookVol>=0 && S.bookVol<=1)? S.bookVol : 1;
   S.bookVol=legacy*1.35;
@@ -1887,12 +1760,7 @@ if(!S.bmGone || typeof S.bmGone!=='object' || Array.isArray(S.bmGone)) S.bmGone=
    it. A stored state predating it simply lacks the key (the
    default 0 fills in). */
 if(typeof S.newsSeen!=='number' || !(S.newsSeen>=0)) S.newsSeen=0;
-/* Phase 45: S.newsFold is the What's New card's MANUAL fold —
-   true folded, false open, null never chosen (the default
-   then rules: open while there is unseen news, folded once
-   seen); anything else falls back to null. S.lastVisit is the
-   return-visit record {t, shell, prog} the "since your last
-   visit" strip is computed from; malformed → null. */
+/* Phase 45: S.newsFold is the What's New card's MANUAL fold — true folded, false open, null never chosen (default: open while unseen news, folded once seen); anything else → null. S.lastVisit {t, shell, prog} feeds the "since your last visit" strip; malformed → null. */
 if(S.newsFold!==true && S.newsFold!==false) S.newsFold=null;
 /* Phase 46: S.folds is the house fold's one state map —
    {sectionId: true folded / false open}. Absent key = the
@@ -1913,11 +1781,7 @@ S.installOff=!!S.installOff;
    choice. */
 if(['full','lite'].indexOf(S.rate)<0) S.rate='full';
 S.rateSet=!!S.rateSet;
-/* Phase 29: S.pfold is the listener's MANUAL player fold —
-   'full' | 'mini' | 'pill' once they have folded by hand, null
-   while the fold has never been touched (the Phase 22 automatic
-   fold rules then, and only then). A stored value off the list
-   falls back to null: auto, never a fold the bar can't render. */
+/* Phase 29: S.pfold is the listener's MANUAL player fold — 'full' | 'mini' | 'pill' once folded by hand, null while never touched (the Phase 22 automatic rules then, and only then). A stored value off the list falls back to null. */
 if(['full','mini','pill'].indexOf(S.pfold)<0) S.pfold=null;
 /* Phase 30: the letter size grew from three steps to five
    (S · M · L · XL · XXL). The new steps keep the old sizes
@@ -1959,11 +1823,7 @@ const fmt=s=>{ s=Math.max(0,Math.floor(s||0)); const h=Math.floor(s/3600), m=Mat
   return (h>0? h+':':'') + String(m).padStart(h>0?2:1,'0') + ':' + String(ss).padStart(2,'0'); };
 
 function setLang(l){
-  /* Phase 16 (Part 5): a language switch mid-playback is seamless —
-     capture the narration position in the OLD language before
-     S.lang flips (the mapping is by paragraph, not raw seconds:
-     segment durations differ per language), then re-load the same
-     chapter in the new language at the mapped position. */
+  /* Phase 16 (Part 5): a language switch mid-playback is seamless — capture the narration position in the OLD language before S.lang flips (the mapping is by paragraph, not raw seconds), then re-load the same chapter in the new language at the mapped position. */
   const sw=(l!==S.lang && P.book && P.queue.length)? langSwitchCapture(l) : null;
   S.lang=l; save(); document.documentElement.lang=l;
   document.getElementById('langEs').classList.toggle('on', l==='es');
@@ -1994,11 +1854,7 @@ function setLang(l){
 document.getElementById('langEs').onclick=()=>setLang('es');
 document.getElementById('langEn').onclick=()=>setLang('en');
 
-/* Part 5: where is the voice, in the language about to be left?
-   The paragraph being narrated (readalong.json's timings, the same
-   convention raParaFor uses) and the fraction elapsed inside it.
-   Returns everything langSwitchApply needs after the flip, or null
-   when the book has no matching segment in the new language. */
+/* Part 5: where is the voice, in the language about to be left? The paragraph being narrated (readalong.json's timings, raParaFor's convention) and the fraction elapsed inside it. Returns what langSwitchApply needs after the flip, or null when the book has no matching segment. */
 function langSwitchCapture(newLang){
   const segA=P.queue[P.idx]; if(!segA) return null;
   const book=P.book, ch=segA.chapter, t=audio.currentTime||0;
@@ -2050,24 +1906,14 @@ function langSwitchApply(sw){
   audio.addEventListener('loadedmetadata', sv);
 }
 
-/* Phase 38: the read-along timings are READER data, not
-   first-paint data — every consumer null-guards RA (degrading
-   to the paragraph estimation), so the file never holds the
-   first render hostage. Its fetch starts with load() but is
-   never awaited: when it lands, an open reader is nudged
-   through raSetup(). */
+/* Phase 38: the read-along timings are READER data, not first-paint data — every consumer null-guards RA (degrading to the paragraph estimation), so the file never holds the first render hostage. Its fetch starts with load() but is never awaited. */
 function loadReadalong(){
   fetch('readalong.json').then(r=>r.json()).then(d=>{
     RA=d;
     if(view.name==='reader') raSetup();
   }).catch(()=>{ RA=null; });
 }
-/* Phase 41: STALE-WHILE-REVALIDATE, no wait without a cap —
-   a cached copy answers AT ONCE while a background probe
-   repaints with the fresh one; with no cache the network is
-   awaited under a hard cap (netJSON) and a stall lands as a
-   failure. A body counts only if it PARSES as JSON and lands
-   as an object, at every door — a middlebox 200 is not a book. */
+/* Phase 41: STALE-WHILE-REVALIDATE, no wait without a cap — the cache answers AT ONCE, a probe repaints fresh; no cache → the network under a hard cap (netJSON), a stall = failure. A body counts only if it PARSES as JSON and lands as an object — a middlebox 200 is not a book. */
 const DATA_TIMEOUT_MS=6000;
 const swrFresh={};   /* url -> a fresher copy a probe landed, awaiting the quiet pass */
 let swrQuiet=false;  /* true inside the quiet pass: its fetches spawn no probes */
@@ -2116,12 +1962,7 @@ async function fetchJSON(url){
   }
   return netJSON(url);
 }
-/* A fresher copy landed in the background: one quiet pass
-   (debounced across files) re-runs loadData and repaints
-   through the same setLang the retry uses — LIB is rebuilt
-   from scratch, so nothing can duplicate. The pass's own
-   fetches read the stash first and spawn no probes; its
-   failures are swallowed by design — the cached render stands. */
+/* A fresher copy landed in the background: one quiet pass (debounced) re-runs loadData and repaints through the retry's setLang — LIB rebuilt from scratch, nothing duplicates. Its failures are swallowed by design — the cached render stands. */
 function scheduleSwrRefresh(){
   if(swrTimer) return;
   swrTimer=setTimeout(async ()=>{
@@ -2133,12 +1974,7 @@ function scheduleSwrRefresh(){
     try{ setLang(S.lang); }catch(e){}
   }, 60);
 }
-/* Phase 39: the data load is its own step, separable from the
-   boot, because the shelf's retry runs it again in place.
-   Every file fails ALONE: the campaign, the cast, the shelf
-   list and each book are fetched through fetchJSON and land —
-   or don't — independently, and LIB is rebuilt from whatever
-   arrived, so a retry can never stack duplicates. */
+/* Phase 39: the data load is its own step (the shelf's retry re-runs it in place). Every file fails ALONE — campaign, cast, shelf list, each book via fetchJSON — and LIB is rebuilt from whatever arrived, so a retry never stacks duplicates. */
 async function loadData(){
   /* Phase 41: the three house files are fetched TOGETHER, not
      in a queue — under the capped fetchJSON a dead road costs
@@ -2148,23 +1984,13 @@ async function loadData(){
   const got=await Promise.all([fetchJSON('campaign.json'), fetchJSON('voices.json'), fetchJSON('library.json')]);
   CAMP=got[0];
   if(!CAMP){ try{ FB.reportError('data', 'campaign.json failed to load'); }catch(e){} }
-  /* Phase 28: the moment campaign data exists, repair the two
-     Inicio slots that render from it — a render can beat
-     load() to the screen and draw the What's New card and the
-     first-visit strip EMPTY, with nothing scheduled to redraw
-     them. The refresh fills just those slots; the closing
-     setLang render covers every other path. */
+  /* Phase 28: the moment campaign data exists, repair the two Inicio slots that render from it — a render can beat load() to the screen and draw the What's New card and the first-visit strip EMPTY, with nothing scheduled to redraw them. The refresh fills just those slots. */
   if(CAMP && curTab()==='inicio'){ newsRefresh(); fvRefresh(); }
   VOICES=got[1];
   const lib=got[2];
   const books=[];
   if(lib){
-    /* Phase 38: the books fetch in PARALLEL (they used to queue
-       one behind another); library.json's order is preserved by
-       mapping over the entries, and a book whose file is not
-       there yet still stays off the shelf. Phase 39: each book
-       travels through fetchJSON, so one book's dead fetch — or
-       dead cache — costs that book only, never the shelf. */
+    /* Phase 38/39: the books fetch in PARALLEL (library.json's order preserved by mapping); each travels through fetchJSON, so one book's dead fetch or cache costs that book only, never the shelf. A missing book file stays off the shelf. */
     const fetched=await Promise.all((lib.books||[]).map(async entry=>{
       try{ return await fetchJSON(entry.data); }catch(e){ return null; }
     }));
@@ -2202,12 +2028,7 @@ function listenPos(bookId){ const p=(S.listen[bookId]||{})[S.lang]; return p && 
 function coverOf(b){ if(!b || !b.cover) return null; return typeof b.cover==='string' ? b.cover : (b.cover[S.lang] || b.cover.es || null); }
 function coverArtOf(b){ if(!b || !b.coverUrl) return null; return typeof b.coverUrl==='string' ? b.coverUrl : (b.coverUrl[S.lang] || b.coverUrl.es || null); }
 
-/* ---------- Phase 40: WebP first, the JPG always behind it ----------
-   imgW() rewrites a .jpg path to its .webp twin (a third to a
-   half of the bytes) when the browser can decode WebP (a
-   one-time canvas probe); the data files keep naming the
-   JPGs. The listener below hands ANY WebP that fails to load
-   back to its JPG — once, flagged, never a loop. */
+/* Phase 40: WebP first, the JPG always behind it. imgW() rewrites .jpg → .webp (a third to half the bytes) when the browser decodes WebP (one-time probe); data files keep naming JPGs. A WebP that fails to load is handed back to its JPG — once, flagged, never a loop. */
 let WEBP_OK=null;
 function webpOK(){
   if(WEBP_OK!==null) return WEBP_OK;
@@ -2301,12 +2122,7 @@ function bindVoiceButtons(root){
     };
   });
 }
-/* ---------- Reading ambience: its OWN element (#amb) + the mix ----------
-   Ambience loops on its own element so the audiobook (or any
-   #music source) plays OVER it; it never joins the #music <->
-   audiobook mutual exclusion. Effective volume = S.ambVol x
-   duckFactor (DUCK 0.25 while a foreground source plays),
-   recomputed by applyAmbVolume() on every transport change. */
+/* Reading ambience: its OWN element (#amb), so the audiobook (or any #music source) plays OVER it; never in the #music <-> audiobook mutual exclusion. Volume = S.ambVol × duckFactor (0.25 under a foreground source), via applyAmbVolume() on every transport change. */
 const DUCK=0.25;
 function duckFactor(){
   const fg=(!audio.paused) || (!music.paused);
@@ -2351,11 +2167,7 @@ function toggleAmbience(){
   applyAmbVolume();
   refreshAmbienceButton();
 }
-/* Phase 15: start the bed because an engagement point was reached
-   (the reader opened, the narration started) and the preference is
-   on. A rejected play() (no gesture yet) does NOT clear the
-   preference — the bed simply starts at the next engagement point
-   that carries a gesture. The master mute always wins. */
+/* Phase 15: start the bed because an engagement point was reached (the reader opened, the narration started) and the preference is on. A rejected play() (no gesture yet) does NOT clear the preference — the bed starts at the next engagement point that carries a gesture. The master mute always wins. */
 function engageAmbience(){
   if(S.muted || !ambOn) return;
   curAmb=AMB_SRC;
@@ -2417,12 +2229,7 @@ function playFanfare(){
   music.src=FANFARE_SRC; music.play().catch(()=>{});
   refreshTrackButtons(); refreshVoiceButtons(); refreshAmbienceButton();
 }
-/* ---------- Tavern welcome: the home theme fades in on arrival ----------
-   A fresh load landing on Inicio starts music/home.mp3
-   through #music, fading 0 -> 1 over ~3s; if play() is blocked
-   before any interaction, a one-time first-touch starter runs
-   the same fade-in, then disarms. Once per page load, session
-   state only, never persisted. */
+/* Tavern welcome: a fresh load landing on Inicio starts music/home.mp3 through #music, fading 0 -> 1 over ~3s; if play() is blocked before any interaction, a one-time first-touch starter runs the same fade-in, then disarms. Once per page load, session state only. */
 let fadeTimer=null;         // the running volume ramp, if any
 let autoHomePending=false;  // a blocked attempt is waiting for the first touch
 let autoHomeSpent=false;    // this page load has used (or retired) its one attempt
@@ -2478,11 +2285,7 @@ function startHomeFade(){
 function autoHomeTouch(e){
   if(S.muted){ disarmAutoHome(); autoHomeSpent=true; return; } /* a muted house stays silent, first touch or not */
   if(autoHomeSpent || !autoHomePending) return;
-  /* A first touch ON a playback control is that control's own gesture:
-     its click handler runs the playback itself (settling the welcome on
-     the way), so the starter must not race it — e.g. toggling the
-     just-started home theme straight back off, or hijacking a voice
-     clip the visitor explicitly chose. */
+  /* A first touch ON a playback control is that control's own gesture: its click handler runs the playback itself (settling the welcome on the way), so the starter must not race it — e.g. toggling the just-started home theme back off, or hijacking a clip the visitor chose. */
   if(e && e.target && e.target.closest && e.target.closest('[data-trackbtn],[data-voicebtn],[data-ambbtn],#ambToggle,#player,#muteBtn')) return;
   disarmAutoHome();
   startHomeFade();
@@ -2534,12 +2337,7 @@ function renderWelcome(personal){
   const enter=body.querySelector('#wEnter'); if(enter) enter.onclick=()=>dismissWelcome();
   const sw=body.querySelector('#wSwitch'); if(sw) sw.onclick=()=>renderWelcome(false);
 }
-/* Phase 9/10: the welcome overlay is pinned to the
-   visualViewport's OWN rect (welcomeViewport(): offset/width/
-   height, re-applied on show, vv resize/scroll, window resize)
-   — a fixed inset:0 sheet centres against the LAYOUT viewport,
-   which shifts when a window stretches the page a few px wide.
-   While the card is open, html/body clip horizontal overflow. */
+/* Phase 9/10: the welcome overlay is pinned to the visualViewport's OWN rect (welcomeViewport(), re-applied on show/resize/scroll) — a fixed inset:0 sheet centres against the LAYOUT viewport, which shifts. While open, html/body clip horizontal overflow. */
 function welcomeViewport(){
   if(!welcomeEl || !window.visualViewport) return;
   try{
@@ -2670,12 +2468,7 @@ function voicesHTML(b){
   }).join('')+'</div>';
   return h;
 }
-/* Phase 20 (Victor's ruling): the cast's home is La partida — the
-   featured book's cast in the very same cards (voicesHTML) the
-   reader used to carry at the foot of every chapter. Clips still
-   play through the shared #music element via bindVoiceButtons
-   (renderPartida already binds them); Tlahco's no-clip wait note
-   travels with his card, as it always has. */
+/* Phase 20 (Victor's ruling): the cast's home is La partida — the featured book's cast in the same cards (voicesHTML). Clips play through the shared #music element via bindVoiceButtons; Tlahco's no-clip note travels with his card. */
 function voicesSectionHTML(){
   const b=featuredBook(); if(!b) return '';
   const inner=voicesHTML(b); if(!inner) return '';
@@ -2712,12 +2505,7 @@ function startCountdown(){
   tick(); cdTimer=setInterval(tick, 1000);
 }
 
-/* ---------- Phase 5 navigation: game-like views (windows), one at a time ----------
-   The top-level window lives in S.tab (persisted in
-   liga-biblio-v1). The old `view` object still tracks
-   shelf-vs-reader INSIDE the "libro" window. The audio player
-   is a fixed element outside #app, so it never unloads when
-   windows switch. */
+/* Mark BEFORE moving (Phase 18): this one choke point carries the read-along's keep-in-view glide AND every landing — raLandOnPara funnels followTarget, the tab-return follow, segment advances, language-switch landings, bookmark and chronicler jumps through here — so marking here marks them all. */
 const TABS=['inicio','partida','libro','cronica','comunidad'];
 const tabScroll={};
 function curTab(){ return TABS.includes(S.tab)? S.tab : 'inicio'; }
@@ -2745,12 +2533,7 @@ function goTab(tab){
      voice's paragraph outranks the remembered scroll. */
   followLanded=false;
   if(tab==='libro' && prev!=='libro') libroReturn=true;
-  /* Phase 10 (Priority 0): leaving the reader via ANY tab keeps
-     the reader alive — book, chapter, scroll and read-along
-     state intact (the Phase 7 teardown here destroyed the
-     reading session). renderApp() re-renders the open reader
-     when the libro window comes back; the highlight question
-     is solved in activeTab(), not by killing the view. */
+  /* Phase 10 (Priority 0): leaving the reader via ANY tab keeps it alive — book, chapter, scroll, read-along state intact (the Phase 7 teardown destroyed the session). renderApp() re-renders the open reader on return; the highlight is solved in activeTab(). */
   renderApp();
   const y=tabScroll[tab]||0;
   requestAnimationFrame(()=>{ if(followLanded){ followLanded=false; return; } window.scrollTo(0,y); });
@@ -2765,12 +2548,7 @@ function renderApp(){
   else if(tab==='cronica') renderCronica();
   else if(tab==='comunidad') renderComunidad();
   else {
-    /* Ph. 16/29: returning to El libro lands on the voice —
-   playerLandingTarget is the ONE computation behind every
-   Read. A playing player drives it on tab return
-   (libroReturn); a PAUSED player lands the reader too but
-   never hijacks the SHELF. Ended state yields no target;
-   the stored read position rules again. */
+    /* Ph. 16/29: returning to El libro lands on the voice — playerLandingTarget is the ONE computation behind every Read. A playing player drives it on tab return; a PAUSED player lands the reader too but never hijacks the SHELF. Ended state yields no target. */
     const ret=libroReturn; libroReturn=false;
     const pseg=(P.book && P.queue.length)? P.queue[P.idx] : null;
     const playing=!!(pseg && !audio.paused);
@@ -2792,11 +2570,7 @@ function renderApp(){
   markNav();
   syncChrome();
 }
-/* ---------- Tavern bundle (Inicio): jukebox, El tablón, guestbook peek, progress ring ----------
-   All four ride existing machinery — the board's poll teaser
-   reads the same POLL tallies as Crónica (no second voting
-   path), the peek renders the same GB.entries, the ring the
-   same S.read / S.listen state. No new storage. */
+/* Phase 13 (Part B): a followed LANDING scrolls to the narrated paragraph even inside the manual-scroll hold — within a chapter the reader's own scrolling is never fought (raMaybeScroll honours the hold), but a chapter change re-seats them on the voice's paragraph. The hold is restored untouched afterwards. */
 function featuredBook(){ return LIB.find(b=>coverOf(b)) || LIB[0] || null; }
 /* Chapters completed in the language being read: the read cursor counts the
    chapters before the current one; a stored listen position counts every
@@ -2823,12 +2597,7 @@ function bookProgress(b){
   done=Math.min(done, total);
   return {done, total, pct:Math.round(done*100/total)};
 }
-/* Phase 44: the chapter map — ONE component, two doors
-   (reader progress line + map button; player Chapters
-   pill); the orb's chapter select takes the same jump.
-   Data derived, never stored: durations from the book's
-   segment list, state from the same S.read/S.listen
-   bookProgress reads. Spoiler quarantine untouched. */
+/* Phase 38: the install kit — one honest card in Comunidad (never a banner/popup): captured beforeinstallprompt → the browser's own dialog behind one house button; iOS → the three Share-sheet steps in words; other browsers → their own menu; installed or dismissed (S.installOff) → the card does not exist. */
 function chapMapRows(b){
   const chaps=b.chapters[S.lang]||[];
   const q=(b.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
@@ -2899,12 +2668,7 @@ function closeChapSheet(){
   if(chapSheetTimer) clearTimeout(chapSheetTimer);
   chapSheetTimer=setTimeout(()=>{ chapSheetTimer=0; if(!chapSheetBook) wrap.classList.add('hidden'); }, 300);
 }
-/* The ONE jump: the page moves (setChapter) and -- unless a
-   Listen Together guest, whose voice belongs to the room -- the
-   player moves to the same chapter of the same book and
-   language, playing stays playing, paused stays paused. This is
-   the Phase 30 orb-select rule, promoted to the shared path the
-   select and the map both take. */
+/* The ONE jump: the page moves (setChapter) and — unless a Listen Together guest, whose voice belongs to the room — the player moves to the same chapter of the same book and language; playing stays playing, paused stays paused. */
 function jumpToChapter(b, n, drivePlayer){
   setChapter(b, n);
   if(!drivePlayer) return;
@@ -2982,12 +2746,7 @@ function hearthHTML(){
     +'</div></div>';
   return h;
 }
-/* ---------- Jukebox deck (Phase 6): the 13 tracks as ONE featured plaque +
-   a slim chip row. The featured track is DERIVED from the
-   shared #music state (curTrack / curAmb) — the one source of
-   truth every play surface syncs through refreshTrackButtons
-   / refreshAmbienceButton. Prev/next step the shipped order,
-   wrapping, skipping src-less entries. --- */
+/* Jukebox deck (Phase 6): the 13 tracks as ONE featured plaque + a chip row. The featured track is DERIVED from the shared #music state (curTrack / curAmb) — the one source every surface syncs through refreshTrackButtons / refreshAmbienceButton. Prev/next step the shipped order, wrapping. --- */
 let deckSel=0;
 function deckTracks(){
   if(!CAMP) return [];
@@ -3480,13 +3239,7 @@ function tvStepVelk(){
   }
   v.dx=v.x; v.dy=v.y; v.cx=v.x+TV_VELK_A[0].length*TVSC/2; v.topY=v.y;
 }
-/* Speech: (a) QUOTES — the character's verbatim
-   quote-wall lines, current language, <=64 chars (longer
-   skipped, never trimmed). (b) THREADS — status-board
-   entries concerning them, headline + status exactly as
-   written, NO guillemets. Quotes outweigh threads ~70/30.
-   Tlahco (no quotes): "..." or a thread line. Sources:
-   campaign.json only. */
+/* Speech: (a) QUOTES — verbatim quote-wall lines, current language, <=64 chars (longer skipped, never trimmed). (b) THREADS — status-board entries concerning them, exactly as written, NO guillemets. Quotes outweigh threads ~70/30. Sources: campaign.json only. */
 const TV_SPEAKERS={groto:'Groto', braunduril:'Braunduril', arlet:'Arlet', divad:'Divad'};
 function tvSpeakerName(q){ return typeof q.speaker==='string'? q.speaker : (q.speaker? q.speaker[S.lang] : null); }
 function tvQuotesFor(id){
@@ -3631,12 +3384,7 @@ function drawTavern(){
   tvR(0, 340, TVW, 2, '#4a2e1c');
   for(let fx=20; fx<TVW; fx+=42) tvR(fx, 342, 1, 42, '#120a05');
   tvR(106, 341, 124, 11, '#6e3a2e'); tvR(106, 341, 124, 1, '#8a5a2e'); /* fireside rug */
-  /* Phase 22: the headroom (y 0–144) is high tavern wall — two
-     ceiling beams, a lantern and herb bundles hanging from the
-     lower one, and a feast garland swagged between them. Drawn
-     in device coordinates (this band is NEW space; the room
-     below was shifted down whole by TVDY, never stretched).
-     Velken's flight ceiling (orbit y≈30) rides under the beam. */
+  /* Phase 22: the headroom (y 0–144) is high tavern wall — beams, a lantern, herb bundles, a garland. Drawn in device coordinates (NEW space; the room below shifted down whole by TVDY, never stretched). Velken's flight ceiling (y≈30) rides under the beam. */
   tvR(0, 52, TVW, 9, '#1c110a'); tvR(0, 52, TVW, 2, '#4a2e1c');
   tvR(0, 116, TVW, 10, '#1c110a'); tvR(0, 116, TVW, 2, '#4a2e1c');
   tvR(88, 61, 3, 14, '#3a2415'); tvR(83, 75, 13, 7, '#4d7038'); tvR(85, 82, 9, 6, '#3d5c2c'); /* herbs off the top beam */
@@ -3733,12 +3481,7 @@ function drawTavern(){
   }
   tvDrawParts();
 }
-/* Phase 50: hearth life — embers rise off the fire (x 30–85,
-   y 330, the hearth's own mouth) and dust motes drift in the
-   window light. tvUpdate runs only inside the loop — never
-   hidden, never off-tab, never under reduced motion — so the
-   still scene stays still and the counts stay small on
-   purpose: at most a dozen embers, nine motes. */
+/* Phase 50: hearth life — embers rise off the fire (x 30–85, y 330) and dust motes drift in the window light. tvUpdate runs only inside the loop (never hidden, off-tab, or under reduced motion); counts stay small on purpose: ≤12 embers, 9 motes. */
 function tvParts(){
   const P=tav.parts, tk=tav.tick;
   let ne=0, nd=0;
@@ -3847,12 +3590,7 @@ function renderGBPeek(){
   if(tz && GB.entries.length) tz.textContent=(GB.entries[0].name||'')+' · '+String(GB.entries[0].message||'').slice(0,42);
 }
 
-/* The tavern stage (Phase 10; HERO since Phase 22): Inicio opens
-   with the room itself — plaque header, the framed living room
-   (canvas 512×384), the MANTEL bar under the frame, the Listen
-   Together plaque and the tap hint — one piece of furniture.
-   The canvas + bubble are decorative (aria-hidden; every bubble
-   line also lives on the Crónica wall). */
+/* The tavern stage (Phase 10; HERO since Phase 22): Inicio opens with the room — plaque header, the framed living room (canvas 512×384), the MANTEL bar, the LT plaque, the tap hint — one piece of furniture. Canvas + bubble are decorative (aria-hidden; every bubble line also lives on the Crónica wall). */
 function tavernHTML(){
   return '<section class="tavernstage hero">'
     +'<div class="tavern-head"><span class="tavern-plaque">'+esc(t().tavern)+'</span></div>'
@@ -3861,12 +3599,7 @@ function tavernHTML(){
     +ltEntryHTML()
     +'<p class="tavern-hint">'+esc(t().tavernHint)+'</p></section>';
 }
-/* Phase 22: the EVENING STACK — the prediction, the open
-   threads and El tablón (quote of the day + poll teaser)
-   composed as ONE framed group with hairline dividers, in
-   Victor's Phase 20 order (prediction above the threads; the
-   tablón closes the group). Each part keeps its own renderer
-   and ids — framing, not a rewrite. */
+/* Phase 43: connection picks the audio door — behind Firebase, wifi/wired draws from GitHub, cellular/absent from Firebase; behind GitHub, local leads and the walk crosses to Firebase before Drive. A failed cross-door base is down for the SESSION (doorDown, never persisted). Downloads never cross (dlKey/segFile). */
 function eveningStackHTML(){
   const pred=predictionHTML(true), quests=questsHTML(), board=boardHTML();
   if(!pred && !quests && !board) return '';
@@ -3876,12 +3609,7 @@ function eveningStackHTML(){
     +(board? '<div class="stack-part stack-board">'+board+'</div>':'')
     +'</div>';
 }
-/* Phase 24: the guided first visit — for a company
-   identity not finished with it, Inicio carries ONE slim
-   three-step strip; each step checks off from the ACTION
-   itself (clip, wall visit/lightbox, vote). State per
-   identity in S.fv; guests and the DM never see it. All
-   done → one congratulatory line, then it retires. */
+/* Phase 25: Listen Together, elegantly — a STATUS LINE at rest and a BOTTOM SHEET for the work. The sheet floats ABOVE the chrome: fixed, on --chrome-h, never in the layout flow. Comunidad keeps the full panel inline (Phase 20). */
 function fvChar(){
   if(!S.identity || S.identity==='guest' || S.identity==='dm') return null;
   return ((CAMP&&CAMP.characters)||[]).find(c=>c.id===S.identity) || null;
@@ -4006,12 +3734,7 @@ function fvGo(step){
   }
 }
 
-/* Phase 46: the house fold — every SECONDARY section wears
-   ONE component (foldSecHTML/foldHeadHTML/bindFolds); body
-   tucks, never display:none; choice persists in S.folds and
-   manual beats automatic. Primary content and mid-task
-   controls (grade form, LT, sign-in, gates) never fold.
-   Inventory: BUILD-NOTES Ph. 46. */
+/* Phase 46: the house fold — every SECONDARY section wears ONE component (foldSecHTML/foldHeadHTML/bindFolds); body tucks, never display:none; choice persists in S.folds, manual beats automatic. Primary content and mid-task controls never fold. */
 const FOLD_DEFAULTS={ quests:false, board:false, deck:true, roadmap:true,
                       gbpeek:false, npcs:false, voices:false, quotes:true, newsarchive:true };
 function foldIs(id){
@@ -4055,13 +3778,7 @@ function foldOpen(id, root){
 window.__p46Test={ folds:{ state:()=>S.folds, is:foldIs, defaults:Object.assign({}, FOLD_DEFAULTS) },
   dm:{ uid:()=>FB.dmUid, isSelf:()=>FB._dmIsSelf(), hold:()=>FB._statHold.length, resolve:()=>FB.dmResolve() } };
 
-/* Phase 27/45: What's New — campaign.json `changelog`
-   (newest first; a version without notes doesn't ship).
-   Inicio shows the newest entry in a FOLDING card (real
-   button head; S.newsFold beats every default; a newer
-   version never unfolds it, only lights the Nuevo tag);
-   the archive lives in Comunidad; the footer tag jumps
-   to it. */
+/* Phase 27/45: What's New — campaign.json `changelog` (newest first; a version without notes doesn't ship). Inicio shows the newest entry in a FOLDING card (S.newsFold beats every default; a newer version never unfolds it, only lights the Nuevo tag); the archive lives in Comunidad. */
 function newsEntries(){ return (CAMP && Array.isArray(CAMP.changelog))? CAMP.changelog : []; }
 function newsLatest(){ const l=newsEntries(); return l.length? l[0] : null; }
 function newsNotes(e){ return (e && e.notes && (e.notes[S.lang] || e.notes.es)) || []; }
@@ -4147,12 +3864,7 @@ function goNewsArchive(){
   }));
 }
 
-/* Phase 45: since your last visit — once per load,
-   sylvCompute reads the PREVIOUS S.lastVisit {t, shell,
-   prog} and derives changes from local data (changelog
-   entries newer than that shell; furthest-advanced book),
-   THEN rewrites the record. Nothing changed → no strip.
-   Inicio only; ✕ is session-only. */
+/* Phase 45: since your last visit — once per load, sylvCompute reads the PREVIOUS S.lastVisit {t, shell, prog} and derives changes from local data (changelog entries newer than that shell; furthest-advanced book), THEN rewrites the record. Nothing changed → no strip. Inicio only. */
 let SYLV=null;        /* this load's strip: {news:[v,...], book:{pct}|null}; null = nothing to say */
 let sylvGone=false;   /* the ✕ — this visit only */
 let visitDone=false;  /* the record is written once per load */
@@ -4204,12 +3916,7 @@ window.__p45Test={ newsFold:()=>S.newsFold, newsFolded:newsFolded, newsUnseen:ne
 function renderInicio(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  /* Phase 22 (Victor): Inicio is composed as a room, not a queue —
-     the TAVERN is the hero (stage + mantel + Listen Together
-     plaque, one unit), then the EVENING STACK (prediction →
-     threads → El tablón; the hard order tavern → prediction →
-     threads is preserved), the deck, the grading plaque, and a
-     FOOTER ROW. Navigation lives solely in the chrome. */
+  /* Phase 22: Inicio is a room, not a queue — TAVERN hero (stage + mantel + LT plaque, one unit), then the EVENING STACK (prediction → threads → El tablón; hard order), the deck, the grading plaque, a FOOTER ROW. Navigation lives solely in the chrome. */
   let html=tavernHTML()+'<div id="sylvSlot">'+sylvHTML()+'</div>'+'<div id="newsSlot">'+newsCardHTML()+'</div>'+'<div id="fvSlot">'+fvHTML()+'</div>'+eveningStackHTML()+deckHTML()+gradeSectionHTML()
     +'<div class="footrow">'+roadmapHTML(true)+gbPeekHTML()+'</div>';
   app.innerHTML=html;
@@ -4240,12 +3947,7 @@ function renderInicio(){
 function renderPartida(){
   FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  /* Phase 10: the open-threads board moved to Inicio, under the
-     tavern stage (its lines also feed the tavern's bubbles);
-     Phase 19: the campaign diary LEFT for the owner's Player
-     Corner — only the shared-entry mirror remains here
-     (renderDiaryMirrors). Phase 20: LAS VOCES sits with the
-     company in La partida, after the cards and NPC gallery. */
+  /* Phase 10/19/20: the open-threads board lives on Inicio under the tavern (its lines feed the bubbles); the diary LEFT for the owner's Corner (only the shared mirror remains, renderDiaryMirrors); LAS VOCES sits in La partida, after the cards and NPC gallery. */
   app.innerHTML=charsHTML()+npcsHTML()+voicesSectionHTML();
   bindFolds(app);
   bindTrackButtons(app);
@@ -4283,11 +3985,7 @@ function renderComunidad(){
   bindGuestbook();
   animIn();
 }
-/* ---------- Roadmap: "En camino / On the way" (data: campaign.json) ----------
-   The players' incoming-changes board, data-driven from
-   CAMP.roadmap — {es, en, status} with status soon | progress
-   | always | done (`done` wears a filled-gold pill) — so new
-   promises are data edits. Renders COMPACT on Inicio. */
+/* Roadmap: "En camino / On the way" (data: campaign.json) — the players' incoming-changes board, data-driven from CAMP.roadmap {es, en, status} with status soon | progress | always | done (`done` wears a filled-gold pill). Renders COMPACT on Inicio. */
 function roadmapHTML(compact){
   const items=(CAMP&&CAMP.roadmap)||[];
   if(!items.length) return '';
@@ -4367,11 +4065,7 @@ function questsHTML(){
   const teaser=CAMP.quests.slice(0,2).map(q=>q.title[S.lang]).join(' · ');
   return foldSecHTML('quests', t().quests, teaser, body);
 }
-/* Phase 11 quote gallery: each quote's illustration (campaign.json's
-   per-quote `img`, in quote-wall order) rides its card as a small
-   framed thumbnail; tapping it opens the lightbox below. The tablón's
-   quote of the day is the same quote object, so it gets the same
-   thumbnail (and the same lightbox) there. */
+/* Phase 11 quote gallery: each quote's illustration (campaign.json's per-quote `img`, in quote-wall order) rides its card as a small framed thumbnail; tapping opens the lightbox below. The tablón's quote of the day is the same quote object, same thumbnail, same lightbox. */
 function quoteThumbHTML(q, qi){
   if(!q || !q.img) return '';
   return '<button type="button" class="qthumb" data-qimg="'+qi+'" aria-label="'+esc(t().viewImage)+'"><img src="'+esc(imgW(q.img))+'" alt="" loading="lazy" decoding="async"></button>';
@@ -4399,12 +4093,7 @@ function quotesHTML(){
   return foldSecHTML('quotes', t().quotes, teaser, body);
 }
 
-/* ---------- Quote lightbox ----------
-   One painting at a time, full-screen over a walnut backdrop; the
-   verbatim line and its attribution sit beneath the frame. Open from
-   any [data-qimg] thumbnail (Crónica wall, tablón). Dismissal: the
-   ✕, a tap on the backdrop itself, Esc, or a downward swipe. While
-   open, .lb-open scroll-locks the page behind it. */
+/* Quote lightbox: one painting, full-screen over walnut; the verbatim line + attribution beneath the frame. Open from any [data-qimg] thumbnail. Dismissal: ✕, backdrop tap, Esc, downward swipe. While open, .lb-open scroll-locks the page. */
 const lbEl=document.getElementById('lightbox');
 let lbIsOpen=false, lbTouchY=null, lbCurrent=-1;
 function openLightbox(qi){
@@ -4461,12 +4150,7 @@ function npcsHTML(){
   return foldSecHTML('npcs', t().npcs, teaser, body);
 }
 
-/* Reader controls: the gold orb + panel (Phase 10).
-   Present only while the reader is open; a genuine PAGE
-   scroll collapses it at once (own scrolls exempt via
-   markProgScroll), as do outside tap and Esc. Phase 20:
-   30s idle of TOTAL non-interaction; a standing wish
-   (ctlWanted) per book restores the panel as left. */
+/* Reader controls: the gold orb + panel (Phase 10). Present only while the reader is open; a genuine PAGE scroll collapses it at once (own scrolls exempt via markProgScroll), as do outside tap and Esc. Phase 20: 30s idle of TOTAL non-interaction; ctlWanted per book restores it as left. */
 const ctlEl=document.getElementById('readerCtl');
 const ctlOrb=document.getElementById('ctlOrb');
 const ctlPanel=document.getElementById('ctlPanel');
@@ -4534,12 +4218,7 @@ document.addEventListener('pointerdown', e=>{
   else ctlClose();
 }, {passive:true});
 document.addEventListener('keydown', e=>{ if(ctlOpen && (e.key==='Escape' || e.key==='Esc')) ctlClose(); });
-/* Phase 33: the panel's four sections and their fold state.
-   The tidy state — Escuchar open, the rest folded — is what a
-   FRESH BOOK presents; within one book the reader's own folds
-   persist in S.ctlSecs. ctlFillBook is how ctlFill knows a
-   fill belongs to a new book: a chapter change or a language
-   switch re-fills the SAME book and keeps the folds. */
+/* Phase 33: the panel's four sections + fold state. The tidy state (Escuchar open, rest folded) is what a FRESH BOOK presents; within one book the folds persist in S.ctlSecs. ctlFillBook marks a new book's fill; a chapter/language change re-fills the SAME book and keeps the folds. */
 const CTL_SECTIONS=['listen','reading','offline','yours'];
 let ctlFillBook=null;
 function ctlSecsDefault(){ return {listen:true, reading:false, offline:false, yours:false}; }
@@ -4583,12 +4262,7 @@ function ctlFill(b, ch){
     +(hasSeg? '<button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button>':'')
     +'<button class="ctlx" id="ctlCloseBtn" type="button" aria-label="'+esc(t().closeLbl)+'">✕</button></div>'
     +'<div class="ctlbody">'
-    /* Phase 33/36: the orb panel body is four folded
-   sections — Escuchar, Lectura, Sin conexión, Tus cosas
-   (same controls, hooks, order; tuck rules at .ctlPanel).
-   Phase 36 moved the ambience pair from Lectura up into
-   Escuchar — a listening control (it ducks under the
-   narration); folded in Lectura it read as hidden. */
+    /* Phase 23: a MANUAL segment change also arms a one-shot deferred (350ms) verification of the reader follow — the inline check was caught lost on a real phone (audio on ch. 2, text on ch. 1). Previous: past 8s restarts the segment; at its start, steps to the previous one. */
     + ctlSecHead('listen', t().secListen)
     +'<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>'
     /* Phase 26: the listening speed — all six rates as a segmented
@@ -4637,12 +4311,7 @@ function ctlFill(b, ch){
     +[['pergamino',t().themeParch],['noche',t().themeNight]].map(o=>'<button type="button" class="segbtn'+(S.rtheme===o[0]?' on':'')+'" data-ctheme="'+o[0]+'" aria-pressed="'+(S.rtheme===o[0]?'true':'false')+'">'+esc(o[1])+'</button>').join('')+'</div></div>'
     +'</div></div>'
     + ctlSecHead('offline', t().dlTitle)
-    /* Phase 31: offline downloads — one row per chapter of the
-       open book and language: its size before it lands (≈, from
-       the chapter's minutes at 128 kbps) and its true size once
-       it lives on the device, with the way back out (Quitar)
-       always beside it. dlRenderList fills the rows; dlScan
-       reads the cache the moment the panel is built. */
+    /* Phase 31: offline downloads — one row per chapter: size before it lands (≈, minutes × 128 kbps), true size once on the device, the way back out (Quitar) always beside it. dlRenderList fills rows; dlScan reads the cache at panel build. */
     +'<div class="dlnote">'+esc(t().dlNote)+'</div>'
     +'<div class="dllist" id="dlList"></div>'
     +'<div class="dltotal" id="dlTotal"></div>'
@@ -4728,12 +4397,7 @@ function ctlFill(b, ch){
   refreshAmbienceButton();
 }
 
-/* ---------- Phase 30: the letter size, five steps ----------
-   S.font indexes FONTSTEPS (S · M · L · XL · XXL); the sheet's
-   --fs is 1.06 × the step. A step change applies LIVE — the
-   property is re-set on the open sheet in place: no re-render,
-   no lost scroll, and the read-along's word spans are never
-   rebuilt, so the wrapped text stays byte-identical. */
+/* Phase 30: the letter size, five steps. S.font indexes FONTSTEPS (S · M · L · XL · XXL); --fs is 1.06 × the step. Changes apply LIVE in place: no re-render, no lost scroll, word spans never rebuilt — the wrapped text stays byte-identical. */
 function fontFs(){ return (1.06*FONTSTEPS[S.font])+'rem'; }
 function applyFontStep(){
   const body=document.querySelector('.chapter-body'); if(!body) return;
@@ -4758,12 +4422,7 @@ function fontSync(){
   if(fu) fu.disabled=S.font>=FONTSTEPS.length-1;
 }
 
-/* ---------- Phase 16: reader comfort pack ----------
-   Three choices, persisted in liga-biblio-v1 (S.rfont / S.rlh /
-   S.rtheme), applied as CLASSES on .chapter-body — a tap
-   re-dresses the open sheet in place: no re-render, no lost
-   scroll, no read-along unwrap. The defaults ARE the
-   pre-Phase-16 look; Noche is a class, not a media query. */
+/* Phase 16: reader comfort pack — three choices persisted in liga-biblio-v1 (S.rfont / S.rlh / S.rtheme), applied as CLASSES on .chapter-body: a tap re-dresses the open sheet in place (no re-render, no lost scroll, no unwrap). The defaults ARE the pre-Phase-16 look; Noche is a class, not a media query. */
 function comfortCls(){
   return (S.rfont==='sans'?' rf-sans':S.rfont==='dys'?' rf-dys':'')
        + (S.rlh==='c'?' rlh-c':S.rlh==='w'?' rlh-w':'')
@@ -4780,13 +4439,7 @@ function ctlComfortSync(){
   sync('data-cfont', S.rfont); sync('data-clh', S.rlh); sync('data-ctheme', S.rtheme);
 }
 
-/* Phase 16: bookmarks {id, book, lang, chapter, para,
-   excerpt, note, ts, upd} — para indexes the chapter's
-   <p> stream (same indexing as read-along/chronicler).
-   Persist in S.bookmarks (+ S.bmGone tombstones); sync via
-   FB to bookmarks/{uid} when up. The affordance is a
-   RIBBON BUTTON per paragraph — never long-press or
-   paragraph taps. */
+/* Phase 16: bookmarks {id, book, lang, chapter, para, excerpt, note, ts, upd} — para indexes the chapter's <p> stream (as read-along/chronicler). Persist in S.bookmarks (+ S.bmGone tombstones); sync via FB to bookmarks/{uid}. The affordance is a RIBBON BUTTON per paragraph — never long-press. */
 const BM_RIBBON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V21l-5-4.2L7 21z"/></svg>';
 let bmEditId=null;
 function bmId(){ return 'bm'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36); }
@@ -4942,12 +4595,7 @@ function mergeBmCloud(cloud){
   if(view.name==='reader'){ bmDecorate(); bmRenderList(); bmMarkBtnSync(); }
 }
 
-/* Phase 16: Ask the chronicler — search over every
-   finalized book, current language. Lazy index from the
-   shelf's book JSONs: one entry per paragraph, plain text
-   + a diacritic-free twin with a char map back to source,
-   so "cancion" finds "canción" and snippets bold the
-   ORIGINAL letters. A hit opens book/chapter/paragraph. */
+/* Phase 16: Ask the chronicler — search over every finalized book, current language. Lazy index from the book JSONs: one entry per paragraph, plain text + a diacritic-free twin with a char map back, so "cancion" finds "canción" and snippets bold the ORIGINAL letters. */
 let chronIdx=null, chronIdxLang=null;
 function chronNormMap(s){
   let n=''; const map=[];
@@ -5061,12 +4709,7 @@ window.__p17Test={
   share:{ draw:drawShareCard, wrap:shareWrap, quote:shareQuote }
 };
 
-/* DM's Corner (Ph. 18; gate rebuilt Ph. 32): renders
-   ONLY for the DM identity; NO grades fetched until the
-   gate opens. The claim lives in config/dm {uid, email,
-   claimedAt} of a real ACCOUNT (FB.isGoogle) — no PIN, no
-   device (Phase 18's PIN locked Victor out). Anonymous-era
-   claims may be claimed over; owner can TRANSFER/RELEASE. */
+/* DM's Corner (Ph. 18; gate rebuilt Ph. 32): renders ONLY for the DM identity; NO grades fetched until the gate opens. The claim lives in config/dm {uid, email, claimedAt} of a real ACCOUNT (FB.isGoogle) — no PIN, no device. Anonymous-era claims may be claimed over; owner can TRANSFER/RELEASE. */
 const DM={cfg:null, load:'idle', open:false, grades:null, err:'', claims:null, importMsg:'',
           transferMsg:'', releaseArm:false, signals:null};
 /* A config/dm doc counts as an ACCOUNT claim only in the new
@@ -5196,12 +4839,7 @@ function renderDM(){
     btn.onclick=()=>{ FB.cnRelease(btn.getAttribute('data-dmrelease')); DM.claims=null; renderDM(); dmLoadClaims(); };
   });
 }
-/* Phase 32: claim, accept, transfer and release all write the
-   ONE config/dm doc through FB.dmWriteCfg / FB.dmDeleteCfg, and
-   every one waits for the write's own answer — a denied write
-   (the old rules still live, a dropped connection) surfaces the
-   honest error and changes nothing on screen. Success is only
-   ever painted from a write that landed. */
+/* Phase 32: claim, accept, transfer and release write the ONE config/dm doc via FB.dmWriteCfg / FB.dmDeleteCfg, each waiting for the write's own answer — a denied write surfaces the honest error and changes nothing on screen. Success is painted only from a write that landed. */
 function dmDoClaim(){
   if(!FB.isGoogle) return;
   DM.err='';
@@ -5543,13 +5181,7 @@ function renderShelf(){
 }
 
 function readPos(bookId){ const p=(S.read[bookId]||{})[S.lang]; return p? p.ch : 1; }
-/* Phase 29: EVERY Read entry point lands by the one
-   rule — shelf Leer, book cards, bookmark openers,
-   Continue, the El libro tab return all open through here
-   or the same target. Player holds THIS book (playing or
-   paused, not ended) → the AUDIO's live position. A
-   caller-set followTarget (bookmark/chronicler jump)
-   outranks it; never overwritten here. */
+/* Phase 29: EVERY Read entry point lands by the one rule. Player holds THIS book (playing/paused, not ended) → the AUDIO's live position. A caller-set followTarget (bookmark/chronicler jump) outranks it; never overwritten here. */
 function openReader(bookId){
   FB.stat('book_open'); FB.stat('book_open_'+bookId); /* Phase 35: the tavern counts its doors */
   if(!followTarget){
@@ -5662,22 +5294,13 @@ window.addEventListener('scroll', ()=>{
 
 /* ---------- Player ---------- */
 const playerEl=document.getElementById('player');
-/* Chrome geometry (Phase 9): the fixed bottom chrome is ONE
-   combined unit — tab bar docked on the open player — and the
-   pair's COMBINED height is published as --chrome-h on :root;
-   the footer's bottom padding is calc(var(--chrome-h) + 1rem),
-   so every window's last line clears the chrome. --top-h
-   publishes the sticky topwrap's height. */
+/* Chrome geometry (Phase 9): the fixed bottom chrome is ONE combined unit (tab bar docked on the open player); its COMBINED height is published as --chrome-h, the footer's bottom padding is calc(var(--chrome-h) + 1rem), and --top-h publishes the topwrap's height. */
 function syncChrome(){
   const mb=document.getElementById('mainMenu'); if(!mb) return;
   const tw=document.querySelector('.topwrap');
   if(tw) document.documentElement.style.setProperty('--top-h', tw.offsetHeight+'px');
   const playerOpen=!playerEl.classList.contains('hidden');
-  /* Phase 29: the player's fold decides what it contributes to
-     the dock. FULL and MINI sit in the bar and the tab bar docks
-     on top of them; the PILL floats above the chrome like the
-     reader orb and contributes nothing — the bar docks at the
-     screen's edge and the bubble rides --chrome-h from there. */
+  /* Phase 29: the player's fold decides what it contributes to the dock. FULL and MINI sit in the bar and the tab bar docks on top; the PILL floats above the chrome like the reader orb and contributes nothing — the bar docks at the screen's edge. */
   const pFoldCls=playerEl.classList.contains('pill')? 'pill' : playerEl.classList.contains('mini')? 'mini' : 'full';
   const dockH=(playerOpen && pFoldCls!=='pill')? (playerEl.offsetHeight||0) : 0;
   let chrome=0;
@@ -5701,21 +5324,10 @@ function syncChrome(){
   document.documentElement.style.setProperty('--tab-h', (window.innerWidth<720? (mb.offsetHeight||0) : 0)+'px');
 }
 window.addEventListener('resize', syncChrome);
-/* Phase 10 (Priority 0): the dock is only as good as the LAST
-   measurement of the player, whose height settles late. Three
-   nets keep it honest: a rAF re-measure after the player shows,
-   a re-measure when playback starts, and this ResizeObserver —
-   ANY later height change re-docks the nav at once. The
-   observer cannot loop: syncChrome never resizes the player. */
+/* Phase 10 (Priority 0): the dock is only as good as the LAST measurement of the player. Three nets: rAF re-measure after the player shows, one at playback start, and this ResizeObserver. It cannot loop: syncChrome never resizes the player. */
 if(window.ResizeObserver){ try{ new ResizeObserver(()=>syncChrome()).observe(playerEl); }catch(e){} }
 
-/* Chrome steps aside (Phase 22): ONE boolean
-   (chromeAway) → chromeApply() → .chrome-away + topwrap
-   margin. Tab bar and player slide together — except
-   while playing, when the player folds to MINI. Own
-   scrolls never flap it (progScrollActive); NEVER hides
-   while welcome/panel/lightbox/LT sheet/field is up
-   (chromeBlocked). */
+/* Chrome steps aside (Phase 22): ONE boolean (chromeAway) → chromeApply(). Tab bar and player slide together — except while playing, when the player folds to MINI. NEVER hides while welcome/panel/lightbox/LT sheet/field is up (chromeBlocked). */
 var chromeAway=false, chromeLastY=0;
 /* Phase 23: chrome toggling discipline — answering scroll
    events read as the OPPOSITE direction (the blink). Guards:
@@ -5768,12 +5380,7 @@ function chromeShow(){
   if(!chromeAway) return;
   chromeAway=false; chromeApply();
 }
-/* Phase 23: the reader-playback freeze — while the narration
-   is playing with El libro active, scroll-driven toggles are
-   suspended entirely: the mini-strip is the resting state and
-   the furniture does not move mid-chapter. Pausing hands the
-   toggling discipline back. (Blocked states and the top still
-   restore first — checked before the freeze.) */
+/* Phase 23: the reader-playback freeze — while narration plays with El libro active, scroll-driven toggles are suspended: the mini-strip rests, furniture does not move mid-chapter. Pausing hands the discipline back. (Blocked states and the top restore first.) */
 function chromeFrozen(){
   if(curTab()!=='libro') return false;
   if(playerEl.classList.contains('hidden')) return false;
@@ -5782,13 +5389,7 @@ function chromeFrozen(){
 window.addEventListener('scroll', ()=>{
   const y=window.scrollY||0, dy=y-chromeLastY;
   chromeLastY=y;
-  /* Positional restores BEFORE the fence (Phase 23): a
-     flip stamps the fence ~450ms, but a modal opening or
-     reaching the very top inside that window must still
-     restore the furniture — Phase 22's safety rules
-     outrank the fence (a hide's own echo can't counterfeit
-     them: a hide needs y>140, its echo never reaches
-     y<=8). */
+  /* Positional restores BEFORE the fence (Phase 23): a flip stamps the fence ~450ms, but a modal opening or reaching the very top inside that window must still restore the furniture — Phase 22's safety rules outrank the fence (a hide needs y>140; its echo never reaches y<=8). */
   if(chromeBlocked()){ chromeAcc=0; chromeAccDir=0; chromeShow(); return; }
   if(y<=8){ chromeAcc=0; chromeAccDir=0; chromeShow(); return; }
   if(progScrollActive()) return; /* a landing/glide in flight: not the reader's hand */
@@ -5842,20 +5443,10 @@ audio.addEventListener('ended', ()=>chromeApply());
    fight a manual choice. */
 function foldEffective(){
   if(S.pfold) return S.pfold;
-  /* Phase 30: in AUTO the chrome stepping aside folds the
-     player to its MINI strip — docked and visible — whether
-     the voice is playing or paused. (Phase 22 let a paused
-     FULL player slide away with the chrome; the live audit
-     found a listener who scrolled to read had NO controls
-     left. The strip is the resting state now.) */
+  /* Phase 30: in AUTO the chrome stepping aside folds the player to its MINI strip — docked and visible — playing or paused. (Phase 22 let a paused FULL player slide away with the chrome; a listener who scrolled to read had NO controls left. The strip is the resting state now.) */
   return chromeAway? 'mini' : 'full';
 }
-/* Phase 30: a FRESH listen — the shelf's Escuchar, the orb's
-   "Escuchar este capítulo" — is a new beginning, and a
-   persisted fold must never greet it folded: the manual fold
-   is handed back to the automatic rule (whose resting face is
-   FULL), so the player stands open for the new listen.
-   Resume/continue paths do NOT call this. */
+/* Phase 30: a FRESH listen (the shelf's Escuchar, the orb's "Escuchar este capítulo") is a new beginning: the manual fold is handed back to the automatic rule (resting face FULL), so the player stands open for it. Resume/continue paths do NOT call this. */
 function resetFoldForFreshListen(){
   if(S.pfold===null){ playerFoldRender(); return; }
   S.pfold=null; save();
@@ -5908,13 +5499,7 @@ function findSync(){
     cb.setAttribute('aria-label', t().chapMap); }
 }
 
-/* One landing for every Read (Phase 29): when the
-   reader opens the book loaded in the player (playing OR
-   paused mid-book), land on the AUDIO's live position —
-   chapter, paragraph, live word — NOT the stored reading
-   position. Stored rules only when the player holds
-   another book, nothing, or has FINISHED. 0:00 lands at
-   the chapter start (para:-1). */
+/* One landing for every Read (Phase 29): the reader opens the player's book → land on the AUDIO's live position (chapter, paragraph, live word), NOT the stored position. Stored rules only when the player holds another book, nothing, or has FINISHED. 0:00 → chapter start (para:-1). */
 function playerLandingTarget(bookId){
   if(!P.book || P.book.id!==bookId || !P.queue || !P.queue.length) return null;
   if(audio.ended) return null;
@@ -5940,13 +5525,7 @@ function landOnPlayerPosition(){
   raHoldUntil=0; raUpdate(true);
   return true;
 }
-/* Find me in the book (Phase 29): the player bar's
-   Find-me button (and MINI's title) — take me to where
-   the voice is, with word mode ON if it was off
-   (persisted, setRaWord) and the exact current word lit.
-   Paused: the landing lights the word at the paused
-   clock (raUpdate(true)). LT guests follow the room's
-   position, no special case. */
+/* Find me in the book (Phase 29): the player bar's Find-me button (and MINI's title) — take me to where the voice is, word mode ON if it was off (persisted, setRaWord), the exact current word lit. Paused: the landing lights the word at the paused clock (raUpdate(true)). LT guests follow the room. */
 function findInBook(){
   if(!P.book || !P.queue || !P.queue.length) return;
   if(!playerLandingTarget(P.book.id)) return; /* the ended state: nothing to find */
@@ -6050,13 +5629,7 @@ function loadSegment(i, atTime, autoplay){
   }
   ltOnSegment(); /* Phase 17: a host's room follows every segment change */
 }
-/* The reader follows the voice (Ph. 13/23): a segment
-   loads whose chapter differs from the one on screen —
-   and the reader is the visible Libro window for THIS
-   book — the reader turns to the voice's chapter and
-   lands on the narrated paragraph. Behind another window
-   or another book, nothing is churned. The re-render is
-   renderReader (ctlWanted respected). */
+/* Phase 3: one small data layer (FB) over Firestore + anonymous auth. EVERYTHING here is optional sugar: if the SDK is blocked or anything throws, FB.ok stays false and the site behaves exactly as before — localStorage remains what the UI reads; the cloud is only a sync copy. */
 function followVoiceChapter(seg, i, atTime){
   if(!seg || !P.book) return;
   if(view.name==='reader' && view.bookId===P.book.id && curTab()==='libro' && seg.chapter!==view.ch){
@@ -6064,12 +5637,7 @@ function followVoiceChapter(seg, i, atTime){
     renderReader(P.book.id, false);
   }
 }
-/* Phase 23: a MANUAL segment change also arms a one-shot
-   deferred (350ms) verification of the reader follow — the
-   inline check was caught lost on a real phone (audio on
-   ch. 2, text on ch. 1, nothing re-synced until the next
-   boundary). Previous: past 8s restarts the segment; at
-   its start, steps to the previous one. */
+/* Phase 23: a MANUAL segment change arms a one-shot deferred (350ms) verification of the reader follow — the inline check was caught lost on a real phone. Previous: past 8s restarts the segment; at its start, steps to the previous one. */
 let manualFollowTimer=0;
 function armManualFollow(){
   if(manualFollowTimer) clearTimeout(manualFollowTimer);
@@ -6142,12 +5710,7 @@ document.getElementById('pFind').onclick=()=>{ findInBook(); };
 document.getElementById('pChaps').onclick=()=>{ if(P.book) openChapSheet(P.book); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
-/* Playback speed (Phase 26): the rate belongs to
-   #audio ALONE (#music/#amb/clips untouched; nothing sets
-   preservesPitch=false). S.speed persists; loadSegment
-   stamps it on every load; setSpeed applies at once.
-   Read-along needs no re-timing (maps key off
-   currentTime). Two faces via speedSync(). LT: LOCAL. */
+/* Playback speed (Phase 26): the rate belongs to #audio ALONE (#music/#amb/clips untouched; nothing sets preservesPitch=false). S.speed persists; loadSegment stamps it on every load; setSpeed applies at once. Two faces via speedSync(). LT: LOCAL. */
 function speedBase(){ return SPEED_RATES.indexOf(S.speed)>=0? S.speed : 1; }
 function speedText(r){ return String(r)+'×'; }
 function applySpeed(){ audio.playbackRate=speedBase(); }
@@ -6196,12 +5759,7 @@ function segFile(seg){
   if(rateMode()!=='lite') return seg.src;
   return seg.src.replace(/\.mp3($|[?#])/i, '-64.mp3$1');
 }
-/* Phase 43: connection picks the audio door — behind
-   Firebase, wifi/wired draws from GitHub, cellular/absent
-   (iPhone) from Firebase; behind GitHub, local leads and
-   the walk crosses to Firebase before Drive. A failed
-   cross-door base is down for the SESSION (doorDown, never
-   persisted). Downloads never cross (dlKey/segFile). */
+/* Phase 16: Ask the chronicler — search over every finalized book, current language. Lazy index from the book JSONs: one entry per paragraph, plain text + a diacritic-free twin with a char map back, so "cancion" finds "canción" and snippets bold the ORIGINAL letters. */
 const DOOR_GH_BASE='https://citoria11.github.io/la-liga-del-desayuno/';
 const DOOR_FB_BASE='https://la-liga-del-desayuno.web.app/';
 const doorDown={};
@@ -6249,12 +5807,7 @@ function rateSync(){
     x.setAttribute('aria-checked', on? 'true':'false');
   });
 }
-/* Sleep timer (Phase 31): #pSleep pill + orb row, one
-   choice via sleepSync(); steps off/15/30/45/60/end-of-
-   chapter. Tonight-only module state, never S. Last ~8s
-   fade through the loudness graph. LT: never published;
-   its pause is swallowed via ltSleepMute; a guest's
-   firing steps them out (LT.steppedOut). */
+/* Sleep timer (Phase 31): #pSleep pill + orb row, one choice via sleepSync(); steps off/15/30/45/60/end-of-chapter. Tonight-only module state, never S. Last ~8s fade through the loudness graph. LT: never published; a guest's firing steps them out. */
 const SLEEP_STEPS=['off',15,30,45,60,'chapter'];
 const SLEEP_FADE_S=8;
 let sleepMode='off';
@@ -6362,12 +5915,7 @@ audio.addEventListener('timeupdate', ()=>{
 audio.addEventListener('play', ()=>{ if(sleepFading) sleepRestoreGain(); });
 document.getElementById('pSleep').onclick=()=>{ sleepCycle(); };
 sleepSync(); /* the pill's first face: off, honestly */
-/* Offline downloads (Phase 31): fetched once into the
-   DEDICATED cache 'liga-audio-v1' (NOT shell-versioned;
-   the activate sweep spares it by name); sw.js serves
-   that URL from cache, Range included — a saved chapter
-   plays AND seeks offline. Nothing downloads unasked.
-   No Cache Storage → the section says so. */
+/* Offline downloads (Phase 31): fetched once into the DEDICATED cache 'liga-audio-v1' (NOT shell-versioned; the activate sweep spares it by name); sw.js serves that URL from cache, Range included — a saved chapter plays AND seeks offline. Nothing downloads unasked. */
 const DL_CACHE='liga-audio-v1';
 const DL={ map:{}, busy:{}, err:'', book:null };
 function dlSupported(){ try{ return typeof caches!=='undefined' && !!caches && typeof caches.open==='function'; }catch(e){ return false; } }
@@ -6478,12 +6026,7 @@ window.__p35Test={
   stat:(name)=>FB.stat(name),
   dm:{ signals:()=>DM.signals, loadSignals:dmLoadSignals }
 };
-/* ---------- Phase 30: the volume speaks percent ----------
-   S.bookVol stores the WebAudio GAIN (0..1.6, Phase 10), but
-   no reader should ever meet the raw number. Both sliders —
-   the player's own row and the orb panel's — present a clean
-   0–100% of that gain and write through the one setter, so
-   the two faces can never disagree. */
+/* Phase 30: the volume speaks percent — S.bookVol stores the WebAudio GAIN (0..1.6, Phase 10), but both sliders (the player's row, the orb panel's) present a clean 0–100% of it and write through the one setter, so the two faces can never disagree. */
 function volPct(){ return Math.round((S.bookVol/1.6)*100); }
 function setBookVolPct(p){
   const pct=Math.max(0, Math.min(100, p|0));
@@ -6534,12 +6077,7 @@ function applyBookVolume(){
 applyBookVolume();
 audio.addEventListener('play', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='⏸'; pb.setAttribute('aria-label', t().pauseLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); ltOnPlayState(); });
 audio.addEventListener('pause', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='▶'; pb.setAttribute('aria-label', t().playLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); ltOnPlayState(); });
-/* Master mute (Ph. 12; reversed Ph. 15 Part D): S.muted
-   pauses every feed (muteResume remembers what played) and
-   drops the narration gain to 0. Any DELIBERATE play while
-   muted auto-unmutes first (unmuteForPlay; resume set
-   discarded) — the welcome fade-in and resume-on-load do
-   NOT. Un-muting resumes exactly the remembered set. */
+/* Master mute (Ph. 12; reversed Ph. 15 Part D): S.muted pauses every feed (muteResume remembers what played) and drops the narration gain to 0. Any DELIBERATE play while muted auto-unmutes first (unmuteForPlay) — the welcome fade-in and resume-on-load do NOT. */
 const SVG_SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9.8a3.6 3.6 0 0 1 0 4.4"/><path d="M18.2 7.2a7.4 7.4 0 0 1 0 9.6"/></svg>';
 const SVG_SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.8l5 4.4M21 9.8l-5 4.4"/></svg>';
 let muteResume={audio:false, music:false, amb:false};
@@ -6554,12 +6092,7 @@ function unmuteForPlay(){
   applyBookVolume();  /* the gain stage comes back before the play lands */
   applyMuteBtn();
 }
-/* Phase 37 (Route 5): the static chrome's accessible names
-   follow the UI language like everything else. Until now the
-   transport buttons wore fixed English or doubled "ES / EN"
-   labels and the seek slider wore none at all; setLang runs
-   this so a switch of language renames them all, and the play
-   button's name tracks what pressing it would DO. */
+/* Phase 37 (Route 5): the static chrome's accessible names follow the UI language (setLang renames them all); the play button's name tracks what pressing it would DO. The seek slider wore none at all before this. */
 function playerChromeLabels(){
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.setAttribute('aria-label', v); };
   set('pPrev', t().prevLbl); set('pNext', t().nextLbl); set('pClose', t().closeLbl);
@@ -6629,13 +6162,7 @@ audio.addEventListener('error', ()=>{
   const tPos=audio.currentTime||0; const go=P.autoplayWanted || !audio.paused;
   applySource(seg, P.attempt, tPos, go);
 });
-/* ---------- Phase 48: the end-of-book moment ----------
-   A finish is earned, not inferred: the final segment ends
-   having actually been heard (at least half its length in
-   unbroken play), or the reader reaches the foot of the last
-   chapter. Once per book per device (S.finished); a fresh play
-   from the first segment re-arms the mark. A Listen Together
-   guest's finish belongs to the room — no mark, no surface. */
+/* Phase 48: the end-of-book moment. A finish is EARNED: the final segment heard (≥ half, unbroken), or the reader reaches the last chapter's foot. Once per book per device (S.finished); a fresh play from segment one re-arms it. An LT guest's finish is the room's — no mark. */
 let finBook=null, finTimer=0;
 let finHeard=0, finLastT=-1;
 function finHeardReset(){ finHeard=0; finLastT=-1; }
@@ -6669,12 +6196,7 @@ function bookFinish(b){
   openFinSheet(b);
   finEmbers();
 }
-/* Phase 50: a short rain of gold embers greets the finish —
-   fired from bookFinish itself, never from the sheet opening
-   (a re-open is not a finish), silent under reduced motion,
-   and the canvas never takes a tap (pointer-events: none).
-   Positions are a pure function of elapsed time, so closing
-   the sheet mid-rain just stops the pen. */
+/* Phase 50: a short rain of gold embers greets the finish — fired from bookFinish itself, never from the sheet opening (a re-open is not a finish), silent under reduced motion, and the canvas never takes a tap (pointer-events: none). Positions are a pure function of elapsed time. */
 let finEmberRun=0;
 function finEmbers(){
   if(tavReduced()) return;
@@ -6852,6 +6374,14 @@ window.__p51Test={
   methods:(pfx,connecting)=>signInMethodsHTML(pfx||'acct', !!connecting),
   fail:(method,code)=>{ FB._authMethod=method; FB.authFail({code:code}); },
   mailFail:(code)=>FB.mailFail({code:code})
+};
+/* Phase 22: the EVENING STACK — prediction, open threads and El tablón (quote of the day + poll teaser) as ONE framed group with hairline dividers, in Victor's order (prediction above the threads; the tablón closes). Each part keeps its own renderer and ids — framing, not a rewrite. */
+window.__p52Test={
+  gis:{ id:()=>GIS_CLIENT_ID, state:()=>GISX.state, load:(cb)=>GISX.load(cb),
+        mount:(pfx)=>GISX.mount(pfx||'acct'), cred:(tok)=>FB.signInGoogleToken(tok) },
+  paste:{ parse:(t)=>mailPasteParse(t), finish:(txt)=>FB.finishMailPaste(txt) },
+  diag:{ last:()=>FB.authLastGet(), note:(m,ok,code)=>FB.authNote(m,ok,code), html:authLastHTML },
+  authx:{ ready:authxReady, shell:()=>(typeof AUTHX_SHELL!=='undefined'? AUTHX_SHELL : null) }
 };
 
 audio.addEventListener('ended', ()=>{
@@ -7274,13 +6804,7 @@ try{
 }catch(e){}
 window.addEventListener('load', ltInit);
 
-/* Read-along: two independent switches (S.raWord /
-   S.raSent — Phase 15 Part C); both may be on (sentence
-   washes faint underneath). Word-level timings in
-   readalong-words/ (forced alignment), fetched lazily
-   per book/language/chapter. Fallback — loading, failed,
-   unverified: paragraph mode (readalong.json estimates).
-   Playback never breaks. */
+/* Read-along: two independent switches (S.raWord / S.raSent); both may be on. Word timings in readalong-words/ (forced alignment), fetched lazily per book/language/chapter. Fallback — loading, failed, unverified: paragraph mode (readalong.json estimates). Playback never breaks. */
 const READALONG_OFFSET_S=-1.0;  // paragraph-mode calibration only: seconds added to the match time (negative = highlight earlier)
 const RA_WORD_OFFSET_S=0;       // word/sentence modes: the aligned times are real, so the offset defaults to 0
 let raCur=-1;          // paragraph index currently highlighted (-1 = none)
@@ -7289,13 +6813,7 @@ let libroReturn=false; // Phase 16 (Part 4): goTab sets this on a genuine switch
 let followLanded=false; // Phase 16 (Part 4): renderReader sets this when a follow landing just seated the scroll; goTab's scroll restore must not yank it back
 let raLastLand=null;   // Phase 13 (Part B): the last followed landing {bookId, ch, para} (also the harness's witness)
 let raHoldUntil=0;     // auto-scroll suspended until this timestamp (the reader scrolled by hand)
-/* Programmatic-scroll suppression (Phase 18): the
-   reader's own scrolls mark themselves via
-   markProgScroll() BEFORE moving — a TIMESTAMP
-   (raSelfScrollUntil) held for the animation plus grace;
-   re-marking EXTENDS, never shortens. The orb's
-   collapse-on-scroll and the read-along's manual hold
-   consult progScrollActive(). */
+/* Player Corners (Phase 19): pick character → Google sign-in → first claim writes corners/{charId} {uid, name, claimedAt} (rules bind it). Non-claimants fetch NO corner data. Contents: the deep analysis (insights, grade-gated), the diary, bookmarks + grade status. The DM can release a claim. */
 const RA_PROG_SCROLL_MS=1600; // smooth-glide duration + grace
 let raSelfScroll=false, raSelfScrollUntil=0, raSelfTimer=0;
 function markProgScroll(holdMs){
@@ -7325,13 +6843,7 @@ function raSegData(){
   if(!chData) return null;
   return chData.segments.find(s=>s.index===seg.index) || null;
 }
-/* Phase 13 (Part B): the narrated paragraph for an arbitrary
-   (segment, time) of a book — the paragraph-mode rule over
-   readalong.json's timings (the same data raUpdate lights
-   from). Without timing data for that segment, fall back to
-   the progress fraction within the chapter: elapsed chapter
-   seconds over the chapter's total, mapped onto its
-   paragraph count. */
+/* Phase 13 (Part B): the narrated paragraph for an arbitrary (segment, time) — the paragraph-mode rule over readalong.json's timings. Without timing data, fall back to the progress fraction within the chapter, mapped onto its paragraph count. */
 function raParaFor(book, segIdx, time){
   if(!book) return 0;
   const q=(book.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
@@ -7370,13 +6882,7 @@ function raEnsureWords(){
     .catch(()=>{ e.state='fail'; if(view.name==='reader' && raViewKey()===key) raUpdate(true); });
   return e;
 }
-/* Sentence splitting over a paragraph's plain text: returns [start,
-   end) character ranges, one per sentence, contiguous. A boundary is
-   a terminator run (. ! ? …) plus any closing quotes/brackets, but
-   only when what follows is the end of the text or whitespace and a
-   sentence-start character (capital, digit, « " ' ¡ ¿ — (). A lone
-   '.' is NOT a boundary after a known abbreviation, after a single
-   letter (initials, "e.g."), or between digits (decimals). */
+/* Phase 20 (urgent): sign-in is a visible process, never a silent no-op — authBusy drives the button's busy state, authReturning covers the page load that completes a redirect sign-in, and authErr carries the last failure {code} to the account strip, shown in human words (code in small type). */
 const RA_ABBR=new Set(['sr','sra','srta','dr','dra','etc','pág','pag','núm','num','cap','art','vol','ed','ej','aprox','gral','ud','uds','av','mr','mrs','ms','st','vs','jr','fig','no','dept','est','inc','ltd','jan','feb','mar','apr','jun','jul','aug','sep','sept','oct','nov','dec']);
 function raSplitSentences(text){
   const n=text.length, bounds=[];
@@ -7411,13 +6917,7 @@ function raSplitSentences(text){
    the same stream Python's [^\W_]+ produced for the word files:
    letters, numbers and combining marks (ñ, á, ü are single words). */
 const RA_WORD_RE=/[\p{L}\p{N}\p{M}]+/gu;
-/* Wrap every word of the open chapter in a .rw span,
-   aligned to the word file's stream, text node by text
-   node (<em> keeps its shape; the epigraph — a <div>,
-   never a <p> — is never touched). Original innerHTML is
-   stashed for a clean unwrap. ANY mismatch (count or
-   word) aborts the wrap: restore, mark 'fail', degrade
-   to paragraph mode. */
+/* Wrap every word of the open chapter in a .rw span, aligned to the word file's stream, text node by text node (<em> keeps its shape; the epigraph — a <div>, never a <p> — is untouched). innerHTML is stashed for a clean unwrap. ANY mismatch aborts: restore, mark 'fail', degrade to paragraph mode. */
 function raWrapChapter(data){
   const ps=document.querySelectorAll('.chapter-body p');
   if(!data || !data.paragraphs || ps.length!==data.paragraphs.length) return false;
@@ -7493,13 +6993,7 @@ function raSetup(){
   if(!raAnyOn()){ if(raBuiltKey) raUnwrapAll(); bmDecorate(); return; }
   const entry=raEnsureWords();
   if(!entry || entry.state!=='ok'){ if(raBuiltKey && raBuiltKey!==raViewKey()) raUnwrapAll(); raUpdate(true); bmDecorate(); return; }
-  /* The built key alone is NOT proof the wrap exists
-     (Part 4 root cause): renderReader re-assigns innerHTML
-     on every render, discarding wrapped spans while
-     raBuiltKey and the lists point at dead DOM — the
-     ticker lights nodes nobody can see. Invariant: a
-     built chapter whose spans are disconnected is NOT
-     built — drop the state, wrap the fresh DOM. */
+  /* The built key alone is NOT proof the wrap exists (Part 4 root cause): renderReader re-assigns innerHTML every render, discarding wrapped spans. Invariant: a built chapter whose spans are disconnected is NOT built — drop the state, wrap the fresh DOM. */
   if(raBuiltKey===raViewKey() && raWordList.length && raWordList[0].el.isConnected){ raUpdate(true); bmDecorate(); return; }
   raUnwrapAll();
   if(raWrapChapter(entry.data)) raBuiltKey=raViewKey();
@@ -7578,18 +7072,8 @@ function raSafeBottom(){
   if(!playerEl.classList.contains('hidden')) h+=playerEl.offsetHeight||0;
   return h;
 }
-/* The gentle follow-scroll, shared by all three modes
-   (Phase 9's rule): if the lit element already sits in the
-   free band between the chrome, nothing scrolls at all; only
-   when it falls outside does the page glide so it lands just
-   below the brand bar. A reader's own scroll suspends this
-   for 10 s (raHoldUntil). */
-/* Phase 13 (Part B): a followed LANDING scrolls to the
-   narrated paragraph even inside the manual-scroll hold —
-   within a chapter the reader's own scrolling is never fought
-   (raMaybeScroll keeps honouring the hold), but a chapter
-   change re-seats them on the voice's paragraph. The hold is
-   restored untouched afterwards. */
+/* The gentle follow-scroll, shared by all three modes (Phase 9's rule): if the lit element already sits in the free band between the chrome, nothing scrolls; only when it falls outside does the page glide so it lands just below the brand bar. A reader's own scroll suspends this for 10 s (raHoldUntil). */
+/* Chapter epigraph: ONE italic "Antes: … / Previously: …" line at the very top of the chapter body (chapters 2+), naming the previous chapter's closing beat — data: book.previously[n]. It is a <div>, never a <p>: read-along indexes the chapter's <p> stream, and the drop cap belongs to the first real paragraph. */
 function raLandOnPara(pIdx){
   const ps=document.querySelectorAll('.chapter-body p');
   const el=ps[pIdx]; if(!el) return;
@@ -7597,12 +7081,7 @@ function raLandOnPara(pIdx){
   raMaybeScroll(el);
   raHoldUntil=hold;
 }
-/* Phase 19: the auto-scroll FENCE — the screen moves on
-   its own ONLY inside the book window. Every automatic
-   scroll funnels through raMaybeScroll (the one choke
-   point). Elsewhere tracking runs silently; entering El
-   libro lands once at the narrated spot via the Phase 16
-   machinery. Deliberate taps are not fenced. */
+/* Phase 19: TWO kinds of user — anonymous (Phase 3 default) and a Google account. The uid CAN CHANGE under a running page (sign-in / sign-out); when it does, the owner-keyed syncs re-run under the new uid — local state is the source both merges start from — and the corner re-gates. */
 function progScrollFence(){ return curTab()==='libro'; }
 function raMaybeScroll(el){
   if(!el || Date.now()<raHoldUntil) return;
@@ -7611,12 +7090,7 @@ function raMaybeScroll(el){
   const safeTop=raSafeTop(), safeBot=raSafeBottom();
   const inView=r.bottom>safeTop && r.top<vh-safeBot;
   if(!inView){
-    /* Mark BEFORE moving (Phase 18): this one choke point carries
-       the read-along's keep-in-view glide AND every landing —
-       raLandOnPara funnels followTarget, the tab-return follow,
-       segment advances, language-switch landings, bookmark and
-       chronicler jumps through here — so marking here marks
-       them all. */
+    /* Phase 24: the guided first visit — for a company identity not finished with it, Inicio carries ONE slim three-step strip; each step checks off from the ACTION itself (clip, wall visit/lightbox, vote). State per identity in S.fv; guests and the DM never see it. */
     markProgScroll();
     const y=Math.max(0, (window.scrollY||0) + r.top - safeTop);
     window.scrollTo({top:y, behavior:'smooth'});
@@ -7688,12 +7162,7 @@ function raUpdate(force){
     raMaybeScroll(ps[target]);
   }
 }
-/* Word-level light wants a finer clock than timeupdate's
-   ~4 Hz: a light ticker runs only while the audiobook plays.
-   Phase 30: the light is keyed to MEDIA time (currentTime), so
-   the word lit at a given timestamp is the same at any rate;
-   the cadence is rate-aware — 120ms of MEDIA, floored at 50ms
-   — and setSpeed re-arms a live ticker. */
+/* Word-level light wants a finer clock than timeupdate's ~4 Hz: a light ticker runs only while the audiobook plays. Phase 30: the light is keyed to MEDIA time (currentTime) — the same word lit at any rate; the cadence is rate-aware (120ms of MEDIA, floored at 50ms) and setSpeed re-arms a live ticker. */
 function raTickMs(){ const r=audio.playbackRate||1; return Math.max(50, Math.round(120/r)); }
 let raTicker=0;
 audio.addEventListener('play', ()=>{ if(!raTicker) raTicker=setInterval(()=>raUpdate(false), raTickMs()); });
@@ -7745,21 +7214,8 @@ function ostHTML(b){
   return '<section class="ost"><h3>'+esc(t().ost)+'</h3>'+rows+'</section>';
 }
 
-/* ---------- Firebase backend layer (Phase 3) ----------
-   One small data layer (FB) over Firestore + anonymous auth.
-   EVERYTHING here is optional sugar: if the SDK is blocked or
-   anything throws, FB.ok stays false and the site behaves
-   exactly as before — localStorage remains what the UI reads;
-   the cloud is only a sync copy. */
-/* Phase 51: POPUP FIRST in every real browser, desktop and
-   mobile alike — the popup completes in-page, so the redirect
-   leg's fragile return (storage partitioning eating its state:
-   missing-initial-state, null results, worst on iOS Safari and
-   the cross-site handler) is never in the path. Redirect goes
-   first ONLY where a popup cannot live: the standalone app,
-   and true in-app webviews — where the Google button is not
-   offered at all (the escape card stands in, wvCardHTML). The
-   mutual fallback in signInGoogle is untouched. */
+/* Listen Together (Phase 17): rooms/{code} carries the shared playback state; rooms/{code}/members/{uid} is presence, written only by its owner (see firestore.rules). All transport lives here; the room LOGIC (host/guest/drift) is the LT module below. Every method no-ops silently when the backend is down. --- */
+/* Ph. 51/52: the FALLBACK chain's order — popup first in real browsers (completes in-page; the redirect return is the fragile leg), redirect first only where a popup cannot live (standalone, webviews). Phase 52's primary door is the GIS token (authx.js); this order governs signInGoogle. */
 function authUA(){ try{ return navigator.userAgent||''; }catch(e){ return ''; } }
 function authWebview(){
   return /; wv\)|FBAN|FBAV|Instagram|WhatsApp|Messenger|TikTok|musical_ly|Line\//i.test(authUA());
@@ -7770,12 +7226,7 @@ function authStandalone(){
   }catch(e){ return false; }
 }
 function authPrefersRedirect(){ return authStandalone() || authWebview(); }
-/* Phase 21: the email-link door's fixed points — the canonical
-   site URL the link returns to (actionCodeSettings.url), and the
-   localStorage key that remembers WHICH inbox the link went to,
-   so its return leg on this same device can complete without
-   asking again. Cross-device returns have no stored email: the
-   strip asks for it inline (FB.mailNeedsEmail). */
+/* Phase 21: the mail door's fixed points — SITE_URL (the link's return address) and MAIL_EMAIL_KEY (WHICH inbox it went to, so this device's return leg completes without asking). Cross-device returns have no stored email: the strip asks inline (FB.mailNeedsEmail). */
 const SITE_URL='https://citoria11.github.io/la-liga-del-desayuno/';
 const MAIL_EMAIL_KEY='liga-mail-email';
 /* Phase 22 (addendum): a Google attempt that stays busy longer
@@ -7789,25 +7240,17 @@ const FB={
      and whether it is a Google account rather than the anonymous
      visitor. Browsing never requires the Google one. */
   user:null, isGoogle:false, _markQueue:[],
-  /* Phase 20 (urgent): sign-in is a visible process, never a
-     silent no-op — authBusy drives the button's busy state,
-     authReturning covers the page load that completes a
-     redirect sign-in, and authErr carries the last failure
-     {code} to the account strip, where it is shown in human
-     words (code in small type). */
+  /* Shareable quote cards (Phase 17): a WhatsApp-ready portrait card (1080×1350) painted on a client-side canvas: painting, verbatim line, speaker + chapter, the library's name at the foot. Shared via navigator.share where allowed, else a PNG download. The painting is same-origin, never tainted. */
   authBusy:false, authReturning:false, authErr:null, _authMethod:null,
+  /* Phase 52: the diagnostics memory — the LAST attempt as {m, ok, code} (method + outcome, never a person), mirrored to localStorage; _authAttemptLive marks an attempt this page started, so a plain reload wearing an old session never rewrites the line. */
+  authLast:null, _authAttemptLive:false,
   /* Phase 22 (addendum): the stall watch — authBusySince stamps
      the current attempt, authStalled is set by the timer in
      authBusyStart when an attempt outlives AUTH_STALL_MS, and
      every resolution path (success, error, user-closed, a fresh
      attempt) clears both via authBusyEnd / authBusyStart. */
   authBusySince:0, authStalled:false, _authStallTimer:null,
-  /* Phase 21: the email-link flow's state — mailBusy drives its
-     button, mailSentTo is the "check your inbox" state,
-     mailNeedsEmail the cross-device return asking inline,
-     mailCompleting the return leg in flight, mailDraft a typed
-     address kept across re-renders, mailResendAt the resend
-     cooldown's end. */
+  /* Phase 21: the email-link flow's state — mailBusy (its button), mailSentTo ("check your inbox"), mailNeedsEmail (cross-device return asking inline), mailCompleting (return leg in flight), mailDraft (a typed address kept across re-renders), mailResendAt (the resend cooldown's end). */
   mailBusy:false, mailSentTo:null, mailNeedsEmail:false, mailCompleting:false,
   mailDraft:'', mailResendAt:0, _mailTick:null,
   ready(cb){ if(this.ok){ try{ cb(); }catch(e){} } else this._readyCbs.push(cb); },
@@ -7817,11 +7260,7 @@ const FB={
       if(typeof firebase==='undefined' || !window.FIREBASE_CONFIG) return; // SDK absent → local-only mode
       if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
       this.db=firebase.firestore();
-      /* Phase 20 (urgent): EVERY load asks the SDK whether it is the
-         return leg of a redirect sign-in. While the answer is
-         pending the strip shows its "completing" state; a rejected
-         result surfaces via authFail, never a silent dead end. A
-         resolved user arrives through onAuthStateChanged below. */
+      /* Phase 20 (urgent): EVERY load asks the SDK whether it is the return leg of a redirect sign-in. While pending, the strip shows its "completing" state; a rejected result surfaces via authFail, never a silent dead end. A resolved user arrives through onAuthStateChanged below. */
       /* Phase 21: EVERY load also asks whether this URL is the
          return leg of an EMAIL LINK (isSignInWithEmailLink),
          before the redirect probe: a mail return with a stored
@@ -7831,7 +7270,7 @@ const FB={
       this.authReturning=true; this._authMethod='redirect';
       try{
         firebase.auth().getRedirectResult()
-          .then(()=>{ if(!FB.mailCompleting) FB.authReturning=false; renderAccount(); })
+          .then(res=>{ if(res && res.user){ FB._authAttemptLive=true; if(FB.isGoogle) FB.authNote('redirect', true, null); } if(!FB.mailCompleting) FB.authReturning=false; renderAccount(); })
           .catch(err=>{ if(!FB.mailCompleting) FB.authReturning=false; FB.authFail(err); });
       }catch(e){ if(!this.mailCompleting) this.authReturning=false; }
       this.startGuestbook();
@@ -7840,16 +7279,15 @@ const FB={
       this.startDiary();
       firebase.auth().onAuthStateChanged(user=>{
         if(user){
-          /* Phase 19: TWO kinds of user — anonymous (Phase 3
-   default) and a Google account. The uid CAN CHANGE under
-   a running page (sign-in / sign-out); when it does, the
-   owner-keyed syncs re-run under the new uid — local state
-   is the source both merges start from, so nothing local
-   is lost — and the corner re-gates. */
+          /* Your account (Phase 19; Comunidad): Google sign-in, shown for what it is: an OPTIONAL key. Browsing, listening, the guestbook, the polls — everything the anonymous flow ever did — keeps working signed out; the account exists so a Player Corner can belong to a person instead of a device. */
           const prevUid=FB.uid, wasReady=FB.ok;
           FB.user=user; FB.uid=user.uid; FB.isGoogle=!!(user && user.isAnonymous===false);
           if(FB.isGoogle){ /* a completed sign-in retires every trace of the attempts */
             FB.authErr=null; FB.authBusyEnd(); FB.authReturning=false;
+            /* Phase 52: …and the diagnostics line keeps the one
+               trace that helps: how this attempt ended, if this
+               page (or this boot's return leg) actually made it. */
+            if(FB._authAttemptLive){ FB.authNote(FB._authMethod||'google', true, null); FB._authAttemptLive=false; }
             try{ sessionStorage.removeItem('liga-auth-tried'); }catch(e){}
             /* Phase 21: …and of the mail door's, whichever door
                the account actually came through. The stored
@@ -8032,12 +7470,7 @@ const FB={
      ANONYMOUS AND AGGREGATE ONLY: a counter names an EVENT,
      never a person — no uid, no identity, no book position is
      ever written here. Fire-and-forget like the beacon. --- */
-  /* Phase 46: the DM does not count himself — the guard
-     lives at this ONE seam (FB.stat): once config/dm
-     resolves, stats from the claiming uid (non-anonymous)
-     are never written; until then a signed-in visitor's
-     stats wait in a held queue (anonymous counts at once;
-     a failed read takes the held counts). */
+  /* Phase 46: the DM does not count himself — the guard lives at this ONE seam (FB.stat): once config/dm resolves, the claiming uid's stats are never written; until then a signed-in visitor's stats wait in a held queue (anonymous counts at once). */
   dmUid:undefined, _dmReading:false, _statHold:[],
   _dmIsSelf(){ return !!(this.isGoogle && this.uid && this.dmUid && this.uid===this.dmUid); },
   dmResolve(){
@@ -8066,12 +7499,7 @@ const FB={
     }
     this._statFire(name);
   },
-  /* --- Listen Together (Phase 17): rooms/{code} carries the
-     shared playback state; rooms/{code}/members/{uid} is
-     presence, written only by its owner (see firestore.rules).
-     All transport lives here; the room LOGIC (host/guest/
-     drift) is the LT module below. Every method no-ops
-     silently when the backend is down. --- */
+  /* Programmatic-scroll suppression (Phase 18): the reader's own scrolls mark themselves via markProgScroll() BEFORE moving — a TIMESTAMP (raSelfScrollUntil) held for the animation plus grace; re-marking EXTENDS, never shortens. The orb's collapse-on-scroll and the read-along's hold consult progScrollActive(). */
   ltSetRoom(code, data){
     if(!this.db) return Promise.resolve(false);
     try{ return this.db.collection('rooms').doc(code).set(data).then(()=>true).catch(()=>false); }
@@ -8147,12 +7575,7 @@ const FB={
     if(!this.db || !this.uid) return;
     try{ this.db.collection('diary').add(entry).catch(()=>{}); }catch(e){}
   },
-  /* DM's Corner claim doc config/dm. dmGetCfg's callback:
-     a doc (claimed) / null (unclaimed) / undefined (could
-     not load — show the connection note, NEVER a claim
-     form over someone else's claim). Rules let only the
-     claim's uid read grades (dmFetchGrades fails closed).
-     Writes report their own outcome (dmWriteCfg ok). --- */
+  /* DM's Corner claim doc config/dm. dmGetCfg's callback: a doc (claimed) / null (unclaimed) / undefined (could not load — show the connection note, NEVER a claim form over someone else's claim). Rules let only the claim's uid read grades (dmFetchGrades fails closed). --- */
   dmGetCfg(cb){
     if(!this.db){ cb(undefined); return; }
     try{
@@ -8185,12 +7608,7 @@ const FB={
         .catch(()=>cb(null));
     }catch(e){ cb(null); }
   },
-  /* --- Signals readout (Phase 35): the DM corner's one look at
-     the stats counters and the error beacon's catch. Read ONLY
-     from the corner, ONLY for the owner (the rules open both
-     collections to the config/dm uid alone). Error timestamps
-     arrive as Firestore Timestamps; they are normalised to
-     epoch ms here so the corner renders them with gbTime. --- */
+  /* Signals readout (Phase 35): the DM corner's one look at the stats counters + the beacon's catch. Read ONLY from the corner, ONLY for the owner (rules: config/dm uid alone). Error timestamps normalised to epoch ms here for gbTime. --- */
   dmFetchSignals(cb){
     if(!this.db){ cb(null); return; }
     const out={stats:{}, errors:null};
@@ -8217,13 +7635,7 @@ const FB={
         .catch(()=>done());
     }catch(e){ done(); }
   },
-  /* Google sign-in (Ph. 19/20, strategy Ph. 51): popup
-   first in real browsers, redirect first only where a
-   popup cannot live (authPrefersRedirect); each leg is
-   the other's fallback, and the tried set survives the
-   round-trip in sessionStorage. Nothing fails silently:
-   every rejection lands in authFail (bilingual, raw code
-   shown) and in the failure counters. --- */
+  /* Google sign-in (Ph. 19/20; strategy Ph. 51; token door Ph. 52 in authx.js): popup first in real browsers, redirect first only where a popup cannot live; each leg is the other's fallback; the tried set survives in sessionStorage. Every rejection lands in authFail + the failure counters. --- */
   authTry(m){
     try{
       const raw=sessionStorage.getItem('liga-auth-tried')||'';
@@ -8254,16 +7666,26 @@ const FB={
   },
   authFail(err){
     this.authErr={code:(err&&err.code)||'auth/unknown', method:this._authMethod||'google', both:this.authTriedBoth()};
+    this.authNote(this.authErr.method, false, this.authErr.code);
     this.authFailBeacon(this.authErr.method, this.authErr.code);
     this.authBusyEnd();
     renderAccount(); renderCorner();
   },
-  /* Phase 51: every sign-in failure is counted at the house's
-     ONE counter seam (FB.stat — aggregate, DM-blind, like every
-     other usage stat): which method, which code, which door,
-     and whether an in-app webview held the door. A counter
-     names an event, never a person — the doc written is
-     {count} and nothing else; no uid, no email, ever. */
+  /* Phase 52: the diagnostics line's two hands — authNote
+     records an attempt's end ({m, ok, code}: a method and an
+     outcome, never a person, never an address), authLastGet
+     reads it back, memory first, then the localStorage mirror.
+     authLastHTML (by the renderers) shows it in small type. */
+  authNote(m, ok, code){
+    this.authLast={m:m, ok:!!ok, code:code||null};
+    try{ localStorage.setItem('liga-auth-last', JSON.stringify(this.authLast)); }catch(e){}
+  },
+  authLastGet(){
+    if(this.authLast) return this.authLast;
+    try{ const raw=localStorage.getItem('liga-auth-last'); if(raw) this.authLast=JSON.parse(raw); }catch(e){}
+    return this.authLast;
+  },
+  /* Phase 51: every sign-in failure is counted at the ONE counter seam (FB.stat — aggregate, DM-blind): method, code, door, webview-or-not. A counter names an event, never a person — the doc is {count} and nothing else; no uid, no email, ever. */
   authFailBeacon(method, code){
     try{
       const slug=String(code||'unknown').replace(/^auth\//,'').replace(/[^a-z0-9]+/gi,'_');
@@ -8274,7 +7696,7 @@ const FB={
   },
   signInGoogle(){
     if(typeof firebase==='undefined' || !firebase.auth){ this.authFail({code:'auth/sdk-unavailable'}); return; }
-    this.authErr=null; this._authMethod=null; this.authBusyStart(); renderAccount(); renderCorner();
+    this.authErr=null; this._authMethod=null; this._authAttemptLive=true; this.authBusyStart(); renderAccount(); renderCorner();
     let provider, auth;
     try{ provider=new firebase.auth.GoogleAuthProvider(); auth=firebase.auth(); }
     catch(e){ this.authFail(e); return; }
@@ -8310,99 +7732,8 @@ const FB={
   signOutUser(){
     try{ if(typeof firebase!=='undefined' && firebase.auth) firebase.auth().signOut().catch(()=>{}); }catch(e){}
   },
-  /* Email-link sign-in (Phase 21): the webview-proof door —
-   the credential rides IN the URL and completes on THIS
-   origin. Same-device returns read the address from
-   localStorage (MAIL_EMAIL_KEY); a link opened elsewhere
-   is asked inline (mailNeedsEmail). Same email via Google
-   or link = same account; failures land in mailFail. --- */
-  mailStoredEmail(){
-    try{ return localStorage.getItem(MAIL_EMAIL_KEY)||null; }catch(e){ return null; }
-  },
-  mailFail(err){
-    this.authErr={code:(err&&err.code)||'auth/unknown', method:'mail', both:false};
-    this.authFailBeacon('mail', this.authErr.code);
-    this.mailBusy=false;
-    renderAccount(); renderCorner();
-  },
-  sendMailLink(email){
-    if(typeof firebase==='undefined' || !firebase.auth){ this.mailFail({code:'auth/sdk-unavailable'}); return; }
-    email=String(email||'').trim();
-    if(!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ this.mailFail({code:'auth/invalid-email'}); return; }
-    this.authErr=null; this.mailBusy=true; this.mailDraft=email; renderAccount(); renderCorner();
-    let p;
-    try{ p=firebase.auth().sendSignInLinkToEmail(email, {url:SITE_URL, handleCodeInApp:true}); }
-    catch(e){ this.mailFail(e); return; }
-    Promise.resolve(p).then(()=>{
-      FB.mailBusy=false; FB.mailSentTo=email;
-      try{ localStorage.setItem(MAIL_EMAIL_KEY, email); }catch(e){}
-      FB.mailResendAt=Date.now()+60000;
-      FB.mailTickStart();
-      renderAccount(); renderCorner();
-    }).catch(err=>{ FB.mailFail(err); });
-  },
-  mailResend(){
-    if(Date.now()<this.mailResendAt || this.mailBusy) return;
-    const to=this.mailSentTo || this.mailStoredEmail();
-    if(to) this.sendMailLink(to);
-  },
-  mailUseAnother(){
-    this.mailSentTo=null; this.mailResendAt=0; this.authErr=null;
-    try{ localStorage.removeItem(MAIL_EMAIL_KEY); }catch(e){}
-    renderAccount(); renderCorner();
-  },
-  mailTickStart(){
-    if(this._mailTick) clearTimeout(this._mailTick);
-    const step=()=>{
-      this._mailTick=null;
-      if(!this.mailSentTo) return;
-      renderAccount(); renderCorner();
-      if(Date.now()<this.mailResendAt) this._mailTick=setTimeout(step, 5000);
-    };
-    this._mailTick=setTimeout(step, 5000);
-  },
-  checkMailLink(){
-    try{
-      if(typeof firebase==='undefined' || !firebase.auth) return false;
-      if(!firebase.auth().isSignInWithEmailLink(window.location.href)) return false;
-      const stored=this.mailStoredEmail();
-      if(stored){ this.finishMailLink(stored); }
-      else { this.mailNeedsEmail=true; renderAccount(); renderCorner(); }
-      return true;
-    }catch(e){ return false; }
-  },
-  finishMailLink(email){
-    email=String(email||'').trim();
-    if(!email){ this.mailNeedsEmail=true; renderAccount(); renderCorner(); return; }
-    this.mailNeedsEmail=false; this.mailCompleting=true; this.authReturning=true;
-    renderAccount(); renderCorner();
-    let p;
-    try{ p=firebase.auth().signInWithEmailLink(email, window.location.href); }
-    catch(e){ this.mailCompleting=false; this.authReturning=false; this.cleanMailUrl(); this.mailFail(e); return; }
-    Promise.resolve(p).then(()=>{
-      FB.mailCompleting=false; FB.authReturning=false; FB.mailSentTo=null;
-      try{ localStorage.removeItem(MAIL_EMAIL_KEY); }catch(e){}
-      FB.cleanMailUrl();
-      renderAccount(); renderCorner();
-    }).catch(err=>{
-      FB.mailCompleting=false; FB.authReturning=false;
-      FB.cleanMailUrl();
-      FB.mailFail(err);
-    });
-  },
-  cleanMailUrl(){
-    try{
-      const u=new URL(window.location.href);
-      ['oobCode','mode','apiKey','lang','continueUrl'].forEach(k=>u.searchParams.delete(k));
-      const qs=u.searchParams.toString();
-      history.replaceState(null,'',u.pathname+(qs? '?'+qs:'')+u.hash);
-    }catch(e){}
-  },
-  /* --- gradedMarks (Phase 19): gradedMarks/{uid}_{bookId}, written
-     by the grader at submit time (alongside the DM-only grade doc).
-     The mark is how a corner knows its owner graded a book: grades
-     themselves stay DM-readable only, so the unlock proof needed a
-     doc the owner is allowed to read back. --- */
+  /* The email-link door's methods (Phase 21) live in authx.js since Phase 52 (Split Step 1), attached at module load, before FB.boot runs: mailStoredEmail, mailFail, sendMailLink, mailResend, mailUseAnother, mailTickStart, checkMailLink, completeMailLink, finishMailLink, finishMailPaste, cleanMailUrl, signInGoogleToken. */
+  /* gradedMarks (Phase 19): gradedMarks/{uid}_{bookId}, written by the grader at submit time (alongside the DM-only grade doc). The mark is how a corner knows its owner graded a book: grades stay DM-readable only, so the unlock proof needed a doc the owner may read back. --- */
   markGraded(bookId, character){
     if(!this.ok || !this.db || !this.uid){ this._markQueue.push({bookId, character}); return; }
     try{
@@ -8496,12 +7827,7 @@ try{
 window.addEventListener('load', fbBoot);
 setTimeout(fbBoot, 2500);
 
-/* ---------- The tavern's own voice (Phase 35): error beacon ----------
-   ONE create-only doc in `errors` — {kind, msg, shell, page,
-   ts}; the message scrubbed (emails and URL queries cut) and
-   truncated ~300 chars. NO identity, NO user content, NO book
-   text. Fire-and-forget, never throws; at most 5 per session,
-   an identical message once. Only the DM reads them (rules). */
+/* Phase 35: the error beacon — ONE create-only doc in `errors` {kind, msg, shell, page, ts}; msg scrubbed, ~300 chars. NO identity, NO user content. Fire-and-forget, never throws; ≤5 per session, an identical message once. DM-only read. */
 const BEACON={ sent:0, seen:{}, queue:[] };
 function beaconScrub(msg){
   let m=String(msg==null? '' : msg);
@@ -8702,12 +8028,7 @@ function predPhase(){
   if(p.closesAt && now>=new Date(p.closesAt).getTime()) return 'locked';
   return 'open';
 }
-/* Phase 19 (Addition A): the prediction renders in TWO homes —
-   Crónica (full) and Inicio (compact, under the tavern stage)
-   — but it is ONE component: predictionHTML emits a
-   [data-predbody] slot, renderPrediction fills EVERY slot from
-   the same PRED tallies + S.predVote store, and a vote cast in
-   either home re-renders both. No second vote store. */
+/* Phase 19 (Addition A): the prediction renders in TWO homes (Crónica full, Inicio compact) but is ONE component: predictionHTML emits a [data-predbody] slot, renderPrediction fills EVERY slot from the same PRED tallies + S.predVote store. No second vote store. */
 function predictionHTML(compact){
   if(!CAMP || !CAMP.prediction) return '';
   if(compact){
@@ -8772,12 +8093,7 @@ function renderPrediction(){
 }
 function bindPrediction(){ FB.startPred(); renderPrediction(); }
 
-/* ---------- The campaign diary (Phase 17 → Phase 19) ----------
-   The diary lives in the owner's Player Corner (the CN module
-   below): uid-stamped, private by default, read back only by
-   their owner. In the open is the MIRROR: entries whose owner
-   flipped "Show on my card" (shared==true) stream in through
-   FB.startDiary onto their card — the owner's choice. */
+/* The campaign diary (Phase 17 → 19): lives in the owner's Player Corner (CN module): uid-stamped, private by default, owner-read only. The MIRROR shows entries whose owner flipped "Show on my card" (shared==true), streamed in via FB.startDiary — the owner's choice. */
 const DIARY={entries:null};
 function diaryEntryHTML(e){
   const c=ltCharOf(e.who);
@@ -8798,18 +8114,8 @@ function renderDiaryMirrors(){
   });
 }
 
-/* ---------- Your account (Phase 19; Comunidad) ----------
-   Google sign-in, shown for what it is: an OPTIONAL key.
-   Browsing, listening, the guestbook, the polls — everything
-   the anonymous flow ever did — keeps working signed out; the
-   account exists so a Player Corner can belong to a person
-   instead of a device. */
-/* Phase 38: the install kit — one honest card in
-   Comunidad (never a banner/popup): captured
-   beforeinstallprompt → the browser's own dialog behind
-   one house button; iOS → the three Share-sheet steps in
-   words; other browsers → their own menu; installed or
-   dismissed (S.installOff) → the card does not exist. */
+/* Phase 21: the email-link door — the second sign-in method, in the same board clothes. Two methods stack in .acctmethods; the mail block is a quiet sub-panel with its own title row, and the "recommended here" badge is a gold pill shown only where the redirect handshake is unreliable. */
+/* Phase 19: the auto-scroll FENCE — the screen moves on its own ONLY inside the book window. Every automatic scroll funnels through raMaybeScroll (the one choke point). Elsewhere tracking runs silently; entering El libro lands once at the narrated spot. Deliberate taps are not fenced. */
 let bipEvent=null;        /* the captured beforeinstallprompt, or null */
 let instAccepted=false;   /* this session only: an install was accepted */
 let instChoice=null;      /* the last prompt outcome (the house's tests read it) */
@@ -8883,13 +8189,7 @@ window.__p38Test={
   simulateBIP:installSimulateBIP, fakePrompted:()=>!!(fakeBIP && fakeBIP.prompted),
   raLoaded:()=>!!RA, libOrder:()=>LIB.map(b=>b.id)
 };
-/* Phase 42: the other door — GitHub Pages (first) and
-   Firebase Hosting (second, mirrored by
-   .github/workflows/firebase-mirror.yml). One carrier's
-   road to one host can black-hole while every other road
-   stands. The block lives in Comunidad and offers the
-   OTHER door for the host you arrived through; on any
-   other host it does not exist. */
+/* Phase 42: the other door — the block lives in Comunidad and offers the OTHER door (GitHub Pages / Firebase Hosting) for the host you arrived through; one carrier's road to one host can black-hole while others stand. On any other host it does not exist. */
 const DOOR_GH='citoria11.github.io', DOOR_FB='la-liga-del-desayuno.web.app', DOOR_FB2='la-liga-del-desayuno.firebaseapp.com';
 function doorOther(host){
   if(host===undefined){ host=''; try{ host=location.host||''; }catch(e){} }
@@ -8944,18 +8244,14 @@ window.__p41Test={
 function accountHTML(){
   return '<section class="board acctboard"><h2 class="board-ttl">'+esc(t().acctTitle)+'</h2><div id="acctSlot"></div></section>';
 }
-/* Phase 20: a failed sign-in is SHOWN, never swallowed — a
-   human sentence, the both-methods Chrome hint, and the raw
-   code in small type. It renders above whichever state the
-   strip is in until the next attempt or a success. The wording
-   follows the door that failed (FB.authErr.method); Phase 51:
-   known codes get their own sentence (authErrMsgFor). */
+/* Phase 20: a failed sign-in is SHOWN, never swallowed — a human sentence, the both-methods hint, the raw code in small type, above whichever state the strip is in. Wording follows the failed door (FB.authErr.method); known codes get their own sentence (authErrMsgFor); Ph. 52 adds the bad paste ('mailpaste'). */
 /* Phase 51: the known failure codes get a plain sentence of
    their own — what happened, in the player's language, and
    what to do next. The generic sentence stays for the rest;
    the raw code still rides in small type for K's debugging. */
 function authErrMsgFor(e){
   if(e.closed) return t().acctClosed;
+  if(e.method==='mailpaste') return t().acctMailPasteBad;
   if(e.method==='mail'){
     return e.code==='auth/invalid-email'? t().acctMailInvalid
       : ((e.code==='auth/invalid-action-code'||e.code==='auth/expired-action-code')? t().acctMailBad : t().acctMailErrMsg);
@@ -8974,33 +8270,29 @@ function authErrHTML(){
     +(e.both? '<p class="aerrhint">'+esc(t().acctErrChrome)+'</p>':'')
     +'<p class="aerrcode">'+esc(e.code||'auth/unknown')+'</p></div>';
 }
-/* The two doors, shared verbatim by the account strip and the
-   corner's gate (Phase 21): Google, and the email link. ORDER IS
-   HONEST, not decorative: where redirect goes first
-   (authPrefersRedirect — standalone, webviews) the email door
-   goes FIRST and wears the "recommended here" badge, because
-   there it is the one that works; in a real browser Google
-   (popup-first since Phase 51) keeps the front. Inside a
-   webview the Google button is not offered at all: the escape
-   card stands in its place. The prefix keeps element ids
-   unique when both surfaces exist in the DOM. */
-/* Phase 22 (addendum): the CONNECTING variant — the same two
-   doors rendered before Firebase resolves, every control
-   disabled under an honest "Conectando…" label, so a slow
-   phone never shows a strip with no sign-in in it. The stall
-   hint rides the same wrapper: a Google attempt busy for
-   >15 s (FB.authStalled) points at the email door. */
+/* The doors' markup/binding + the mail states live in authx.js since Phase 52 (Split Step 1); the renderers reach them via signInMethodsSafe, so a missing authx.js degrades to the honest "connecting" state, never a dead button. */
+function authxReady(){ return typeof signInMethodsHTML==='function' && typeof bindSignInMethods==='function'; }
+function signInMethodsSafe(pfx, connecting){
+  return authxReady()? signInMethodsHTML(pfx, connecting)
+    : '<p class="anote">'+esc(t().acctConnecting)+'</p>';
+}
+function bindSignInMethodsSafe(root, pfx){
+  if(typeof bindSignInMethods==='function') bindSignInMethods(root, pfx);
+}
+/* Phase 52: the diagnostics line — the last sign-in attempt,
+   method + outcome, in small type (FB.authLastGet). It names
+   a method and a result, never a person: this is the line
+   Victor reads aloud to K when an entry misbehaves. */
+function authLastHTML(){
+  const last=(typeof FB!=='undefined' && FB.authLastGet)? FB.authLastGet() : null;
+  if(!last) return '';
+  const labels={token:t().acctLastToken, popup:t().acctLastPopup, redirect:t().acctLastRedirect,
+    mail:t().acctLastMail, mailpaste:t().acctLastMail, google:t().acctLastGoogle};
+  const label=labels[last.m] || t().acctLastGoogle;
+  return '<p class="alast">'+esc(t().acctLastTry+label+' · '+(last.ok? t().acctLastOk : (last.code||'auth/unknown')))+'</p>';
+}
 function wvUrl(){ try{ return window.location.href.split('#')[0]; }catch(e){ return SITE_URL; } }
-/* Phase 51: the WEBVIEW ESCAPE CARD. Inside an app's own
-   browser (WhatsApp, Messenger, Instagram…) Google refuses
-   its OAuth window outright, and the player used to land on
-   Google's error page with no way back and no word from the
-   house. Now the card says so plainly and offers a real way
-   out: on Android, a Chrome intent for THIS door's current
-   address (with the same address as its fallback); elsewhere,
-   the tavern's link to copy, with the field itself as the
-   manual-copy fallback. The email door renders right below,
-   badged — the in-place way in. No dead ends. */
+/* Phase 51: the WEBVIEW ESCAPE CARD — in an app's own browser Google refuses OAuth; the card says so and offers the way out (Chrome intent for this door's address on Android, copy-link elsewhere); the email door renders badged below. No dead ends. */
 function wvCardHTML(pfx){
   const url=wvUrl();
   let h='<div class="mailbox wvcard"><p class="anote">'+esc(t().acctWvMsg)+'</p>';
@@ -9014,67 +8306,6 @@ function wvCardHTML(pfx){
   }
   return h+'</div>';
 }
-function signInMethodsHTML(pfx, connecting){
-  const mailFirst=authPrefersRedirect();
-  const gBlock='<button class="btn primary" id="'+pfx+'Google" type="button"'
-    +((FB.authBusy||connecting)? ' disabled aria-busy="true"':'')+'>'
-    +esc(connecting? t().acctConnecting : (FB.authBusy? t().acctBusy : t().acctIn))+'</button>';
-  const mBlock='<div class="mailbox">'
-    +'<div class="mailttl">'+esc(t().acctInMail)
-    +(mailFirst? ' <span class="mailrec">'+esc(t().acctMailRec)+'</span>':'')+'</div>'
-    +'<div class="mailrow"><input type="email" id="'+pfx+'Mail" inputmode="email" autocomplete="email" placeholder="'+esc(t().acctMailPh)+'" value="'+esc(FB.mailDraft||'')+'"'+(connecting? ' disabled':'')+'>'
-    +'<button class="btn" id="'+pfx+'MailSend" type="button"'+((FB.mailBusy||connecting)? ' disabled aria-busy="true"':'')+'>'
-    +esc(FB.mailBusy? t().acctMailSending : t().acctMailSend)+'</button></div>'
-    +'<p class="anote">'+esc(t().acctMailNote)+'</p></div>';
-  const wv=!connecting && authWebview();
-  const inner=wv? wvCardHTML(pfx)+mBlock : (mailFirst? mBlock+gBlock : gBlock+mBlock);
-  return '<div class="acctmethods">'+inner+'</div>'
-    +(FB.authStalled && !connecting? '<p class="ahint">'+esc(t().acctStallHint)+'</p>':'');
-}
-function bindSignInMethods(root, pfx){
-  const g=root.querySelector('#'+pfx+'Google');
-  if(g) g.onclick=()=>{ FB.signInGoogle(); };
-  const cp=root.querySelector('#'+pfx+'WvCopy');
-  if(cp) cp.onclick=()=>{
-    const inp=root.querySelector('#'+pfx+'WvLink');
-    const manual=()=>{ if(inp){ inp.focus(); inp.select(); } };
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(wvUrl()).then(()=>{ cp.textContent=t().acctWvCopied; }, manual);
-    } else manual();
-  };
-  const inp=root.querySelector('#'+pfx+'Mail');
-  if(inp) inp.oninput=()=>{ FB.mailDraft=inp.value; };
-  const send=root.querySelector('#'+pfx+'MailSend');
-  if(send) send.onclick=()=>{ FB.sendMailLink(inp? inp.value : FB.mailDraft); };
-}
-/* The mail door's two follow-up states, likewise shared: the link
-   is on its way (with a cooldown-bound resend), and the return leg
-   opened on a device that never stored the address. */
-function mailSentHTML(){
-  const left=Math.max(0, Math.ceil((FB.mailResendAt-Date.now())/1000));
-  return '<div class="acct"><p class="anote" aria-live="polite">'
-    +esc(t().acctMailSent.replace('{mail}', FB.mailSentTo||''))+'</p>'
-    +'<div class="mailrow"><button class="btn" id="mailResend" type="button"'
-    +(left>0||FB.mailBusy? ' disabled':'')+'>'
-    +esc(FB.mailBusy? t().acctMailSending : (left>0? t().acctMailResend+' ('+left+')' : t().acctMailResend))+'</button>'
-    +'<button class="btn" id="mailAgain" type="button">'+esc(t().acctMailAgain)+'</button></div></div>';
-}
-function bindMailSent(root){
-  const r=root.querySelector('#mailResend'); if(r) r.onclick=()=>{ FB.mailResend(); };
-  const a=root.querySelector('#mailAgain'); if(a) a.onclick=()=>{ FB.mailUseAnother(); };
-}
-function mailAskHTML(){
-  return '<div class="acct"><p class="anote">'+esc(t().acctMailAsk)+'</p>'
-    +'<div class="mailrow"><input type="email" id="mailAskIn" inputmode="email" autocomplete="email" placeholder="'+esc(t().acctMailPh)+'" value="'+esc(FB.mailDraft||'')+'">'
-    +'<button class="btn primary" id="mailAskGo" type="button"'+(FB.mailCompleting? ' disabled aria-busy="true"':'')+'>'
-    +esc(t().acctMailFinish)+'</button></div></div>';
-}
-function bindMailAsk(root){
-  const inp=root.querySelector('#mailAskIn');
-  if(inp) inp.oninput=()=>{ FB.mailDraft=inp.value; };
-  const go=root.querySelector('#mailAskGo');
-  if(go) go.onclick=()=>{ FB.finishMailLink(inp? inp.value : FB.mailDraft); };
-}
 function renderAccount(){
   const slot=document.getElementById('acctSlot'); if(!slot) return;
   if(!FB.ok){
@@ -9082,7 +8313,7 @@ function renderAccount(){
        render — disabled under "Conectando…" — with the connection
        note beneath. They used to appear only once Firebase
        resolved, so a slow phone read as "there is no sign-in". */
-    slot.innerHTML='<div class="acct">'+signInMethodsHTML('acct', true)
+    slot.innerHTML='<div class="acct">'+signInMethodsSafe('acct', true)
       +'<p class="anote">'+esc(t().acctOffline)+'</p></div>';
     return;
   }
@@ -9093,7 +8324,7 @@ function renderAccount(){
       +(u.photoURL? '<img src="'+esc(u.photoURL)+'" alt="">':'')
       +'<div><div class="anm">'+esc(u.displayName||'')+'</div><div class="aem">'+esc(u.email||'')+'</div></div>'
       +'<button class="btn" id="acctOut" type="button">'+esc(t().acctOut)+'</button>'
-      +'<p class="anote">'+esc(t().acctNote)+'</p></div>';
+      +'<p class="anote">'+esc(t().acctNote)+'</p>'+authLastHTML()+'</div>';
     document.getElementById('acctOut').onclick=()=>{ FB.signOutUser(); };
   } else if(FB.mailNeedsEmail){
     /* Phase 21: a mail link opened on a device that never stored
@@ -9110,19 +8341,14 @@ function renderAccount(){
     slot.innerHTML=errHTML+mailSentHTML();
     bindMailSent(slot);
   } else {
-    slot.innerHTML=errHTML+'<div class="acct">'+signInMethodsHTML('acct')
-      +'<p class="anote">'+esc(t().acctAnon)+' '+esc(t().acctNote)+'</p></div>';
-    bindSignInMethods(slot, 'acct');
+    slot.innerHTML=errHTML+'<div class="acct">'+signInMethodsSafe('acct')
+      +'<p class="anote">'+esc(t().acctAnon)+' '+esc(t().acctNote)+'</p>'+authLastHTML()+'</div>';
+    bindSignInMethodsSafe(slot, 'acct');
   }
 }
 function bindAccount(){ renderAccount(); }
 
-/* Player Corners (Phase 19): pick character → Google
-   sign-in → first claim writes corners/{charId} {uid, name,
-   claimedAt} (rules bind it). Non-claimants fetch NO corner
-   data. Contents: the deep analysis (Firestore insights,
-   still grade-gated), the campaign diary, bookmarks +
-   grade status. The DM can release a claim. */
+/* Phase 5 navigation: game-like views (windows), one at a time. The top-level window lives in S.tab (persisted in liga-biblio-v1); the old `view` object still tracks shelf-vs-reader INSIDE the "libro" window. The audio player is a fixed element outside #app, so it never unloads when windows switch. */
 const CN={ char:null, claim:undefined, load:'idle', insights:{}, marks:{}, diary:null, err:'',
   onUidChange(){ this.char=null; this.claim=undefined; this.load='idle'; this.insights={}; this.marks={}; this.diary=null; this.err=''; } };
 function cornerChars(){ return ((CAMP&&CAMP.characters)||[]); }
@@ -9143,21 +8369,16 @@ function renderCorner(){
        treatment as the strip — the doors, disabled and
        "Conectando…", above the connection note. */
     slot.innerHTML='<p class="gbnote">'+esc(t().cornerNeedConn)+'</p>'
-      +'<div class="acct">'+signInMethodsHTML('cn', true)+'</div>';
+      +'<div class="acct">'+signInMethodsSafe('cn', true)+'</div>';
     return;
   }
   if(!FB.isGoogle){
-    /* Phase 21: the gate offers BOTH doors right here — Google
-       and the email link — in the same states as the account
-       strip (a link on its way, a cross-device return asking for
-       its address), so nobody has to leave the corner to find
-       the key. A completed sign-in re-renders through
-       onAuthStateChanged and the gate proceeds on its own. */
+    /* Phase 21: the gate offers BOTH doors here, in the strip's same states (link on its way, cross-device return asking), so nobody leaves the corner to find the key. A completed sign-in re-renders via onAuthStateChanged. */
     let h='<p class="gbnote">'+esc(t().cornerNeedGoogle)+'</p>'+authErrHTML();
     if(FB.mailNeedsEmail){ slot.innerHTML=h+mailAskHTML(); bindMailAsk(slot); return; }
     if(FB.mailSentTo){ slot.innerHTML=h+mailSentHTML(); bindMailSent(slot); return; }
-    slot.innerHTML=h+'<div class="acct">'+signInMethodsHTML('cn')+'</div>';
-    bindSignInMethods(slot, 'cn');
+    slot.innerHTML=h+'<div class="acct">'+signInMethodsSafe('cn')+'</div>'+authLastHTML();
+    bindSignInMethodsSafe(slot, 'cn');
     return;
   }
   if(CN.load==='idle' || CN.load==='loading'){
@@ -9285,12 +8506,7 @@ try{
   document.addEventListener('DOMContentLoaded', cnInit);
 }catch(e){}
 
-/* ---------- Shareable quote cards (Phase 17) ----------
-   A WhatsApp-ready portrait card (1080×1350) painted on a
-   client-side canvas: painting, verbatim line, speaker +
-   chapter, the library's name at the foot. Shared via
-   navigator.share where allowed, else a PNG download. The
-   painting is same-origin, never tainted. */
+/* Phase 44: the chapter map — ONE component, two doors (reader progress line + map button; player Chapters pill); the orb's chapter select takes the same jump. Data derived, never stored: durations from the book's segment list, state from the same S.read/S.listen bookProgress reads. */
 function shareWrap(ctx, text, maxW){
   const words=String(text||'').split(/\s+/).filter(Boolean);
   const lines=[]; let cur='';
@@ -9533,12 +8749,7 @@ function spiderSVG(scores, labels){
   });
   return s+'</svg>';
 }
-/* Phase 19: the deep analysis LEFT the public cards entirely.
-   It lives in Firestore now (the insights collection), readable
-   only by the character's claimant and the DM, and renders
-   only inside the owner's Player Corner (see the CN module).
-   The card keeps exactly one honest line: where the analysis
-   lives. The profile renderer (insightProfileHTML) is shared. */
+/* Phase 19: the deep analysis LEFT the public cards. It lives in Firestore (insights), readable only by the claimant and the DM, rendered only in the owner's Player Corner. The card keeps one honest line: where it lives. insightProfileHTML is shared. */
 function analysisPointerHTML(c){
   return '<p class="an-ptr">'+esc(t().analysisInCorner)+'</p>';
 }
@@ -9567,13 +8778,8 @@ document.getElementById('footNote').addEventListener('click', e=>{
   if(b) goNewsArchive();
 });
 
-/* ---------- Phase 15 (Part B): the shell updates ITSELF ----------
-   The page checks version.json (cache:'no-store', never
-   SW-cached) against the baked-in version — on load and on
-   every return to the tab. Server newer: reload ONCE; the loop
-   guard is a sessionStorage flag keyed to the target version.
-   Offline or a failed check: silence. */
-const SHELL_VERSION=56;
+/* Phase 15 (Part B): the shell updates ITSELF — the page checks version.json (cache:'no-store', never SW-cached) against the baked-in version, on load and on every return to the tab. Server newer: reload ONCE; the loop guard is a sessionStorage flag keyed to the target version. Offline or failed check: silence. */
+const SHELL_VERSION=57;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

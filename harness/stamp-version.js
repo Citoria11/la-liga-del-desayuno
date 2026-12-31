@@ -35,4 +35,9 @@ function stamp(rel, re, replacement, describe) {
 
 stamp('index.html', /const SHELL_VERSION=\d+;/, 'const SHELL_VERSION=' + N + ';', 'SHELL_VERSION');
 stamp('sw.js', /const CACHE = 'liga-biblioteca-v\d+';/, "const CACHE = 'liga-biblioteca-v" + N + "';", 'CACHE');
+/* Phase 52 (Split Step 1): the sign-in module carries a shell
+   face of its own — AUTHX_SHELL in authx.js, stamped from the
+   same number, so the split file can never drift a version
+   behind the shell that loads it. */
+stamp('authx.js', /const AUTHX_SHELL=\d+;/, 'const AUTHX_SHELL=' + N + ';', 'AUTHX_SHELL');
 console.log('stamp-version: trio faces stamped from version.json (shell ' + N + ')');

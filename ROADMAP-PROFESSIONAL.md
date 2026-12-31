@@ -414,6 +414,21 @@ above — moves 4 and 5 remain the sequence's next work; the weekly
 professional pass should not re-take this fix. index.html headroom is now
 59 B: the Horizon 3 split conversation comes before the next feature phase.
 
+**Phase 52 — the elegant sign-in fix (Victor-directed 2026-12-31, shipped
+same day, shell v57):** Phase 51's doors all complete OUTSIDE the installed
+app's storage room, so the downloaded app never saw the result. Google now
+signs in by token (GIS renders its official button in-page; the ID token is
+exchanged via signInWithCredential, session minted in-app; Phase 51's chain
+is the fallback; webviews keep the escape card), the email door completes
+in-app by pasting the link into the sent state, and a small diagnostics line
+(last attempt's method + outcome, local only) rides both surfaces so the
+next failure report is data. **Split Step 1 shipped with it:** the sign-in
+module moved to `docs/authx.js` (deferred, precached, stamped) — index.html
+headroom is back to 14,931 B, but CORE margin is 243 B, so Split Step 2 is
+the next conversation. NOT one of the five moves above — moves 4 and 5
+remain the sequence's next work. This phase's real proof is Victor's
+installed app (ledger rows 46–49), not the rig.
+
 ### Start here: Route 1 + the Route 2 measurement, together, first
 The player is where every user, every session, spends the irreplaceable minutes — and
 it's the only route whose absence is *felt* rather than noticed. A sleep timer and a

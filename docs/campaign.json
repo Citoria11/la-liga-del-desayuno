@@ -843,6 +843,22 @@
  ],
  "changelog": [
   {
+   "v": 57,
+   "date": "2026-12-31",
+   "notes": {
+    "es": [
+     "Entrar con Google ya no te saca de la taberna: el botón de Google vive dentro de la app y la entrada se completa aquí mismo, también en la app instalada.",
+     "¿Prefieres el enlace por correo? Ahora puedes copiarlo de tu correo y pegarlo dentro de la app: entras sin que se abra el navegador.",
+     "Y la casa anota tu último intento de entrada en tu cuenta, para que cualquier problema se pueda contar con palabras exactas."
+    ],
+    "en": [
+     "Signing in with Google no longer takes you out of the tavern: Google’s button lives inside the app and the sign-in completes right here, in the installed app too.",
+     "Prefer the email link? Now you can copy it from your email and paste it inside the app: you sign in without the browser opening.",
+     "And the house now notes your last sign-in try in your account, so any trouble can be reported in exact words."
+    ]
+   }
+  },
+  {
    "v": 56,
    "date": "2026-12-31",
    "notes": {

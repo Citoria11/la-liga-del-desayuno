@@ -5,15 +5,35 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 56** (Phase 51). The number lives ONLY in `version.json`;
+- **Shell 57** (Phase 52). The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Phase 52 (the elegant sign-in fix):** the installed PWA is a
+  separate storage room from the browser, so every handshake
+  that completes outside it (popup, redirect, email-link click)
+  never reaches it. Google now signs in BY TOKEN in-app: GIS
+  renders Google's official button inside the page on both
+  surfaces, and the ID token is exchanged via
+  `signInWithCredential` — the session is minted in the app.
+  GIS loads lazily, button only (no One Tap prompt); any GIS
+  failure falls back to the Phase 51 popup→redirect chain;
+  webviews keep the escape card, no GIS. Email completes
+  IN-APP too: the sent state takes a pasted link (or bare
+  code) and completes against a synthetic URL; the click path
+  is unchanged. The account panel + corner gate carry a small
+  diagnostics line (last attempt's method + outcome, local
+  only). **Split Step 1 is done:** the sign-in module lives in
+  `docs/authx.js` (deferred, CORE-precached, third stamped
+  face `AUTHX_SHELL`); index.html degrades to the "connecting"
+  state if it is missing. index.html headroom is **14,931 B**;
+  CORE total 584,757 B of 585,000 (243 B margin — Split Step 2
+  is the next conversation).
 - **Phase 51 (sign-in fix):** Google sign-in is popup-first in
   real browsers; redirect-first survives only for standalone +
   true webviews, where the Google button is replaced by the
   webview escape card. Sign-in failures count at the FB.stat
-  seam as `authfail_*` (aggregate, {count} only). index.html
-  headroom is **59 B** — the Horizon 3 split conversation is
-  due before the next feature phase.
+  seam as `authfail_*` (aggregate, {count} only). (Phase 52
+  above supersedes the standalone strategy: token-first
+  everywhere GIS can render.)
 - **Phase 49 DONE (both stages):** **`docs/` is the served tree
   on both doors** — all rig tooling reads/stamps `docs/`. The
   root copies of the site files remain in the repo as unserved
@@ -38,8 +58,9 @@ re-teach what this file should say, fix this file.
   file — data, comments, or notes. Swept by grep every phase.
 - **Size pin:** `index.html` ≤ 535,000 B, enforced by the rig.
 - **Version trio, single-sourced:** `version.json` is the only
-  hand-written number; `SHELL_VERSION` (index.html) and the CACHE
-  name (sw.js) are stamped from it. Suites read the version from
+  hand-written number; `SHELL_VERSION` (index.html), the CACHE
+  name (sw.js) and `AUTHX_SHELL` (authx.js, since Split Step 1)
+  are stamped from it. Suites read the version from
   version.json and pin structure, never changelog wording.
 - **Changelog law:** every shell bump ships a bilingual,
   player-facing entry in `campaign.json` (head `v` = the shell).
@@ -60,20 +81,22 @@ re-teach what this file should say, fix this file.
 - `node harness/run-phases.js` — **run the rig**: all suites
   twice, runs diffed, pin checked, one verdict block.
 - `node harness/stamp-version.js` — stamps docs/version.json's
-  number into docs/index.html + docs/sw.js (idempotent at the
-  current number).
+  number into docs/index.html + docs/sw.js + docs/authx.js
+  (idempotent at the current number).
 - `harness/deploy-verify.sh [shell] [timeout]` — polls both
   doors' version.json until they serve the shell or time out.
 - `harness/FINGERPRINT-LEDGER.md` — owed real-device checks.
   **A phase is not done until its new owed checks are entered.**
-- Suites: `harness/test29.js` … `test51.js` + `sw-sim.js`, all
+- Suites: `harness/test29.js` … `test52.js` + `sw-sim.js`, all
   booting the real app through `harness/boot.js` (jsdom).
 
 ## File map
 
 - **The served site lives in `docs/`** (Phase 49): `index.html`
-  — the whole app (one file, by design; the split is Horizon 3).
-  `sw.js` — the worker. `version.json` — the one number.
+  — the app (the Horizon 3 split has BEGUN: Split Step 1,
+  Phase 52). `authx.js` — the sign-in module (sign-in surfaces,
+  the GIS loader, the email-link door's FB methods; deferred,
+  CORE-precached, stamped). `sw.js` — the worker. `version.json` — the one number.
   `campaign.json` — campaign data + changelog. `library.json` —
   the shelf list. `*.book.json` — book packages. The chapter
   MP3s (full + `-64`). `readalong.json` + `readalong-words/` —

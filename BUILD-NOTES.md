@@ -8062,3 +8062,214 @@ on a new version, and be greeted — or not — as the record says.
 Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `campaign.json`, `BUILD-NOTES.md`,
 `ROADMAP-PROFESSIONAL.md`. No rules changes, no binaries.
+
+# Phase 46 — Everything folds; the innkeeper stops counting himself (shell v53)
+
+## Why
+
+Victor, 2026-12-30 20:55, two house standards in one message.
+(1) "The app feels cluttered in some sections, the
+collapsibility of sections needs to be our standard but
+elegant and a bit more obvious than what you did for the whats
+new section — I notice the community tab has a whats new
+section that didn't get the upgrade." (2) "We must ignore me
+for the data of who uses the app — I think it was all me."
+Both are now standing law, not one-phase features: every
+future secondary section is born wearing the fold, and the
+Phase 35 counters measure the table, never the house.
+
+## What was built — Standard 1: the house fold
+
+- **One component** (`foldSecHTML` / `foldHeadHTML` /
+  `bindFolds`, CSS `.foldsec/.foldhead/.foldbody/.foldring`).
+  The head is a full-width tappable row: the section title, a
+  one-line teaser of what's inside (shown ONLY while folded),
+  and at the right a circular gold-ringed chevron button
+  (40×40px ring, turns −90° when folded, the house convention;
+  `aria-expanded` on the head; head ≥44px). Hover and press
+  states lay a gold tint on the row and light the ring — no
+  blue anywhere. Bodies tuck the Phase 33 way
+  (max-height/opacity/visibility, never display:none), so every
+  control inside stays live, and `.foldbody`/`.foldchev` joined
+  the Phase 37 reduced-motion still list.
+- **One state map.** `S.folds = {sectionId: bool}`; an absent
+  key means the section's first-visit default
+  (`FOLD_DEFAULTS`); a stored choice always wins — across
+  reloads and across version bumps (test46 P8/P9 prove the
+  bump case against a doctored v54 changelog). Nothing ever
+  unfolds a section the reader folded.
+- **The inventory** (every content section on the five tabs,
+  judged one by one):
+  - FOLDS, starts open: **quests** (open threads, Inicio
+    stack), **board** (El tablón), **gbpeek** (guestbook peek,
+    Inicio footer), **npcs** (NPC gallery, La partida),
+    **voices** (Las voces, La partida).
+  - FOLDS, starts folded (long reference sections): **deck**
+    (the soundtrack), **roadmap**, **quotes** (the full quote
+    wall, Crónica), **newsarchive** (Comunidad's What's New
+    archive — the surface Phase 45 missed; same component,
+    same persistence).
+  - RE-SKINNED, behaviour unchanged: the **Inicio What's New
+    card** — Phase 45's head, tag, short title and seen-marking
+    intact, now wearing the shared `foldhead` chrome and the
+    gold ring; its fold is ALSO mirrored into `S.folds.news`,
+    and `newsFolded()` consults the map first, so the one-map
+    standard holds without breaking a single Phase 45 pin.
+  - LEFT UNFOLDED, and why: the **tavern stage + hearth**
+    (primary; the continue lines live there); the **sylv
+    strip** and the **first-visit strip** (transient greetings
+    with their own dismissals); the **predictions and the
+    poll** (voting controls, mid-task); the **grading form**
+    (explicitly excluded — folding must never hide it); the
+    **shelf + chronicler search** (primary/tool); the
+    **reader and the player** (primary); **charsHTML** (La
+    partida's primary content); **identity** (the tab's key
+    control); **account/sign-in** (explicitly excluded);
+    the **install card** (self-retiring; folding an install
+    prompt defeats it); the **door card** (two lines; the link
+    IS the content); the **corner gate** and the **DM corner
+    gate** (controls, DM-only besides); **Listen Together**
+    (explicitly excluded controls); the **guestbook** (form +
+    list are one working unit; its Inicio peek is the summary,
+    and that folds). Orb drawers and book-comfort sections
+    already folded and keep their own behaviour untouched.
+  - Teasers are derived from the content itself, no new
+    strings: quests/board name their first threads and the
+    quote of the day; the deck names the featured track; the
+    roadmap its first promise; the peek names the newest
+    signature (and `renderGBPeek` refreshes it when the entries
+    land); NPCs and voices name their first names; quotes name
+    their first speaker; the archive names its newest version
+    and short title. Section sub-lines moved to the top of
+    each fold body, text preserved.
+  - **Deliberate journeys still land open.** Two places
+    promise a folded thing by name — the first-visit wall step
+    ("your line on the wall") and the footer version tag's
+    jump to the archive. Both now open the section by tapping
+    its own head through the same handler a finger uses
+    (`foldOpen`), so the promise is kept and the opening
+    persists like any reader's tap. This is the reader's own
+    navigation, not an automatic override: nothing else ever
+    unfolds anything.
+
+## What was built — Standard 2: the DM doesn't count himself
+
+- **The guard lives at the one seam**, `FB.stat`, so every
+  call site (app_open + per-shell, book_open, chapter_play,
+  download_done, grade_submitted, lt_room_created + variants)
+  inherits it untouched. Once the config/dm claim is resolved,
+  a stat from the claiming account — uid match, non-anonymous,
+  the Phase 32 house test (`FB._dmIsSelf`) — is never written.
+- **Boot order, honestly fixed.** The claim may load after
+  early counters fire, so: the auth handler starts
+  `FB.dmResolve()` for full accounts BEFORE `_onReady()` runs;
+  while the read is in flight, a signed-in visitor's stats
+  WAIT in a small held queue (capped at 50) — app_open itself
+  is judged by the same rule — and when the read lands, the
+  queue is flushed through the guard (the DM's held counts are
+  dropped; anyone else's are taken). Anonymous boots never
+  resolve and count immediately, exactly as before (test35's
+  G8 arithmetic is untouched). A failed claim read resolves as
+  "no claim known" and the held counts are taken: the counters
+  are advisory, never blocked. The corner's own loads and
+  writes keep the cached uid honest (`dmSyncStatGuard`, called
+  from dmEnsureCfg and the claim/accept/release verbs).
+- **The Señales readout says it.** One new bilingual line
+  under the Phase 35 note, rendered inside the owner-gated
+  signals block and nowhere else: "Tus propias visitas no se
+  cuentan: la casa no anota los pasos del posadero." / "Your
+  own visits are not counted: the house does not log the
+  innkeeper's footsteps."
+- **Historical counts stand as they are.** Pre-v53 counters
+  include the DM's own heavy testing — by Victor's own
+  assessment, most of the early traffic was him — and are NOT
+  rewritten; from v53 the numbers are the table's alone.
+
+## The size pin
+
+index.html lands at 534,823 B against the 535,000 pin. Phase
+46's two standards added ~11 KB; the room came from condensing
+~150 historical phase-narrative comments across the file
+(batches A–F in the phase's working notes): each kept its
+invariants, keys, numbers and gotchas, and the full stories
+live here in BUILD-NOTES, where phase narrative belongs. A
+handful of designs told twice (a CSS note and a script note)
+now keep their full text in ONE home, the other reduced to a
+pointer. No code, string or rule was removed for size. The
+pin's pressure is now structural, not slack: the next feature
+phase of this size cannot be paid for the same way, and the
+Horizon 3 split conversation is owed before then.
+
+## Suites
+
+- **test46.js (Phase 46, NEW): 80 pass / 0 fail** — F the
+  component renders (all nine fold sections across Inicio, La
+  partida, Crónica and Comunidad incl. the archive; defaults:
+  deck/roadmap/quotes/newsarchive folded, quests/board open;
+  teasers present; aria-expanded honest; the ring ≥40px and
+  the head ≥44px read from the SHIPPED CSS, jsdom doing no
+  layout; every quote and every changelog entry still in the
+  DOM under its fold; the company wears no fold) · P
+  persistence (taps write S.folds; a simulated reload keeps an
+  opened roadmap open and folded threads folded; a doctored
+  v54 bump changes neither) · N the What's New re-skin (the
+  Inicio head wears foldhead + the ring; a tap folds, persists
+  newsFold AND folds.news, and marks v53 seen) · D the stat
+  guard (born signed in as the DM with his claim: the claim
+  resolves at boot, app_open and app_open_v53 stay 0, and all
+  five seam stats are refused; a player counts everything; an
+  anonymous boot counts at once; a signed-in boot with NO
+  claim resolves "no claim known" and its held app_open is
+  counted, not lost) · S the Señales line (the other account
+  meets the wall and never the line; the owner reads it in ES
+  and in EN) · V the trio at 53 + the v53 notes (pliega/folds,
+  posadero/innkeeper) + the 535,000 B pin.
+- Regressions, twice each, unmodified except the version pins
+  (advanced 52 → 53 in test32 G, test34 V, test35 A2/B5,
+  test37 V, test38 V, test39 H/V, test40 V, test41 seed/V,
+  test42 V, test43 V, test44 V, test45 N/S/E/V + its bump
+  fixture 53 → 54, sw-sim V/I): test29 18/0 · test30 44/0 ·
+  test31 69/0 · test32 66/0 · test33 79/0 · test34 104/0 ·
+  test35 64/0 · test36 45/0 · test37 175/0 · test38 66/0 ·
+  test39 39/0 · test40 57/0 · test41 35/0 · test42 55/0 ·
+  test43 57/0 · test44 47/0 · test45 61/0 · sw-sim 30/0.
+  **1,191 checks in all, twice.**
+- Spoiler grep on the shipped files: the fold reads nothing
+  but section titles and already-public card content; the
+  guard reads only config/dm's uid. Zero DM-only facts moved.
+
+## Version
+
+Trio → 53 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v53`, version.json `{"shell": 53}`) with the
+bilingual v53 changelog entry in campaign.json in the same
+change: every section of the tavern now folds away at your
+word — and the house stops counting the innkeeper's own
+footsteps. No Firestore rules changes, no CORE membership
+changes, no binaries. The version.json push is the mirror
+workflow's cue: the Firebase door should reach v53 on its own
+within minutes.
+
+## The model's honesty
+
+The harness proves the component's render on all nine
+sections, the persistence across reload and bump, the news
+card's dual persistence, the guard's four boot shapes (DM,
+player, anonymous, claimless) against a stateful fake, and
+the Señales line's owner-only render, in both languages. It
+cannot prove the feel on a phone: whether the ring reads as
+tappable at a glance, the folded stack's rhythm against a FULL
+player at 360px, the teaser ellipses on narrow screens, or a
+screen reader's path through nine new buttons. Nor can it
+prove the guard against the REAL claim timing on Victor's
+phone — the first v53 visit signed in as Victor should add
+nothing to the counters, and the Señales readout is where
+he'll see it. The live fingerprint owed is Victor's: fold a
+few sections, leave, return — they should stand as left; and
+his own footsteps should stop appearing in the house's count.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `campaign.json`, `BUILD-NOTES.md`. No rules
+changes, no binaries.

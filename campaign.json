@@ -843,6 +843,20 @@
   ],
   "changelog": [
     {
+      "v": 53,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "Cada sección de la taberna ahora se pliega con un toque: busca el círculo dorado junto a cada título — la recoge o la despliega, y la casa recuerda tu elección.",
+          "Y una honestidad de la casa: a partir de ahora, las visitas del propio posadero ya no se cuentan entre las de la taberna."
+        ],
+        "en": [
+          "Every section of the tavern now folds away at a tap: look for the gold ring beside each title — it tucks the section in or opens it out, and the house remembers your choice.",
+          "And a piece of house honesty: from now on, the innkeeper's own visits no longer count among the tavern's."
+        ]
+      }
+    },
+    {
       "v": 52,
       "date": "2026-12-30",
       "notes": {

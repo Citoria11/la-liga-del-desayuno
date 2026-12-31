@@ -843,6 +843,20 @@
   ],
   "changelog": [
     {
+      "v": 52,
+      "date": "2026-12-30",
+      "notes": {
+        "es": [
+          "La taberna cuida su espacio y te recibe al volver: la tarjeta de novedades ahora se pliega con un toque — y recuerda tu elección — con un aviso dorado cuando haya algo nuevo por leer.",
+          "Si pasaste un tiempo fuera, al entrar verás lo que cambió mientras no estabas: las novedades nuevas y cómo va tu libro. Si nada cambió, la taberna no dice nada."
+        ],
+        "en": [
+          "The tavern minds its space and greets you back: the What's New card now folds away with one tap — and remembers your choice — with a small gold tag when there is something new to read.",
+          "If you have been away a while, coming back shows you what changed while you were gone: the new notes and how your book is coming along. If nothing changed, the tavern says nothing."
+        ]
+      }
+    },
+    {
       "v": 51,
       "date": "2026-12-30",
       "notes": {

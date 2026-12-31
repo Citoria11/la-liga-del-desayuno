@@ -370,6 +370,10 @@ is a drill, not an incident.
    — **DONE: Phase 44, shell v51, 2026-12-30** (one derived component, two doors —
    player pill + reader chrome; the orb's select takes the same shared jump).
 8. **Route 6 "since your last visit" strip + push for the three events.** *(M+M)*
+   — **STRIP DONE: Phase 45, shell v52, 2026-12-30** (Inicio only, returning
+   visitors, derived from local state alone: newer changelog entries by short
+   title + the furthest-advanced book's progress; silence when nothing
+   changed). The push half still waits on its Firebase console groundwork.
 
 ### Horizon 3 — LATER (distinction, only once the floor is solid)
 9. **Route 6 passage-anchored comments** with progress-gated reveal. *(L)*

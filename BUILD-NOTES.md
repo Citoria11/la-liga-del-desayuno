@@ -7926,3 +7926,139 @@ confirm page and voice land together.
 Text (push via the connector): `index.html`, `sw.js`,
 `version.json`, `campaign.json`, `BUILD-NOTES.md`,
 `ROADMAP-PROFESSIONAL.md`. No rules changes, no binaries.
+
+# Phase 45 — Inicio gives space back and greets returners (shell v52)
+
+## Why
+
+Two Inicio debts, one theme. (1) Victor's direct order
+(2026-12-30 20:35): "make the whats new section collapsible,
+we need to manage space like pros" — the Phase 27 card stood
+at full height on every visit until dismissed, and once
+dismissed it was gone entirely; neither behaviour is space
+management. (2) Roadmap Horizon 2 #8, Route 6: the
+return-visit hook — its strip half. The push half still waits
+on Firebase console groundwork no build phase may touch, so
+the strip shipped alone, deliberately narrowed to what local
+state can honestly say (the roadmap's wider composition —
+prediction results, guestbook, diary — is server data; this
+strip uses none).
+
+## What was built
+
+- **The What's New card folds.** Its head is now ONE real
+  `<button class="newshead">` (≥44px, `aria-expanded`, in the
+  Phase 37 reduced-motion still list): the title + version,
+  the newest entry's SHORT title (new `newsShortTitle`: the
+  first note up to the colon/full stop the house style opens
+  with, capped at 64 chars), a gold Nuevo/New tag
+  (`.newsnew`) lit while the entry is newer than
+  `S.newsSeen`, and the chevron. The notes tuck under it the
+  Phase 33 way (max-height/opacity/visibility — never
+  display:none). The card NO LONGER VANISHES when seen: seen
+  and untouched, it stands as the slim folded header.
+- **The fold law, applied.** `S.newsFold` — true folded /
+  false open / null never chosen — beats every default. A
+  newer version NEVER unfolds a folded card; it only lights
+  the tag (suite-pinned against a doctored v53 changelog).
+  Unchosen, the default is: open while there is unseen news,
+  folded once seen. Touching the head marks the entry seen
+  (the old ✕'s job — the ✕ itself is gone; folding is the
+  dismissal now) and flips the fold. One real bug was caught
+  by the suite mid-build: the first handler marked seen
+  BEFORE computing the toggle, and marking seen moves the
+  default fold — a fresh visitor's first tap "folded" the
+  card into an explicit open. The toggle is settled first
+  now, and test45 N9–N18 pin the order.
+- **The strip.** New state key `S.lastVisit = {t, shell,
+  prog}` — prog is a per-book snapshot of `bookProgress(b).pct`
+  (the Inicio ring's own numbers). Once per load, at the end
+  of `loadData()` (guarded by module `visitDone`, so the
+  data-retry path never re-measures a visit against itself),
+  `sylvCompute()` reads the PREVIOUS record and derives the
+  strip from data the app already holds — nothing else:
+  (a) changelog entries with `v > prev.shell`, top two, named
+  by short title (versions stored in the model; titles are
+  derived at render time so a language switch re-titles the
+  strip); (b) the book whose progress advanced FURTHEST past
+  its snapshot (ties → library order), one line: "Tu libro va
+  en X%" / "Your book is at X%". Then — only then — the
+  record is rewritten for THIS visit. First visit → no strip,
+  record written. Nothing changed → no strip: silence is
+  correct. The strip renders in `#sylvSlot`, high on Inicio
+  (under the tavern, above the news card), in the mantel's
+  wood-and-gold cloth; its ✕ sets module `sylvGone` — this
+  visit only, never persisted; the next load recomputes from
+  the updated record. No server data, no new collections, no
+  identity assumptions — guests and signed-in alike.
+- **State validation** (the house pattern): a non-boolean
+  `newsFold` falls back to null; a malformed `lastVisit`
+  (non-object, missing t/shell numbers, prog not a plain
+  object) falls back to null — a first visit, honestly.
+- **The budget, held the established way.** index.html lands
+  at 534,955 B — inside Phase 38's 535,000 pin. The room came
+  from condensing ~30 historical comment blocks (Phases
+  6–44) with their substance kept, the Phase 41–44 method.
+
+## Verification (each suite run twice, identical results)
+
+- **test45.js (Phase 45, NEW): 61 pass / 0 fail** — N the
+  fold (header always rendered; fresh = open + tag lit;
+  short title in the head; a tap folds and persists
+  newsFold/newsSeen; a reload keeps the folded card standing;
+  reopening persists too) · B the bump (a doctored v53
+  changelog over a folded card: still folded, tag lit, head
+  names v53; opening marks 53 seen) · A the archive (Comunidad
+  archive + footer tag untouched) · S the strip (first visit:
+  none, record written with shell + per-book snapshot; return
+  with newer notes: names the top two, no further; strip
+  above the news card; record rewritten; ✕ hides it for the
+  session across windows; the next load is silent; nothing
+  new: silence; progress alone earns the strip at the true
+  33%; an unmoved snapshot earns nothing) · E English (strip
+  greeting, EN short titles, EN head, "New" tag) · V the trio
+  at 52 + the 535,000 B pin.
+- Regressions, twice each, unmodified except the version
+  pins (advanced 51 → 52 in test32 G, test34 V, test35 A2/B5,
+  test37 V, test38 V, test39 H/V, test40 V, test41 seed/V,
+  test42 V, test43 V, test44 V, sw-sim V/I; the
+  changelog-content checks now pin the v52 wording —
+  pliega/folds): test29 18/0 · test30 44/0 · test31 69/0 ·
+  test32 66/0 · test33 79/0 · test34 104/0 · test35 64/0 ·
+  test36 45/0 · test37 175/0 · test38 66/0 · test39 39/0 ·
+  test40 57/0 · test41 35/0 · test42 55/0 · test43 57/0 ·
+  test44 47/0 · sw-sim 30/0. **1,111 checks in all, twice.**
+- Spoiler grep on the shipped files: zero occurrences of the
+  other hags' names, the thief names, the workshop location,
+  or the four recovered-item names. The strip reads nothing
+  but the changelog and the visitor's own progress, by
+  construction.
+
+## Version
+
+Trio → 52 together (`SHELL_VERSION`, sw CACHE
+`liga-biblioteca-v52`, version.json `{"shell": 52}`) with the
+bilingual v52 changelog entry in campaign.json in the same
+change: the news card now folds away and remembers, and the
+tavern greets you with what changed while you were gone. No
+Firestore rules changes, no CORE membership changes, no
+binaries. The version.json push is the mirror workflow's cue:
+the Firebase door should reach v52 on its own within minutes.
+
+## The model's honesty
+
+The harness proves the fold's three states and their
+persistence, the bump discipline, the strip's derivation
+rules (including its silences) and the record's rewrite,
+against the real shipped files, in both languages. It cannot
+prove the feel on a phone: the folded header's height against
+a FULL player at 360px, the tag's legibility in bright light,
+or VoiceOver's path through the head button. The live
+fingerprint owed is Victor's: fold the card, leave, come back
+on a new version, and be greeted — or not — as the record says.
+
+## Pending uploads
+
+Text (push via the connector): `index.html`, `sw.js`,
+`version.json`, `campaign.json`, `BUILD-NOTES.md`,
+`ROADMAP-PROFESSIONAL.md`. No rules changes, no binaries.

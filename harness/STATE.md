@@ -5,8 +5,15 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 55** (Phase 50). The number lives ONLY in `version.json`;
+- **Shell 56** (Phase 51). The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Phase 51 (sign-in fix):** Google sign-in is popup-first in
+  real browsers; redirect-first survives only for standalone +
+  true webviews, where the Google button is replaced by the
+  webview escape card. Sign-in failures count at the FB.stat
+  seam as `authfail_*` (aggregate, {count} only). index.html
+  headroom is **59 B** — the Horizon 3 split conversation is
+  due before the next feature phase.
 - **Phase 49 DONE (both stages):** **`docs/` is the served tree
   on both doors** — all rig tooling reads/stamps `docs/`. The
   root copies of the site files remain in the repo as unserved
@@ -59,7 +66,7 @@ re-teach what this file should say, fix this file.
   doors' version.json until they serve the shell or time out.
 - `harness/FINGERPRINT-LEDGER.md` — owed real-device checks.
   **A phase is not done until its new owed checks are entered.**
-- Suites: `harness/test29.js` … `test50.js` + `sw-sim.js`, all
+- Suites: `harness/test29.js` … `test51.js` + `sw-sim.js`, all
   booting the real app through `harness/boot.js` (jsdom).
 
 ## File map

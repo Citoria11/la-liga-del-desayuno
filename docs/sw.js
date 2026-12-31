@@ -2,7 +2,7 @@
    CACHE name, version.json's {"shell": N} and index.html's baked
    SHELL_VERSION are three faces of one number — bump all three
    together, every phase, or the self-update check lies. */
-const CACHE = 'liga-biblioteca-v55';
+const CACHE = 'liga-biblioteca-v56';
 /* Phase 31: the downloads live in their own cache, deliberately
    NOT shell-versioned — a shell update must never evict the
    party's saved chapters, so the activate sweep below spares

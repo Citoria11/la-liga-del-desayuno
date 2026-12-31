@@ -843,6 +843,22 @@
  ],
  "changelog": [
   {
+   "v": 56,
+   "date": "2026-12-31",
+   "notes": {
+    "es": [
+     "Entrar con Google ahora abre su ventana aquí mismo, sin dar la vuelta: la entrada se completa en la misma página.",
+     "Si abres la taberna desde WhatsApp u otra app, la casa te muestra el camino: abrir en Chrome o copiar el enlace — y el enlace por correo sigue ahí, recomendado.",
+     "Y si una entrada falla, la taberna te dice en palabras claras qué pasó y qué probar."
+    ],
+    "en": [
+     "Signing in with Google now opens its window right here, with no round trip: the sign-in finishes on the same page.",
+     "If you open the tavern from WhatsApp or another app, the house shows you the way in: open in Chrome or copy the link — and the email link is still there, recommended.",
+     "And if a sign-in ever fails, the tavern tells you in plain words what happened and what to try."
+    ]
+   }
+  },
+  {
    "v": 55,
    "date": "2026-12-31",
    "notes": {

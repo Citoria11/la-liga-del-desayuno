@@ -8765,3 +8765,130 @@ native pieces, no video, no new assets, no blue. Shell 54 → 55.
   glitch at real size. The tavern canvas is a fixed 512×384
   pixel-art stage by design — particles are tuned to it, and
   DPR-awareness applies to the fin canvas, not the stage.
+
+## Phase 51 — The Google sign-in, fixed (2026-12-31)
+
+Victor (2026-12-31 11:18): "lets fix the log in flow, as it only
+works with the email link, and thats bothersome." Shell 55 → 56.
+
+**Diagnosis (verified before building, not re-litigated in the
+code):** the Firebase console was read read-only the same
+morning — authorized domains already include BOTH doors
+(citoria11.github.io as Custom, plus web.app and
+firebaseapp.com), the Google provider is Enabled, and
+Email/Password is Enabled. Domains and providers were never
+the problem. The failures live in the mobile handshake:
+(a) since Phase 20 (an urgent fix, in its day) EVERY mobile UA
+went redirect-first, and the redirect return leg is the fragile
+one under modern storage partitioning — missing-initial-state
+and null results, worst on iOS Safari and on the cross-site
+firebaseapp.com handler behind the GitHub door; (b) in in-app
+webviews (the party arrives from WhatsApp/Messenger links)
+Google refuses OAuth outright and the player landed on Google's
+own error page, outside the app, with no way back and no word
+from the house; (c) failures surfaced one generic sentence and
+a tiny raw code, so K had no visibility into which code real
+players actually hit.
+
+- **Popup first in real browsers.** `authPrefersRedirect()` is
+  shrunk to its defensible core — `authStandalone() ||
+  authWebview()` — and every real browser (desktop, Android
+  Chrome, iOS Safari proper) now tries `signInWithPopup` FIRST:
+  it completes in-page, immune to the redirect leg's storage
+  partitioning. Redirect keeps first place only in the
+  installed (standalone) app and in true webviews. The mutual
+  fallback is untouched (popup failure codes → redirect;
+  redirect rejection → popup; popup-closed-by-user still its
+  own quiet state), and the tried set still survives the
+  round-trip in sessionStorage. One honest consequence, pinned
+  by test51 W14/W15: the doors' ORDER follows the strategy —
+  in a real browser Google now leads and the mail door follows
+  unbadged; standalone and webviews keep mail first with its
+  "Recomendado aquí / Recommended here" badge.
+- **The webview escape card.** Detection is widened
+  (`authWebview()`: `; wv)`, FBAN/FBAV, Instagram, WhatsApp,
+  Messenger, TikTok/musical_ly, Line). Where it matches, the
+  Google button is not rendered at all — `wvCardHTML` stands
+  in its place on BOTH sign-in surfaces (account strip and the
+  corner gate share `signInMethodsHTML`): one plain bilingual
+  sentence (Google can't open its window inside this app's
+  browser), then the way out — on Android an "Abrir en Chrome /
+  Open in Chrome" button whose href is an `intent://` URL for
+  the CURRENT door's address (package com.android.chrome, the
+  same address as browser_fallback_url); on iOS/other a "Copiar
+  enlace de la taberna / Copy the tavern link" button
+  (navigator.clipboard, falling back to selecting the readonly
+  field that carries the address for manual copy). The email
+  door renders right below, badged, exactly as before. Every
+  control on the card does something real; there is no dead
+  end left. In the connecting variant (Firebase unresolved)
+  the card is NOT shown — the disabled doors render as before.
+- **Friendly known-code copy.** `authErrMsgFor` maps the known
+  codes to one plain sentence each, bilingual: the return-leg
+  pair (auth/missing-initial-state, auth/invalid-credential) →
+  "the sign-in got interrupted — tap Google again";
+  auth/unauthorized-domain → let-the-DM-know wording;
+  auth/network-request-failed → check-your-connection wording;
+  auth/popup-closed-by-user → the existing closed sentence.
+  Unknown codes keep the Phase 20 generic sentence, the
+  both-methods Chrome hint still rides when both were tried,
+  the mail door's sentences are byte-identical to Phase 21's,
+  and the raw code still prints in small type for K.
+  `FB.authErr` now also carries `method` (popup / redirect /
+  google / mail), tracked per leg in `FB._authMethod` (the boot
+  probe marks its failures 'redirect').
+- **The auth failure beacon.** `FB.authFailBeacon` fires at the
+  house's ONE counter seam (`FB.stat` — aggregate, DM-blind,
+  the Phase 35/46 mechanism; no second beacon was built):
+  `authfail_<method>_<code-slug>`, `authfail_door_<gh|fb>`,
+  and `authfail_wv` when a webview held the door. Called from
+  `authFail` and from `mailFail` — that one counter line is the
+  ONLY touch to the mail door; its flow (send, cooldown,
+  resend, use-another, cross-device ask, finish) is unchanged
+  and pinned by test51 M1–M8 plus the whole Phase 21 surface
+  the older suites still cover. A counter names an event,
+  never a person: the written doc is `{count}` and nothing
+  else — test51 B5/B6 assert the shape and that no stat path
+  names a person. popup-closed-by-user is deliberately NOT
+  counted: the player closing the window is a choice, not a
+  failure of the flow. Note the counters land in `stats/`,
+  which the Señales readout itemizes only for its named rows —
+  K reads the authfail_* docs directly (Firestore console /
+  the stats collection) until a row earns its place there.
+- **Byte discipline.** The fix cost ~5.6 KB gross against 180 B
+  of headroom; the difference was paid by condensing ~35
+  historical comment blocks (Phases 3, 9, 10, 11/14, 12, 15,
+  16, 17, 19, 20, 21, 22, 23, 29, 29/30, 30, 35, 37, 38, 41,
+  48, 50) to their invariant lines — the narrative lives here,
+  per the Phase 47 rule. No invariant was eroded. Final:
+  534,941 B of the 535,000 pin — 59 B of headroom remains, and
+  the split conversation is now genuinely close: the next
+  feature phase should expect to have it.
+- **Rig:** 1,413 pass / 0 fail across 22 suites, run twice,
+  identical. New suite test51 (104 checks): trio + changelog
+  structure; the strategy matrix (11 UA × display-mode cases —
+  desktop/Android Chrome/iPhone Safari → popup, standalone →
+  redirect, seven webview UAs → webview + redirect-core);
+  escape-card rendering (Android intent URL byte-checked
+  against the current door, iOS copy row, corner prefix, live
+  strip in a webview has no Google button to dead-end on);
+  code→copy mapping in both languages plus the rendered error
+  box; the beacon (paths, door at BOTH doors, webview flag,
+  {count}-only payload shape); and the mail-door regression
+  pins. One harness lesson recorded: the bare-Proxy fake auth
+  answers `isSignInWithEmailLink()` with a Promise (truthy),
+  which strands the strip in the cross-device mail state —
+  test51 boots the Phase 35 stateful mould instead, which
+  answers it honestly.
+- **Honesty — what jsdom cannot prove** (all in the fingerprint
+  ledger, rows 42–45): that signInWithPopup actually completes
+  on a real Android Chrome and a real iOS Safari on both doors
+  (the popup's third-party-cookie/storage behavior in the wild
+  is the whole bet of this phase — the strategy is sound and
+  the fallback is armed, but only a real phone settles it);
+  the WhatsApp webview escape on a real phone (intent →
+  Chrome, the fallback, the copy row on iOS); whether the
+  email-link completion (ledger row 33) still behaves after
+  the reorder; and the first wild authfail_* counts — the
+  beacon's whole point is that the NEXT failure report is
+  data, not a guess.

@@ -405,6 +405,15 @@ sheet, and the shelf→reader cover morph (View Transitions, guarded). NOT one
 of the five moves above — moves 4 and 5 remain the sequence's next work; the
 weekly professional pass should not re-take this pack.
 
+**Phase 51 — the Google sign-in fix (Victor-directed 2026-12-31, shipped
+same day, shell v56):** popup-first sign-in in real browsers (redirect-first
+survives only for standalone + webviews), the webview escape card where the
+Google button used to dead-end, friendly known-code error copy, and the
+authfail_* failure counters at the FB.stat seam. NOT one of the five moves
+above — moves 4 and 5 remain the sequence's next work; the weekly
+professional pass should not re-take this fix. index.html headroom is now
+59 B: the Horizon 3 split conversation comes before the next feature phase.
+
 ### Start here: Route 1 + the Route 2 measurement, together, first
 The player is where every user, every session, spends the irreplaceable minutes — and
 it's the only route whose absence is *felt* rather than noticed. A sleep timer and a

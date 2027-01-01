@@ -915,6 +915,22 @@
  ],
  "changelog": [
   {
+   "v": 66,
+   "date": "2027-01-01",
+   "notes": {
+    "es": [
+     "Cuentos del Carnaval, nuevo en la estantería: el libro de lore del Carnaval Witchlight abre con «La flor gratuita», la Hora Uno, narrada por el Cronista.",
+     "El libro trae portada propia y aire propio: el vals del carnaval acompaña la lectura.",
+     "Las demás horas vienen en camino, en español y en inglés."
+    ],
+    "en": [
+     "Carnival Stories joins the shelf: the Witchlight Carnival lore book opens with “The Free Flower”, Hour One, told by the Chronicler.",
+     "The book brings its own cover and its own air: the carnival waltz plays while you read.",
+     "The remaining hours are on their way, in English and in Spanish."
+    ]
+   }
+  },
+  {
    "v": 65,
    "date": "2027-01-01",
    "notes": {

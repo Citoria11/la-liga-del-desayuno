@@ -9678,3 +9678,75 @@ The rig proves the package's shape, not the prose. Whether the corrected
 sentences read cleaner — and whether Tinsel's new takes sit right at
 1.25× against the marsh bed — is a listener's judgment; fingerprint
 row 66 owes the real-phone pass over the corrected Entrega 1.
+
+# Shell 66 — Cuentos del Carnaval abre: Carnival Stories Push 1 (2027-01-01)
+
+Victor's order (06:11, the morning after the seal): "Push at least one
+from the book Carnival Stories." The one is **La flor gratuita** (Hora
+Uno) — the only story carrying his personal seal (2027-01-01 00:20, the
+punch-revision v3). La carrera de caracoles and La polizonte are
+ship-complete but UNSEALED: they stand as «En camino» only, titles on
+the shelf, no content uploaded — the serialized model holding the line.
+
+## The change, exactly
+
+- `docs/carnival-stories.book.json` (new): key set identical to the
+  Guía's. ES ch. 1 LIVE (HTML via the byte-verified house converter
+  from the sealed final, script provenance diffed word-for-word by K);
+  ES ch. 2–7 `coming:true`; EN ch. 1–7 ALL `coming:true` — the serial
+  state shown, never an empty void (the shell-62 lesson). One ES
+  segment (975 s, the sealed producer master). Ambience declares
+  default `luces-del-carnaval` → `music/guia-carnaval.mp3` (Victor's
+  Long Edition waltz, already in the repo since shell 63).
+- `docs/library.json`: one appended entry — id `carnival-stories`,
+  kind `lore`, wing `witchlight`, spine `#4e2a4e`, edition 1. Verified
+  against both live doors before the copy: the appended entry is the
+  ONLY difference.
+- `docs/readalong.json`: one added section, `books."carnival-stories"`
+  = ES ch. 1 paragraph timings (char-proportion: 2,176/2,181 script
+  words matched, only the spoken announcement unmatched by design).
+  `docs/readalong-words/carnival-stories-es-1.json`: word-level,
+  base int8, 96.23% matched, monotonic.
+- Binaries (browser leg, already in the repo before this push):
+  `carnival-stories-hora-01.mp3` (15,619,172 B, md5-identical to the
+  sealed producer MP3) + its Ligera twin (7,800,687 B) + the four
+  cover files at `docs/img/` (per-language lettering; art checked by
+  eye against the cover-brief exclusion list).
+- Version trio stamped 65 → 66; changelog v66 prepended, bilingual
+  (headlines at char 44 ES / 32 EN, inside the short-title rule).
+- No quote wall this push (no machine-verified quotes prepared —
+  the explicit follow-up, as with the Guía's first landing).
+
+## Suite pins that moved with the world (one-for-one, counts unchanged)
+
+- test39 P1: the dead-fetch survivors are now Bienvenida, the Guía
+  AND Carnival Stories.
+- test41 seedAll: the fully-cached phone now also holds
+  `carnival-stories.book.json` (the same one-line pattern the Guía's
+  landing used; without it the H group's cached shelf stood empty —
+  fixture lag, diagnosed from the seed, not an app change).
+- test54 A2/A6/A8/P1: the ambience registry legitimately holds five
+  sets — Carnival Stories declares the same waltz as its own set,
+  keyed by its own book; the picker lists five rows.
+
+## Verification
+
+- Rig: **1,706 pass / 1 fail across 26 suites, twice, identical;
+  size pin OK.** The one failure is test40 W3, reported under
+  Honesty below — its ceiling was NOT re-based.
+- Spoiler sweep over every new text surface: zero hits.
+- Door verification (deploy-verify 66 + cache-busted per-item
+  checks) runs after this push; results live in the shell-66 report
+  and in the sync record.
+
+## The phase's honesty
+
+- **test40 W3 stands red, by instruction:** the cold boot weighs
+  **806,678 B against the 805,000 B ceiling — over by 1,678 B.**
+  The Carnival additions are the cause (book package 15,663 B,
+  readalong section +15,461 B, library entry). The ceiling was not
+  re-based: the boot-architecture decision (the boot need not fetch
+  every package whole) is pending with K, and these are its numbers.
+- The rig proves the package's shape, not the tale. Whether the
+  Chronicler frightens at 1.25× over the waltz is a listener's
+  judgment; fingerprint rows 67–70 owe the real-phone pass.

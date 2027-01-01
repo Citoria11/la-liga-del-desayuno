@@ -5,8 +5,25 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 65**. The number lives ONLY in `version.json`;
+- **Shell 66**. The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Shell 66 (Carnival Stories Push 1):** the second lore
+  book joins the shelf — `carnival-stories` (kind lore,
+  witchlight wing, spine `#4e2a4e`), opening with the one
+  Victor-sealed tale, «La flor gratuita» (Hora Uno, the
+  Chronicler, ES live: text + 975 s master + Ligera twin +
+  paragraph and word-level read-along; its own covers,
+  ES/EN). ES hours 2–7 and ALL EN hours stand `coming:true`
+  — the serial state shown, never an empty book; the
+  unsealed stories (La carrera, La polizonte) uploaded
+  nothing. The book's ambience default is its own
+  `luces-del-carnaval` set (Victor's waltz, shared file with
+  the Guía's slot, keyed by its own book — the registry now
+  holds five sets; test54's pins moved one-for-one). test39
+  P1 and test41's seedAll grew with the shelf. **test40 W3
+  stands red by instruction: cold boot 806,678 B vs the
+  805,000 B ceiling (+1,678 B) — ceiling untouched, numbers
+  reported for the pending boot-architecture decision.**
 - **Shell 65 (Guía antithesis re-flip):** Entrega 1 of the
   Guide was re-edited under the antithesis check (the "not X,
   it's Y" family — now a named Anti-Slop hunt item) and

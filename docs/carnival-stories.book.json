@@ -1,0 +1,133 @@
+{
+ "ambience": {
+  "default": "luces-del-carnaval",
+  "sets": [
+   {
+    "id": "luces-del-carnaval",
+    "name": {
+     "en": "Carnival Lights",
+     "es": "Luces del Carnaval"
+    },
+    "src": "music/guia-carnaval.mp3"
+   }
+  ]
+ },
+ "chapters": {
+  "en": [
+   {
+    "coming": true,
+    "html": "<p><em>On its way…</em></p>",
+    "n": 1,
+    "title": "Hour One — The Free Flower"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>On its way…</em></p>",
+    "n": 2,
+    "title": "Hour Two — The Name in the Calliope"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>On its way…</em></p>",
+    "n": 3,
+    "title": "Hour Three — The Strongman and His Lantern"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>On its way…</em></p>",
+    "n": 4,
+    "title": "Hour Four — The Snail Race"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>On its way…</em></p>",
+    "n": 5,
+    "title": "Hour Five — The Stowaway"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>On its way…</em></p>",
+    "n": 6,
+    "title": "Hour Six — The Visitor Who Stayed for Dinner"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>On its way…</em></p>",
+    "n": 7,
+    "title": "Hour Seven — The Ticket-Taker"
+   }
+  ],
+  "es": [
+   {
+    "html": "<p>Dicen los trabajadores del Carnaval Witchlight que, entre una hora y otra, cuando bajan las luces y se dispersa el público, los trabajadores se cuentan cuentos para no dormirse de pie. No son cuentos para asustar a los visitantes. Son cuentos para recordar. Este es el primero que aprende quien llega nuevo: el de la muchacha que llegó con las manos vacías a propósito. Escuchen sin prisa.</p>\n<p>Se llamaba Alina y llegó a la feria con las manos vacías a propósito.</p>\n<p>No era pobre. Llevaba las monedas cosidas en el dobladillo de la falda: las justas para el boleto y un capricho. En su pueblo trabajaba desde antes del amanecer, y cada favor que recibía venía con una cuerda atada. Aquella noche —la última antes de que la feria se plegara y partiera a otro mundo por ocho años— se prometió lo contrario: entraría, miraría, reiría y no aceptaría nada que tuviera precio. Si algo le ofrecían, sería porque sí.</p>\n<p>Su hermano Tomás tenía siete años, y aquella era la primera feria de su vida, aunque le tocó esperarla desde casa. Alina le juró que volvería antes del amanecer y se lo contaría todo, puesto por puesto. El niño dejó una vela encendida en la ventana y se quedó despierto, peleando contra el sueño para oírla llegar.</p>\n<p>En la entrada le marcaron el boleto, que tenía ocho espacios, uno por cada hora, y le prendieron unas alas de mariposa de papel dorado. Alina se las tocó y sonrió. Ya había ganado algo, pensó, y no le había costado más que llegar.</p>\n<p>Lo primero que oyó fue la calíope.</p>\n<p>La calíope marcaba el ánimo de la noche: cuando la gente estaba contenta, la melodía salía redonda. Un mono cubierto de botones, Ernest, giraba la manivela, y a su lado una duende con rasgos de mariquita, Marigold, sacudía una taza de lata. La costumbre era clara: quien le da un botón a Ernest gana su amistad, y la feria parece agradecerlo.</p>\n<p>Alina se detuvo frente a ellos. Ernest alzó la taza, sin exigir nada. Ella sintió el bulto de las monedas cosidas y vio los botones que cubrían al mono: cientos, de todos los colores.</p>\n<p>—Con uno más no vas a ser más rico —le dijo, riendo—. Y yo no vine a comprar amigos.</p>\n<p>Ernest inclinó la cabeza. Marigold dejó de sacudir la taza. La calíope siguió sonando, pero la nota siguiente llegó torcida, apenas: un diente rozando el borde de un vaso. Alina ya se había dado la vuelta, contenta de su ingenio. El aire, solo alrededor de sus hombros, estaba un grado más frío.</p>\n<p>En el puesto de flores la atendió una feriante, sin nombre para ella, con las uñas manchadas de verde por los tallos.</p>\n<p>El puesto era un desorden de ramos atados con cordel, guirnaldas colgando, pétalos sueltos. Alina se inclinó sobre unas rosas de un rojo cerrado, casi negro en el centro. Preguntó cuánto costaba una.</p>\n<p>—Para usted —dijo la feriante, y le tendió la más hermosa—, esta es gratis.</p>\n<p>Gratis. Era exactamente la palabra que Alina había venido a oír. La tomó. No ofreció nada a cambio: ni una moneda, ni siquiera el alfiler del pelo. Se prendió la rosa al pecho.</p>\n<p>En la pared del puesto había un letrero con el lema de los dueños: <em>Nothing&#x27;s free and nothing&#x27;s lost. Every visit has its cost.</em> Alina lo leyó dos veces y se encogió de hombros: los letreros de las ferias, se dijo, son parte del espectáculo.</p>\n<p>El pastelito llegó una hora después, envuelto en papel encerado.</p>\n<p>En el puesto de dulces el aire era mantequilla y canela. Un pastelero la vio mirar un pastelito coronado por una cereza oscura y se lo puso en la mano antes de que pudiera negarse.</p>\n<p>—Por la casa —dijo—. Tiene cara de primera noche.</p>\n<p>Ella dudó un momento. Pensó en dejar una moneda en el mostrador. No la dejó.</p>\n<p>—Gracias —dijo, y se lo comió caminando.</p>\n<p>Una luciérnaga, o algo parecido con mejor vestido, se le posó en la muñeca —encendida, verde y oro— y la acompañó un trecho.</p>\n<p>La tercera gracia fue la góndola.</p>\n<p>Alrededor de la feria corría el río del perímetro, y sobre él se deslizaban las góndolas que daban la vuelta completa. Las guiaba, con el cuello en alto y acostumbrada a que la miraran primero a ella, Feathereen, la cisne gigante. Alina se acercó al embarcadero solo a mirar.</p>\n<p>El gondolero de turno le hizo una seña.</p>\n<p>—Queda un asiento —dijo—. Sin costo. La cisne está de buen humor, y la noche también.</p>\n<p>Feathereen la miró de reojo y luego apartó la vista, que en su idioma era una forma de permiso. Alina subió.</p>\n<p>El paseo duró una vuelta entera. Desde el río, la feria era un anillo de luces sobre el agua negra; la calíope sonaba lejos y limpia, y las alas de papel parecían una bandada detenida. Alina se rio sola, con la rosa en el pecho y la canela todavía en la lengua.</p>\n<p>—Vieron —murmuró—. Se puede.</p>\n<p>El gondolero no respondió. Miraba el agua, donde solo el reflejo de Alina temblaba, borroso. Cuando desembarcó, la calíope desafinó al pasar ella: tres notas torcidas, un quejido de fuelle, un silencio corto. Ernest no la miró. Marigold abrazó la taza contra el pecho. Alina se dijo que las máquinas se cansan y siguió caminando.</p>\n<p>No a los demás: a ella. La feria seguía llena de risas a diez pasos, pero donde Alina ponía el pie, el ánimo bajaba. Ante un malabarista, las antorchas le ardían bajas mientras miraba, y volvían a alzarse en cuanto se iba. Su rosa, en cambio, seguía fresca cuando ya debería ajarse.</p>\n<p>Se contó con los dedos contra la falda, como quien cuenta monedas que no trae: el pulgar en la primera yema, la rosa; en la segunda, el pastelito; en la tercera, la góndola. Al llegar a tres se le cortó la respiración y tuvo que apoyarse en un poste, con las manos temblando.</p>\n<p>Quiso arreglarlo de prisa. Volvió al puesto de flores y ofreció una moneda, dos, las que hicieran falta. La feriante las miró sin alegría y negó con la cabeza.</p>\n<p>—No es la hora de las monedas —dijo, y volvió a sus ramos.</p>\n<p>En el puesto de dulces el pastelero aceptó su disculpa, pero no su pago.</p>\n<p>—Guarde eso —le dijo sin rencor, y siguió envolviendo pastelitos.</p>\n<p>En el embarcadero no había nadie: Feathereen dormía sobre el agua con la cabeza bajo el ala.</p>\n<p>Los dueños de la feria, esos dos presentadores que nadie recuerda haber visto llegar, anunciaron el cierre con voces que se oyeron en todos los rincones y agradecieron la visita. Los visitantes salían por el arco, y por los bordes las luces comenzaron a plegarse, sin ruido, pliegue sobre pliegue.</p>\n<p>Alina intentó salir con los demás. En el arco, el aire se le puso delante. No la empujó. No cedió. Se descosió las monedas de la falda a tirones y las dejó caer por debajo del arco, sobre el suelo de su pueblo, porque ahí sí servían. Un trabajador, con un libro de cuentas, se le acercó y lo abrió. En la página, su nombre —que ella no había dado a nadie en voz alta esa noche— estaba escrito con letra limpia, seguido de tres líneas cortas: una rosa, un pastelito, un paseo en góndola. Y más arriba, en la primera línea de todas, una burla donde debía haber un botón.</p>\n<p>—La cuenta de la casa —dijo el trabajador.</p>\n<p>Pasó el dedo por las tres líneas.</p>\n<p>—Tres —dijo—. Tres noches.</p>\n<p>Debajo, la página seguía, con la misma letra fría: tres noches en la noche larga y plegada que la feria guarda entre la fiesta y el viaje. Y luego, renglón por renglón: barrer pétalos, lavar tazas, engrasar la manivela, remendar alas de papel.</p>\n<p>El trabajador cerró el libro.</p>\n<p>Entonces la feria se plegó con ella dentro.</p>\n<p>El suelo se le levantó despacio bajo las plantas de los pies, como si la hoja de un libro la pasara con ella encima. Los puestos se doblaron sobre los puestos; la calíope se dobló sobre su propia música, que se fue haciendo pequeña y lejana. Alina se agarró a un poste; el poste se le escapó de las manos. Pliegue sobre pliegue, la noche se cerró a su alrededor, y solo quedó abierto el arco: una rendija de luz que se iba angostando.</p>\n<p>Por la rendija vio su pueblo por última vez: las luces bajas de las casas, la calle que bajaba hacia el río, y en una ventana, una sola ventana, una vela encendida. La vela de Tomás. Todavía encendida. Todavía esperándola.</p>\n<p>—¡Tomás! —gritó, y corrió hacia el arco—. ¡Tomás, estoy aquí!</p>\n<p>La rendija se cerró antes de que llegara.</p>\n<p>Alina se estrelló contra el aire quieto del arco. Lo golpeó con los puños: una vez, otra, otra, hasta que le dolieron los nudillos. Llamaba a su hermano a gritos por donde ya no había salida, y del otro lado no volvió nada: ni la vela, ni una voz, ni siquiera el eco entero de la suya. Siguió golpeando, más despacio, hasta que los brazos no le dieron para más.</p>\n<p>El trabajador le tendió un delantal. Alina se lo ató.</p>\n<p>La noche plegada no tenía horas. Tenía trabajo.</p>\n<p>A su alrededor trabajaban las otras manos de la feria, en silencio. Algunas llevaban puestas las alas de invitada: papel alguna vez dorado, ya gris, amarilleando en los bordes, doblado por los años. Nadie se las quitaba.</p>\n<p>La primera noche, sus propias alas seguían doradas. La segunda, los bordes habían empezado a amarillear.</p>\n<p>Llevaba la rosa prendida junto al bolsillo del delantal.</p>\n<p>La segunda noche cosía alas remendadas junto a una anciana que también llevaba las suyas a la espalda: dos manchas grises, sin brillo, con los bordes comidos.</p>\n<p>—¿Cuánto debía usted? —le preguntó Alina, bajito.</p>\n<p>—Tres noches —dijo la anciana, sin levantar la vista de la costura.</p>\n<p>—¿Y pagó?</p>\n<p>—Hace mucho.</p>\n<p>La anciana cortó el hilo con los dientes.</p>\n<p>—Cuando se abrió mi puerta, donde estaba mi calle había un río que yo no conocía —dijo—. Me quedé en la lista.</p>\n<p>Alina no preguntó más. Siguió cosiendo, y la aguja le tembló una sola vez.</p>\n<p>La tercera noche le tocó llevar los delantales al cuarto del libro de cuentas, y el libro estaba abierto en una página nueva, con la misma letra limpia: la feria que vendría, puesto por puesto, nombre por nombre. Junto al puesto de flores, en la primera hora, estaba el suyo.</p>\n<p>Cuando entregó el último delantal, doblado, le pusieron en la palma lo acordado por la costura: un botón. Pequeño, de hueso, con cuatro agujeros.</p>\n<p>Lo llevó hasta la calíope y se lo tendió a Ernest, sin decir nada.</p>\n<p>Ernest lo miró un momento. Después lo tomó entre dos dedos, lo alzó a la luz y se lo prendió al pecho, entre los cientos que ya llevaba. Marigold, a su lado, volvió a sacudir la taza. Y la calíope, que Alina ya tarareaba sin desafinar, sonó limpia en la nota siguiente.</p>\n<p>Al final de la tercera noche, el trabajador del libro de cuentas la llamó junto al arco de la entrada. Abrió la página de Alina y tachó las tres líneas, una por una.</p>\n<p>—La cuenta está cerrada —dijo, y cerró el libro.</p>\n<p>El arco se abrió.</p>\n<p>Del otro lado no estaba su pueblo. Había un cielo con las estrellas en lugares equivocados, una calle de casas desconocidas, tejados bajos, una plaza quieta bajo una luz que no era la de su amanecer.</p>\n<p>—¿Cuándo vuelve la feria a mi pueblo? —preguntó Alina.</p>\n<p>—En ocho años —dijo el trabajador.</p>\n<p>Alina se quedó en el umbral con el delantal todavía atado. En su pueblo, a esa misma hora, un niño de siete años se había quedado dormido junto a una vela apagada.</p>\n<p>La puerta empezó a plegarse. Alina dio un paso atrás, hacia las luces de la feria.</p>\n<p>En la feria siguiente, en la primera hora de la noche, en otro mundo, Alina estaba en el puesto de flores con el delantal puesto y las uñas manchadas de verde por los tallos. Junto al bolsillo del delantal llevaba la rosa, marchita ya.</p>\n<p>Cerca de la calíope, una muchacha con las manos vacías a propósito se rio frente a la taza del mono y siguió caminando, contenta de su ingenio, hasta detenerse ante las rosas de un rojo cerrado, casi negro en el centro.</p>\n<p>Alina abrió la boca para decirle que no la tomara, que preguntara el precio. Miró la rosa marchita junto a su bolsillo. Lejos, la calíope empezó a sonar, redonda. Y cerró la boca. Tomó la más hermosa y se la tendió.</p>\n<p>—Para usted —dijo—. Esta es gratis.</p>\n<p>La muchacha se la prendió al pecho y se alejó entre las luces. Alina la miró irse.</p>\n<p>«Lo que el cuento enseña: en Prismeer nada es gratuito; un regalo es un anzuelo amable, así que pregunten el precio antes de aceptarlo y paguen pronto las deudas pequeñas, porque la feria siempre cobra, y cobra en trabajo.»</p>",
+    "n": 1,
+    "title": "Hora Uno — La flor gratuita"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>En camino…</em></p>",
+    "n": 2,
+    "title": "Hora Dos — El nombre en la calíope"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>En camino…</em></p>",
+    "n": 3,
+    "title": "Hora Tres — El forzudo y su linterna"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>En camino…</em></p>",
+    "n": 4,
+    "title": "Hora Cuatro — La carrera de caracoles"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>En camino…</em></p>",
+    "n": 5,
+    "title": "Hora Cinco — La polizonte"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>En camino…</em></p>",
+    "n": 6,
+    "title": "Hora Seis — El visitante que se quedó a cenar"
+   },
+   {
+    "coming": true,
+    "html": "<p><em>En camino…</em></p>",
+    "n": 7,
+    "title": "Hora Siete — El cobrador de boletos"
+   }
+  ]
+ },
+ "cover": {
+  "en": "img/cover-carnival-stories-en.jpg",
+  "es": "img/cover-carnival-stories-es.jpg"
+ },
+ "coverUrl": {
+  "en": null,
+  "es": null
+ },
+ "id": "carnival-stories",
+ "segments": {
+  "en": [],
+  "es": [
+   {
+    "chapter": 1,
+    "duration": 975,
+    "index": 0,
+    "src": "carnival-stories-hora-01.mp3",
+    "title": "Hora Uno — La flor gratuita"
+   }
+  ]
+ },
+ "subtitle": {
+  "en": "Tales of the Witchlight Carnival",
+  "es": "Cuentos del Carnaval Witchlight"
+ },
+ "title": {
+  "en": "Carnival Stories",
+  "es": "Carnival Stories"
+ }
+}

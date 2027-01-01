@@ -114,8 +114,8 @@ async function goShelf(h) {
     state.down = new Set(['la-torre.book.json']);
     const h = await boot({ fetchFactory: netFactory(state) });
     await goShelf(h);
-    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(['bienvenida', 'la-guia-de-prismeer']),
-      'P1 a dead book fetch costs that book only — Bienvenida and the Guía still stand on the shelf');
+    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(['bienvenida', 'la-guia-de-prismeer', 'carnival-stories']),
+      'P1 a dead book fetch costs that book only — Bienvenida, the Guía and Carnival Stories still stand on the shelf');
     s.check(!h.doc.querySelector('[data-retry]'), 'P2 a partial shelf is not the empty state (no retry offered)');
   }
 

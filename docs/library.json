@@ -28,6 +28,15 @@
    "spine": "#274d3d",
    "wing": "witchlight",
    "work": "la-guia-de-prismeer"
+  },
+  {
+   "data": "carnival-stories.book.json",
+   "edition": 1,
+   "id": "carnival-stories",
+   "kind": "lore",
+   "spine": "#4e2a4e",
+   "wing": "witchlight",
+   "work": "carnival-stories"
   }
  ],
  "wings": [

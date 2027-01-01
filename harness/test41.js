@@ -78,6 +78,7 @@ function seedAll() {
     'bienvenida.book.json': readRepo('bienvenida.book.json').toString('utf8'),
     'la-torre.book.json': readRepo('la-torre.book.json').toString('utf8'),
     'guia-de-prismeer.book.json': readRepo('guia-de-prismeer.book.json').toString('utf8'),
+    'carnival-stories.book.json': readRepo('carnival-stories.book.json').toString('utf8'),
   } };
 }
 

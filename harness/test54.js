@@ -21,6 +21,7 @@ const TORRE = 'la-torre-que-quiso-celebrar';
 const PANTANO = GUIA + ':pantano-de-hither';
 const TORRE_NIGHT = GUIA + ':la-torre-al-anochecer';
 const CARNAVAL = GUIA + ':luces-del-carnaval';
+const CARNAVAL_CS = 'carnival-stories:luces-del-carnaval'; /* Carnival Stories declares the same waltz as its own set (shell 66) */
 
 /* The Guía's package with its Carnival slot re-sealed
    «En camino» — production data itself is fully lit since
@@ -85,13 +86,13 @@ function liveSlotsFactory() {
     const T = h.win.__p54Test;
     s.check(!!T, 'A1 the Phase 54 hooks are exposed');
     const sets = T.sets();
-    s.eq(sets.length, 4, 'A2 four sets stand in the library: the tavern bed + the Guía\u2019s three');
+    s.eq(sets.length, 5, 'A2 five sets stand in the library: the tavern bed + the Guía\u2019s three + Carnival Stories\u2019 one');
     s.eq(sets[0].key, 'taberna', 'A3 the tavern bed stands first (the fallback)');
     s.eq(sets[0].src, 'music/reading.mp3', 'A4 ...the reading rain, as ever');
     s.check(sets[0].coming === false, 'A5 ...and it is available');
-    s.eq(sets.slice(1).map(x => x.key).join(','), [PANTANO, CARNAVAL, TORRE_NIGHT].join(','), 'A6 the Guía\u2019s sets follow, keyed by their book');
-    s.check(sets.slice(1).every(x => x.coming === false), 'A7 ...all three lit on production data (shell 63) — no «En camino» left');
-    s.check(sets.slice(1).every(x => x.owner === 'La Guía de Prismeer'), 'A8 ...labelled by their book');
+    s.eq(sets.slice(1).map(x => x.key).join(','), [PANTANO, CARNAVAL, TORRE_NIGHT, CARNAVAL_CS].join(','), 'A6 the Guía\u2019s sets follow, then Carnival Stories\u2019, keyed by their books');
+    s.check(sets.slice(1).every(x => x.coming === false), 'A7 ...all lit on production data (shell 63) — no «En camino» left');
+    s.check(sets.slice(1, 4).every(x => x.owner === 'La Guía de Prismeer') && sets[4].owner === 'Carnival Stories', 'A8 ...labelled by their book');
     s.eq(T.key(), 'taberna', 'A9 the bed starts aimed at the tavern set');
     s.eq(T.curSrc(), 'music/reading.mp3', 'A10 ...playing the tavern file');
   }
@@ -144,7 +145,7 @@ function liveSlotsFactory() {
     doc.querySelector('button[data-act="read"][data-id="' + GUIA + '"]').click();
     await h.until(() => doc.querySelector('.readerhead h2'), 8000).catch(() => {});
     const rows = [...doc.querySelectorAll('[data-ambset]')];
-    s.eq(rows.length, 4, 'P1 the picker lists every set in the library');
+    s.eq(rows.length, 5, 'P1 the picker lists every set in the library');
     const tav = rows.find(r => r.getAttribute('data-ambset') === 'taberna');
     s.check(!!tav && !tav.disabled, 'P2 the tavern row stands available — the fallback is always pickable');
     const soon = rows.find(r => r.getAttribute('data-ambset') === PANTANO);

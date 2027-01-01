@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Generate readalong.json for the La Liga del Desayuno library.
+"""Generate the per-book read-along files (docs/readalong/<bookId>.json)
+for the La Liga del Desayuno library. (Phase 56: one file per book,
+fetched when the book first opens; the merged readalong.json is retired.)
 
 Method: for each book chapter + language, the audiobook script (speaker turns,
 verbatim from the finalized text) is aligned word-by-word against the reader's
@@ -21,7 +23,7 @@ Reads scripts from the paths in SCRIPT_DIRS below (edit per book if needed).
 import json, re, sys, html as htmlmod
 from pathlib import Path
 
-LIB = Path(__file__).resolve().parent / "docs"  # Phase 49: the site (book JSONs in, readalong.json out) lives in docs/
+LIB = Path(__file__).resolve().parent / "docs"  # Phase 49: the site (book JSONs in, per-book read-along files out) lives in docs/
 SCRIPT_DIRS = {
     # bookId: (es script dir, en script dir, es file pattern, en file pattern)
     "la-torre-que-quiso-celebrar": (
@@ -178,20 +180,20 @@ def build_book(book):
 
 def main():
     files = sys.argv[1:] or ["la-torre.book.json"]
-    ra_path = LIB / "readalong.json"
-    ra = {"version": 1, "method": "char-proportion-v1", "books": {}}
-    if ra_path.exists():
-        try:
-            ra = json.loads(ra_path.read_text(encoding="utf-8"))
-        except Exception:
-            pass
+    # Phase 56 (lazy loading): the timings ship PER BOOK —
+    # docs/readalong/<bookId>.json holds exactly that book's
+    # subtree (the old RA.books[<id>] value), and the app fetches
+    # it when the book first opens. The merged readalong.json is
+    # retired; regenerating one book rewrites only its own file.
+    ra_dir = LIB / "readalong"
+    ra_dir.mkdir(exist_ok=True)
     full_report = {}
     for f in files:
         book = json.loads((LIB / f).read_text(encoding="utf-8"))
         data, report = build_book(book)
-        ra["books"][book["id"]] = data
+        (ra_dir / (book["id"] + ".json")).write_text(
+            json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         full_report[book["id"]] = report
-    ra_path.write_text(json.dumps(ra, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(full_report, ensure_ascii=False, indent=1))
 
 if __name__ == "__main__":

@@ -1,40 +1,336 @@
 {
  "books": [
   {
+   "chaps": {
+    "en": [
+     0
+    ],
+    "es": [
+     0
+    ]
+   },
+   "cover": null,
+   "coverUrl": null,
    "data": "bienvenida.book.json",
    "edition": 1,
    "id": "bienvenida",
    "kind": "casa",
+   "segs": {
+    "en": [],
+    "es": []
+   },
    "spine": "#6e2f26",
+   "subtitle": {
+    "en": "The Breakfast League",
+    "es": "La Liga del Desayuno"
+   },
+   "title": {
+    "en": "Welcome to the Library",
+    "es": "Bienvenidos a la biblioteca"
+   },
    "wing": "witchlight",
    "work": "bienvenida"
   },
   {
+   "chaps": {
+    "en": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "es": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "cover": {
+    "en": "img/cover-en.jpg",
+    "es": "img/cover-es.jpg"
+   },
+   "coverUrl": {
+    "en": "https://drive.google.com/thumbnail?id=1xD0mcRCnotaQIuv5wcHF-T59rWGaEz1s&sz=w800",
+    "es": "https://drive.google.com/thumbnail?id=15vxPJh2bbU8mlTJ5XwD4wi_sk2xiumoS&sz=w800"
+   },
    "data": "la-torre.book.json",
    "edition": 1,
    "id": "la-torre-que-quiso-celebrar",
    "kind": "cronica",
+   "segs": {
+    "en": [
+     [
+      1,
+      0,
+      857
+     ],
+     [
+      2,
+      0,
+      1265
+     ],
+     [
+      3,
+      0,
+      585
+     ],
+     [
+      4,
+      0,
+      987
+     ],
+     [
+      5,
+      0,
+      1376
+     ],
+     [
+      6,
+      0,
+      1011
+     ]
+    ],
+    "es": [
+     [
+      1,
+      0,
+      911
+     ],
+     [
+      2,
+      0,
+      1333
+     ],
+     [
+      3,
+      0,
+      619
+     ],
+     [
+      4,
+      0,
+      1053
+     ],
+     [
+      5,
+      0,
+      1445
+     ],
+     [
+      6,
+      0,
+      1080
+     ]
+    ]
+   },
+   "soundtrack": [
+    {
+     "id": "feast",
+     "src": "music/feast.mp3",
+     "title": {
+      "en": "The Crooked Tower Feast",
+      "es": "The Crooked Tower Feast"
+     }
+    },
+    {
+     "id": "starhunt",
+     "src": "music/starhunt.mp3",
+     "title": {
+      "en": "Fey Footrace",
+      "es": "Fey Footrace"
+     }
+    },
+    {
+     "id": "bavlorna",
+     "src": "music/bavlorna.mp3",
+     "title": {
+      "en": "Watchful Hag",
+      "es": "Watchful Hag"
+     }
+    }
+   ],
    "spine": "#5d3a26",
+   "subtitle": {
+    "en": "Christmas Night in Hither",
+    "es": "La noche de Navidad en Hither"
+   },
+   "title": {
+    "en": "The Tower That Wanted to Celebrate",
+    "es": "La Torre que Quiso Celebrar"
+   },
    "tomo": 1,
    "wing": "witchlight",
    "work": "la-torre-que-quiso-celebrar"
   },
   {
+   "ambience": {
+    "default": "pantano-de-hither",
+    "sets": [
+     {
+      "id": "pantano-de-hither",
+      "name": {
+       "en": "Hither Marsh",
+       "es": "Pantano de Hither"
+      },
+      "src": "music/guia-pantano.mp3"
+     },
+     {
+      "id": "luces-del-carnaval",
+      "name": {
+       "en": "Carnival Lights",
+       "es": "Luces del Carnaval"
+      },
+      "src": "music/guia-carnaval.mp3"
+     },
+     {
+      "id": "la-torre-al-anochecer",
+      "name": {
+       "en": "The Tower at Dusk",
+       "es": "La Torre al anochecer"
+      },
+      "src": "music/guia-torre.mp3"
+     }
+    ]
+   },
    "author": "Tinsel",
+   "chaps": {
+    "en": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "es": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "cover": {
+    "en": "img/cover-guia-en.jpg",
+    "es": "img/cover-guia-es.jpg"
+   },
+   "coverUrl": {
+    "en": null,
+    "es": null
+   },
    "data": "guia-de-prismeer.book.json",
    "edition": 1,
    "id": "la-guia-de-prismeer",
    "kind": "lore",
+   "segs": {
+    "en": [
+     [
+      1,
+      0,
+      462
+     ],
+     [
+      2,
+      0,
+      808
+     ]
+    ],
+    "es": [
+     [
+      1,
+      0,
+      486
+     ],
+     [
+      2,
+      0,
+      824
+     ]
+    ]
+   },
    "spine": "#274d3d",
+   "subtitle": {
+    "en": "First Edition · The Carnival and Hither",
+    "es": "Primera edición · El Carnaval y Hither"
+   },
+   "title": {
+    "en": "The Guide to Prismeer",
+    "es": "La Guía de Prismeer"
+   },
    "wing": "witchlight",
    "work": "la-guia-de-prismeer"
   },
   {
+   "ambience": {
+    "default": "luces-del-carnaval",
+    "sets": [
+     {
+      "id": "luces-del-carnaval",
+      "name": {
+       "en": "Carnival Lights",
+       "es": "Luces del Carnaval"
+      },
+      "src": "music/guia-carnaval.mp3"
+     }
+    ]
+   },
+   "chaps": {
+    "en": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "es": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "cover": {
+    "en": "img/cover-carnival-stories-en.jpg",
+    "es": "img/cover-carnival-stories-es.jpg"
+   },
+   "coverUrl": {
+    "en": null,
+    "es": null
+   },
    "data": "carnival-stories.book.json",
    "edition": 1,
    "id": "carnival-stories",
    "kind": "lore",
+   "segs": {
+    "en": [],
+    "es": [
+     [
+      1,
+      0,
+      975
+     ]
+    ]
+   },
    "spine": "#4e2a4e",
+   "subtitle": {
+    "en": "Tales of the Witchlight Carnival",
+    "es": "Cuentos del Carnaval Witchlight"
+   },
+   "title": {
+    "en": "Carnival Stories",
+    "es": "Carnival Stories"
+   },
    "wing": "witchlight",
    "work": "carnival-stories"
   }

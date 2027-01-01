@@ -17,7 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { boot, suite, readRepo } = require('./boot');
+const { boot, suite, readRepo, PAGE_URL } = require('./boot');
 const SITE = path.join(__dirname, '..', 'docs');
 const TORRE = 'la-torre-que-quiso-celebrar';
 
@@ -40,21 +40,33 @@ const WINGS2 = [
    as index entries ({n, title, coming:true} — the shipped field,
    no content, no segments). */
 function serialFactory() {
-  const lib = { wings: [WINGS2[0]], books: [
-    { data: 'la-torre.book.json', id: TORRE, kind: 'lore', wing: 'witchlight', work: 'guia', edition: 1, author: 'Tinsel' },
-  ] };
+  const recut = (pkg) => {
+    for (const L of ['es', 'en']) {
+      pkg.chapters[L] = pkg.chapters[L].map(c => (c.n >= 5 ? { n: c.n, title: c.title, coming: true } : c));
+      pkg.segments[L] = (pkg.segments[L] || []).filter(sg => sg.chapter <= 3);
+    }
+    return pkg;
+  };
   return (def) => async (input, init) => {
     const u = typeof input === 'string' ? input : (input && input.url) || '';
-    if (u.includes('library.json')) {
-      return new Response(JSON.stringify(lib), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
     if (u.includes('la-torre.book.json')) {
-      const pkg = await (await def(input, init)).json();
-      for (const L of ['es', 'en']) {
-        pkg.chapters[L] = pkg.chapters[L].map(c => (c.n >= 5 ? { n: c.n, title: c.title, coming: true } : c));
-        pkg.segments[L] = (pkg.segments[L] || []).filter(sg => sg.chapter <= 3);
-      }
+      const pkg = recut(await (await def(input, init)).json());
       return new Response(JSON.stringify(pkg), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('library.json')) {
+      /* Phase 56: the boot builds the shelf from the entry's
+         SUMMARY now — the synthetic entry must carry one, derived
+         from the same re-cut package, or the S group's serial
+         states (read off the stub) would describe another book. */
+      const pkg = recut(await (await def(PAGE_URL + 'la-torre.book.json', init)).json());
+      const entry = { data: 'la-torre.book.json', id: TORRE, kind: 'lore', wing: 'witchlight', work: 'guia', edition: 1, author: 'Tinsel',
+        title: pkg.title, subtitle: pkg.subtitle || { es: '', en: '' }, cover: pkg.cover, coverUrl: pkg.coverUrl, chaps: {}, segs: {} };
+      for (const L of ['es', 'en']) {
+        entry.chaps[L] = pkg.chapters[L].map(c => (c.coming ? 1 : 0));
+        entry.segs[L] = (pkg.segments[L] || []).map(sg => [sg.chapter, sg.index, sg.duration]);
+      }
+      const lib = { wings: [WINGS2[0]], books: [entry] };
+      return new Response(JSON.stringify(lib), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
     return def(input, init);
   };

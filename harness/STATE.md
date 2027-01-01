@@ -5,8 +5,36 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 66**. The number lives ONLY in `version.json`;
+- **Shell 67**. The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Shell 67 (Phase 56 — lazy loading):** the boot carries
+  the shelf only. library.json entries carry a SUMMARY of
+  their book (title, subtitle, cover, coverUrl, `chaps`
+  flags per language, `segs` [chapter, index, duration]
+  triples per language, ambience/soundtrack where declared);
+  `loadData` builds shelf stubs (`stubBook`) from them and
+  fetches NO package at boot. A book's package + its own
+  read-along file (`readalong/<id>.json`; the merged
+  readalong.json is retired — `gen_readalong.py` writes
+  per-book files now) load at first open through
+  `ensureBookLoaded` (fetchJSON discipline: cache answers,
+  6 s cap, parse-or-nothing; one flight per book; failure
+  leaves the shelf standing). Gates: `openReader`,
+  `startPlayback`, `ltApplyRoom`. Loaded packages survive
+  loadData rebuilds. Cold boot: **617,735 B raw** (CORE
+  561,351 + campaign.json; test40 W3 green under the
+  un-raised 805,000 ceiling; the old all-packages definition
+  reads 808,689 B on this tree). Split Step 4: the install
+  kit lives in shelfx.js (doors `installSectionHTML` /
+  `renderInstall` in index.html; tests reach it via
+  `window.__instKit`); index.html 534,910 B. sw.js CORE no
+  longer precaches any package; the content branch matches
+  `/readalong/`. **Owed: the remote repo still holds the
+  retired `readalong.json` (connector pushes cannot delete;
+  the app never fetches it) — delete via the GitHub web UI.**
+  Fingerprint rows 71–73 owe the real-phone lazy checks.
+  New suite: test56 (94 checks — summary integrity, the
+  lazy path's four roads).
 - **Shell 66 (Carnival Stories Push 1):** the second lore
   book joins the shelf — `carnival-stories` (kind lore,
   witchlight wing, spine `#4e2a4e`), opening with the one

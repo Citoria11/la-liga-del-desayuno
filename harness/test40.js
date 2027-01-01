@@ -74,21 +74,25 @@ async function openPanel(h) {
     const idxBytes = readRepo('index.html').length;
     s.check(idxBytes <= 535000, 'W2 Phase 38\'s index ceiling holds (' + idxBytes + ' B ≤ 535,000)');
 
-    /* the whole cold boot: CORE + every book JSON the boot fetches */
+    /* the whole cold boot, re-derived at Phase 56: the boot
+       fetches the CORE set plus campaign.json (library.json and
+       voices.json ride inside CORE; the shelf summaries ride
+       inside library.json). Book packages and the per-book
+       read-along files NO LONGER travel at boot — they load when
+       a book first opens — so the boot's weight stops growing
+       with the library. The old definition (CORE + every package)
+       is still computed and printed for the record: at the shell
+       66 tree it read 806,678 B against this same ceiling.
+       The ceilings were NOT raised: W3/W4/W9 keep the numbers
+       shell 62 re-based, and the new boot lands well under them. */
     const lib = JSON.parse(readRepo('library.json').toString('utf8'));
-    let bootRaw = coreBytes, bootGz = 0;
+    let bootRaw = coreBytes, bootGz = 0, oldBootRaw = coreBytes;
     for (const rel of seen) bootGz += zlib.gzipSync(readRepo(rel), { level: 9 }).length;
-    for (const b of lib.books) {
-      const buf = readRepo(b.data);
-      bootRaw += buf.length;
-      bootGz += zlib.gzipSync(buf, { level: 9 }).length;
-    }
-    /* W3/W9 re-based +25,000 at shell 62 (2027-01-01): the Guía's
-       EN edition made its package bilingual (+22,449 B) — the
-       standing model is bilingual books, so the boot-data budget
-       carries both languages. E2/E3 growth will need the boot
-       architecture conversation, not another raise. */
-    s.check(bootRaw <= 805000, 'W3 the cold boot (shell + data) fits its budget (' + bootRaw + ' B ≤ 805,000 raw)');
+    const campBuf = readRepo('campaign.json');
+    bootRaw += campBuf.length;
+    bootGz += zlib.gzipSync(campBuf, { level: 9 }).length;
+    for (const b of lib.books) oldBootRaw += readRepo(b.data).length;
+    s.check(bootRaw <= 805000, 'W3 the cold boot (shell + boot data) fits its budget (' + bootRaw + ' B ≤ 805,000 raw; the old all-packages definition reads ' + oldBootRaw + ' B)');
     s.check(bootGz <= 260000, 'W4 …and gzipped (' + bootGz + ' B ≤ 260,000)');
 
     /* every converted picture: the twin exists and is lighter */

@@ -62,11 +62,15 @@ const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
     const idxBytes = readRepo('index.html').length;
     s.check(idxBytes <= 535000, 'P7 index.html within its budget (' + idxBytes + ' B ≤ 535,000)');
 
-    /* The deferred read-along: the fetch exists, the await does not. */
-    s.check(html.includes('function loadReadalong()'), 'P8 the deferred read-along loader exists');
-    s.check(!/await\s*\(\s*await\s*fetch\('readalong\.json'\)\)/.test(html) && !/await\s+fetch\('readalong\.json'\)/.test(html),
-      'P9 no awaited readalong fetch remains in the shipped source');
-    s.check(html.includes('Promise.all((lib.books||[]).map('), 'P10 the books fetch in parallel');
+    /* Phase 56: the read-along is per-book now — its loader exists,
+       the merged file is never fetched, and no package fetch
+       stands in the boot path at all. */
+    s.check(html.includes('function loadBookRA('), 'P8 the per-book read-along loader exists (Phase 56)');
+    s.check(!/fetch\('readalong\.json'\)/.test(html) && !/fetchJSON\('readalong\.json'\)/.test(html),
+      'P9 the merged readalong.json is never fetched — per-book files only');
+    s.check(html.includes('function stubBook(') && html.includes('function ensureBookLoaded('),
+      'P10 the boot builds shelf stubs; packages load through the lazy door (Phase 56)');
+    s.check(!core.includes('bienvenida.book.json'), 'P10b no book package remains in the precache (Phase 56)');
     s.check(shelfx.includes('<img class="cover" src="\'+imgW(coverOf(b))+\'" alt="" loading="lazy" decoding="async">'),
       'P11 the shelf cover template carries lazy + async decoding (Phase 40: through imgW, the WebP seam; Phase 53: read in shelfx.js, its new home)');
     s.check(((html.match(/decoding="async"/g) || []).length + (shelfx.match(/decoding="async"/g) || []).length) >= 5, 'P12 async decoding on all five below-fold content images (index.html + shelfx.js across the split)');
@@ -86,9 +90,8 @@ const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
     s.check(!!T, 'D1 the Phase 38 test hooks are exposed');
     const libEntries = JSON.parse(fs.readFileSync(path.join(SITE, 'library.json'), 'utf8')).books;
     s.eq(JSON.stringify(T.libOrder()), JSON.stringify(libEntries.map(e => e.id)),
-      'D2 parallel fetch preserved library.json order on the shelf');
-    await h.until(() => T.raLoaded(), 5000).catch(() => {});
-    s.check(T.raLoaded(), 'D3 the deferred read-along timings landed after the render');
+      'D2 the shelf stands in library.json order');
+    s.check(!T.raLoaded(), 'D3 no read-along data travels at boot (Phase 56: it loads with its book)');
     h.win.goTab('libro');
     await h.tick(120);
     const covers = [...h.doc.querySelectorAll('.card img.cover')];
@@ -103,6 +106,7 @@ const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
       readBtn.click();
       await h.tick(200);
       s.check(!!h.doc.querySelector('.chapter-body'), 'D8 the reader renders its chapter with the timings already home');
+      s.check(T.raLoaded(), 'D8b …and the book\'s own read-along file landed with the open (Phase 56)');
     }
     const realErrors = h.errors.filter(e => !/HTMLCanvasElement/.test(e)); /* jsdom's canvas notice is the tavern's, not the diet's */
     s.eq(realErrors.length, 0, 'D9 no page errors across the diet boot');

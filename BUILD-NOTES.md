@@ -9750,3 +9750,163 @@ the shelf, no content uploaded — the serialized model holding the line.
 - The rig proves the package's shape, not the tale. Whether the
   Chronicler frightens at 1.25× over the waltz is a listener's
   judgment; fingerprint rows 67–70 owe the real-phone pass.
+
+# Shell 67 — La biblioteca se aligera: lazy loading (2027-01-01)
+
+Phase 56. Victor approved it directly («Proceed with lazy
+loading», 2027-01-01 07:52) after shell 66 left test40's W3 red:
+the cold boot weighed 806,678 B against its 805,000 B ceiling
+(+1,678 B), and every new book or entrega made it heavier
+forever — the Jan 6 Guía E2 flip alone would have added ~42 KB
+more. The boot now carries the shelf; books travel when opened.
+
+## The audit — what the boot consumed, and what moved where
+
+At shell 66 the boot fetched campaign.json, voices.json and
+library.json, then EVERY `*.book.json` in parallel (247,338 B
+of packages: La Torre 185,427, the Guía 44,029, Carnival
+15,663, Bienvenida 2,219), plus the merged readalong.json
+(294,343 B) fire-and-forget. Everything the boot-time surfaces
+actually read from a package was inventoried consumer by
+consumer (shelf spines and details, the continue rail, catalog
+search and filters, unread/serial states, the ambience
+registry, the jukebox deck's featured book, bookProgress):
+
+- **library.json entries now carry a summary** of their book:
+  `title`, `subtitle`, `cover`, `coverUrl`, `chaps` (per
+  language, per chapter: 1 = en camino, 0 = released — released
+  chapters form a prefix in every current book, verified),
+  `segs` (per language: [chapter, index, duration] triples in
+  the package's own order), and `ambience`/`soundtrack` copied
+  where the package declares them. library.json grows
+  976 → 5,258 B; the summaries are generated from the packages
+  and test56 S proves them field-by-field against the packages
+  on every rig run.
+- **The boot builds shelf stubs** (`stubBook`) from the
+  summaries — same shape the shelf consumers already read
+  ({n, coming} chapters, {chapter, index, duration} segments) —
+  and fetches no package at all. A package already loaded this
+  session survives loadData's rebuilds (the SWR quiet pass and
+  the retry can never unopen a book the reader is inside), and
+  a fresher package copy a background probe lands is consumed
+  from `swrFresh` the same way.
+- **`ensureBookLoaded(id)` is the lazy door**: first open
+  fetches the package and, in parallel, the book's own
+  read-along file, through the house `fetchJSON` (the cache
+  answers at once, the 6 s cap bounds the wait, a body counts
+  only if it parses). The loaded package takes the stub's
+  place in LIB/LIBARC; a failed fetch resolves null and the
+  open simply does not happen — the shelf stands. One flight
+  per book, shared by every door. Three gates use it:
+  `openReader`, `startPlayback` (suites and listen buttons call
+  it directly), and `ltApplyRoom` (a guest whose room book is
+  still a stub fetches it, then applies the room's LATEST
+  snapshot, never a stale one).
+- **The read-along split per book**: `readalong.json` is
+  retired; each book's subtree (the old `RA.books[<id>]` value,
+  byte-identical shape) lives at `readalong/<id>.json`
+  (La Torre 230,754 B; the Guía 18,579; Carnival 13,779).
+  `RA` stays null until a book's timings land, exactly the
+  null-guard contract every consumer already kept.
+  `gen_readalong.py` writes per-book files from now on.
+- **sw.js**: `bienvenida.book.json` leaves CORE (the last
+  precached package — CORE is shell + shelf list only now),
+  and the content-data branch learns the `/readalong/` files.
+  The version probe stays unintercepted; downloads keep their
+  own unversioned cache; SWR for data, network-first for the
+  shell — untouched.
+
+## Split Step 4 — the install kit moves to shelfx.js
+
+The lazy code needed ~4.6 KB in an index.html already at its
+535,000 B pin, so the split the file has been asking for took
+its next step: the Phase 38 install kit (the captured
+beforeinstallprompt, the platform reading, the card) now lives
+in shelfx.js beside the shelf and the deck. The shell keeps
+two thin doors (`installSectionHTML`, `renderInstall`) that
+delegate when the module has landed and stay silent before
+it; `__p38Test` delegates to the kit's `window.__instKit`;
+the kit repaints its Comunidad slot when it arrives late.
+index.html lands at 534,910 B. A handful of narrative comments
+were tightened to fit (their full text lives in these notes,
+as ever).
+
+## The numbers
+
+- **New cold boot: 617,735 B raw** (CORE 561,351 + campaign.json
+  56,384; library.json and voices.json ride inside CORE, the
+  summaries inside library.json) — **187,265 B under the kept
+  805,000 ceiling**, and 188,943 B lighter than shell 66's boot.
+  Gzipped: 189,333 B ≤ 260,000. Boot + first cover ≤ 767,735 B
+  ≤ 955,000. **No ceiling was raised**: test40's W3/W4/W9 keep
+  shell 62's numbers, re-derived for the new architecture; the
+  suite also computes the OLD definition (CORE + every package)
+  for the record — on today's tree it reads 808,689 B.
+- The Jan 6 E2 flip now costs the boot only its summary delta
+  (two flags turn, a few segment triples arrive — ~0.2 KB),
+  however large the entrega's chapters grow.
+
+## Suite pins that moved with the world
+
+- test38: P8–P10 re-pinned to the lazy architecture (the
+  per-book loader exists; the merged readalong.json is never
+  fetched; stubs + the lazy door stand in the source; no
+  package remains in CORE). D3 inverted — no read-along data
+  travels at boot — and D8b added: opening La Torre lands its
+  timings with the open.
+- test39 P rewritten for the lazy world: with La Torre's
+  package unreachable the shelf stands COMPLETE (summaries
+  carry it), its open fails in place, and a healthy book (the
+  Guía) opens normally past it.
+- test40: W3/W4 re-derived (above); W9 rides the new boot.
+- test53: the serial fixture's synthetic entry now carries a
+  summary derived from the same re-cut package (the S group's
+  serial states are read off the stub).
+- test54: the seam re-seals the Guía's Carnival slot in the
+  library summary as well as the package, so stub and package
+  agree.
+- **test56 (new, 94 checks)**: S summary↔package integrity,
+  field by field, plus the per-book read-along files' shape ·
+  B a fetch-counting boot proves ZERO package and ZERO
+  read-along fetches while the shelf stands complete · O first
+  open online — exactly one flight per book, its timings ride
+  along, reopening is free · C first open on a HANGING road
+  with the cache holding the book — the open completes from
+  cache inside the cap · F offline open of a downloaded book,
+  played · Z zero packages cached — spines, serial lines
+  («2 de 6», «1 de 7»), the five-set ambience registry and
+  the continue rail all stand on summaries alone.
+
+## Verification
+
+- Rig: **1,807 pass / 0 fail across 27 suites, twice,
+  identical; size pin OK** (index.html 534,910 ≤ 535,000).
+  test40 W3 is GREEN again under its un-raised ceiling.
+- Spoiler sweep over the new shipped surfaces (library.json,
+  readalong/): the only match is the soundtrack's long-public
+  track id (`music/bavlorna.mp3`), copied verbatim from the
+  already-public La Torre package; no fenced fact appears.
+- Door verification (deploy-verify 67 + cache-busted per-item
+  checks) runs after this push; results live in the shell-67
+  report and the sync record.
+
+## The phase's honesty
+
+- **One owed item: the remote `readalong.json` still exists in
+  the repo.** The connector's push cannot delete files; the
+  file was deleted locally and the app neither fetches nor
+  references it (the worker keeps its legacy matcher, so even
+  a stray request is harmless). Its deletion from the repo
+  rides the next browser-route visit to the GitHub web UI —
+  flagged in the shell-67 report with exact instructions.
+- The rig proves the load discipline, not the feel: how the
+  first open of an uncached book feels on real mobile data —
+  the wait, the shelf standing behind it — is a phone's to
+  judge. Fingerprint rows 71–73 owe: cold start on mobile
+  data; opening an uncached book on data; offline open of a
+  downloaded book.
+- Listen Together's lazy gate is covered by construction and
+  the shared ensureBookLoaded path; no suite drives a live
+  two-window room through a stub (rooms need Firestore; the
+  harness's fake covers the apply path only as far as it ever
+  has).

@@ -184,13 +184,10 @@ main img{max-width:100%}
    one row — button + its track title beside it, never orphaned. */
 .deck-home{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding-bottom:.7rem;margin-bottom:.7rem;border-bottom:1px solid var(--border)}
 .deck-home .hero-music-t{margin:0}
-/* Phase 53: the shelf is a BOOKCASE — wings by campaign, wooden
-   boards under brass plaques, books standing spine-out (the
-   spine's cloth colour comes from the book's own shelf entry).
-   The picked book's detail opens on the reading table below:
-   the old card, tucked the house way until its spine is tapped.
-   Lore books wear a wax seal — on the spine, in the catalog,
-   and beside the line in their detail that says what they are. */
+/* Phase 53: the shelf is a BOOKCASE — wings by campaign, books
+   spine-out (cloth colour from the book's shelf entry); the
+   picked book's detail opens on the reading table below. Lore
+   books wear a wax seal on spine, catalog and detail. */
 .bookcase{display:flex;flex-direction:column;gap:1.7rem;margin-top:.8rem}
 .wingplaque{font-family:Cinzel,serif;font-size:1.3rem;letter-spacing:.07em;color:var(--accent);border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--gold),transparent 80%) 1;padding-bottom:.35rem;margin-bottom:.85rem}
 .caseboard{background:linear-gradient(180deg,rgba(46,26,12,.15),rgba(46,26,12,.04) 34%,rgba(46,26,12,.11));border:1px solid var(--gold-soft);border-radius:10px 10px 5px 5px;padding:.65rem .75rem 0;margin-bottom:1.2rem;box-shadow:var(--shadow)}
@@ -1901,7 +1898,7 @@ let LIB=[];           // loaded book objects (the boards: current editions only)
 let LIBARC=[];        // Phase 53: superseded editions — the archive drawer
 let WINGS=[];         // Phase 53: the campaigns, from library.json's wings list
 let CAMP=null;        // campaign.json (characters, quests, quotes, npcs, soundtrack, next session)
-let RA=null;          // readalong.json (per-paragraph narration timings)
+let RA=null;          // per-book read-along timings (Phase 56: readalong/<id>.json, loaded with the book)
 let VOICES=null;      // voices.json (audiobook cast + sample clips)
 let view={name:'shelf', bookId:null, ch:1};
 let P={book:null, queue:[], idx:0};  // player state
@@ -1952,7 +1949,7 @@ function setLang(l){
 document.getElementById('langEs').onclick=()=>setLang('es');
 document.getElementById('langEn').onclick=()=>setLang('en');
 
-/* Part 5: where is the voice, in the language about to be left? The paragraph being narrated (readalong.json's timings, raParaFor's convention) and the fraction elapsed inside it. Returns what langSwitchApply needs after the flip, or null when the book has no matching segment. */
+/* Part 5: where is the voice, in the language about to be left? The paragraph being narrated (the read-along timings, raParaFor's convention) and the fraction elapsed inside it. Returns what langSwitchApply needs after the flip, or null when the book has no matching segment. */
 function langSwitchCapture(newLang){
   const segA=P.queue[P.idx]; if(!segA) return null;
   const book=P.book, ch=segA.chapter, t=audio.currentTime||0;
@@ -2004,12 +2001,27 @@ function langSwitchApply(sw){
   audio.addEventListener('loadedmetadata', sv);
 }
 
-/* Phase 38: the read-along timings are READER data, not first-paint data — every consumer null-guards RA (degrading to the paragraph estimation), so the file never holds the first render hostage. Its fetch starts with load() but is never awaited. */
-function loadReadalong(){
-  fetch('readalong.json').then(r=>r.json()).then(d=>{
-    RA=d;
-    if(view.name==='reader') raSetup();
-  }).catch(()=>{ RA=null; });
+/* Phase 56: read-along timings are PER-BOOK data — the merged
+   readalong.json retired; each book's timings live in
+   readalong/<id>.json, fetched by ensureBookLoaded at first
+   open (never at boot). Consumers null-guard RA as before. */
+const raLoads={};
+function loadBookRA(id){
+  if(RA && RA.books && RA.books[id]) return Promise.resolve(true);
+  if(raLoads[id]) return raLoads[id];
+  const p=fetchJSON('readalong/'+id+'.json').then(d=>{
+    delete raLoads[id];
+    if(d && typeof d==='object'){
+      if(!RA) RA={books:{}};
+      if(!RA.books) RA.books={};
+      RA.books[id]=d;
+      if(view.name==='reader' && view.bookId===id) raSetup();
+      return true;
+    }
+    return false;
+  });
+  raLoads[id]=p;
+  return p;
 }
 /* Phase 41: STALE-WHILE-REVALIDATE, no wait without a cap — the cache answers AT ONCE, a probe repaints fresh; no cache → the network under a hard cap (netJSON), a stall = failure. A body counts only if it PARSES as JSON and lands as an object — a middlebox 200 is not a book. */
 const DATA_TIMEOUT_MS=6000;
@@ -2072,7 +2084,39 @@ function scheduleSwrRefresh(){
     try{ setLang(S.lang); }catch(e){}
   }, 60);
 }
-/* Phase 39: the data load is its own step (the shelf's retry re-runs it in place). Every file fails ALONE — campaign, cast, shelf list, each book via fetchJSON — and LIB is rebuilt from whatever arrived, so a retry never stacks duplicates. */
+/* Phase 53: the shelf list's own fields ride onto each book —
+   kind (cronica/lore), wing (its campaign), tomo (a chronicle's
+   volume), work+edition (the growth rules: editions of one work
+   replace each other on the boards), the spine's cloth colour
+   and an author where the work has one (the catalog's search). */
+function stampEntry(b, e){
+  b.kind=e.kind||'cronica'; b.wing=e.wing||null; b.tomo=e.tomo||null;
+  b.work=e.work||b.id; b.edition=e.edition||1; b.spine=e.spine||null; b.author=e.author||null;
+  return b;
+}
+/* Phase 56: a SHELF STUB — what the shelf, rail, catalog, deck
+   and ambience registry read before a book opens, carried in
+   library.json's summary fields: title, subtitle, cover, chaps
+   (1 = en camino, per language, in order), segs ([chapter,
+   index, duration] triples, per language, package order), plus
+   ambience/soundtrack where declared. The package replaces the
+   stub on first open; test56 proves summary against package. */
+function stubBook(e){
+  const b={ id:e.id, stub:true, data:e.data,
+    title:e.title||{es:e.id, en:e.id}, subtitle:e.subtitle||{es:'', en:''},
+    cover:(e.cover!==undefined? e.cover : null), coverUrl:(e.coverUrl!==undefined? e.coverUrl : null),
+    chapters:{}, segments:{} };
+  ['es','en'].forEach(L=>{
+    const flags=(e.chaps && e.chaps[L])||[];
+    b.chapters[L]=flags.map((f,i)=>({n:i+1, coming:!!f}));
+    const sg=(e.segs && e.segs[L])||[];
+    b.segments[L]=sg.map(tr=>({chapter:tr[0], index:tr[1], duration:tr[2]}));
+  });
+  if(e.ambience) b.ambience=e.ambience;
+  if(e.soundtrack) b.soundtrack=e.soundtrack;
+  return stampEntry(b, e);
+}
+/* Phase 39: the data load is its own step (the shelf's retry re-runs it in place). Every file fails ALONE — campaign, cast, shelf list via fetchJSON — and LIB is rebuilt from whatever arrived, so a retry never stacks duplicates. */
 async function loadData(){
   /* Phase 41: the three house files are fetched TOGETHER, not
      in a queue — under the capped fetchJSON a dead road costs
@@ -2088,28 +2132,28 @@ async function loadData(){
   const lib=got[2];
   const books=[];
   if(lib){
-    /* Phase 38/39: the books fetch in PARALLEL (library.json's order preserved by mapping); each travels through fetchJSON, so one book's dead fetch or cache costs that book only, never the shelf. A missing book file stays off the shelf. */
-    const fetched=await Promise.all((lib.books||[]).map(async entry=>{
-      try{ return await fetchJSON(entry.data); }catch(e){ return null; }
-    }));
-    /* Phase 53: the shelf list's own fields ride onto each book —
-       kind (cronica/lore), wing (its campaign), tomo (a chronicle's
-       volume), work+edition (the growth rules: editions of one work
-       replace each other on the boards), the spine's cloth colour
-       and an author where the work has one (the catalog's search). */
-    fetched.forEach((b,i)=>{ if(!b) return; const e=(lib.books||[])[i]||{};
-      b.kind=e.kind||'cronica'; b.wing=e.wing||null; b.tomo=e.tomo||null;
-      b.work=e.work||b.id; b.edition=e.edition||1; b.spine=e.spine||null; b.author=e.author||null;
-      books.push(b); });
+    /* Phase 56: no package travels at boot — each entry becomes
+       a stub (see stubBook). A package already loaded this
+       session survives the rebuild, and a fresher copy a probe
+       just landed takes the stub's place: the quiet pass never
+       unopens a book the reader is inside. */
+    const heldAll=LIB.concat(LIBARC);
+    (lib.books||[]).forEach(entry=>{
+      let b=null;
+      if(Object.prototype.hasOwnProperty.call(swrFresh, entry.data)){
+        b=swrFresh[entry.data]; delete swrFresh[entry.data];
+      }
+      if(!b) b=heldAll.find(x=>x.id===entry.id && !x.stub && (x.edition||1)===(entry.edition||1)) || null;
+      if(b){ stampEntry(b, entry); books.push(b); }
+      else books.push(stubBook(entry));
+    });
   }
   WINGS=(lib && lib.wings)||[];
   /* Phase 53: editions REPLACE — of each work only the newest
-     edition stands on the boards (library order breaks a tie);
-     superseded editions move to LIBARC, the archive drawer,
-     reachable from the current edition's detail and nowhere else
-     on the shelf. Chronicles simply accumulate; a book that grows
-     by installments (Carnival Stories) is ONE entry whose package
-     accretes chapters — no new shelf entry per installment. */
+     stands on the boards (library order breaks a tie); the
+     superseded move to LIBARC, reachable from the current
+     edition's detail only. Chronicles accumulate; a book that
+     grows by installments is ONE entry whose package accretes. */
   LIB=[]; LIBARC=[];
   const byWork={};
   books.forEach(b=>{ (byWork[b.work]=byWork[b.work]||[]).push(b); });
@@ -2138,7 +2182,6 @@ async function retryData(btn){
   setLang(S.lang);
 }
 async function load(){
-  loadReadalong();
   await loadData();
   setLang(S.lang);
   showWelcome();
@@ -2152,6 +2195,29 @@ function coverOf(b){ if(!b || !b.cover) return null; return typeof b.cover==='st
    superseded edition still opens, plays and lands. */
 function findBook(id){ return LIB.find(b=>b.id===id) || LIBARC.find(b=>b.id===id) || null; }
 function libHas(id){ return !!findBook(id); }
+/* Phase 56: the lazy door. First open fetches the package —
+   and, in parallel, the book's own read-along file — through
+   fetchJSON (cache answers at once, the cap bounds the wait,
+   a body counts only if it parses). The package takes the
+   stub's place; a failed fetch resolves null and the open
+   simply does not happen. One flight per book, shared. */
+const bookLoads={};
+function ensureBookLoaded(id){
+  const cur=findBook(id);
+  if(!cur) return Promise.resolve(null);
+  if(!cur.stub) return Promise.resolve(cur);
+  if(bookLoads[id]) return bookLoads[id];
+  const p=Promise.all([fetchJSON(cur.data), loadBookRA(id)]).then(([pkg])=>{
+    delete bookLoads[id];
+    if(!pkg || typeof pkg!=='object' || pkg.id!==id) return null;
+    stampEntry(pkg, cur);
+    pkg.data=cur.data;
+    for(const arr of [LIB, LIBARC]){ const i=arr.findIndex(x=>x.id===id); if(i>=0){ arr[i]=pkg; break; } }
+    return pkg;
+  });
+  bookLoads[id]=p;
+  return p;
+}
 function coverArtOf(b){ if(!b || !b.coverUrl) return null; return typeof b.coverUrl==='string' ? b.coverUrl : (b.coverUrl[S.lang] || b.coverUrl.es || null); }
 
 /* Phase 40: WebP first, the JPG always behind it. imgW() rewrites .jpg → .webp (a third to half the bytes) when the browser decodes WebP (one-time probe); data files keep naming JPGs. A WebP that fails to load is handed back to its JPG — once, flagged, never a loop. */
@@ -2187,19 +2253,14 @@ const HOME_SRC='music/home.mp3';        // tavern theme, played from the Inicio 
 const HOME_TITLE="The Tavern's Secret Path";
 const AMB_SRC='music/reading.mp3';      // reading ambience, looped from the reader's chapter bar
 const AMB_TITLE='Meditative Rain';
-/* Phase 54: ambience is per-book now. The library's sets are the
-   tavern bed (this one — the fallback, and La Torre's default,
-   since its package declares none) plus every set a book package
-   declares in its `ambience` field:
-   {default:'<setId>', sets:[{id, name:{es,en}, src, src64?, coming?}]}.
-   A set with coming:true (or no src) is a declared slot: the
-   picker shows it «En camino» and it can never be loaded; when
-   the file lands in the repo and the package flips the flag, the
-   slot lights up with no code change. S.ambPick is the reader's
-   own chosen set ('<bookId>:<setId>', or 'taberna'); while it
-   stands, no book default overrides it — the fold law, applied
-   to sound. A switch retargets #amb's src (the loop restarts);
-   the mix, the ducking and the mute rules are untouched. */
+/* Phase 54: ambience is per-book. The sets are the tavern bed
+   (the fallback; La Torre's default, since its package declares
+   none) plus every set a book declares in `ambience`:
+   {default, sets:[{id, name:{es,en}, src, src64?, coming?}]}.
+   A coming (or src-less) set is a declared slot: shown «En
+   camino», never loadable; flipping the flag lights it with no
+   code change. S.ambPick (the reader's own set) outranks book
+   defaults. A switch retargets #amb's src (the loop restarts). */
 let ambKey='taberna';   // the set the bed is currently aimed at
 let ambLoaded=AMB_SRC;  // the file actually loaded on #amb
 function ambSets(){
@@ -2779,16 +2840,12 @@ function featuredBook(){ return LIB.find(b=>coverOf(b)) || LIB[0] || null; }
    chapters before the current one; a stored listen position counts every
    chapter whose audio the position has passed (position seconds vs the
    cumulative chapter durations of the sorted segment queue). */
-/* Phase 53 (Amendments 2+3): serialized publication — a book may
-   be live with only some chapters released. An unreleased chapter
-   exists in the package ONLY as an index entry ({n, title,
-   coming:true} — the field the Guía's first edition shipped
-   with; `soon` is read as its alias): no content, no segments,
-   no timings; at its release the package is re-uploaded with
-   the content in and the mark out. Nothing is date-gated here —
-   the two states are all the client knows, and all it renders.
-   Entregas release in order: the en-camino chapters trail the
-   released ones. */
+/* Phase 53 (Amendments 2+3): serialized publication — an
+   unreleased chapter exists in the package ONLY as an index
+   entry ({n, title, coming:true}; `soon` is its alias): no
+   content, no segments, no timings. At release the package is
+   re-uploaded with the content in and the mark out. Nothing is
+   date-gated; entregas release in order, en-camino trailing. */
 function chSoon(c){ return !!(c && (c.soon || c.coming)); }
 function relChaps(b, lang){ return ((b.chapters||{})[lang||S.lang]||[]).filter(c=>!chSoon(c)); }
 function isSerial(b){ return ['es','en'].some(L=>(((b.chapters||{})[L]||[]).some(c=>chSoon(c)))); }
@@ -4417,13 +4474,10 @@ function ctlFill(b, ch){
        the 0..1.6 gain — so the raw gain (the old slider's "135")
        never faces the reader. */
     +'<div class="ctlrow"><span class="pvol"><label id="pVolLbl" for="pVol">'+esc(t().volumeLabel)+'</label><input type="range" id="pVol" min="0" max="100" step="1" value="'+volPct()+'" aria-label="'+esc(t().volumeLabel)+'"><span class="volpct" id="pVolPct">'+volPct()+'%</span></span></div>'
-    /* Phase 36: the ambience pair — toggle + its volume slider —
-       lives with the sound controls now (it lived at the foot
-       of Lectura, folded away, and read as hidden). The binding
-       in ctlFill's tail is untouched; only the rows' home
-       changed. Phase 54: the pair shares ONE row — the room the
-       ambience picker below stands in (test33's sheet budget is
-       a real budget: the panel must fit at first paint). */
+    /* Phase 36+54: the ambience pair (toggle + volume slider)
+       lives with the sound controls, sharing ONE row with the
+       picker below (test33's sheet budget: the panel must fit
+       at first paint). The ctlFill binding is untouched. */
     +'<div class="ctlrow"><button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
     /* Phase 54: the ambience picker — every set in the library
        (the tavern bed + each book's declared sets, labelled by
@@ -5301,6 +5355,17 @@ function renderShelf(){
 function readPos(bookId){ const p=(S.read[bookId]||{})[S.lang]; return p? p.ch : 1; }
 /* Phase 29: EVERY Read entry point lands by the one rule. Player holds THIS book (playing/paused, not ended) → the AUDIO's live position. A caller-set followTarget (bookmark/chronicler jump) outranks it; never overwritten here. */
 function openReader(bookId){
+  /* Phase 56: a stub goes through the lazy door first; the open
+     below runs unchanged once the package stands in its place.
+     A failed load leaves the reader where they were — the shelf. */
+  const bk=findBook(bookId);
+  if(bk && bk.stub){
+    ensureBookLoaded(bookId).then(b=>{
+      if(b) openReader(bookId);
+      else { try{ FB.reportError('data', 'book package failed to load: '+bookId); }catch(e){} renderShelf(); }
+    });
+    return;
+  }
   FB.stat('book_open'); FB.stat('book_open_'+bookId); /* Phase 35: the tavern counts its doors */
   if(!followTarget){
     const tgt=playerLandingTarget(bookId);
@@ -5655,6 +5720,9 @@ function findInBook(){
 playerFoldRender(); /* the fold button's first face, and Find-me inert until a book loads */
 volSync(); /* Phase 30: the player's volume row opens telling the truth about the stored gain */
 function startPlayback(book, segIdx, atTime){
+  /* Phase 56: a listen press on a stub goes through the lazy
+     door first — the playback below starts from the real package. */
+  if(book && book.stub){ ensureBookLoaded(book.id).then(b=>{ if(b) startPlayback(b, segIdx, atTime); }); return; }
   unmuteForPlay(); /* Part D: every caller is a deliberate listen press */
   P.book=book;
   P.queue=(book.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
@@ -6529,6 +6597,14 @@ window.__p54Test={
 };
 /* Test hooks (Phase 55): the pause coupling's debt flag. */
 window.__p55Test={ hold:()=>ambHold };
+/* Test hooks (Phase 56): the lazy door — what is still a stub,
+   what has landed, and the door itself. */
+window.__p56Test={
+  stub:(id)=>{ const b=findBook(id); return b? !!b.stub : null; },
+  ensure:(id)=>ensureBookLoaded(id),
+  ra:(id)=>!!(RA && RA.books && RA.books[id]),
+  loaded:(id)=>{ const b=findBook(id); return !!b && !b.stub; }
+};
 
 audio.addEventListener('ended', ()=>{
   finOnEnded(); /* Phase 48: the finish is judged before the advance moves the cursor */
@@ -6676,6 +6752,13 @@ function ltApplyRoom(d){
   if(LT.steppedOut){ renderLT(); return; }
   const book=findBook(d.book);
   if(!book || d.seg==null){ renderLT(); return; }
+  /* Phase 56: a guest whose room book is still a stub fetches it
+     through the lazy door, then applies the room's latest word.
+     A failed load leaves the room waiting for its next snapshot. */
+  if(book.stub){
+    ensureBookLoaded(book.id).then(b=>{ if(b && LT.mode==='guest' && LT.room) ltApplyRoom(LT.room); });
+    return;
+  }
   const queue=(book.segments[d.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
   if(!queue.length || !queue[d.seg]){ renderLT(); return; }
   const expected=ltExpected(d);
@@ -6950,7 +7033,7 @@ try{
 }catch(e){}
 window.addEventListener('load', ltInit);
 
-/* Read-along: two independent switches (S.raWord / S.raSent); both may be on. Word timings in readalong-words/ (forced alignment), fetched lazily per book/language/chapter. Fallback — loading, failed, unverified: paragraph mode (readalong.json estimates). Playback never breaks. */
+/* Read-along: two independent switches (S.raWord / S.raSent); both may be on. Word timings in readalong-words/ (forced alignment), fetched lazily per book/language/chapter. Fallback — loading, failed, unverified: paragraph mode (the book's read-along estimates). Playback never breaks. */
 const READALONG_OFFSET_S=-1.0;  // paragraph-mode calibration only: seconds added to the match time (negative = highlight earlier)
 const RA_WORD_OFFSET_S=0;       // word/sentence modes: the aligned times are real, so the offset defaults to 0
 let raCur=-1;          // paragraph index currently highlighted (-1 = none)
@@ -6989,7 +7072,7 @@ function raSegData(){
   if(!chData) return null;
   return chData.segments.find(s=>s.index===seg.index) || null;
 }
-/* Phase 13 (Part B): the narrated paragraph for an arbitrary (segment, time) — the paragraph-mode rule over readalong.json's timings. Without timing data, fall back to the progress fraction within the chapter, mapped onto its paragraph count. */
+/* Phase 13 (Part B): the narrated paragraph for an arbitrary (segment, time) — the paragraph-mode rule over the book's read-along timings. Without timing data, fall back to the progress fraction within the chapter, mapped onto its paragraph count. */
 function raParaFor(book, segIdx, time){
   if(!book) return 0;
   const q=(book.segments[S.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
@@ -8260,82 +8343,22 @@ function renderDiaryMirrors(){
   });
 }
 
-/* Phase 21: the email-link door — the second sign-in method, in the same board clothes. Two methods stack in .acctmethods; the mail block is a quiet sub-panel with its own title row, and the "recommended here" badge is a gold pill shown only where the redirect handshake is unreliable. */
-/* Phase 19: the auto-scroll FENCE — the screen moves on its own ONLY inside the book window. Every automatic scroll funnels through raMaybeScroll (the one choke point). Elsewhere tracking runs silently; entering El libro lands once at the narrated spot. Deliberate taps are not fenced. */
-let bipEvent=null;        /* the captured beforeinstallprompt, or null */
-let instAccepted=false;   /* this session only: an install was accepted */
-let instChoice=null;      /* the last prompt outcome (the house's tests read it) */
-function installStandalone(){
-  try{ if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; }catch(e){}
-  return navigator.standalone===true;
-}
-function installIsIOS(){
-  const ua=navigator.userAgent||'';
-  if(/iphone|ipad|ipod/i.test(ua)) return true;
-  return navigator.platform==='MacIntel' && (navigator.maxTouchPoints||0)>1; /* an iPad wearing a Mac's user agent */
-}
-function installPlatform(){
-  if(installStandalone()) return 'standalone';
-  if(bipEvent) return 'prompt';
-  if(installIsIOS()) return 'ios';
-  return 'generic';
-}
-function installCapture(e){
-  if(e && e.preventDefault) e.preventDefault();
-  bipEvent=e||null;
-  renderInstall();
-}
-window.addEventListener('beforeinstallprompt', installCapture);
-window.addEventListener('appinstalled', ()=>{ bipEvent=null; instAccepted=true; renderInstall(); });
-function installSectionHTML(){
-  if(installStandalone() || S.installOff || instAccepted) return '';
-  return '<section class="board instboard" id="instBoard"><h2 class="board-ttl">'+esc(t().instTitle)+'</h2><div id="instSlot"></div></section>';
-}
-function renderInstall(){
-  const slot=document.getElementById('instSlot'); if(!slot) return;
-  const plat=installPlatform();
-  let h='<div class="inst"><p>'+esc(t().instBody)+'</p>';
-  if(plat==='prompt'){
-    h+='<div class="instrow"><button class="btn primary" id="instGo" type="button">'+esc(t().instBtn)+'</button>'
-      +'<button class="btn" id="instNo" type="button">'+esc(t().instNotNow)+'</button></div>';
-  }else{
-    const steps=(plat==='ios'? [t().instIos1, t().instIos2, t().instIos3] : [t().instGen1, t().instGen2, t().instGen3]);
-    h+='<ol class="inststeps">'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
-      +'<div class="instrow"><button class="btn" id="instNo" type="button">'+esc(t().instNotNow)+'</button></div>';
-  }
-  slot.innerHTML=h+'</div>';
-  const go=slot.querySelector('#instGo');
-  if(go) go.onclick=installPrompt;
-  const no=slot.querySelector('#instNo');
-  if(no) no.onclick=installDismiss;
-}
-function installDismiss(){
-  S.installOff=true; save();
-  const b=document.getElementById('instBoard'); if(b) b.remove();
-}
-async function installPrompt(){
-  const e=bipEvent;
-  if(!e){ renderInstall(); return; }
-  bipEvent=null; /* a captured prompt can be spent only once */
-  try{ e.prompt(); instChoice=await e.userChoice; }catch(err){ instChoice=null; }
-  if(instChoice && instChoice.outcome==='accepted'){
-    instAccepted=true;
-    const b=document.getElementById('instBoard'); if(b) b.remove();
-  }else renderInstall(); /* declined at the platform dialog: the card falls back to the menu steps, truthfully */
-}
-let fakeBIP=null;
-function installSimulateBIP(){
-  fakeBIP={ prompted:false, preventDefault(){}, prompt(){ this.prompted=true; }, userChoice:Promise.resolve({outcome:'accepted'}) };
-  installCapture(fakeBIP);
-}
+/* Phase 21: the email-link door — the second sign-in method, stacked in .acctmethods; the "recommended here" badge shows only where the redirect handshake is unreliable. */
+/* Phase 19: the auto-scroll FENCE — automatic scroll funnels through raMaybeScroll only, and only inside the book window. Deliberate taps are not fenced. */
+/* Phase 56 (Split Step 4): the install kit lives in shelfx.js.
+   These doors delegate when it has landed and stay silent
+   before it; the kit repaints its slot when it arrives. */
+function installSectionHTML(){ return typeof shelfxInstallSectionHTML==='function'? shelfxInstallSectionHTML() : ''; }
+function renderInstall(){ if(typeof shelfxRenderInstall==='function') shelfxRenderInstall(); }
+const IK=()=>window.__instKit||null;
 window.__p38Test={
-  platform:installPlatform, standalone:installStandalone, ios:installIsIOS,
-  bip:()=>!!bipEvent, choice:()=>instChoice, accepted:()=>instAccepted,
-  off:()=>!!S.installOff, dismiss:installDismiss, render:renderInstall,
-  simulateBIP:installSimulateBIP, fakePrompted:()=>!!(fakeBIP && fakeBIP.prompted),
+  platform:()=>IK()? IK().platform() : null, standalone:()=>IK()? IK().standalone() : null, ios:()=>IK()? IK().ios() : null,
+  bip:()=>!!(IK()&&IK().bip()), choice:()=>IK()? IK().choice() : null, accepted:()=>!!(IK()&&IK().accepted()),
+  off:()=>!!S.installOff, dismiss:()=>{ const k=IK(); if(k) k.dismiss(); }, render:renderInstall,
+  simulateBIP:()=>{ const k=IK(); if(k) k.simulate(); }, fakePrompted:()=>!!(IK()&&IK().fakePrompted()),
   raLoaded:()=>!!RA, libOrder:()=>LIB.map(b=>b.id)
 };
-/* Phase 42: the other door — the block lives in Comunidad and offers the OTHER door (GitHub Pages / Firebase Hosting) for the host you arrived through; one carrier's road to one host can black-hole while others stand. On any other host it does not exist. */
+/* Phase 42: the other door — Comunidad offers the OTHER host (Pages / Firebase) for the one you arrived through; one carrier's road to one host can black-hole while others stand. */
 const DOOR_GH='citoria11.github.io', DOOR_FB='la-liga-del-desayuno.web.app', DOOR_FB2='la-liga-del-desayuno.firebaseapp.com';
 function doorOther(host){
   if(host===undefined){ host=''; try{ host=location.host||''; }catch(e){} }
@@ -8853,11 +8876,10 @@ function bindGradePanel(b){
   };
 }
 
-/* Phase 13 (Part A): the grading panel lives on INICIO now —
-   bound to the featured book, directly under the open-threads
-   board. Phase 15: the section is ONLY the panel — the insight
-   slot that used to trail it is gone; the analysis its submit
-   unlocks lives on the character's card in La partida. */
+/* Phase 13 (Part A): the grading panel lives on INICIO —
+   bound to the featured book, under the open-threads board.
+   The analysis its submit unlocks lives on the character's
+   card in La partida (Phase 19). */
 function gradeSectionHTML(){
   const b=featuredBook(); if(!b) return '';
   return gradeHTML(b);
@@ -8924,8 +8946,8 @@ document.getElementById('footNote').addEventListener('click', e=>{
   if(b) goNewsArchive();
 });
 
-/* Phase 15 (Part B): the shell updates ITSELF — the page checks version.json (cache:'no-store', never SW-cached) against the baked-in version, on load and on every return to the tab. Server newer: reload ONCE; the loop guard is a sessionStorage flag keyed to the target version. Offline or failed check: silence. */
-const SHELL_VERSION=66;
+/* Phase 15 (Part B): the shell updates ITSELF — version.json (cache:'no-store', never SW-cached) is checked against the baked-in version on load and on every return to the tab. Server newer: reload ONCE (loop guard: a sessionStorage flag keyed to the target). Offline or failed: silence. */
+const SHELL_VERSION=67;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

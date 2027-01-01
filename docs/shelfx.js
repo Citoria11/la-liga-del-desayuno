@@ -372,3 +372,89 @@ try{
 try{
   if(typeof curTab==='function' && curTab()==='inicio' && view.name!=='reader' && !document.querySelector('.deck') && shelfxDeckHTML() && typeof renderApp==='function') renderApp();
 }catch(e){}
+
+
+/* ================================================================
+   THE INSTALL KIT (Phase 38's card, moved here at Phase 56 —
+   Split Step 4). The shell keeps two thin doors
+   (installSectionHTML / renderInstall) and the __p38Test hooks
+   delegate to window.__instKit below. The captured
+   beforeinstallprompt can only be spent once; the card tells
+   the truth about the platform it finds.
+   ================================================================ */
+let bipEvent=null;        /* the captured beforeinstallprompt, or null */
+let instAccepted=false;   /* this session only: an install was accepted */
+let instChoice=null;      /* the last prompt outcome (the house's tests read it) */
+function installStandalone(){
+  try{ if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; }catch(e){}
+  return navigator.standalone===true;
+}
+function installIsIOS(){
+  const ua=navigator.userAgent||'';
+  if(/iphone|ipad|ipod/i.test(ua)) return true;
+  return navigator.platform==='MacIntel' && (navigator.maxTouchPoints||0)>1; /* an iPad wearing a Mac's user agent */
+}
+function installPlatform(){
+  if(installStandalone()) return 'standalone';
+  if(bipEvent) return 'prompt';
+  if(installIsIOS()) return 'ios';
+  return 'generic';
+}
+function installCapture(e){
+  if(e && e.preventDefault) e.preventDefault();
+  bipEvent=e||null;
+  shelfxRenderInstall();
+}
+window.addEventListener('beforeinstallprompt', installCapture);
+window.addEventListener('appinstalled', ()=>{ bipEvent=null; instAccepted=true; shelfxRenderInstall(); });
+function shelfxInstallSectionHTML(){
+  if(installStandalone() || S.installOff || instAccepted) return '';
+  return '<section class="board instboard" id="instBoard"><h2 class="board-ttl">'+esc(t().instTitle)+'</h2><div id="instSlot"></div></section>';
+}
+function shelfxRenderInstall(){
+  const slot=document.getElementById('instSlot'); if(!slot) return;
+  const plat=installPlatform();
+  let h='<div class="inst"><p>'+esc(t().instBody)+'</p>';
+  if(plat==='prompt'){
+    h+='<div class="instrow"><button class="btn primary" id="instGo" type="button">'+esc(t().instBtn)+'</button>'
+      +'<button class="btn" id="instNo" type="button">'+esc(t().instNotNow)+'</button></div>';
+  }else{
+    const steps=(plat==='ios'? [t().instIos1, t().instIos2, t().instIos3] : [t().instGen1, t().instGen2, t().instGen3]);
+    h+='<ol class="inststeps">'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
+      +'<div class="instrow"><button class="btn" id="instNo" type="button">'+esc(t().instNotNow)+'</button></div>';
+  }
+  slot.innerHTML=h+'</div>';
+  const go=slot.querySelector('#instGo');
+  if(go) go.onclick=installPrompt;
+  const no=slot.querySelector('#instNo');
+  if(no) no.onclick=installDismiss;
+}
+function installDismiss(){
+  S.installOff=true; save();
+  const b=document.getElementById('instBoard'); if(b) b.remove();
+}
+async function installPrompt(){
+  const e=bipEvent;
+  if(!e){ shelfxRenderInstall(); return; }
+  bipEvent=null; /* a captured prompt can be spent only once */
+  try{ e.prompt(); instChoice=await e.userChoice; }catch(err){ instChoice=null; }
+  if(instChoice && instChoice.outcome==='accepted'){
+    instAccepted=true;
+    const b=document.getElementById('instBoard'); if(b) b.remove();
+  }else shelfxRenderInstall(); /* declined at the platform dialog: the card falls back to the menu steps, truthfully */
+}
+let fakeBIP=null;
+function installSimulateBIP(){
+  fakeBIP={ prompted:false, preventDefault(){}, prompt(){ this.prompted=true; }, userChoice:Promise.resolve({outcome:'accepted'}) };
+  installCapture(fakeBIP);
+}
+window.__instKit={
+  platform:installPlatform, standalone:installStandalone, ios:installIsIOS,
+  bip:()=>!!bipEvent, choice:()=>instChoice, accepted:()=>instAccepted,
+  dismiss:installDismiss, simulate:installSimulateBIP, fakePrompted:()=>!!(fakeBIP && fakeBIP.prompted)
+};
+/* If Comunidad painted before this module landed, fill the
+   install slot now that the kit exists. */
+try{
+  if(typeof curTab==='function' && curTab()==='comunidad' && document.getElementById('instSlot')) shelfxRenderInstall();
+}catch(e){}

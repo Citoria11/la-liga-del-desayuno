@@ -30,14 +30,24 @@ const CARNAVAL_CS = 'carnival-stories:luces-del-carnaval'; /* Carnival Stories d
    designed); the refusal tests still need one declared-but-
    empty slot to refuse, so the seam puts one back. */
 function liveSlotsFactory() {
+  const reseal = (amb) => {
+    if (!amb || !Array.isArray(amb.sets)) return;
+    for (const st of amb.sets) if (st.id === 'luces-del-carnaval') st.coming = true;
+  };
   return (def) => async (input, init) => {
     const u = typeof input === 'string' ? input : (input && input.url) || '';
     if (u.includes('guia-de-prismeer.book.json')) {
       const pkg = await (await def(input, init)).json();
-      for (const s of pkg.ambience.sets) {
-        if (s.id === 'luces-del-carnaval') s.coming = true;
-      }
+      reseal(pkg.ambience);
       return new Response(JSON.stringify(pkg), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('library.json')) {
+      /* Phase 56: the boot builds its ambience registry from the
+         entry's SUMMARY — the seam re-seals the slot there too,
+         so stub and package tell the same story. */
+      const lib = await (await def(input, init)).json();
+      for (const e of (lib.books || [])) if (e.id === 'la-guia-de-prismeer') reseal(e.ambience);
+      return new Response(JSON.stringify(lib), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
     return def(input, init);
   };

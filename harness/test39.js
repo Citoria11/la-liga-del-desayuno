@@ -15,7 +15,9 @@
    must heal IN PLACE through the retry) · U the update-window
    cache (data copies survive in Cache Storage while their
    network fetches fail — the books must render from the second
-   door) · P one book down, the other fine (isolation) · C the
+   door) · P one book's package down (Phase 56: the shelf stands
+   whole from summaries; the open fails in place, a healthy book
+   opens) · C the
    campaign down, the books fine (isolation) · L library.json
    down alone (the old single point of failure) · X the road
    answer (a middlebox replies 200 + HTML to every .json — the
@@ -108,15 +110,34 @@ async function goShelf(h) {
     s.check(!!T && T.voices() === true, 'U3 voices (network up) still load the ordinary way');
   }
 
-  /* ---------- P: one book down — the other never notices ---------- */
+  /* ---------- P: one book's package down (Phase 56: the lazy door) ----------
+     The boot no longer fetches packages at all, so a dead package
+     costs the shelf NOTHING — the book stands from its summary.
+     The cost lands where it belongs: at that book's first open,
+     which fails in place while a healthy book opens normally. */
   {
     const state = netState();
     state.down = new Set(['la-torre.book.json']);
     const h = await boot({ fetchFactory: netFactory(state) });
     await goShelf(h);
-    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(['bienvenida', 'la-guia-de-prismeer', 'carnival-stories']),
-      'P1 a dead book fetch costs that book only — Bienvenida, the Guía and Carnival Stories still stand on the shelf');
-    s.check(!h.doc.querySelector('[data-retry]'), 'P2 a partial shelf is not the empty state (no retry offered)');
+    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(ALLIDS),
+      'P1 the shelf stands COMPLETE with La Torre\'s package unreachable — summaries carry the shelf (Phase 56)');
+    s.check(!h.doc.querySelector('[data-retry]'), 'P2 a complete shelf is not the empty state (no retry offered)');
+    const torreBtn = h.doc.querySelector('button[data-act="read"][data-id="la-torre-que-quiso-celebrar"]');
+    s.check(!!torreBtn, 'P3a La Torre offers its read door from the summary alone');
+    if (torreBtn) {
+      torreBtn.click();
+      await h.tick(400);
+      s.check(!h.doc.querySelector('.chapter-body'), 'P3 the dead package fails the OPEN in place — no reader, no crash');
+      s.check(shelfCards(h).length > 0, 'P3b …and the shelf still stands behind the failed open');
+    }
+    const guiaBtn = h.doc.querySelector('button[data-act="read"][data-id="la-guia-de-prismeer"]');
+    s.check(!!guiaBtn, 'P4a the Guía offers its read door too');
+    if (guiaBtn) {
+      guiaBtn.click();
+      await h.until(() => !!h.doc.querySelector('.chapter-body'), 5000).catch(() => {});
+      s.check(!!h.doc.querySelector('.chapter-body'), 'P4 a healthy book opens normally past its broken neighbour');
+    }
   }
 
   /* ---------- C: the campaign down — the books never notice ---------- */

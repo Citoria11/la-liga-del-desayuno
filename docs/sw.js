@@ -2,7 +2,7 @@
    CACHE name, version.json's {"shell": N} and index.html's baked
    SHELL_VERSION are three faces of one number — bump all three
    together, every phase, or the self-update check lies. */
-const CACHE = 'liga-biblioteca-v66';
+const CACHE = 'liga-biblioteca-v67';
 /* Phase 31: the downloads live in their own cache, deliberately
    NOT shell-versioned — a shell update must never evict the
    party's saved chapters, so the activate sweep below spares
@@ -45,8 +45,12 @@ const AUDIO_CACHE = 'liga-audio-v1';
    and keeps the fresh copy), and at ~43 KB of campaign + changelog
    it had become the heaviest thing every install carried, for data
    the first boot's own fetch caches anyway. The install no longer
-   waits on it; offline boots read the runtime-cached copy. */
-const CORE = ['./', 'index.html', 'authx.js', 'library.json', 'voices.json', 'manifest.webmanifest', 'bienvenida.book.json', 'firebase-config.js'];
+   waits on it; offline boots read the runtime-cached copy.
+   Phase 56: the last package leaves CORE — bienvenida.book.json
+   is a book like the others now, fetched when first opened and
+   kept by the content-data branch. CORE is shell + shelf list
+   only; the boot's weight no longer grows with the library. */
+const CORE = ['./', 'index.html', 'authx.js', 'library.json', 'voices.json', 'manifest.webmanifest', 'firebase-config.js'];
 /* Phase 40: the road diet changed no CORE membership — the WebP
    picture twins and the '-64' light chapter files are runtime
    citizens, exactly like their JPG and 128 kbps originals: the
@@ -94,6 +98,7 @@ function isContentData(url) {
   const p = url.pathname;
   if (p.endsWith('/campaign.json') || p.endsWith('/library.json') ||
       p.endsWith('/voices.json') || p.endsWith('/readalong.json')) return true;
+  if (p.includes('/readalong/') && p.endsWith('.json')) return true; /* Phase 56: the per-book timings */
   if (p.endsWith('.book.json')) return true;
   if (p.includes('/readalong-words/') && p.endsWith('.json')) return true;
   return false;

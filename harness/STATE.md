@@ -29,9 +29,9 @@ re-teach what this file should say, fix this file.
   `renderInstall` in index.html; tests reach it via
   `window.__instKit`); index.html 534,910 B. sw.js CORE no
   longer precaches any package; the content branch matches
-  `/readalong/`. **Owed: the remote repo still holds the
-  retired `readalong.json` (connector pushes cannot delete;
-  the app never fetches it) — delete via the GitHub web UI.**
+  `/readalong/`. The retired remote `readalong.json` was
+  deleted via the connector's `delete_file` (commit
+  `92a4937`, parented on the shell-67 push `877179b`).
   Fingerprint rows 71–73 owe the real-phone lazy checks.
   New suite: test56 (94 checks — summary integrity, the
   lazy path's four roads).

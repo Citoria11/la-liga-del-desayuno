@@ -9892,13 +9892,14 @@ as ever).
 
 ## The phase's honesty
 
-- **One owed item: the remote `readalong.json` still exists in
-  the repo.** The connector's push cannot delete files; the
-  file was deleted locally and the app neither fetches nor
-  references it (the worker keeps its legacy matcher, so even
-  a stray request is harmless). Its deletion from the repo
-  rides the next browser-route visit to the GitHub web UI —
-  flagged in the shell-67 report with exact instructions.
+- **The remote `readalong.json` is deleted, not owed:**
+  push_files cannot delete, but the connector's separate
+  `delete_file` operation could — commit `92a4937`, straight
+  after the shell push, parented on it. The merged file is
+  retired on every surface; the worker keeps its legacy
+  matcher, so even a stray request from an old shell is
+  harmless (and a shell-66 client still running degrades to
+  the paragraph estimation, its timings simply absent).
 - The rig proves the load discipline, not the feel: how the
   first open of an uncached book feels on real mobile data —
   the wait, the shelf standing behind it — is a phone's to

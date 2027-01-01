@@ -9631,3 +9631,50 @@ the promise runs through the phone's own media controls,
 which no harness holds. Whether the pause stills voice and
 marsh together on a real device — player in every fold, and
 from the notification shade — is fingerprint row 65.
+
+---
+
+# Shell 65 — La Guía reeditada: the antithesis re-flip (2027-01-01)
+
+Victor flagged the antithesis formula ("not X, it's Y" / «no es X, es Y» /
+«no X, sino Y» and kin) as an AI-ism, named it an explicit check in the book
+pipeline's Anti-Slop round, and ordered the Guide re-edited under it. The
+production sweep rewrote 108 sentences (54 per language) across all three
+entregas; Entrega 1 is live, so its corrected assets re-flip here. The 8
+corrected binaries (4 E1 segments ES+EN + their 4 Ligera twins) landed via
+web-UI commits 5ecd25d…48475cd (01:51–01:56) at their existing paths.
+
+## The change, exactly
+
+- `docs/guia-de-prismeer.book.json`: ONLY `chapters.es[0,1].html`,
+  `chapters.en[0,1].html` and the 4 E1 segment durations changed (ES
+  486/824 s, EN 462/808 s). Base check re-run at fire time against the
+  live shell-64 package: exactly those 8 paths differ; the ambience block
+  is identical (default `pantano-de-hither`, all three sets lit, no
+  `coming` flags) — nothing re-sealed, nothing regressed.
+- `docs/readalong.json`: only `books.la-guia-de-prismeer` es/en chapters
+  1–2 regenerated. The 4 E1 `readalong-words` files regenerated with it
+  (word-level, base int8: ES 95.68%/97.13%, EN 98.98%/97.69% matched).
+- Narration re-synthesized from the corrected finals (locked cast: Tinsel,
+  es_MX/en), scripts verified word-for-word against the finals; mastering
+  two-pass loudnorm to the house spec. Text is truth; the audio followed.
+- Version trio stamped 64 → 65; changelog v65 prepended, bilingual
+  (headlines at char 29 ES / 32 EN, inside the short-title rule);
+  campaign.json kept in its indent-1 serialization (round-trip verified
+  byte-for-byte against the live file minus the new head).
+
+## Verification
+
+- Rig: **1,704 pass / 0 fail across 26 suites, twice, identical; size
+  pin OK.** test40's boot budgets passed without a re-base — the package
+  shrank slightly under the rewrites.
+- Door verification (deploy-verify 65 + cache-busted per-item checks)
+  runs after this push; its results live in the shell-65 report and in
+  sync record entry 72.
+
+## The phase's honesty
+
+The rig proves the package's shape, not the prose. Whether the corrected
+sentences read cleaner — and whether Tinsel's new takes sit right at
+1.25× against the marsh bed — is a listener's judgment; fingerprint
+row 66 owes the real-phone pass over the corrected Entrega 1.

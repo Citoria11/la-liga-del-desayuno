@@ -13578,262 +13578,262 @@
      "segments": [
       {
        "index": 0,
-       "duration": 500,
+       "duration": 486,
        "turns": [
         {
          "p": null,
          "speaker": "Tinsel",
          "start": 0.0,
-         "end": 3.13
+         "end": 3.11
         },
         {
          "p": 0,
          "speaker": "Tinsel",
-         "start": 3.13,
-         "end": 4.36
+         "start": 3.11,
+         "end": 4.32
         },
         {
          "p": 1,
          "speaker": "Tinsel",
-         "start": 4.36,
-         "end": 22.8
+         "start": 4.32,
+         "end": 22.62
         },
         {
          "p": 2,
          "speaker": "Tinsel",
-         "start": 22.8,
-         "end": 51.04
+         "start": 22.62,
+         "end": 50.64
         },
         {
          "p": 3,
          "speaker": "Tinsel",
-         "start": 51.04,
-         "end": 75.88
+         "start": 50.64,
+         "end": 74.54
         },
         {
          "p": 4,
          "speaker": "Tinsel",
-         "start": 75.88,
-         "end": 78.33
+         "start": 74.54,
+         "end": 76.97
         },
         {
          "p": 5,
          "speaker": "Tinsel",
-         "start": 78.33,
-         "end": 121.89
+         "start": 76.97,
+         "end": 119.51
         },
         {
          "p": 6,
          "speaker": "Tinsel",
-         "start": 121.89,
-         "end": 135.09
+         "start": 119.51,
+         "end": 132.61
         },
         {
          "p": 7,
          "speaker": "Tinsel",
-         "start": 135.09,
-         "end": 175.51
+         "start": 132.61,
+         "end": 170.01
         },
         {
          "p": 8,
          "speaker": "Tinsel",
-         "start": 175.51,
-         "end": 188.44
+         "start": 170.01,
+         "end": 182.84
         },
         {
          "p": 9,
          "speaker": "Tinsel",
-         "start": 188.44,
-         "end": 209.47
+         "start": 182.84,
+         "end": 198.44
         },
         {
          "p": 10,
          "speaker": "Tinsel",
-         "start": 209.47,
-         "end": 229.96
+         "start": 198.44,
+         "end": 218.76
         },
         {
          "p": 11,
          "speaker": "Tinsel",
-         "start": 229.96,
-         "end": 247.65
+         "start": 218.76,
+         "end": 236.32
         },
         {
          "p": 12,
          "speaker": "Tinsel",
-         "start": 247.65,
-         "end": 285.97
+         "start": 236.32,
+         "end": 274.33
         },
         {
          "p": 13,
          "speaker": "Tinsel",
-         "start": 285.97,
-         "end": 299.71
+         "start": 274.33,
+         "end": 287.97
         },
         {
          "p": 14,
          "speaker": "Tinsel",
-         "start": 299.71,
-         "end": 335.78
+         "start": 287.97,
+         "end": 322.94
         },
         {
          "p": 15,
          "speaker": "Tinsel",
-         "start": 335.78,
-         "end": 347.62
+         "start": 322.94,
+         "end": 334.69
         },
         {
          "p": 16,
          "speaker": "Tinsel",
-         "start": 347.62,
-         "end": 356.06
+         "start": 334.69,
+         "end": 343.06
         },
         {
          "p": 17,
          "speaker": "Tinsel",
-         "start": 356.06,
-         "end": 414.45
+         "start": 343.06,
+         "end": 401.13
         },
         {
          "p": 18,
          "speaker": "Tinsel",
-         "start": 414.45,
-         "end": 442.63
+         "start": 401.13,
+         "end": 429.08
         },
         {
          "p": 19,
          "speaker": "Tinsel",
-         "start": 442.63,
-         "end": 451.41
+         "start": 429.08,
+         "end": 437.79
         },
         {
          "p": 20,
          "speaker": "Tinsel",
-         "start": 451.41,
-         "end": 454.13
+         "start": 437.79,
+         "end": 440.49
         },
         {
          "p": 22,
          "speaker": "Tinsel",
-         "start": 454.13,
-         "end": 500.0
+         "start": 440.49,
+         "end": 486.0
         }
        ],
        "paras": [
         {
          "p": 0,
-         "start": 3.13,
-         "end": 4.29
+         "start": 3.11,
+         "end": 4.25
         },
         {
          "p": 1,
-         "start": 4.36,
-         "end": 22.73
+         "start": 4.32,
+         "end": 22.55
         },
         {
          "p": 2,
-         "start": 22.8,
-         "end": 50.97
+         "start": 22.62,
+         "end": 50.57
         },
         {
          "p": 3,
-         "start": 51.04,
-         "end": 75.81
+         "start": 50.64,
+         "end": 74.47
         },
         {
          "p": 4,
-         "start": 75.88,
-         "end": 78.26
+         "start": 74.54,
+         "end": 76.9
         },
         {
          "p": 5,
-         "start": 78.33,
-         "end": 121.82
+         "start": 76.97,
+         "end": 119.44
         },
         {
          "p": 6,
-         "start": 121.89,
-         "end": 135.02
+         "start": 119.51,
+         "end": 132.54
         },
         {
          "p": 7,
-         "start": 135.09,
-         "end": 175.45
+         "start": 132.61,
+         "end": 169.94
         },
         {
          "p": 8,
-         "start": 175.51,
-         "end": 188.38
+         "start": 170.01,
+         "end": 182.77
         },
         {
          "p": 9,
-         "start": 188.44,
-         "end": 209.41
+         "start": 182.84,
+         "end": 198.37
         },
         {
          "p": 10,
-         "start": 209.47,
-         "end": 229.89
+         "start": 198.44,
+         "end": 218.69
         },
         {
          "p": 11,
-         "start": 229.96,
-         "end": 247.58
+         "start": 218.76,
+         "end": 236.25
         },
         {
          "p": 12,
-         "start": 247.65,
-         "end": 285.9
+         "start": 236.32,
+         "end": 274.26
         },
         {
          "p": 13,
-         "start": 285.97,
-         "end": 299.65
+         "start": 274.33,
+         "end": 287.9
         },
         {
          "p": 14,
-         "start": 299.71,
-         "end": 335.72
+         "start": 287.97,
+         "end": 322.87
         },
         {
          "p": 15,
-         "start": 335.78,
-         "end": 347.56
+         "start": 322.94,
+         "end": 334.62
         },
         {
          "p": 16,
-         "start": 347.62,
-         "end": 356.0
+         "start": 334.69,
+         "end": 343.0
         },
         {
          "p": 17,
-         "start": 356.06,
-         "end": 414.39
+         "start": 343.06,
+         "end": 401.06
         },
         {
          "p": 18,
-         "start": 414.45,
-         "end": 442.56
+         "start": 401.13,
+         "end": 429.01
         },
         {
          "p": 19,
-         "start": 442.63,
-         "end": 451.34
+         "start": 429.08,
+         "end": 437.72
         },
         {
          "p": 20,
-         "start": 451.41,
-         "end": 453.45
+         "start": 437.79,
+         "end": 439.82
         },
         {
          "p": 21,
-         "start": 453.65,
-         "end": 454.06
+         "start": 440.02,
+         "end": 440.42
         },
         {
          "p": 22,
-         "start": 454.2,
-         "end": 499.93
+         "start": 440.56,
+         "end": 485.93
         }
        ]
       }
@@ -13843,301 +13843,301 @@
      "segments": [
       {
        "index": 0,
-       "duration": 818,
+       "duration": 824,
        "turns": [
         {
          "p": null,
          "speaker": "Tinsel",
          "start": 0.0,
-         "end": 2.47
+         "end": 2.5
         },
         {
          "p": 0,
          "speaker": "Tinsel",
-         "start": 2.47,
-         "end": 13.36
+         "start": 2.5,
+         "end": 13.54
         },
         {
          "p": 1,
          "speaker": "Tinsel",
-         "start": 13.36,
-         "end": 15.7
+         "start": 13.54,
+         "end": 15.91
         },
         {
          "p": 2,
          "speaker": "Tinsel",
-         "start": 15.7,
-         "end": 53.71
+         "start": 15.91,
+         "end": 54.43
         },
         {
          "p": 3,
          "speaker": "Tinsel",
-         "start": 53.71,
-         "end": 98.48
+         "start": 54.43,
+         "end": 99.39
         },
         {
          "p": 4,
          "speaker": "Tinsel",
-         "start": 98.48,
-         "end": 107.29
+         "start": 99.39,
+         "end": 107.98
         },
         {
          "p": 5,
          "speaker": "Tinsel",
-         "start": 107.29,
-         "end": 109.63
+         "start": 107.98,
+         "end": 110.35
         },
         {
          "p": 6,
          "speaker": "Tinsel",
-         "start": 109.63,
-         "end": 169.63
+         "start": 110.35,
+         "end": 171.15
         },
         {
          "p": 7,
          "speaker": "Tinsel",
-         "start": 169.63,
-         "end": 217.66
+         "start": 171.15,
+         "end": 219.9
         },
         {
          "p": 8,
          "speaker": "Tinsel",
-         "start": 217.66,
-         "end": 271.58
+         "start": 219.9,
+         "end": 274.53
         },
         {
          "p": 9,
          "speaker": "Tinsel",
-         "start": 271.58,
-         "end": 309.86
+         "start": 274.53,
+         "end": 313.12
         },
         {
          "p": 10,
          "speaker": "Tinsel",
-         "start": 309.86,
-         "end": 319.34
+         "start": 313.12,
+         "end": 322.74
         },
         {
          "p": 11,
          "speaker": "Tinsel",
-         "start": 319.34,
-         "end": 322.42
+         "start": 322.74,
+         "end": 325.85
         },
         {
          "p": 12,
          "speaker": "Tinsel",
-         "start": 322.42,
-         "end": 357.69
+         "start": 325.85,
+         "end": 361.6
         },
         {
          "p": 13,
          "speaker": "Tinsel",
-         "start": 357.69,
-         "end": 368.45
+         "start": 361.6,
+         "end": 372.5
         },
         {
          "p": 14,
          "speaker": "Tinsel",
-         "start": 368.45,
-         "end": 370.59
+         "start": 372.5,
+         "end": 374.66
         },
         {
          "p": 15,
          "speaker": "Tinsel",
-         "start": 370.59,
-         "end": 418.42
+         "start": 374.66,
+         "end": 421.31
         },
         {
          "p": 16,
          "speaker": "Tinsel",
-         "start": 418.42,
-         "end": 470.73
+         "start": 421.31,
+         "end": 473.98
         },
         {
          "p": 17,
          "speaker": "Tinsel",
-         "start": 470.73,
-         "end": 515.23
+         "start": 473.98,
+         "end": 518.73
         },
         {
          "p": 18,
          "speaker": "Tinsel",
-         "start": 515.23,
-         "end": 529.46
+         "start": 518.73,
+         "end": 533.15
         },
         {
          "p": 19,
          "speaker": "Tinsel",
-         "start": 529.46,
-         "end": 531.39
+         "start": 533.15,
+         "end": 535.12
         },
         {
          "p": 20,
          "speaker": "Tinsel",
-         "start": 531.39,
-         "end": 602.81
+         "start": 535.12,
+         "end": 607.83
         },
         {
          "p": 21,
          "speaker": "Tinsel",
-         "start": 602.81,
-         "end": 640.42
+         "start": 607.83,
+         "end": 644.45
         },
         {
          "p": 22,
          "speaker": "Tinsel",
-         "start": 640.42,
-         "end": 694.14
+         "start": 644.45,
+         "end": 698.89
         },
         {
          "p": 23,
          "speaker": "Tinsel",
-         "start": 694.14,
-         "end": 735.09
+         "start": 698.89,
+         "end": 738.49
         },
         {
          "p": 24,
          "speaker": "Tinsel",
-         "start": 735.09,
-         "end": 767.76
+         "start": 738.49,
+         "end": 773.09
         },
         {
          "p": 25,
          "speaker": "Tinsel",
-         "start": 767.76,
-         "end": 818.0
+         "start": 773.09,
+         "end": 824.0
         }
        ],
        "paras": [
         {
          "p": 0,
-         "start": 2.47,
-         "end": 13.29
+         "start": 2.5,
+         "end": 13.47
         },
         {
          "p": 1,
-         "start": 13.36,
-         "end": 15.63
+         "start": 13.54,
+         "end": 15.84
         },
         {
          "p": 2,
-         "start": 15.7,
-         "end": 53.65
+         "start": 15.91,
+         "end": 54.36
         },
         {
          "p": 3,
-         "start": 53.71,
-         "end": 98.41
+         "start": 54.43,
+         "end": 99.32
         },
         {
          "p": 4,
-         "start": 98.48,
-         "end": 107.23
+         "start": 99.39,
+         "end": 107.92
         },
         {
          "p": 5,
-         "start": 107.29,
-         "end": 109.57
+         "start": 107.98,
+         "end": 110.29
         },
         {
          "p": 6,
-         "start": 109.63,
-         "end": 169.56
+         "start": 110.35,
+         "end": 171.08
         },
         {
          "p": 7,
-         "start": 169.63,
-         "end": 217.59
+         "start": 171.15,
+         "end": 219.83
         },
         {
          "p": 8,
-         "start": 217.66,
-         "end": 271.51
+         "start": 219.9,
+         "end": 274.46
         },
         {
          "p": 9,
-         "start": 271.58,
-         "end": 309.79
+         "start": 274.53,
+         "end": 313.05
         },
         {
          "p": 10,
-         "start": 309.86,
-         "end": 319.28
+         "start": 313.12,
+         "end": 322.67
         },
         {
          "p": 11,
-         "start": 319.34,
-         "end": 322.35
+         "start": 322.74,
+         "end": 325.78
         },
         {
          "p": 12,
-         "start": 322.42,
-         "end": 357.62
+         "start": 325.85,
+         "end": 361.53
         },
         {
          "p": 13,
-         "start": 357.69,
-         "end": 368.38
+         "start": 361.6,
+         "end": 372.43
         },
         {
          "p": 14,
-         "start": 368.45,
-         "end": 370.52
+         "start": 372.5,
+         "end": 374.59
         },
         {
          "p": 15,
-         "start": 370.59,
-         "end": 418.35
+         "start": 374.66,
+         "end": 421.24
         },
         {
          "p": 16,
-         "start": 418.42,
-         "end": 470.66
+         "start": 421.31,
+         "end": 473.91
         },
         {
          "p": 17,
-         "start": 470.73,
-         "end": 515.16
+         "start": 473.98,
+         "end": 518.66
         },
         {
          "p": 18,
-         "start": 515.23,
-         "end": 529.39
+         "start": 518.73,
+         "end": 533.08
         },
         {
          "p": 19,
-         "start": 529.46,
-         "end": 531.33
+         "start": 533.15,
+         "end": 535.05
         },
         {
          "p": 20,
-         "start": 531.39,
-         "end": 602.74
+         "start": 535.12,
+         "end": 607.76
         },
         {
          "p": 21,
-         "start": 602.81,
-         "end": 640.36
+         "start": 607.83,
+         "end": 644.39
         },
         {
          "p": 22,
-         "start": 640.42,
-         "end": 694.07
+         "start": 644.45,
+         "end": 698.82
         },
         {
          "p": 23,
-         "start": 694.14,
-         "end": 735.02
+         "start": 698.89,
+         "end": 738.42
         },
         {
          "p": 24,
-         "start": 735.09,
-         "end": 767.69
+         "start": 738.49,
+         "end": 773.02
         },
         {
          "p": 25,
-         "start": 767.83,
-         "end": 817.93
+         "start": 773.16,
+         "end": 823.93
         }
        ]
       }
@@ -14149,262 +14149,262 @@
      "segments": [
       {
        "index": 0,
-       "duration": 483,
+       "duration": 462,
        "turns": [
         {
          "p": null,
          "speaker": "Tinsel",
          "start": 0.0,
-         "end": 2.82
+         "end": 2.77
         },
         {
          "p": 0,
          "speaker": "Tinsel",
-         "start": 2.82,
-         "end": 3.81
+         "start": 2.77,
+         "end": 3.73
         },
         {
          "p": 1,
          "speaker": "Tinsel",
-         "start": 3.81,
-         "end": 23.24
+         "start": 3.73,
+         "end": 22.78
         },
         {
          "p": 2,
          "speaker": "Tinsel",
-         "start": 23.24,
-         "end": 50.56
+         "start": 22.78,
+         "end": 49.55
         },
         {
          "p": 3,
          "speaker": "Tinsel",
-         "start": 50.56,
-         "end": 75.58
+         "start": 49.55,
+         "end": 73.24
         },
         {
          "p": 4,
          "speaker": "Tinsel",
-         "start": 75.58,
-         "end": 78.6
+         "start": 73.24,
+         "end": 76.2
         },
         {
          "p": 5,
          "speaker": "Tinsel",
-         "start": 78.6,
-         "end": 122.19
+         "start": 76.2,
+         "end": 117.58
         },
         {
          "p": 6,
          "speaker": "Tinsel",
-         "start": 122.19,
-         "end": 134.47
+         "start": 117.58,
+         "end": 129.61
         },
         {
          "p": 7,
          "speaker": "Tinsel",
-         "start": 134.47,
-         "end": 172.42
+         "start": 129.61,
+         "end": 163.91
         },
         {
          "p": 8,
          "speaker": "Tinsel",
-         "start": 172.42,
-         "end": 184.44
+         "start": 163.91,
+         "end": 175.69
         },
         {
          "p": 9,
          "speaker": "Tinsel",
-         "start": 184.44,
-         "end": 204.93
+         "start": 175.69,
+         "end": 190.55
         },
         {
          "p": 10,
          "speaker": "Tinsel",
-         "start": 204.93,
-         "end": 226.99
+         "start": 190.55,
+         "end": 212.18
         },
         {
          "p": 11,
          "speaker": "Tinsel",
-         "start": 226.99,
-         "end": 243.08
+         "start": 212.18,
+         "end": 227.94
         },
         {
          "p": 12,
          "speaker": "Tinsel",
-         "start": 243.08,
-         "end": 278.14
+         "start": 227.94,
+         "end": 262.31
         },
         {
          "p": 13,
          "speaker": "Tinsel",
-         "start": 278.14,
-         "end": 291.73
+         "start": 262.31,
+         "end": 275.63
         },
         {
          "p": 14,
          "speaker": "Tinsel",
-         "start": 291.73,
-         "end": 326.53
+         "start": 275.63,
+         "end": 308.77
         },
         {
          "p": 15,
          "speaker": "Tinsel",
-         "start": 326.53,
-         "end": 338.35
+         "start": 308.77,
+         "end": 320.36
         },
         {
          "p": 16,
          "speaker": "Tinsel",
-         "start": 338.35,
-         "end": 345.18
+         "start": 320.36,
+         "end": 327.05
         },
         {
          "p": 17,
          "speaker": "Tinsel",
-         "start": 345.18,
-         "end": 400.86
+         "start": 327.05,
+         "end": 381.49
         },
         {
          "p": 18,
          "speaker": "Tinsel",
-         "start": 400.86,
-         "end": 426.99
+         "start": 381.49,
+         "end": 407.11
         },
         {
          "p": 19,
          "speaker": "Tinsel",
-         "start": 426.99,
-         "end": 434.15
+         "start": 407.11,
+         "end": 414.12
         },
         {
          "p": 20,
          "speaker": "Tinsel",
-         "start": 434.15,
-         "end": 436.97
+         "start": 414.12,
+         "end": 416.89
         },
         {
          "p": 22,
          "speaker": "Tinsel",
-         "start": 436.97,
-         "end": 483.0
+         "start": 416.89,
+         "end": 462.0
         }
        ],
        "paras": [
         {
          "p": 0,
-         "start": 2.82,
-         "end": 3.74
+         "start": 2.77,
+         "end": 3.67
         },
         {
          "p": 1,
-         "start": 3.81,
-         "end": 23.18
+         "start": 3.73,
+         "end": 22.72
         },
         {
          "p": 2,
-         "start": 23.24,
-         "end": 50.49
+         "start": 22.78,
+         "end": 49.49
         },
         {
          "p": 3,
-         "start": 50.56,
-         "end": 75.51
+         "start": 49.55,
+         "end": 73.17
         },
         {
          "p": 4,
-         "start": 75.58,
-         "end": 78.53
+         "start": 73.24,
+         "end": 76.13
         },
         {
          "p": 5,
-         "start": 78.6,
-         "end": 122.13
+         "start": 76.2,
+         "end": 117.51
         },
         {
          "p": 6,
-         "start": 122.19,
-         "end": 134.41
+         "start": 117.58,
+         "end": 129.55
         },
         {
          "p": 7,
-         "start": 134.47,
-         "end": 172.36
+         "start": 129.61,
+         "end": 163.85
         },
         {
          "p": 8,
-         "start": 172.42,
-         "end": 184.38
+         "start": 163.91,
+         "end": 175.62
         },
         {
          "p": 9,
-         "start": 184.44,
-         "end": 204.86
+         "start": 175.69,
+         "end": 190.49
         },
         {
          "p": 10,
-         "start": 204.93,
-         "end": 226.92
+         "start": 190.55,
+         "end": 212.11
         },
         {
          "p": 11,
-         "start": 226.99,
-         "end": 243.01
+         "start": 212.18,
+         "end": 227.88
         },
         {
          "p": 12,
-         "start": 243.08,
-         "end": 278.07
+         "start": 227.94,
+         "end": 262.24
         },
         {
          "p": 13,
-         "start": 278.14,
-         "end": 291.66
+         "start": 262.31,
+         "end": 275.57
         },
         {
          "p": 14,
-         "start": 291.73,
-         "end": 326.46
+         "start": 275.63,
+         "end": 308.71
         },
         {
          "p": 15,
-         "start": 326.53,
-         "end": 338.28
+         "start": 308.77,
+         "end": 320.29
         },
         {
          "p": 16,
-         "start": 338.35,
-         "end": 345.11
+         "start": 320.36,
+         "end": 326.98
         },
         {
          "p": 17,
-         "start": 345.18,
-         "end": 400.79
+         "start": 327.05,
+         "end": 381.43
         },
         {
          "p": 18,
-         "start": 400.86,
-         "end": 426.93
+         "start": 381.49,
+         "end": 407.04
         },
         {
          "p": 19,
-         "start": 426.99,
-         "end": 434.08
+         "start": 407.11,
+         "end": 414.06
         },
         {
          "p": 20,
-         "start": 434.15,
-         "end": 436.38
+         "start": 414.12,
+         "end": 416.31
         },
         {
          "p": 21,
-         "start": 436.51,
-         "end": 436.91
+         "start": 416.44,
+         "end": 416.82
         },
         {
          "p": 22,
-         "start": 437.04,
-         "end": 482.93
+         "start": 416.95,
+         "end": 461.94
         }
        ]
       }
@@ -14414,301 +14414,301 @@
      "segments": [
       {
        "index": 0,
-       "duration": 812,
+       "duration": 808,
        "turns": [
         {
          "p": null,
          "speaker": "Tinsel",
          "start": 0.0,
-         "end": 2.37
+         "end": 2.38
         },
         {
          "p": 0,
          "speaker": "Tinsel",
-         "start": 2.37,
-         "end": 12.37
+         "start": 2.38,
+         "end": 12.42
         },
         {
          "p": 1,
          "speaker": "Tinsel",
-         "start": 12.37,
-         "end": 14.36
+         "start": 12.42,
+         "end": 14.41
         },
         {
          "p": 2,
          "speaker": "Tinsel",
-         "start": 14.36,
-         "end": 52.62
+         "start": 14.41,
+         "end": 52.82
         },
         {
          "p": 3,
          "speaker": "Tinsel",
-         "start": 52.62,
-         "end": 95.17
+         "start": 52.82,
+         "end": 95.21
         },
         {
          "p": 4,
          "speaker": "Tinsel",
-         "start": 95.17,
-         "end": 104.27
+         "start": 95.21,
+         "end": 104.02
         },
         {
          "p": 5,
          "speaker": "Tinsel",
-         "start": 104.27,
-         "end": 105.75
+         "start": 104.02,
+         "end": 105.5
         },
         {
          "p": 6,
          "speaker": "Tinsel",
-         "start": 105.75,
-         "end": 165.86
+         "start": 105.5,
+         "end": 165.85
         },
         {
          "p": 7,
          "speaker": "Tinsel",
-         "start": 165.86,
-         "end": 212.77
+         "start": 165.85,
+         "end": 212.55
         },
         {
          "p": 8,
          "speaker": "Tinsel",
-         "start": 212.77,
-         "end": 262.38
+         "start": 212.55,
+         "end": 262.34
         },
         {
          "p": 9,
          "speaker": "Tinsel",
-         "start": 262.38,
-         "end": 300.38
+         "start": 262.34,
+         "end": 300.17
         },
         {
          "p": 10,
          "speaker": "Tinsel",
-         "start": 300.38,
-         "end": 310.32
+         "start": 300.17,
+         "end": 310.14
         },
         {
          "p": 11,
          "speaker": "Tinsel",
-         "start": 310.32,
-         "end": 314.23
+         "start": 310.14,
+         "end": 314.06
         },
         {
          "p": 12,
          "speaker": "Tinsel",
-         "start": 314.23,
-         "end": 348.51
+         "start": 314.06,
+         "end": 348.48
         },
         {
          "p": 13,
          "speaker": "Tinsel",
-         "start": 348.51,
-         "end": 360.88
+         "start": 348.48,
+         "end": 360.9
         },
         {
          "p": 14,
          "speaker": "Tinsel",
-         "start": 360.88,
-         "end": 362.93
+         "start": 360.9,
+         "end": 362.96
         },
         {
          "p": 15,
          "speaker": "Tinsel",
-         "start": 362.93,
-         "end": 412.79
+         "start": 362.96,
+         "end": 410.63
         },
         {
          "p": 16,
          "speaker": "Tinsel",
-         "start": 412.79,
-         "end": 465.67
+         "start": 410.63,
+         "end": 463.64
         },
         {
          "p": 17,
          "speaker": "Tinsel",
-         "start": 465.67,
-         "end": 511.04
+         "start": 463.64,
+         "end": 508.8
         },
         {
          "p": 18,
          "speaker": "Tinsel",
-         "start": 511.04,
-         "end": 524.63
+         "start": 508.8,
+         "end": 522.43
         },
         {
          "p": 19,
          "speaker": "Tinsel",
-         "start": 524.63,
-         "end": 526.42
+         "start": 522.43,
+         "end": 524.24
         },
         {
          "p": 20,
          "speaker": "Tinsel",
-         "start": 526.42,
-         "end": 595.96
+         "start": 524.24,
+         "end": 594.42
         },
         {
          "p": 21,
          "speaker": "Tinsel",
-         "start": 595.96,
-         "end": 633.45
+         "start": 594.42,
+         "end": 629.22
         },
         {
          "p": 22,
          "speaker": "Tinsel",
-         "start": 633.45,
-         "end": 685.81
+         "start": 629.22,
+         "end": 681.78
         },
         {
          "p": 23,
          "speaker": "Tinsel",
-         "start": 685.81,
-         "end": 729.71
+         "start": 681.78,
+         "end": 724.31
         },
         {
          "p": 24,
          "speaker": "Tinsel",
-         "start": 729.71,
-         "end": 762.91
+         "start": 724.31,
+         "end": 758.72
         },
         {
          "p": 25,
          "speaker": "Tinsel",
-         "start": 762.91,
-         "end": 812.0
+         "start": 758.72,
+         "end": 808.0
         }
        ],
        "paras": [
         {
          "p": 0,
-         "start": 2.37,
-         "end": 12.3
+         "start": 2.38,
+         "end": 12.35
         },
         {
          "p": 1,
-         "start": 12.37,
-         "end": 14.29
+         "start": 12.42,
+         "end": 14.35
         },
         {
          "p": 2,
-         "start": 14.36,
-         "end": 52.55
+         "start": 14.41,
+         "end": 52.75
         },
         {
          "p": 3,
-         "start": 52.62,
-         "end": 95.11
+         "start": 52.82,
+         "end": 95.15
         },
         {
          "p": 4,
-         "start": 95.17,
-         "end": 104.21
+         "start": 95.21,
+         "end": 103.96
         },
         {
          "p": 5,
-         "start": 104.27,
-         "end": 105.68
+         "start": 104.02,
+         "end": 105.44
         },
         {
          "p": 6,
-         "start": 105.75,
-         "end": 165.8
+         "start": 105.5,
+         "end": 165.78
         },
         {
          "p": 7,
-         "start": 165.86,
-         "end": 212.71
+         "start": 165.85,
+         "end": 212.49
         },
         {
          "p": 8,
-         "start": 212.77,
-         "end": 262.31
+         "start": 212.55,
+         "end": 262.28
         },
         {
          "p": 9,
-         "start": 262.38,
-         "end": 300.32
+         "start": 262.34,
+         "end": 300.11
         },
         {
          "p": 10,
-         "start": 300.38,
-         "end": 310.25
+         "start": 300.17,
+         "end": 310.08
         },
         {
          "p": 11,
-         "start": 310.32,
-         "end": 314.16
+         "start": 310.14,
+         "end": 314.0
         },
         {
          "p": 12,
-         "start": 314.23,
-         "end": 348.45
+         "start": 314.06,
+         "end": 348.42
         },
         {
          "p": 13,
-         "start": 348.51,
-         "end": 360.82
+         "start": 348.48,
+         "end": 360.83
         },
         {
          "p": 14,
-         "start": 360.88,
-         "end": 362.87
+         "start": 360.9,
+         "end": 362.89
         },
         {
          "p": 15,
-         "start": 362.93,
-         "end": 412.73
+         "start": 362.96,
+         "end": 410.56
         },
         {
          "p": 16,
-         "start": 412.79,
-         "end": 465.6
+         "start": 410.63,
+         "end": 463.57
         },
         {
          "p": 17,
-         "start": 465.67,
-         "end": 510.98
+         "start": 463.64,
+         "end": 508.73
         },
         {
          "p": 18,
-         "start": 511.04,
-         "end": 524.56
+         "start": 508.8,
+         "end": 522.37
         },
         {
          "p": 19,
-         "start": 524.63,
-         "end": 526.36
+         "start": 522.43,
+         "end": 524.17
         },
         {
          "p": 20,
-         "start": 526.42,
-         "end": 595.89
+         "start": 524.24,
+         "end": 594.36
         },
         {
          "p": 21,
-         "start": 595.96,
-         "end": 633.39
+         "start": 594.42,
+         "end": 629.16
         },
         {
          "p": 22,
-         "start": 633.45,
-         "end": 685.75
+         "start": 629.22,
+         "end": 681.72
         },
         {
          "p": 23,
-         "start": 685.81,
-         "end": 729.65
+         "start": 681.78,
+         "end": 724.24
         },
         {
          "p": 24,
-         "start": 729.71,
-         "end": 762.84
+         "start": 724.31,
+         "end": 758.66
         },
         {
          "p": 25,
-         "start": 762.97,
-         "end": 811.94
+         "start": 758.79,
+         "end": 807.94
         }
        ]
       }

@@ -915,6 +915,22 @@
  ],
  "changelog": [
   {
+   "v": 65,
+   "date": "2027-01-01",
+   "notes": {
+    "es": [
+     "La Guía de Prismeer se reeditó: prosa más limpia en los dos idiomas y la historia intacta.",
+     "Tinsel volvió a grabar la narración de la primera entrega (el Prólogo y el Capítulo Uno) para que el audio diga el texto nuevo palabra por palabra.",
+     "La lectura en voz alta acompaña el texto corregido, en español y en inglés."
+    ],
+    "en": [
+     "The Guide to Prismeer, re-edited: cleaner prose in both languages, the story unchanged.",
+     "Tinsel recorded the first instalment's narration again (the Prologue and Chapter One) so the audio speaks the new text word for word.",
+     "The read-along follows the corrected text, in English and in Spanish."
+    ]
+   }
+  },
+  {
    "v": 64,
    "date": "2027-01-01",
    "notes": {

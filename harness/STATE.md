@@ -5,8 +5,19 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 64**. The number lives ONLY in `version.json`;
+- **Shell 65**. The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Shell 65 (Guía antithesis re-flip):** Entrega 1 of the
+  Guide was re-edited under the antithesis check (the "not X,
+  it's Y" family — now a named Anti-Slop hunt item) and
+  re-voiced: the 4 E1 chapter HTMLs (ES/EN Prólogo + Cap. 1)
+  and the 4 E1 segment durations changed (ES 486/824, EN
+  462/808), the narration re-synthesized from the corrected
+  text (Tinsel, both tongues) and the E1 read-along
+  regenerated; everything else in the package — ambience
+  block included, all three sets lit — is byte-identical to
+  shell 64's. Entregas 2–3 carry the same rewrites at the
+  producer stage, so their flips ship clean.
 - **Shell 62 (Guía EN Entrega 1 flip):** the English Guide
   opened — Prologue + Chapter One live in English with
   Tinsel's EN narration and full read-along; ES byte-untouched.

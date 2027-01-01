@@ -8907,7 +8907,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
 });
 
 /* Phase 15 (Part B): the shell updates ITSELF — the page checks version.json (cache:'no-store', never SW-cached) against the baked-in version, on load and on every return to the tab. Server newer: reload ONCE; the loop guard is a sessionStorage flag keyed to the target version. Offline or failed check: silence. */
-const SHELL_VERSION=62;
+const SHELL_VERSION=63;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

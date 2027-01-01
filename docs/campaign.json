@@ -915,6 +915,22 @@
  ],
  "changelog": [
   {
+   "v": 63,
+   "date": "2027-01-01",
+   "notes": {
+    "es": [
+     "Las tres atmósferas de la Guía ya suenan: «Pantano de Hither», «Luces del Carnaval» y «La Torre al anochecer», compuestas por Victor, están en la biblioteca.",
+     "Al abrir la Guía suena su ambiente propio, el «Pantano de Hither», que es su atmósfera por defecto; las otras dos esperan en el selector de ambientes, junto a la cama de la taberna.",
+     "Cuando Tinsel narra, la música se agacha bajo su voz y vuelve a subir en las pausas: el pantano acompaña, nunca tapa la historia."
+    ],
+    "en": [
+     "The Guide’s three atmospheres are here: “Hither Marsh”, “Carnival Lights” and “The Tower at Dusk”, composed by Victor, now play in the library.",
+     "Open the Guide and its own ambience plays, “Hither Marsh”, its default atmosphere; the other two await in the ambience picker, alongside the tavern bed.",
+     "When Tinsel narrates, the music ducks beneath his voice and rises again in the pauses: the marsh accompanies, it never covers the story."
+    ]
+   }
+  },
+  {
    "v": 62,
    "date": "2027-01-01",
    "notes": {

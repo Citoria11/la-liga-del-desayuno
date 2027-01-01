@@ -3,11 +3,12 @@
    Groups: D the data model (the Guía's declared slots, the
    fallback's shape, Split Step 3's statics) · A the registry on
    production data · B book defaults against production data (the
-   Guía's default is still «En camino», so the tavern bed stands)
+   Guía's three slots lit at shell 63, so its own default stands)
    · C defaults, picks and the fold law on synthetic data (the
-   Guía's slots flipped available at the fetch seam) · P the
-   picker in the reader's panel, both data worlds · M the mute
-   and the preference outrank every default · V the version trio.
+   Carnival slot re-sealed «En camino» at the fetch seam, so the
+   refusal still has a world to live in) · P the picker in the
+   reader's panel, both data worlds · M the mute and the
+   preference outrank every default · V the version trio.
    jsdom does no listening: whether a bed SOUNDS like its place
    is a phone's to judge (the fingerprint ledger carries it). */
 
@@ -21,16 +22,19 @@ const PANTANO = GUIA + ':pantano-de-hither';
 const TORRE_NIGHT = GUIA + ':la-torre-al-anochecer';
 const CARNAVAL = GUIA + ':luces-del-carnaval';
 
-/* The Guía's package with two of its three slots flipped live —
-   the flip a book production performs when Victor's files land:
-   a data edit at the seam, no code change. */
+/* The Guía's package with its Carnival slot re-sealed
+   «En camino» — production data itself is fully lit since
+   shell 63 (Victor's three files landed and the flags flipped,
+   a data edit with no code change, exactly as Phase 54
+   designed); the refusal tests still need one declared-but-
+   empty slot to refuse, so the seam puts one back. */
 function liveSlotsFactory() {
   return (def) => async (input, init) => {
     const u = typeof input === 'string' ? input : (input && input.url) || '';
     if (u.includes('guia-de-prismeer.book.json')) {
       const pkg = await (await def(input, init)).json();
       for (const s of pkg.ambience.sets) {
-        if (s.id === 'pantano-de-hither' || s.id === 'la-torre-al-anochecer') delete s.coming;
+        if (s.id === 'luces-del-carnaval') s.coming = true;
       }
       return new Response(JSON.stringify(pkg), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
@@ -53,7 +57,8 @@ function liveSlotsFactory() {
       'D3 the three slots, in Victor\u2019s order');
     s.eq(guia.ambience.sets.map(x => x.src).join(','), 'music/guia-pantano.mp3,music/guia-carnaval.mp3,music/guia-torre.mp3',
       'D4 ...at their declared paths under music/');
-    s.check(guia.ambience.sets.every(x => x.coming === true), 'D5 every slot is declared-but-empty (coming:true) until its file lands');
+    s.check(guia.ambience.sets.every(x => !x.coming && fs.existsSync(path.join(SITE, x.src))),
+      'D5 every slot is lit (shell 63): no coming flag, and each declared file stands in the tree');
     s.check(guia.ambience.sets.every(x => x.name && x.name.es && x.name.en), 'D6 every slot is named in both languages');
     s.eq(guia.ambience.sets[0].name.es, 'Pantano de Hither', 'D7 ...Pantano de Hither');
     s.eq(guia.ambience.sets[1].name.es, 'Luces del Carnaval', 'D8 ...Luces del Carnaval');
@@ -85,7 +90,7 @@ function liveSlotsFactory() {
     s.eq(sets[0].src, 'music/reading.mp3', 'A4 ...the reading rain, as ever');
     s.check(sets[0].coming === false, 'A5 ...and it is available');
     s.eq(sets.slice(1).map(x => x.key).join(','), [PANTANO, CARNAVAL, TORRE_NIGHT].join(','), 'A6 the Guía\u2019s sets follow, keyed by their book');
-    s.check(sets.slice(1).every(x => x.coming === true), 'A7 ...all three still «En camino» on production data');
+    s.check(sets.slice(1).every(x => x.coming === false), 'A7 ...all three lit on production data (shell 63) — no «En camino» left');
     s.check(sets.slice(1).every(x => x.owner === 'La Guía de Prismeer'), 'A8 ...labelled by their book');
     s.eq(T.key(), 'taberna', 'A9 the bed starts aimed at the tavern set');
     s.eq(T.curSrc(), 'music/reading.mp3', 'A10 ...playing the tavern file');
@@ -96,8 +101,8 @@ function liveSlotsFactory() {
     const h = await boot({});
     const T = h.win.__p54Test;
     T.apply(GUIA);
-    s.eq(T.key(), 'taberna', 'B1 opening the Guía keeps the tavern bed — its default slot is still «En camino»');
-    s.eq(T.loaded(), 'music/reading.mp3', 'B2 ...and the loaded file never moved');
+    s.eq(T.key(), PANTANO, 'B1 opening the Guía aims the bed at its own default — Pantano de Hither, lit at shell 63');
+    s.eq(T.loaded(), 'music/guia-pantano.mp3', 'B2 ...and the loaded file is the marsh bed itself');
     T.apply(TORRE);
     s.eq(T.key(), 'taberna', 'B3 opening La Torre (no declaration) lands on the tavern bed too');
   }
@@ -141,10 +146,10 @@ function liveSlotsFactory() {
     const rows = [...doc.querySelectorAll('[data-ambset]')];
     s.eq(rows.length, 4, 'P1 the picker lists every set in the library');
     const tav = rows.find(r => r.getAttribute('data-ambset') === 'taberna');
-    s.check(!!tav && !tav.disabled && tav.getAttribute('aria-checked') === 'true', 'P2 the tavern row stands available and lit (it is the current set)');
+    s.check(!!tav && !tav.disabled, 'P2 the tavern row stands available — the fallback is always pickable');
     const soon = rows.find(r => r.getAttribute('data-ambset') === PANTANO);
-    s.check(!!soon && soon.disabled, 'P3 a declared-but-empty slot stands disabled — no dead play button');
-    s.check(soon && soon.textContent.includes('En camino'), 'P4 ...wearing its «En camino» tag');
+    s.check(!!soon && !soon.disabled, 'P3 the Guía’s default slot stands lit (shell 63) — a live play button, no longer disabled');
+    s.check(soon && soon.getAttribute('aria-checked') === 'true', 'P4 ...and it is the current set — opening the Guía lit its own row');
     s.check(soon && soon.textContent.includes('La Guía de Prismeer'), 'P5 ...labelled by its book');
     s.check(doc.querySelector('.ctlpanel').textContent.includes('Elige el ambiente'), 'P6 the picker carries its plain-language name (ES)');
   }

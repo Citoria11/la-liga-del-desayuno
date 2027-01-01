@@ -9444,3 +9444,80 @@ its read-along; it cannot hear Tinsel read English.
 Whether the EN narration plays end-to-end on a phone and
 the read-along tracks it at Victor's 1.25× are real-device
 checks — fingerprint row 63 carries them.
+
+---
+
+# Shell 63 — The Guide's three atmospheres light (2027-01-01)
+
+Victor composed the Guía's three beds and sent them the same
+night Phase 54 declared their slots: «Pantano de Hither»
+(his "Misty Dawn", the book's default), «Luces del Carnaval»
+and «La Torre al anochecer» — the last two in their Long
+Editions. The files stand in `docs/music/` (uploaded through
+the web UI: pantano in commit dc18f65, carnaval + torre in
+93bd555). This shell is the data-only lighting Phase 54
+designed: the package's three `coming:true` flags flipped
+off, nothing else.
+
+## The change, exactly
+
+- `docs/guia-de-prismeer.book.json`: the three ambience sets
+  lose `coming: true`. Diffed against the pre-edit package
+  (itself blob-hash-identical to the repo's post-62 file):
+  three hunks, all inside the ambience block. Chapters and
+  segments, ES and EN, and every other key byte-identical —
+  the chapters' own `coming` flags (the unreleased entregas)
+  untouched.
+- Version trio stamped 62 → 63 from `version.json`;
+  changelog v63 prepended, bilingual (headlines at char
+  40 ES / 38 EN, inside the short-title rule).
+- STATE.md's "Now" brought current (it had stood at shell
+  61 through the v62 flip).
+
+## test54 grew into the lit world (kept, not hidden)
+
+Phase 54's suite pinned the declared-but-empty world
+(D5/A7: every slot `coming:true`; B: the tavern bed stands
+because the default is «En camino»; P: the default's row
+disabled). Those pins now assert the lit world instead:
+D5 requires no `coming` flag AND each declared file present
+in the tree; A7 requires all three available; B1/B2 expect
+the bed aimed at Pantano with the marsh file loaded;
+P3/P4 expect the default's row enabled and lit. The fetch
+seam that used to flip slots live now does the inverse —
+it re-seals the Carnival slot `coming:true` — so group C's
+refusal tests (a «En camino» slot refuses the pick, C9/C10)
+still have a declared-but-empty world to live in. Check
+count unchanged: the swaps are one-for-one.
+
+## The duck, cited
+
+Victor required the beds to duck beneath the narration.
+They do, by construction: every ambience set — tavern or
+per-book — plays through the single `#amb` element, and a
+book default or a pick only retargets that element's src
+(Phase 54: "the mix, the ducking and the mute rules are
+untouched"). `applyAmbVolume()` sets `#amb`'s volume to
+`S.ambVol × duckFactor()` on every transport change, and
+`duckFactor()` returns DUCK = 0.25 whenever a foreground
+source is playing — the audiobook (`!audio.paused`) or any
+`#music` source — ramping in 6 steps of 25 ms. The Guide's
+beds inherit the duck because there is no second path.
+
+## Verification
+
+- Rig: **1,644 pass / 0 fail across 25 suites, twice,
+  identical; size pin OK.**
+- Door verification (deploy-verify 63 + per-file,
+  per-door byte checks on the three MP3s and the live
+  package) runs after this push; its results live in the
+  shell-63 report and in sync record entry 70.
+
+## The phase's honesty
+
+jsdom proves the registry, the defaults, the picker and
+the duck arithmetic; it cannot hear a marsh. Whether
+Pantano sounds like Hither, whether each loop's seam is
+audible under Tinsel's voice, and the duck as heard at
+1.25× are real-device checks — fingerprint row 64
+carries them.

@@ -5,8 +5,20 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 61** (Phase 54). The number lives ONLY in `version.json`;
+- **Shell 63**. The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Shell 62 (Guía EN Entrega 1 flip):** the English Guide
+  opened — Prologue + Chapter One live in English with
+  Tinsel's EN narration and full read-along; ES byte-untouched.
+- **Shell 63 (the Guide's three atmospheres light):** Victor's
+  three composed beds landed in `docs/music/` (guia-pantano,
+  guia-carnaval, guia-torre — the torre and carnaval in their
+  Long Editions) and the package's three `coming` flags
+  flipped off, exactly the data-only lighting Phase 54
+  designed. No code change; test54's production-data pins
+  (D5/A7/B/P) now assert the lit world, and its fetch seam
+  re-seals the Carnival slot so the «En camino» refusal still
+  has a world to live in.
 - **Phase 54 (Ambiente por Libro — per-book ambience):** a book
   package may declare `ambience: {default, sets:[{id,
   name:{es,en}, src, src64?, coming?}]}`; the shell builds the
@@ -21,12 +33,13 @@ re-teach what this file should say, fix this file.
   loadable). The master mute and the `ambOn` preference still
   rule whether anything sounds (engageAmbience untouched); a
   switch only retargets #amb's src (the loop restarts — no
-  crossfade exists). The Guía declares three slots, all
-  `coming:true`, default `pantano-de-hither`:
-  `music/guia-pantano.mp3`, `music/guia-carnaval.mp3`,
-  `music/guia-torre.mp3` — when a file lands and its `coming`
-  flag flips in the package, the slot lights with no code
-  change. **Split Step 3:** the jukebox deck moved from
+  crossfade exists). The Guía declares three slots, default
+  `pantano-de-hither`: `music/guia-pantano.mp3`,
+  `music/guia-carnaval.mp3`, `music/guia-torre.mp3` — all
+  three files landed and their `coming` flags flipped off at
+  shell 63, so the slots stand lit with no code change (the
+  mechanism working as designed). **Split Step 3:** the
+  jukebox deck moved from
   index.html into shelfx.js (the doors deckHTML / bindDeck /
   refreshDeck delegate to shelfxDeckHTML / shelfxBindDeck /
   shelfxRefreshDeck; shelfx's tail hook repaints Inicio on a

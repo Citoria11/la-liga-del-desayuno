@@ -133,8 +133,7 @@
      "es": "Pantano de Hither",
      "en": "Hither Marsh"
     },
-    "src": "music/guia-pantano.mp3",
-    "coming": true
+    "src": "music/guia-pantano.mp3"
    },
    {
     "id": "luces-del-carnaval",
@@ -142,8 +141,7 @@
      "es": "Luces del Carnaval",
      "en": "Carnival Lights"
     },
-    "src": "music/guia-carnaval.mp3",
-    "coming": true
+    "src": "music/guia-carnaval.mp3"
    },
    {
     "id": "la-torre-al-anochecer",
@@ -151,8 +149,7 @@
      "es": "La Torre al anochecer",
      "en": "The Tower at Dusk"
     },
-    "src": "music/guia-torre.mp3",
-    "coming": true
+    "src": "music/guia-torre.mp3"
    }
   ]
  }

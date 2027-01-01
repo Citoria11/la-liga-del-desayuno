@@ -429,6 +429,25 @@ the next conversation. NOT one of the five moves above — moves 4 and 5
 remain the sequence's next work. This phase's real proof is Victor's
 installed app (ledger rows 46–49), not the rig.
 
+**Phase 53 — La Estantería Verdadera (Victor-directed 2026-12-31, shipped
+same night, shells v58+v59 in one release):** the Libro tab is a real
+bookcase — wings by campaign, boards by kind with brass plaques, books
+standing spine-out with lettered titles and tomo numerals; lore wears a
+wax seal and its one-line explanation, chronicles none. Split Step 2
+shipped inside it (campaign.json out of CORE; the shelf window extracted
+to `docs/shelfx.js`, deferred and unprecached) — index.html 534,149 B,
+CORE margin restored to ~28 KB. With it: the three growth rules
+(editions replace into an Archivo drawer; installment books re-earn
+their finish as they grow), the «Sigue donde ibas» rail (chapter-level
+resume), the catalog view (search + wing/kind/character/state filters
+over the same data), and serialized publication as the standing model
+(`coming:true` index entries, «En camino» rendering, «Publicándose por
+entregas», per-entrega «Nueva entrega» greetings). The Guía de Prismeer
+landed as the shelf's first lore book mid-phase (changelog v59). The
+rig: 24 suites twice, identical, 1,585/0. Real-phone proof is ledger
+rows 50–58. NOT one of the five moves above — moves 4 and 5 remain
+the sequence's next work.
+
 ### Start here: Route 1 + the Route 2 measurement, together, first
 The player is where every user, every session, spends the irreplaceable minutes — and
 it's the only route whose absence is *felt* rather than noticed. A sleep timer and a

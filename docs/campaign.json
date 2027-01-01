@@ -587,6 +587,78 @@
    "es": "Bavlorna también puede probar esto, si quiere.",
    "speaker": "Groto",
    "img": "img/quotes/q10.jpg"
+  },
+  {
+   "book": "la-guia-de-prismeer",
+   "chapter": 1,
+   "es": "Porque recibir no es abrir una puerta.",
+   "en": "Because receiving is not opening a door.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q11.jpg"
+  },
+  {
+   "book": "la-guia-de-prismeer",
+   "chapter": 1,
+   "es": "Un anfitrión que no estudia a sus huéspedes, viajeros, solo les da de comer. Un anfitrión que los estudia les da un lugar.",
+   "en": "A host who does not study his guests, travelers, only feeds them. A host who studies them gives them a place.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q12.jpg"
+  },
+  {
+   "book": "la-guia-de-prismeer",
+   "chapter": 1,
+   "es": "Prefiero una palabra torcida dicha con amor que una palabra perfecta dicha sin hambre de compañía.",
+   "en": "I prefer a crooked word spoken with love to a perfect word spoken with no hunger for company.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q13.jpg"
+  },
+  {
+   "book": "la-guia-de-prismeer",
+   "chapter": 1,
+   "es": "Una mesa donde alguien come solo ha fracasado, aunque la sopa sea perfecta.",
+   "en": "A table where someone eats alone has failed, even if the soup is perfect.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q14.jpg"
+  },
+  {
+   "book": "la-guia-de-prismeer",
+   "chapter": 1,
+   "es": "La guía empieza, como empiezan todas las cosas buenas de Prismeer, por una puerta que ya estaba abierta.",
+   "en": "The guide begins, as all good things in Prismeer begin, at a door that was already open.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q15.jpg"
+  },
+  {
+   "book": "la-guia-de-prismeer",
+   "chapter": 2,
+   "es": "La puerta de Prismeer es una feria.",
+   "en": "The door of Prismeer is a fair.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q16.jpg"
+  },
+  {
+   "book": "la-guia-de-prismeer",
+   "chapter": 2,
+   "es": "En el Carnaval todo se prueba y todo se juega.",
+   "en": "At the Carnival everything is tried and everything is played.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q17.jpg"
+  },
+  {
+   "book": "la-guia-de-prismeer",
+   "chapter": 2,
+   "es": "Aquí lo perdido es un hilo.",
+   "en": "Here what is lost is a thread.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q18.jpg"
+  },
+  {
+   "book": "la-guia-de-prismeer",
+   "chapter": 2,
+   "es": "Eso es morder, a la manera feérica: dejar una señal que no se borra al lavarse las manos.",
+   "en": "That is biting, in the fey manner: leaving a sign that does not wash off one's hands.",
+   "speaker": "Tinsel",
+   "img": "img/quotes/q19.jpg"
   }
  ],
  "recaps": {
@@ -842,6 +914,44 @@
   }
  ],
  "changelog": [
+  {
+   "v": 59,
+   "date": "2026-12-31",
+   "notes": {
+    "es": [
+     "Llega un libro nuevo al estante de El Saber de Prismeer: «La Guía de Prismeer», escrita por Tinsel — y llega por entregas, como se merece una guía que crece con el camino.",
+     "La primera entrega ya se puede leer y escuchar: el Prólogo y el Capítulo Uno, «El Carnaval Witchlight», con su audiolibro y la lectura acompañada de siempre.",
+     "Los capítulos que vienen — Las Tres Reglas, la Calzada de la Reina, los tratos y la despedida — ya se ven en el índice del libro con su marca de «En camino»; se abrirán entrega a entrega.",
+     "El muro de citas estrena nueve líneas de Tinsel, cada una con su ilustración, y su voz suma una línea nueva de la Guía en La partida."
+    ],
+    "en": [
+     "A new book joins the Lore of Prismeer shelf: “The Guide to Prismeer”, written by Tinsel — and it arrives in installments, as a guide that grows with the road deserves.",
+     "The first installment is ready to read and hear: the Prologue and Chapter One, “The Witchlight Carnival”, with its audiobook and the usual read-along.",
+     "The chapters to come — The Three Rules, the Queen's Causeway, bargains, and the farewell — already show in the book's index marked “On the way”; they will open installment by installment.",
+     "The quote wall gains nine new lines from Tinsel, each with its illustration, and his voice adds a new line from the Guide in The Game."
+    ]
+   }
+  },
+  {
+   "v": 58,
+   "date": "2026-12-31",
+   "notes": {
+    "es": [
+     "El estante ya es una estantería de verdad: los libros se paran de pie en tablas de madera, con el lomo a la vista, ordenados por campaña y bajo letreros de latón — Las Crónicas en su tabla y El Saber de Prismeer en la suya.",
+     "Los libros de lore — historias del mundo que no se jugaron en la mesa — llevan un sello de cera en el lomo, y su página lo dice con palabras claras. Las crónicas jugadas no llevan sello.",
+     "Arriba de la estantería, «Sigue donde ibas» te espera con los libros que dejaste a medias, y un toque te devuelve al capítulo exacto.",
+     "¿Buscas algo? El nuevo Catálogo encuentra cualquier libro por título o autor, y filtra por campaña, por tipo y hasta por personaje.",
+     "Las ediciones nuevas de una guía reemplazan a las anteriores en la tabla; la edición vieja se guarda en el Archivo, dentro de la página de la nueva, y se puede seguir leyendo."
+    ],
+    "en": [
+     "The shelf is a real bookcase now: books stand upright on wooden boards, spines out, arranged by campaign under brass plaques — The Chronicles on their board and Lore of Prismeer on its own.",
+     "Lore books — stories of the world that were never played at the table — wear a wax seal on the spine, and their page says so in plain words. Played chronicles carry no seal.",
+     "Above the bookcase, “Pick up where you left off” waits with the books you left unfinished, and one tap returns you to the exact chapter.",
+     "Looking for something? The new Catalog finds any book by title or author, and filters by campaign, by kind, and even by character.",
+     "A guide’s new edition replaces the old one on the board; the old edition is kept in the Archive, inside the new edition’s page, and can still be read."
+    ]
+   }
+  },
   {
    "v": 57,
    "date": "2026-12-31",

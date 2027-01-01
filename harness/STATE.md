@@ -5,8 +5,45 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 57** (Phase 52). The number lives ONLY in `version.json`;
+- **Shell 59** (Phase 53). The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Phase 53 (La Estantería Verdadera — the library at scale +
+  serialized publication):** the Libro tab is a real BOOKCASE
+  now. The shelf window lives in `docs/shelfx.js` (deferred,
+  NOT precached — runtime-cached with its shell generation;
+  index.html degrades to the Phase 39 empty state + retry if
+  it is missing, and shelfx repaints once if it lands after
+  the first paint). **Split Step 2 is done, two cuts:**
+  campaign.json left CORE (content data, network-first with
+  parse-before-cache; offline boots read the runtime cache),
+  and the shelf moved out of index.html into shelfx.js.
+  index.html is 534,056 B (pin 535,000 — 944 B headroom);
+  CORE ≈ 556,844 B of 585,000 (~28 KB margin restored).
+  Data model (library.json): each entry carries `kind`
+  ('cronica' | 'lore' | 'casa'), `wing`, `tomo` (chronicles,
+  ordered by it), `work` + `edition` (the highest edition
+  stands; superseded editions live in LIBARC and open from
+  the current edition's Archivo drawer), `spine` (cloth
+  color) and optional `author`. Wings come from
+  library.json's `wings` list. Lore wears a wax seal (spine
+  + detail + catalog) and the one-line explanation; chronicles
+  wear none. Above the case: the «Sigue donde ibas» rail
+  (existing progress, chapter-level resume). A catalog view
+  (search + filters: wing · kind · character from quote
+  speakers · unread/unfinished) shares the same LIB — no
+  second fetch. **Serialized publication is the standing
+  model:** a chapter entry is released (content present) or
+  en-camino (`coming:true` — index entry only, no content);
+  progress/finish count RELEASED chapters only; a serializing
+  book wears the «Publicándose por entregas» marker (spine
+  ribbon + detail chip) and earns no finish until whole; the
+  since-last-visit record snapshots released counts and
+  greets a grown book with «Nueva entrega». The Guía de
+  Prismeer (kind lore, author Tinsel) landed as the first
+  citizen of the new shelf DURING the phase — its Stage-H
+  publication rides this same release as changelog v59 (its
+  first entrega live: Prólogo + Capítulo Uno with audio;
+  chapters 3–6 `coming:true`; EN edition not yet published).
 - **Phase 52 (the elegant sign-in fix):** the installed PWA is a
   separate storage room from the browser, so every handshake
   that completes outside it (popup, redirect, email-link click)
@@ -24,9 +61,8 @@ re-teach what this file should say, fix this file.
   only). **Split Step 1 is done:** the sign-in module lives in
   `docs/authx.js` (deferred, CORE-precached, third stamped
   face `AUTHX_SHELL`); index.html degrades to the "connecting"
-  state if it is missing. index.html headroom is **14,931 B**;
-  CORE total 584,757 B of 585,000 (243 B margin — Split Step 2
-  is the next conversation).
+  state if it is missing. (Phase 53 later relieved the size
+  pressure this paragraph recorded — Split Step 2, above.)
 - **Phase 51 (sign-in fix):** Google sign-in is popup-first in
   real browsers; redirect-first survives only for standalone +
   true webviews, where the Google button is replaced by the
@@ -94,10 +130,14 @@ re-teach what this file should say, fix this file.
 
 - **The served site lives in `docs/`** (Phase 49): `index.html`
   — the app (the Horizon 3 split has BEGUN: Split Step 1,
-  Phase 52). `authx.js` — the sign-in module (sign-in surfaces,
+  Phase 52; Split Step 2, Phase 53). `authx.js` — the sign-in module (sign-in surfaces,
   the GIS loader, the email-link door's FB methods; deferred,
-  CORE-precached, stamped). `sw.js` — the worker. `version.json` — the one number.
-  `campaign.json` — campaign data + changelog. `library.json` —
+  CORE-precached, stamped). `shelfx.js` — the shelf window
+  (bookcase, reading table, continue rail, catalog; deferred,
+  NOT precached — runtime-cached with its shell generation,
+  unstamped; Split Step 2, Phase 53). `sw.js` — the worker. `version.json` — the one number.
+  `campaign.json` — campaign data + changelog (content data
+  since Phase 53: no longer in CORE). `library.json` —
   the shelf list. `*.book.json` — book packages. The chapter
   MP3s (full + `-64`). `readalong.json` + `readalong-words/` —
   timings. `voices.json` + `voices/` — cast clips. `img/`,

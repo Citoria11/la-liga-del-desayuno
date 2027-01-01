@@ -34,6 +34,7 @@ const path = require('path');
 const vm = require('vm');
 const { boot, suite, readRepo, PAGE_URL, FakeCaches } = require('./boot');
 const SHELL = JSON.parse(readRepo('version.json').toString('utf8')).shell;
+const ALLIDS = JSON.parse(readRepo('library.json').toString('utf8')).books.map(b => b.id); /* Phase 53: expected shelf contents, read from the data */
 const CACHE_NAME = 'liga-biblioteca-v' + SHELL;
 const ROOT = path.join(__dirname, '..');
 const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
@@ -83,9 +84,9 @@ async function goShelf(h) {
     /* the road gives the signal back */
     state.all = false;
     if (retry) { retry.click(); }
-    await h.until(() => shelfCards(h).length === 2, 6000).catch(() => {});
-    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(['bienvenida', 'la-torre-que-quiso-celebrar']),
-      'R5 the retry heals the shelf IN PLACE — both books, library order, no page reload');
+    await h.until(() => shelfCards(h).length === ALLIDS.length, 6000).catch(() => {});
+    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(ALLIDS),
+      'R5 the retry heals the shelf IN PLACE — all the books, library order, no page reload');
     s.check(!h.doc.querySelector('[data-retry]'), 'R6 the healed shelf carries no retry button');
   }
 
@@ -100,7 +101,7 @@ async function goShelf(h) {
     } };
     const h = await boot({ fetchFactory: netFactory(state), seedCache: seed });
     await goShelf(h);
-    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(['bienvenida', 'la-torre-que-quiso-celebrar']),
+    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(ALLIDS),
       'U1 library.json and La Torre render from their cached copies when their fetches fail');
     const T = h.win.__p39Test;
     s.check(!!T && T.camp() === true, 'U2 campaign.json also arrives through the second door');
@@ -113,8 +114,8 @@ async function goShelf(h) {
     state.down = new Set(['la-torre.book.json']);
     const h = await boot({ fetchFactory: netFactory(state) });
     await goShelf(h);
-    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(['bienvenida']),
-      'P1 a dead book fetch costs that book only — Bienvenida still stands on the shelf');
+    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(['bienvenida', 'la-guia-de-prismeer']),
+      'P1 a dead book fetch costs that book only — Bienvenida and the Guía still stand on the shelf');
     s.check(!h.doc.querySelector('[data-retry]'), 'P2 a partial shelf is not the empty state (no retry offered)');
   }
 
@@ -124,7 +125,7 @@ async function goShelf(h) {
     state.down = new Set(['campaign.json']);
     const h = await boot({ fetchFactory: netFactory(state) });
     await goShelf(h);
-    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(['bienvenida', 'la-torre-que-quiso-celebrar']),
+    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(ALLIDS),
       'C1 both books render with campaign.json dead');
     const T = h.win.__p39Test;
     s.check(!!T && T.camp() === false, 'C2 the campaign is honestly absent, not faked');
@@ -143,8 +144,8 @@ async function goShelf(h) {
     s.check(!!retry, 'L2 …but the shelf says so and offers the way back');
     state.down.clear();
     if (retry) retry.click();
-    await h.until(() => shelfCards(h).length === 2, 6000).catch(() => {});
-    s.eq(shelfCards(h).length, 2, 'L3 the retry brings both books home');
+    await h.until(() => shelfCards(h).length === ALLIDS.length, 6000).catch(() => {});
+    s.eq(shelfCards(h).length, ALLIDS.length, 'L3 the retry brings all the books home');
   }
 
   /* ---------- X: the road answer — 200 + HTML is not data ---------- */
@@ -160,9 +161,9 @@ async function goShelf(h) {
     s.eq(realErrors.length, 0, 'X4 the boot survives the costume without page errors');
     state.portalAll = false; /* the road gives the real road back */
     if (retry) retry.click();
-    await h.until(() => shelfCards(h).length === 2, 6000).catch(() => {});
-    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(['bienvenida', 'la-torre-que-quiso-celebrar']),
-      'X5 the retry brings both books home once the answers are honest');
+    await h.until(() => shelfCards(h).length === ALLIDS.length, 6000).catch(() => {});
+    s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(ALLIDS),
+      'X5 the retry brings all the books home once the answers are honest');
   }
 
   /* ---------- H: the healing — a poisoned v46 world meets the v47 worker ---------- */

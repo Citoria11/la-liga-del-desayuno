@@ -9023,3 +9023,200 @@ is minted in the very context the player is standing in.
   fails on his phone, the line on his screen names the
   method and the code. This phase is NOT proven until
   ledger rows 46–49 are answered on the device.
+
+## Phase 53 — La Estantería Verdadera: the library at scale, and books by entregas (2026-12-31)
+
+Victor (2026-12-31 22:41, then two amendments the same night):
+the shelf must look like a REAL shelf — books standing upright
+on wooden boards, spine out — and LORE books (not played at
+the table) must be clearly marked as lore. Amendment 1 (22:47)
+folded in the whole scaling plan: wings by campaign, numbered
+tomos, the three growth rules (chronicles accumulate; guide
+editions replace, the old edition retiring to an Archivo
+drawer; Carnival Stories as ONE book growing by installments),
+a continue-reading rail, and a catalog view. Amendment 2+3
+(22:55/22:57): serialized publication — a book may be live
+with only some chapters released; unreleased entregas are NOT
+date-gated (packages are public once uploaded; fake gating is
+dishonest and leaky) — an unreleased chapter exists only as an
+index entry, and its content package is uploaded at its
+release moment, flipping the entry live.
+
+**Split Step 2 shipped inside the phase (the budget demanded
+it).** At the phase's start index.html sat at 520,069 B
+against its 535,000 pin and CORE at 584,757 / 585,000 (243 B
+margin) — the enlarged scope could not fit honestly. Two cuts,
+both following precedents the house already trusts:
+(1) **campaign.json left CORE** — it is content data, and the
+worker's content-data branch already serves it network-first
+with parse-before-cache; offline boots read the runtime-cached
+copy. This is the Phase 38 precache-split pattern, one file
+further. (2) **The shelf window moved out of index.html into
+`docs/shelfx.js`** — deferred like authx.js but deliberately
+NOT precached: it is runtime-cached in the versioned cache and
+swept with its shell generation, and it is not a stamped face
+(test52 pins authx's stamp; shelfx carries none). index.html
+keeps a slim `renderShelf()` door: module present → the
+bookcase; module missing → the Phase 39 empty state + retry,
+never a broken shelf. A deferred script normally lands before
+loadData's awaited fetches resolve; if the shelf ever paints
+first, shelfx's tail repaints once on arrival. End state:
+index.html 534,149 B (pin holds, 851 B headroom — thin, and
+named as such), CORE ≈ 556,844 / 585,000 (~28 KB margin
+restored). No comment was eroded to fake any of this.
+
+**The bookcase.** The Libro tab renders wings (from
+library.json's `wings` list) → boards by kind with engraved
+brass plaques («Las Crónicas» / «El Saber de Prismeer») →
+spines: real buttons standing on a wooden plank, cloth color
+from the entry's `spine` field, title lettered vertically
+along the spine in the reader's language, raised bands, size
+breathing slightly with chapter count, a Roman tomo numeral
+for chronicles. Boards render only for kinds that hold books
+— no empty lore board stood before the Guía landed. Tapping a
+spine eases the book out (`.out`) and opens its detail on the
+reading table below the case: the pre-53 card markup, verbatim
+(including the exact cover-image template test38 pins), in the
+house fold pattern — every book's controls stay in the DOM,
+folded or not, so the house click-path (`button[data-act=
+read]`) never moved. The Phase 50 shelf→reader morph still
+starts from the detail's cover. The default pick is the
+most-recently-progressed book, else the first; a reader who
+folds the detail by hand has folded it (fold law) until they
+tap a spine again.
+
+**Lore, unmissable but elegant.** `kind:"lore"` books wear a
+wax seal (radial wax-red, ✶) on the spine, beside the cover
+in the detail, and on their catalog row; the detail carries
+the one line, verbatim in both languages: «Libro de lore:
+historias del mundo, no jugadas en la mesa» / "A lore book:
+stories of the world, not played at the table". Chronicles
+carry no seal — the absence is the signal.
+
+**The data model (library.json).** Entries carry `kind`
+('cronica' | 'lore' | 'casa'), `wing`, `tomo`, `work`,
+`edition`, `spine`, optional `author`. loadData partitions by
+`work`: the highest edition stands on the boards; superseded
+editions collect in LIBARC and open from an Archivo drawer
+inside the current edition's detail — never competing on the
+shelf. findBook/libHas resolve both lists, so an archived
+edition still reads, listens, and finishes like any book.
+Chronicles order by tomo on their board; LIB order (the
+shelf's memory elsewhere) is untouched. Carnival Stories'
+installment growth needed no new machinery in the client —
+chapters accrete inside one package — with one guard:
+`bookFinish` now records the released-chapter count beside
+the finish mark, and a book that has GROWN since it was
+finished is unfinished again. A completed story can be
+continued by its next entrega without lying about its state.
+
+**The rail.** «Sigue donde ibas» stands above the case:
+books with progress strictly between 0 and 100, most
+recently progressed first (S.pts is stamped by reading,
+listening, and sync alike), each row naming its chapter and
+percent. The tap takes the existing continueReading — which
+IS chapter-level: the reader opens at the stored chapter.
+Chapter-level resume was already supported by the data; the
+rail only had to ask.
+
+**The catalog.** A Estantería/Catálogo toggle (persisted)
+swaps the case for a plain list over the SAME LIB — no
+second fetch. Search reads titles and subtitles in both
+languages, author, and wing name; filters are wing, kind,
+state (sin empezar / sin terminar / from bookProgress), and
+character — the character filter is data-supported by the
+quote wall: its options are the speakers of quotes whose
+books are on the shelf (one quote's speaker is a per-language
+dict — the quicklings — and the filter normalizes both
+shapes, a bug the new suite caught in its first run). A row
+tap walks back to the bookcase with that book picked open.
+Filtering repaints only the list, so the search field keeps
+focus and the keyboard stays up.
+
+**Serialized publication (the standing model now).** A
+chapter entry is released (content present) or en-camino:
+`{n, title, coming:true}` — the field the Guía's first
+edition shipped with mid-phase (`soon` is read as its alias);
+an index entry only: no html, no segments, no timings. The
+client knows two states and renders both beautifully — the
+chapter map lists en-camino chapters titled and marked
+«En camino», not tappable; the reader, if it lands on one
+(a stored position, a Next step), shows a waiting page
+instead of a hole; jumpToChapter refuses politely.
+Progress counts RELEASED chapters only (bookProgress's
+denominator), the end-of-book moment is judged at the last
+released chapter's foot, and a serializing book earns NO
+finish while it is still arriving. A released chapter with
+no audio yet says «Audio en camino» in the orb panel's head
+where its Escuchar button will stand. A serializing book
+wears «Publicándose por entregas» — a gold ribbon on the
+spine, a chip with the released count in the detail, a line
+in the catalog — and the marker retires itself the day the
+last `coming` flips. The since-last-visit record now also
+snapshots each book's released count; a book that gained an
+entrega since your last visit greets you in the strip:
+«Nueva entrega: <title>» — shell bump or no. **For Stage H
+(Guía, Carnival Stories, and every future book):** publish
+the package with future chapters as `{n, title,
+coming:true}` entries (a stub html like `<p><em>En
+camino…</em></p>` is welcome but never rendered by the new
+shell); at each entrega, re-upload the same package with the
+chapter's html, segments and read-along in and the mark out;
+the app does the rest. Chronicles included — the model is
+the standing one.
+
+**The Guía landed mid-phase.** While this phase was being
+built, the Guía de Prismeer's Stage-H publication arrived in
+the same tree: its library entry (kind lore, author Tinsel,
+spine #274d3d), its package (Prólogo + Capítulo Uno released
+with audio; chapters 3–6 `coming:true`; EN edition not yet
+published — its chapters list is empty and the shell renders
+that honestly), nine quotes, read-along data, covers and
+quote art, and changelog v59 written over this phase's v58.
+The version trio therefore stands at **59**: this phase's
+shelf is changelog v58, the Guía's arrival is v59, one
+release. Suites that had hard-coded the shelf's contents
+(test38's order/count pins, test39/test41's "both books")
+were taught to read their expectations from library.json
+itself — a library at scale cannot have suites that break
+every time a book arrives. One honest wrinkle: campaign.json
+was re-serialized whole by the publication tooling (same
+data, new whitespace) — noted here because the file's diff
+is larger than its news.
+
+**Verification.** test53 (new, 109 checks) covers the data
+model and split statics, the bookcase on production data
+(now three books, Guía included), the rail, the catalog,
+synthetic lore + a second wing, synthetic editions and the
+Archivo, the serialized model on a re-cut package fixture
+(ribbon, waiting rows, waiting page, audio-en-camino, the
+released-only denominator, the refused finish, the entrega
+greeting), reduced motion, and the version trio. The full
+rig: **24 suites, twice each, identical — 1,585 pass / 0
+fail; index.html 534,149 B, pin OK; shell 59.** (An earlier
+partial rig run under time pressure showed test39/test41
+timing flakes in their slow-road groups; both suites are
+green standalone and green in both runs of the full rig.)
+The spoiler sweep over the shipped shell files is clean.
+**Binaries ride the other road:** the Guía's four MP3s, two
+covers (jpg+webp) and nine quote illustrations (jpg+webp)
+cannot travel the connector (text only, per STATE) — they
+are listed in the phase report for the browser-upload route;
+until they land, the Guía's detail cover and audio answer
+404 on the doors while everything else about it works.
+
+- **Honesty — what jsdom cannot prove** (fingerprint
+  ledger, rows 50–58): whether the bookcase reads as
+  furniture on a real 360px phone and the spine lettering
+  is legible at arm's length; whether a player can tell
+  lore from chronicle unaided (the seal's whole job); the
+  shelf→detail→reader morph from the detail's cover on a
+  real device with narration playing; the new surfaces
+  under system reduce-motion; the first offline visit
+  after this update (the campaign.json-out-of-CORE bet is
+  exactly a real-phone question); the rail landing at the
+  right chapter in a real reader's hands; the catalog
+  with a real keyboard up; the Archivo when a real second
+  edition lands; and the serialized surfaces in the wild
+  against the Guía's real entregas. The rig proves the
+  machinery; the tavern's warmth is a device verdict.

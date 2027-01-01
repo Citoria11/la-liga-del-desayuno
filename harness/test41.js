@@ -39,7 +39,7 @@ const SHELL = JSON.parse(readRepo('version.json').toString('utf8')).shell;
 const ROOT = path.join(__dirname, '..');
 const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 const BOOK = 'la-torre-que-quiso-celebrar';
-const BOTH = ['bienvenida', 'la-torre-que-quiso-celebrar'];
+const BOTH = JSON.parse(readRepo('library.json').toString('utf8')).books.map(b => b.id); /* Phase 53: the shelf's contents are read from library.json itself — the list grows, the suite follows the data */
 
 function roadState() { return { hang: false, delay: {} }; }
 function roadFactory(state) {
@@ -77,6 +77,7 @@ function seedAll() {
     'voices.json': readRepo('voices.json').toString('utf8'),
     'bienvenida.book.json': readRepo('bienvenida.book.json').toString('utf8'),
     'la-torre.book.json': readRepo('la-torre.book.json').toString('utf8'),
+    'guia-de-prismeer.book.json': readRepo('guia-de-prismeer.book.json').toString('utf8'),
   } };
 }
 
@@ -122,7 +123,7 @@ function seedAll() {
     state.hang = false;
     const retryBtn = h.doc.querySelector('[data-retry]');
     if (retryBtn) retryBtn.click();
-    await h.until(() => shelfBookIds(h).length === 2, 6000).catch(() => {});
+    await h.until(() => shelfBookIds(h).length === BOTH.length, 6000).catch(() => {});
     s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(BOTH),
       'E6 the retry heals the shelf in place once the road answers');
     h.dom.window.close();
@@ -143,7 +144,7 @@ function seedAll() {
     await goShelf(h);
     s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(['bienvenida']),
       'R1 the stale cached shelf renders FIRST — Bienvenida alone, exactly what the phone held');
-    await h.until(() => shelfBookIds(h).length === 2, 9000).catch(() => {});
+    await h.until(() => shelfBookIds(h).length === BOTH.length, 9000).catch(() => {});
     s.eq(JSON.stringify(shelfBookIds(h)), JSON.stringify(BOTH),
       'R2 the background refresh lands the fresh list — both books, library order, no duplicates');
     s.eq(h.win.__p41Test.fresh().length, 0, 'R3 the refresh stash is consumed, not left pending');

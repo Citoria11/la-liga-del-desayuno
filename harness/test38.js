@@ -27,6 +27,10 @@ const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
 (async () => {
   const s = suite('test38');
   const html = readRepo('index.html').toString('utf8');
+  /* Phase 53: the shelf window lives in shelfx.js now (Split
+     Step 2) — the source pins that were always about the shelf's
+     template read across the split, as test52 reads authx.js. */
+  const shelfx = readRepo('shelfx.js').toString('utf8');
   const sw = readRepo('sw.js').toString('utf8');
 
   /* ---------- P: precache & boot statics ---------- */
@@ -35,7 +39,12 @@ const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
     s.check(!!coreMatch, 'P1 the CORE list parses out of sw.js');
     const core = coreMatch ? [...coreMatch[1].matchAll(/'([^']+)'/g)].map(m => m[1]) : [];
     s.check(!core.includes('readalong.json'), 'P2 readalong.json is OUT of the precache');
-    for (const need of ['index.html', 'campaign.json', 'library.json', 'voices.json', 'manifest.webmanifest', 'firebase-config.js']) {
+    /* Phase 53 (Split Step 2): campaign.json is OUT too — content
+       data, network-firsted and runtime-cached by the worker's
+       content branch; the precache keeps the shell and the small
+       house files only. */
+    s.check(!core.includes('campaign.json'), 'P2b campaign.json is OUT of the precache (Split Step 2)');
+    for (const need of ['index.html', 'library.json', 'voices.json', 'manifest.webmanifest', 'firebase-config.js']) {
       s.check(core.includes(need), 'P3 CORE still carries ' + need);
     }
     let total = 0;
@@ -58,9 +67,9 @@ const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
     s.check(!/await\s*\(\s*await\s*fetch\('readalong\.json'\)\)/.test(html) && !/await\s+fetch\('readalong\.json'\)/.test(html),
       'P9 no awaited readalong fetch remains in the shipped source');
     s.check(html.includes('Promise.all((lib.books||[]).map('), 'P10 the books fetch in parallel');
-    s.check(html.includes('<img class="cover" src="\'+imgW(coverOf(b))+\'" alt="" loading="lazy" decoding="async">'),
-      'P11 the shelf cover template carries lazy + async decoding (Phase 40: through imgW, the WebP seam)');
-    s.check((html.match(/decoding="async"/g) || []).length >= 5, 'P12 async decoding on all five below-fold content images');
+    s.check(shelfx.includes('<img class="cover" src="\'+imgW(coverOf(b))+\'" alt="" loading="lazy" decoding="async">'),
+      'P11 the shelf cover template carries lazy + async decoding (Phase 40: through imgW, the WebP seam; Phase 53: read in shelfx.js, its new home)');
+    s.check(((html.match(/decoding="async"/g) || []).length + (shelfx.match(/decoding="async"/g) || []).length) >= 5, 'P12 async decoding on all five below-fold content images (index.html + shelfx.js across the split)');
     s.check(!/\.hearth\{/.test(html) && !/\.ringcard\{/.test(html) && !/\.hero-kicker\{/.test(html) && !/\.an-lock\{/.test(html),
       'P13 the retired hearth/ringcard/hero/an-lock rules are gone from the CSS');
     s.check(!/#player\.mini \.sleeprow-note/.test(html), 'P14 the dead sleeprow-note rule is gone');
@@ -75,15 +84,17 @@ const SITE = path.join(ROOT, 'docs'); /* Phase 49: the served tree */
     const h = await boot({});
     const T = h.win.__p38Test;
     s.check(!!T, 'D1 the Phase 38 test hooks are exposed');
-    s.eq(JSON.stringify(T.libOrder()), JSON.stringify(['bienvenida', 'la-torre-que-quiso-celebrar']),
+    const libEntries = JSON.parse(fs.readFileSync(path.join(SITE, 'library.json'), 'utf8')).books;
+    s.eq(JSON.stringify(T.libOrder()), JSON.stringify(libEntries.map(e => e.id)),
       'D2 parallel fetch preserved library.json order on the shelf');
     await h.until(() => T.raLoaded(), 5000).catch(() => {});
     s.check(T.raLoaded(), 'D3 the deferred read-along timings landed after the render');
     h.win.goTab('libro');
     await h.tick(120);
     const covers = [...h.doc.querySelectorAll('.card img.cover')];
-    s.eq(h.doc.querySelectorAll('.card').length, 2, 'D4 the shelf renders both books');
-    s.check(covers.length === 1 && !!h.doc.querySelector('.nocover'), 'D4b the one real cover is an image; Bienvenida wears its no-cover card, as shipped');
+    s.eq(h.doc.querySelectorAll('.card').length, libEntries.length, 'D4 the shelf renders every book library.json names');
+    const withCover = libEntries.filter(e => { try { return !!JSON.parse(fs.readFileSync(path.join(SITE, e.data), 'utf8')).cover; } catch (err) { return false; } }).length;
+    s.check(covers.length === withCover && !!h.doc.querySelector('.nocover'), 'D4b covered books render their cover image; Bienvenida wears its no-cover card, as shipped');
     s.check(covers.every(c => c.getAttribute('loading') === 'lazy'), 'D5 every shelf cover is lazy in the DOM');
     s.check(covers.every(c => c.getAttribute('decoding') === 'async'), 'D6 every shelf cover decodes async in the DOM');
     const readBtn = h.doc.querySelector('button[data-act="read"][data-id="la-torre-que-quiso-celebrar"]');

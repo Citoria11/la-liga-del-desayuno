@@ -1,1 +1,42 @@
-{"books":[{"data":"bienvenida.book.json","id":"bienvenida"},{"data":"la-torre.book.json","id":"la-torre-que-quiso-celebrar"}]}
+{
+ "books": [
+  {
+   "data": "bienvenida.book.json",
+   "edition": 1,
+   "id": "bienvenida",
+   "kind": "casa",
+   "spine": "#6e2f26",
+   "wing": "witchlight",
+   "work": "bienvenida"
+  },
+  {
+   "data": "la-torre.book.json",
+   "edition": 1,
+   "id": "la-torre-que-quiso-celebrar",
+   "kind": "cronica",
+   "spine": "#5d3a26",
+   "tomo": 1,
+   "wing": "witchlight",
+   "work": "la-torre-que-quiso-celebrar"
+  },
+  {
+   "author": "Tinsel",
+   "data": "guia-de-prismeer.book.json",
+   "edition": 1,
+   "id": "la-guia-de-prismeer",
+   "kind": "lore",
+   "spine": "#274d3d",
+   "wing": "witchlight",
+   "work": "la-guia-de-prismeer"
+  }
+ ],
+ "wings": [
+  {
+   "id": "witchlight",
+   "name": {
+    "en": "Wild Beyond the Witchlight",
+    "es": "Wild Beyond the Witchlight"
+   }
+  }
+ ]
+}

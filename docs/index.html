@@ -184,7 +184,75 @@ main img{max-width:100%}
    one row — button + its track title beside it, never orphaned. */
 .deck-home{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding-bottom:.7rem;margin-bottom:.7rem;border-bottom:1px solid var(--border)}
 .deck-home .hero-music-t{margin:0}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.1rem;margin-top:.6rem}
+/* Phase 53: the shelf is a BOOKCASE — wings by campaign, wooden
+   boards under brass plaques, books standing spine-out (the
+   spine's cloth colour comes from the book's own shelf entry).
+   The picked book's detail opens on the reading table below:
+   the old card, tucked the house way until its spine is tapped.
+   Lore books wear a wax seal — on the spine, in the catalog,
+   and beside the line in their detail that says what they are. */
+.bookcase{display:flex;flex-direction:column;gap:1.7rem;margin-top:.8rem}
+.wingplaque{font-family:Cinzel,serif;font-size:1.3rem;letter-spacing:.07em;color:var(--accent);border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--gold),transparent 80%) 1;padding-bottom:.35rem;margin-bottom:.85rem}
+.caseboard{background:linear-gradient(180deg,rgba(46,26,12,.15),rgba(46,26,12,.04) 34%,rgba(46,26,12,.11));border:1px solid var(--gold-soft);border-radius:10px 10px 5px 5px;padding:.65rem .75rem 0;margin-bottom:1.2rem;box-shadow:var(--shadow)}
+.plaque{width:fit-content;max-width:100%;margin:0 auto .3rem;font-family:Cinzel,serif;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;text-align:center;color:#2a1607;background:linear-gradient(180deg,#e8c877,var(--gold-hi) 55%,#b97f26);border:1px solid #7c5a14;border-radius:5px;padding:.3rem .9rem .26rem;box-shadow:inset 0 1px 0 rgba(255,246,220,.7),0 2px 5px rgba(20,10,4,.35)}
+.boardrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;padding:.55rem .15rem 0}
+.plank{height:14px;margin:.5rem -.75rem 0;background:linear-gradient(180deg,var(--wood-hi),var(--wood) 55%,var(--wood2));border-top:1px solid var(--gold-soft);border-radius:0 0 5px 5px;box-shadow:0 7px 12px rgba(20,10,4,.35)}
+.spine{position:relative;flex:none;border:1px solid rgba(240,207,126,.35);border-radius:4px 7px 7px 4px;cursor:pointer;color:#f0dfba;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.10) 16%,rgba(0,0,0,.05) 42%,rgba(0,0,0,.28) 86%,rgba(0,0,0,.52)),var(--sp,#5d3a26);box-shadow:2px 3px 7px rgba(20,10,4,.42);display:flex;align-items:center;justify-content:center;padding:.65rem 0;transition:transform .28s ease,box-shadow .28s ease}
+.spine::before{content:'';position:absolute;left:0;right:0;top:9px;height:5px;border-top:1.5px solid rgba(240,207,126,.5);border-bottom:1.5px solid rgba(240,207,126,.5)}
+.spine::after{content:'';position:absolute;left:0;right:0;bottom:9px;height:5px;border-top:1.5px solid rgba(240,207,126,.5);border-bottom:1.5px solid rgba(240,207,126,.5)}
+.spine .spt{writing-mode:vertical-rl;font-family:Cinzel,serif;font-size:.85rem;letter-spacing:.05em;line-height:1.35;max-height:calc(100% - 2.4rem);overflow:hidden;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.spine.lore .spt{margin-top:1.9rem}
+.spine .sptom{position:absolute;bottom:1.3rem;left:50%;transform:translateX(-50%);font-family:Cinzel,serif;font-size:.78rem;color:var(--gold-hi);text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.spine.out{transform:translateY(-12px) rotate(-1.3deg);box-shadow:4px 10px 16px rgba(20,10,4,.5)}
+.spine:focus-visible{outline:2px solid var(--focus-b);outline-offset:2px}
+.seal{width:30px;height:30px;border-radius:50% 46% 52% 48%;background:radial-gradient(circle at 35% 30%,#c05a44,#93392a 55%,#671f14);color:#f6d9a8;display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;box-shadow:inset 0 0 0 2px rgba(246,217,168,.35),inset 0 -3px 6px rgba(0,0,0,.35),0 2px 5px rgba(20,10,4,.4)}
+.spine .seal{position:absolute;top:1.3rem;left:50%;transform:translateX(-50%);width:26px;height:26px;font-size:.8rem}
+.booktable{display:flex;flex-direction:column}
+.bkdetail{margin-top:1.15rem;overflow:hidden;max-height:2800px;opacity:1;transition:max-height .3s ease,opacity .2s ease}
+.bkdetail.tucked{max-height:0;opacity:0;visibility:hidden;pointer-events:none;margin-top:0;border-width:0;box-shadow:none;transition:max-height .3s ease,opacity .2s ease,visibility 0s .3s}
+.loreline{display:flex;gap:.55rem;align-items:center;color:var(--muted);font-style:italic;font-size:.95rem}
+.loreline .seal{width:22px;height:22px;font-size:.68rem;flex:none}
+.arc-exp{margin-top:.45rem;border-top:1px dashed var(--gold-soft);padding-top:.45rem}
+.arc-exp summary{font-family:Cinzel,serif;font-size:.85rem;letter-spacing:.04em;color:var(--accent);cursor:pointer}
+.arcitem{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.5rem}
+.arcitem .arct{flex:1 1 auto;min-width:0;font-style:italic;color:var(--muted)}
+.railwrap{margin-top:1.05rem}
+.railhead{font-family:Cinzel,serif;font-size:1.05rem;letter-spacing:.05em;color:var(--accent);margin-bottom:.5rem}
+.rail{display:flex;gap:.6rem;overflow-x:auto;padding:.15rem .1rem .5rem;scroll-snap-type:x proximity}
+.railitem{flex:none;scroll-snap-align:start;display:flex;gap:.6rem;align-items:center;text-align:left;border:1px solid var(--gold-soft);background:linear-gradient(180deg,var(--surface),var(--surface2));border-radius:10px;padding:.45rem .7rem .45rem .45rem;cursor:pointer;color:var(--ink);box-shadow:0 3px 8px rgba(46,26,12,.18);max-width:250px}
+.railitem img{width:38px;height:56px;object-fit:cover;border-radius:4px;border:1px solid var(--gold-soft)}
+.railitem .railmini{width:38px;height:56px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;color:#f0dfba;text-shadow:0 1px 2px rgba(0,0,0,.6);font-size:.78rem;padding:.2rem;text-align:center;overflow:hidden}
+.railitem .railt{display:block;font-family:Cinzel,serif;font-size:.86rem;line-height:1.2}
+.railitem .rails{display:block;color:var(--muted);font-size:.8rem;margin-top:.15rem}
+.shelfbar{display:flex;justify-content:flex-end;margin-top:.75rem}
+.segview{display:inline-flex;border:1px solid var(--gold);border-radius:999px;overflow:hidden}
+.segview button{border:0;background:transparent;color:var(--muted);font-family:Cinzel,serif;font-size:.82rem;letter-spacing:.04em;padding:.42rem .95rem;cursor:pointer;min-height:40px}
+.segview button.on{background:linear-gradient(180deg,var(--wood-hi),var(--wood));color:#f2cf7e}
+.catbox{margin-top:.85rem}
+.catctl{display:flex;flex-wrap:wrap;gap:.5rem}
+.catctl input[type=search]{flex:1 1 180px;font:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.5rem .7rem;min-width:0}
+.catctl select{font:inherit;font-size:.95rem;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:.5rem .55rem;max-width:100%}
+.catlist{margin-top:.8rem;display:flex;flex-direction:column;border:1px solid var(--gold-soft);border-radius:10px;overflow:hidden}
+.catrow{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;border:0;border-bottom:1px solid var(--gold-soft);background:var(--surface);color:var(--ink);padding:.65rem .8rem;cursor:pointer;font:inherit}
+.catrow:last-child{border-bottom:0}
+.catrow .ct{flex:1 1 auto;min-width:0}
+.catrow .ctt{display:block;font-family:Cinzel,serif;font-size:.98rem;line-height:1.25}
+.catrow .ctm{display:block;color:var(--muted);font-size:.83rem;margin-top:.12rem}
+.catrow .seal{width:22px;height:22px;font-size:.68rem;flex:none}
+.catempty{padding:1rem;text-align:center;color:var(--muted);font-style:italic}
+/* Phase 53: serialized publication — the en-camino chapter's
+   page in the reader, the audio-to-come note in the orb's head,
+   the chapter map's waiting rows, the spine's gold ribbon and
+   the detail's serial chip. */
+.chapsoon{text-align:center;padding:2.2rem 1rem}
+.chapsoon-tag{display:inline-block;font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:#2a1607;background:linear-gradient(180deg,#e8c877,var(--gold-hi) 55%,#b97f26);border:1px solid #7c5a14;border-radius:5px;padding:.3rem .9rem}
+.chapsoon p{color:var(--muted);font-style:italic;max-width:30rem;margin:1rem auto 0;line-height:1.55}
+.ctlaudio-soon{font-family:Cinzel,serif;font-size:.76rem;letter-spacing:.03em;color:var(--muted)}
+.chaprow.soon{opacity:.62;cursor:default}
+.chaprow.soon .ct{font-style:italic}
+.srib{position:absolute;top:0;right:7px;width:10px;height:27px;background:linear-gradient(180deg,#e8c877,var(--gold-hi) 60%,#b97f26);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);box-shadow:0 2px 4px rgba(20,10,4,.4);z-index:1}
+.serialline{display:flex;gap:.55rem;align-items:center;color:var(--muted);font-size:.9rem}
+.serialchip{flex:none;display:inline-block;font-family:Cinzel,serif;font-size:.7rem;letter-spacing:.06em;color:#2a1607;background:linear-gradient(180deg,#e8c877,var(--gold-hi) 55%,#b97f26);border:1px solid #7c5a14;border-radius:999px;padding:.16rem .6rem .12rem}
 .card{background:var(--surface);border:1px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:var(--shadow), inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--gold-soft);display:flex;flex-direction:column}
 .card .coverwrap{aspect-ratio:4/3.4;overflow:hidden;background:var(--surface2);border-bottom:2px solid var(--gold)}
 .card img.cover{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
@@ -1163,7 +1231,7 @@ footer.site{transition:padding .22s ease}
   #chapSheetWrap .ltscrim,#chapSheetWrap .ltsheet,
   #finWrap .ltscrim,#finWrap .ltsheet,
   #welcome,.wcard,#lightbox,.tav-bubble,
-  .chapter-body p,.chapter-body .rw,#progress{transition:none}
+  .chapter-body p,.chapter-body .rw,#progress,.spine,.bkdetail{transition:none}
   #app.vin,.chapter-body p.bm-pulse,.ltentry.invite .ltdot,.ltstatmain .ltdot.invite,.fvpulse{animation:none}
 }
 </style>
@@ -1342,6 +1410,7 @@ footer.site{transition:padding .22s ease}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
 <script src="authx.js" defer></script>
+<script src="shelfx.js" defer></script>
 <script>
 'use strict';
 const STR = {
@@ -1351,6 +1420,16 @@ const STR = {
       prev:'← Anterior', next:'Siguiente →', empty:'Todavía no hay libros en el estante.', foot:'Nadie come solo.',
       emptyNote:'Puede que la señal haya fallado un instante — pasa a veces justo después de una actualización. Tus libros siguen en la taberna: vuelve a intentarlo.',
       shelfRetry:'Reintentar', shelfRetrying:'Buscando tus libros…',
+      plaqueCronica:'Las Crónicas', plaqueLore:'El Saber de Prismeer', loreTag:'Libro de lore',
+      loreLine:'Libro de lore: historias del mundo, no jugadas en la mesa.', tomoWord:'Tomo',
+      arcTitle:'Archivo', arcPrev:'Edición anterior', railTitle:'Sigue donde ibas',
+      viewCase:'Estantería', viewCat:'Catálogo', catSearch:'Busca por título o autor…',
+      fAllWings:'Todas las campañas', fAllKinds:'Crónicas y lore', fKindCronica:'Crónicas', fKindLore:'Lore',
+      fAllStates:'Todos', stateNew:'Sin empezar', stateMid:'Sin terminar', stateDone:'Terminado',
+      fAllChars:'Todos los personajes', catEmpty:'Ningún libro coincide con ese filtro.',
+      serialMark:'Publicándose por entregas', soonTag:'En camino',
+      soonLine:'Este capítulo aún viaja hacia la taberna; cuando llegue su entrega, se abrirá aquí mismo.',
+      audioSoon:'Audio en camino', newEntrega:'Nueva entrega',
       company:'La compañía', companySub:'Los cinco de la Liga — y un invitado.', quests:'Hilos abiertos',
       questsSub:'Lo que la noche dejó sin cerrar.', quotes:'Frases de la noche', quotesSub:'Palabras textuales del libro.',
       npcs:'Gente del pantano', npcsSub:'Amigos, anfitriones y sombras de Hither.', lost:'Perdió', gift:'Su regalo',
@@ -1535,6 +1614,16 @@ const STR = {
       prev:'← Previous', next:'Next →', empty:'No books on the shelf yet.', foot:'Nobody eats alone.',
       emptyNote:'The signal may have blinked for a moment — it happens sometimes right after an update. Your books are still in the tavern: try again.',
       shelfRetry:'Try again', shelfRetrying:'Fetching your books…',
+      plaqueCronica:'The Chronicles', plaqueLore:'Lore of Prismeer', loreTag:'Lore book',
+      loreLine:'A lore book: stories of the world, not played at the table.', tomoWord:'Volume',
+      arcTitle:'Archive', arcPrev:'Previous edition', railTitle:'Pick up where you left off',
+      viewCase:'Bookcase', viewCat:'Catalog', catSearch:'Search by title or author…',
+      fAllWings:'All campaigns', fAllKinds:'Chronicles & lore', fKindCronica:'Chronicles', fKindLore:'Lore',
+      fAllStates:'All', stateNew:'Not started', stateMid:'Unfinished', stateDone:'Finished',
+      fAllChars:'All characters', catEmpty:'No book matches that filter.',
+      serialMark:'Publishing in installments', soonTag:'On its way',
+      soonLine:'This chapter is still travelling to the tavern; when its installment arrives, it will open right here.',
+      audioSoon:'Audio on its way', newEntrega:'New installment',
       company:'The Company', companySub:"The League's five — and one guest.", quests:'Open Threads',
       questsSub:'What the night left unfinished.', quotes:'Lines of the Night', quotesSub:'Words taken verbatim from the book.',
       npcs:'People of the Marsh', npcsSub:'Friends, hosts and shadows of Hither.', lost:'Lost', gift:'The gift',
@@ -1801,7 +1890,9 @@ const FONTLABELS=['S','M','L','XL','XXL'];
 const app=document.getElementById('app');
 const audio=document.getElementById('audio');
 const prefetchEl=document.getElementById('prefetch');
-let LIB=[];           // loaded book objects
+let LIB=[];           // loaded book objects (the boards: current editions only)
+let LIBARC=[];        // Phase 53: superseded editions — the archive drawer
+let WINGS=[];         // Phase 53: the campaigns, from library.json's wings list
 let CAMP=null;        // campaign.json (characters, quests, quotes, npcs, soundtrack, next session)
 let RA=null;          // readalong.json (per-paragraph narration timings)
 let VOICES=null;      // voices.json (audiobook cast + sample clips)
@@ -1994,9 +2085,32 @@ async function loadData(){
     const fetched=await Promise.all((lib.books||[]).map(async entry=>{
       try{ return await fetchJSON(entry.data); }catch(e){ return null; }
     }));
-    fetched.forEach(b=>{ if(b) books.push(b); });
+    /* Phase 53: the shelf list's own fields ride onto each book —
+       kind (cronica/lore), wing (its campaign), tomo (a chronicle's
+       volume), work+edition (the growth rules: editions of one work
+       replace each other on the boards), the spine's cloth colour
+       and an author where the work has one (the catalog's search). */
+    fetched.forEach((b,i)=>{ if(!b) return; const e=(lib.books||[])[i]||{};
+      b.kind=e.kind||'cronica'; b.wing=e.wing||null; b.tomo=e.tomo||null;
+      b.work=e.work||b.id; b.edition=e.edition||1; b.spine=e.spine||null; b.author=e.author||null;
+      books.push(b); });
   }
-  LIB=books;
+  WINGS=(lib && lib.wings)||[];
+  /* Phase 53: editions REPLACE — of each work only the newest
+     edition stands on the boards (library order breaks a tie);
+     superseded editions move to LIBARC, the archive drawer,
+     reachable from the current edition's detail and nowhere else
+     on the shelf. Chronicles simply accumulate; a book that grows
+     by installments (Carnival Stories) is ONE entry whose package
+     accretes chapters — no new shelf entry per installment. */
+  LIB=[]; LIBARC=[];
+  const byWork={};
+  books.forEach(b=>{ (byWork[b.work]=byWork[b.work]||[]).push(b); });
+  books.forEach(b=>{
+    const eds=byWork[b.work];
+    const top=eds.reduce((m,x)=> (x.edition>m.edition? x : m), eds[0]);
+    if(b===top) LIB.push(b); else { b.archived=true; LIBARC.push(b); }
+  });
   /* Phase 45: with the house data standing, settle the visit —
      compute the "since your last visit" strip from the PREVIOUS
      record, then write this visit's record over it (once per
@@ -2026,6 +2140,11 @@ async function load(){
 
 function listenPos(bookId){ const p=(S.listen[bookId]||{})[S.lang]; return p && (p.seg>0 || p.time>5) ? p : null; }
 function coverOf(b){ if(!b || !b.cover) return null; return typeof b.cover==='string' ? b.cover : (b.cover[S.lang] || b.cover.es || null); }
+/* Phase 53: one resolver for every book the house holds — the
+   boards (LIB) and the archive drawer (LIBARC) alike, so a
+   superseded edition still opens, plays and lands. */
+function findBook(id){ return LIB.find(b=>b.id===id) || LIBARC.find(b=>b.id===id) || null; }
+function libHas(id){ return !!findBook(id); }
 function coverArtOf(b){ if(!b || !b.coverUrl) return null; return typeof b.coverUrl==='string' ? b.coverUrl : (b.coverUrl[S.lang] || b.coverUrl.es || null); }
 
 /* Phase 40: WebP first, the JPG always behind it. imgW() rewrites .jpg → .webp (a third to half the bytes) when the browser decodes WebP (one-time probe); data files keep naming JPGs. A WebP that fails to load is handed back to its JPG — once, flagged, never a loop. */
@@ -2541,7 +2660,7 @@ function goTab(tab){
 function renderApp(){
   const tab=curTab();
   /* The reader-controls orb exists only while the reader is open. */
-  const readerNext = tab==='libro' && view.name==='reader' && view.bookId && LIB.some(b=>b.id===view.bookId);
+  const readerNext = tab==='libro' && view.name==='reader' && view.bookId && libHas(view.bookId);
   if(!readerNext) ctlHide();
   if(tab==='inicio') renderInicio();
   else if(tab==='partida') renderPartida();
@@ -2552,7 +2671,7 @@ function renderApp(){
     const ret=libroReturn; libroReturn=false;
     const pseg=(P.book && P.queue.length)? P.queue[P.idx] : null;
     const playing=!!(pseg && !audio.paused);
-    if(view.name==='reader' && view.bookId && LIB.some(b=>b.id===view.bookId)){
+    if(view.name==='reader' && view.bookId && libHas(view.bookId)){
       if(P.book && P.book.id===view.bookId && pseg){
         if(ret) followTarget=playerLandingTarget(view.bookId) || followTarget;
         else if(pseg.chapter!==view.ch) followTarget=playerLandingTarget(view.bookId) || followTarget;
@@ -2560,7 +2679,7 @@ function renderApp(){
       renderReader(view.bookId, false);
       if(ret && P.book && P.book.id===view.bookId){ raHoldUntil=0; raUpdate(true); }
     }
-    else if(ret && playing && LIB.some(b=>b.id===P.book.id)){
+    else if(ret && playing && libHas(P.book.id)){
       followTarget=playerLandingTarget(P.book.id) || followTarget;
       renderReader(P.book.id, false);
       raHoldUntil=0; raUpdate(true);
@@ -2576,8 +2695,22 @@ function featuredBook(){ return LIB.find(b=>coverOf(b)) || LIB[0] || null; }
    chapters before the current one; a stored listen position counts every
    chapter whose audio the position has passed (position seconds vs the
    cumulative chapter durations of the sorted segment queue). */
+/* Phase 53 (Amendments 2+3): serialized publication — a book may
+   be live with only some chapters released. An unreleased chapter
+   exists in the package ONLY as an index entry ({n, title,
+   coming:true} — the field the Guía's first edition shipped
+   with; `soon` is read as its alias): no content, no segments,
+   no timings; at its release the package is re-uploaded with
+   the content in and the mark out. Nothing is date-gated here —
+   the two states are all the client knows, and all it renders.
+   Entregas release in order: the en-camino chapters trail the
+   released ones. */
+function chSoon(c){ return !!(c && (c.soon || c.coming)); }
+function relChaps(b, lang){ return ((b.chapters||{})[lang||S.lang]||[]).filter(c=>!chSoon(c)); }
+function isSerial(b){ return ['es','en'].some(L=>(((b.chapters||{})[L]||[]).some(c=>chSoon(c)))); }
+function lastRelN(b, lang){ const rc=relChaps(b, lang); return rc.length? rc[rc.length-1].n : 0; }
 function bookProgress(b){
-  const total=(b.chapters[S.lang]||[]).length;
+  const total=relChaps(b).length;
   if(!total) return {done:0, total:0, pct:0};
   let done=0;
   const rp=readPos(b.id);
@@ -2615,7 +2748,7 @@ function chapMapRows(b){
     }
   }
   return chaps.map(c=>({
-    n:c.n, title:c.title, dur:dur[c.n]||0,
+    n:c.n, title:c.title, dur:dur[c.n]||0, soon:chSoon(c),
     done:c.n<=pr.done,
     here:c.n===rp,
     listening:c.n===listenCh && listenFrac>0 && listenFrac<1,
@@ -2624,7 +2757,9 @@ function chapMapRows(b){
 }
 function chapSheetHTML(b){
   const rows=chapMapRows(b);
-  return rows.map(r=>'<button type="button" class="chaprow'+(r.here?' cur':'')+'" data-chaprow="'+r.n+'"'
+  return rows.map(r=> r.soon
+    ? '<div class="chaprow soon" aria-disabled="true"><span class="cn">'+r.n+'</span><span class="ct">'+esc(r.title)+'</span><span class="cstate">'+esc(t().soonTag)+'</span></div>'
+    : '<button type="button" class="chaprow'+(r.here?' cur':'')+'" data-chaprow="'+r.n+'"'
     +(r.here?' aria-current="true"':'')+'>'
     +'<span class="cn">'+r.n+'</span><span class="ct">'+esc(r.title)+'</span>'
     +(r.listening? '<span class="cbar" aria-hidden="true"><i style="width:'+Math.round(r.frac*100)+'%"></i></span>' : '')
@@ -2670,6 +2805,8 @@ function closeChapSheet(){
 }
 /* The ONE jump: the page moves (setChapter) and — unless a Listen Together guest, whose voice belongs to the room — the player moves to the same chapter of the same book and language; playing stays playing, paused stays paused. */
 function jumpToChapter(b, n, drivePlayer){
+  const tgt=(b.chapters[S.lang]||[]).find(x=>x.n===n);
+  if(tgt && chSoon(tgt)) return; /* Phase 53: an en-camino chapter has no page to land on yet */
   setChapter(b, n);
   if(!drivePlayer) return;
   if(typeof LT!=='undefined' && LT && LT.mode==='guest') return;
@@ -3873,6 +4010,11 @@ function sylvCompute(){
   const prev=S.lastVisit;
   const prog={};
   LIB.forEach(b=>{ prog[b.id]=bookProgress(b).pct; });
+  /* Phase 53: the record also snapshots each book's RELEASED
+     chapter count — a serializing book that gained an entrega
+     since the last visit is news, shell bump or no. */
+  const rel={};
+  LIB.forEach(b=>{ rel[b.id]=relChaps(b).length; });
   if(prev){
     const news=newsEntries().filter(e=>e.v>prev.shell).slice(0,2).map(e=>e.v);
     let book=null;
@@ -3881,9 +4023,14 @@ function sylvCompute(){
       const gain=prog[b.id]-was;
       if(gain>0 && (!book || gain>book.gain)) book={pct:prog[b.id], gain:gain};
     });
-    if(news.length || book) SYLV={news:news, book:book? {pct:book.pct} : null};
+    const entregas=[];
+    LIB.forEach(b=>{
+      const was=prev.rel? prev.rel[b.id] : undefined;
+      if(typeof was==='number' && rel[b.id]>was) entregas.push({title:b.title[S.lang]});
+    });
+    if(news.length || book || entregas.length) SYLV={news:news, book:book? {pct:book.pct} : null, entregas:entregas};
   }
-  S.lastVisit={t:Date.now(), shell:SHELL_VERSION, prog:prog};
+  S.lastVisit={t:Date.now(), shell:SHELL_VERSION, prog:prog, rel:rel};
   save();
 }
 function sylvHTML(){
@@ -3893,6 +4040,7 @@ function sylvHTML(){
     const e=newsEntries().find(x=>x.v===v); if(!e) return;
     items+='<li>'+esc(newsShortTitle(e))+' <span class="sylvver">v'+v+'</span></li>';
   });
+  (SYLV.entregas||[]).forEach(e=>{ items+='<li>'+esc(t().newEntrega)+': '+esc(e.title)+'</li>'; });
   if(SYLV.book) items+='<li>'+esc(t().sylvBook.replace('{p}', SYLV.book.pct))+'</li>';
   if(!items) return '';
   return '<div class="sylv"><div class="sylvmain"><div class="fvtitle">'+esc(t().sylvTitle)+'</div>'
@@ -3931,7 +4079,7 @@ function renderInicio(){
   bindQuoteThumbs(app);
   app.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>goTab(b.getAttribute('data-goto')));
   app.querySelectorAll('[data-cont]').forEach(btn=>btn.onclick=()=>{
-    const b=LIB.find(x=>x.id===btn.getAttribute('data-id')); if(!b) return;
+    const b=findBook(btn.getAttribute('data-id')); if(!b) return;
     if(btn.getAttribute('data-cont')==='read'){ continueReading(b); }
     else { const p=listenPos(b.id); if(p) startPlayback(b, p.seg||0, p.time||0); }
   });
@@ -4259,12 +4407,13 @@ function ctlFill(b, ch){
        of the controls carried it out from under the thumb; in the
        head it cannot leave. */
     '<div class="ctlhead"><span class="ctltitle">'+esc(t().ctlLabel)+'</span>'
-    +(hasSeg? '<button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button>':'')
+    +(hasSeg? '<button class="btn primary" id="bkListen" type="button">▶ '+esc(t().listenChapter)+'</button>'
+      : ((chaps.find(x=>x.n===ch) && !chSoon(chaps.find(x=>x.n===ch)))? '<span class="ctlaudio-soon">♪ '+esc(t().audioSoon)+'</span>' : ''))
     +'<button class="ctlx" id="ctlCloseBtn" type="button" aria-label="'+esc(t().closeLbl)+'">✕</button></div>'
     +'<div class="ctlbody">'
     /* Phase 23: a MANUAL segment change also arms a one-shot deferred (350ms) verification of the reader follow — the inline check was caught lost on a real phone (audio on ch. 2, text on ch. 1). Previous: past 8s restarts the segment; at its start, steps to the previous one. */
     + ctlSecHead('listen', t().secListen)
-    +'<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></div>'
+    +'<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+(x.soon?' disabled':'')+'>'+esc(x.title)+(x.soon? ' · '+esc(t().soonTag):'')+'</option>').join('')+'</select></div>'
     /* Phase 26: the listening speed — all six rates as a segmented
        row in the comfort pills' family. It renders from the same
        S.speed as the player bar's pill; speedSync() keeps both
@@ -4892,7 +5041,7 @@ function dmDoRelease(){
   });
 }
 function dmBookTitle(id){
-  const b=LIB.find(x=>x.id===id);
+  const b=findBook(id);
   return b? (typeof b.title==='object'? (b.title[S.lang]||b.title.es||id) : (b.title||id)) : (id||'');
 }
 function dmContentsHTML(){
@@ -5119,7 +5268,7 @@ window.__p29Test={
          manual:()=>!!S.pfold },
   find:{ go:findInBook, sync:findSync, target:playerLandingTarget, land:landOnPlayerPosition,
          para:(segIdx,t)=>raParaFor(P.book, segIdx, t) },
-  play:{ start:(id,seg)=>{ const b=LIB.find(x=>x.id===id); if(b) startPlayback(b, seg||0, 0); },
+  play:{ start:(id,seg)=>{ const b=findBook(id); if(b) startPlayback(b, seg||0, 0); },
          seg:i=>loadSegment(i, 0, true),
          state:()=>({book:P.book? P.book.id : null, idx:P.idx, ch:(P.queue[P.idx]||{}).chapter||null,
                      paused:audio.paused, ended:audio.ended, t:audio.currentTime||0}) }
@@ -5135,49 +5284,21 @@ window.__p30Test={
   fresh:{ reset:resetFoldForFreshListen }
 };
 
+/* Phase 53: the shelf itself lives in shelfx.js (Split Step 2) —
+   this door delegates, and degrades honestly if the module is
+   missing: the shelf's own empty state and its retry, never a
+   dead page. */
 function renderShelf(){
+  if(typeof shelfxRender==='function'){ shelfxRender(); return; }
   view={name:'shelf', bookId:null};
   ctlHide();
-  FB.unwatchReaction();
   document.getElementById('progress').style.width='0';
-  let html='';
-  if(!LIB.length){
-    /* Phase 39: an empty shelf is a DIAGNOSIS, not a dead end —
-       it says what may have happened and offers the way back in
-       place (retryData re-runs the data load; no page reload). */
-    html+='<div class="shelfempty"><p class="empty">'+esc(t().empty)+'</p>'
-      +'<p class="emptynote">'+esc(t().emptyNote)+'</p>'
-      +'<button class="btn primary" type="button" data-retry>'+esc(t().shelfRetry)+'</button></div>';
-  }
-  else{
-    html+=chronHTML(); /* Phase 16: Ask the chronicler crowns the shelf */
-    html+='<div class="shelf">'+LIB.map(b=>{
-    const segs=(b.segments[S.lang]||[]).length;
-    const pos=listenPos(b.id);
-    return '<article class="card">'
-      +'<div class="coverwrap'+(coverOf(b)? '' : ' short')+'">'+(coverOf(b)? '<img class="cover" src="'+imgW(coverOf(b))+'" alt="" loading="lazy" decoding="async">' : '<div class="nocover">'+esc(b.title[S.lang])+'</div>')+'</div>'
-      +'<div class="info"><h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div>'
-      +'<div class="meta">'+(b.chapters[S.lang]||[]).length+' '+esc(t().chapters)+(segs? ' · ♪':'')+'</div>'
-      +shelfRecapHTML(b)
-      +'<div class="actions"><button class="btn primary" data-act="read" data-id="'+b.id+'">'+esc(t().read)+'</button>'
-      +(segs? '<button class="btn" data-act="listen" data-id="'+b.id+'">'+esc(t().listen)+'</button>':'')
-      +(pos? '<button class="btn" data-act="resume" data-id="'+b.id+'">'+esc(t().continueListening)+'</button>':'')
-      +'</div></div></article>';
-    }).join('')+'</div>';
-  }
-  app.innerHTML=html;
+  app.innerHTML='<div class="shelfempty"><p class="empty">'+esc(t().empty)+'</p>'
+    +'<p class="emptynote">'+esc(t().emptyNote)+'</p>'
+    +'<button class="btn primary" type="button" data-retry>'+esc(t().shelfRetry)+'</button></div>';
   const retryBtn=app.querySelector('[data-retry]');
   if(retryBtn) retryBtn.onclick=()=>retryData(retryBtn);
-  bindChron();
-  app.querySelectorAll('button[data-act]').forEach(btn=>btn.onclick=()=>{
-    const b=LIB.find(x=>x.id===btn.dataset.id); if(!b) return;
-    if(btn.dataset.act==='read') openReader(b.id);
-    if(btn.dataset.act==='listen'){ resetFoldForFreshListen(); startPlayback(b, 0, 0); }
-    if(btn.dataset.act==='resume'){ const p=listenPos(b.id); startPlayback(b, p.seg||0, p.time||0); }
-  });
   markNav();
-  animIn();
-  window.scrollTo(0,0);
 }
 
 function readPos(bookId){ const p=(S.read[bookId]||{})[S.lang]; return p? p.ch : 1; }
@@ -5230,7 +5351,7 @@ function continueReading(b){
   S.tab='libro'; save(); openReader(b.id); markNav();
 }
 function renderReader(bookId, scrollTop){
-  const b=LIB.find(x=>x.id===bookId); if(!b){ renderShelf(); return; }
+  const b=findBook(bookId); if(!b){ renderShelf(); return; }
   const chaps=b.chapters[S.lang]||[];
   /* Phase 13 (Part B): a pending follow target (Continue reading, or
      the voice crossing into a new chapter) outranks the saved read
@@ -5251,7 +5372,7 @@ function renderReader(bookId, scrollTop){
     +'<div class="chapter-body'+comfortCls()+'" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'
     +((b.previously && b.previously[String(ch)] && b.previously[String(ch)][S.lang])
        ? '<div class="epigraph">'+esc(t().previously)+': '+esc(b.previously[String(ch)][S.lang])+'</div>' : '')
-    +c.html+'</div>'
+    +(chSoon(c)? '<div class="chapsoon"><div class="chapsoon-tag">'+esc(t().soonTag)+'</div><p>'+esc(t().soonLine)+'</p></div>' : c.html)+'</div>'
     +'<div class="reactrow hidden" id="reactRow"><button class="btn" id="reactBtn" type="button" aria-label="❤">❤ <span id="reactCount">0</span></button><span class="reactlbl">'+esc(t().reactLabel)+'</span></div>'
     +'<div class="navrow">'+(ch>1? '<button class="btn" id="bkPrev">'+esc(t().prev)+'</button>':'<span></span>')
     +(ch<chaps.length? '<button class="btn" id="bkNext">'+esc(t().next)+'</button>':'<span></span>')+'</div>'
@@ -6186,12 +6307,20 @@ function finOnEnded(){
   if(!nx || nx.chapter!==seg.chapter){ FB.stat('chapter_finished'); FB.stat('chapter_finished_'+P.book.id); }
   if(P.idx===P.queue.length-1) bookFinish(P.book);
 }
+/* Phase 53: a book's chapter count, its fullest language — the
+   yardstick the finish mark is measured against, so a book that
+   GROWS (Carnival Stories, by installments) earns its finish
+   again when new chapters land. A legacy numeric mark (pre-53)
+   simply counts as finished. */
+function bookChaptersMax(b){ let n=0; ['es','en'].forEach(L=>{ const c=relChaps(b, L).length; if(c>n) n=c; }); return n; }
+function finDone(b){ const v=(S.finished||{})[b.id]; if(!v) return false; if(typeof v==='number') return true; return v.n===bookChaptersMax(b); }
 function bookFinish(b){
   if(!b) return;
+  if(isSerial(b)) return; /* Phase 53: no end-of-book moment while a book is still arriving — the finish is earned when the final entrega lands and the book is whole */
   if(typeof LT!=='undefined' && LT && LT.mode==='guest' && !LT.steppedOut) return;
   S.finished=S.finished||{};
-  if(S.finished[b.id]) return;
-  S.finished[b.id]=Date.now(); save();
+  if(finDone(b)) return;
+  S.finished[b.id]={t:Date.now(), n:bookChaptersMax(b)}; save();
   FB.stat('book_finished'); FB.stat('book_finished_'+b.id);
   openFinSheet(b);
   finEmbers();
@@ -6226,8 +6355,8 @@ function finEmbers(){
 }
 window.addEventListener('scroll', ()=>{
   if(view.name!=='reader' || !view.bookId || finBook) return;
-  const b=LIB.find(x=>x.id===view.bookId); if(!b) return;
-  const total=(b.chapters[S.lang]||[]).length;
+  const b=findBook(view.bookId); if(!b) return;
+  const total=lastRelN(b); /* Phase 53: the finish is judged at the last RELEASED chapter's foot */
   if(!total || view.ch!==total) return;
   const d=document.documentElement, max=d.scrollHeight-window.innerHeight;
   if(max<=0 || window.scrollY>=max-4) bookFinish(b);
@@ -6383,6 +6512,15 @@ window.__p52Test={
   diag:{ last:()=>FB.authLastGet(), note:(m,ok,code)=>FB.authNote(m,ok,code), html:authLastHTML },
   authx:{ ready:authxReady, shell:()=>(typeof AUTHX_SHELL!=='undefined'? AUTHX_SHELL : null) }
 };
+window.__p53Test={
+  lib:()=>LIB.map(b=>({id:b.id, kind:b.kind, wing:b.wing, tomo:b.tomo, work:b.work, edition:b.edition})),
+  arc:()=>LIBARC.map(b=>b.id),
+  pick:()=>shelfPickNow(),
+  view:()=>S.shelfView||'case',
+  cat:()=>Object.assign({}, CAT),
+  serial:(id)=>{ const b=findBook(id); return b? {serial:isSerial(b), rel:relChaps(b).length, total:(b.chapters[S.lang]||[]).length} : null; },
+  finDone:(id)=>{ const b=findBook(id); return b? finDone(b) : null; }
+};
 
 audio.addEventListener('ended', ()=>{
   finOnEnded(); /* Phase 48: the finish is judged before the advance moves the cursor */
@@ -6528,7 +6666,7 @@ function ltApplyRoom(d){
   LT.room=d;
   if(d.closed){ ltGuestClosed(); return; }
   if(LT.steppedOut){ renderLT(); return; }
-  const book=LIB.find(b=>b.id===d.book);
+  const book=findBook(d.book);
   if(!book || d.seg==null){ renderLT(); return; }
   const queue=(book.segments[d.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
   if(!queue.length || !queue[d.seg]){ renderLT(); return; }
@@ -8097,7 +8235,7 @@ function bindPrediction(){ FB.startPred(); renderPrediction(); }
 const DIARY={entries:null};
 function diaryEntryHTML(e){
   const c=ltCharOf(e.who);
-  const book=LIB.find(b=>b.id===e.book);
+  const book=findBook(e.book);
   return '<div class="dentry">'+(c&&c.portrait? '<img src="'+esc(imgW(c.portrait))+'" alt="">':'')
     +'<div class="dmain"><div class="dhead"><span class="dname">'+esc(c? c.name : String(e.who||''))+'</span>'
     +'<span class="dtime">'+esc(gbTime(e.ts))+'</span></div>'
@@ -8463,7 +8601,7 @@ function cnContentsHTML(){
   const mine=(S.bookmarks||[]);
   if(!mine.length) h+='<p class="gbnote">'+esc(t().cornerNoBookmarks)+'</p>';
   else h+=mine.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).map(bm=>{
-    const bk=LIB.find(x=>x.id===bm.book);
+    const bk=findBook(bm.book);
     return '<div class="bkitem"><div class="bkex">'+esc(bm.excerpt||'')+'</div>'
       +'<div class="bkmeta">'+esc(bk? bk.title[bm.lang||S.lang]||bk.title.es : bm.book)+' · '+esc(t().chapter+' '+bm.chapter)+'</div>'
       +(bm.note? '<div class="bknote">'+esc(bm.note)+'</div>':'')
@@ -8779,7 +8917,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
 });
 
 /* Phase 15 (Part B): the shell updates ITSELF — the page checks version.json (cache:'no-store', never SW-cached) against the baked-in version, on load and on every return to the tab. Server newer: reload ONCE; the loop guard is a sessionStorage flag keyed to the target version. Offline or failed check: silence. */
-const SHELL_VERSION=57;
+const SHELL_VERSION=59;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

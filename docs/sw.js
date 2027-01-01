@@ -2,7 +2,7 @@
    CACHE name, version.json's {"shell": N} and index.html's baked
    SHELL_VERSION are three faces of one number — bump all three
    together, every phase, or the self-update check lies. */
-const CACHE = 'liga-biblioteca-v57';
+const CACHE = 'liga-biblioteca-v59';
 /* Phase 31: the downloads live in their own cache, deliberately
    NOT shell-versioned — a shell update must never evict the
    party's saved chapters, so the activate sweep below spares
@@ -39,8 +39,14 @@ const AUDIO_CACHE = 'liga-audio-v1';
    It now travels like the book JSONs always have (la-torre.book.json
    was never in CORE): fetched on first need, kept by the
    content-data branch as the offline fallback. Install weight of
-   CORE dropped from ~822 KB to ~564 KB raw. */
-const CORE = ['./', 'index.html', 'authx.js', 'library.json', 'campaign.json', 'voices.json', 'manifest.webmanifest', 'bienvenida.book.json', 'firebase-config.js'];
+   CORE dropped from ~822 KB to ~564 KB raw.
+   Phase 53 (Split Step 2): campaign.json leaves CORE by the same
+   logic — it is content data (the branch below network-firsts it
+   and keeps the fresh copy), and at ~43 KB of campaign + changelog
+   it had become the heaviest thing every install carried, for data
+   the first boot's own fetch caches anyway. The install no longer
+   waits on it; offline boots read the runtime-cached copy. */
+const CORE = ['./', 'index.html', 'authx.js', 'library.json', 'voices.json', 'manifest.webmanifest', 'bienvenida.book.json', 'firebase-config.js'];
 /* Phase 40: the road diet changed no CORE membership — the WebP
    picture twins and the '-64' light chapter files are runtime
    citizens, exactly like their JPG and 128 kbps originals: the

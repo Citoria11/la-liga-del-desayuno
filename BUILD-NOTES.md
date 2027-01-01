@@ -9521,3 +9521,113 @@ Pantano sounds like Hither, whether each loop's seam is
 audible under Tinsel's voice, and the duck as heard at
 1.25× are real-device checks — fingerprint row 64
 carries them.
+
+# Phase 55 · Shell 64 — One pause silences everything (2027-01-01)
+
+Victor, on the live app: pressing pause stopped the narration
+but the ambience bed kept playing (and, the pause listener
+un-ducking it, at full volume). His ask: one pause should
+silence everything. The bed's independence was a Phase 15
+design ("its OWN element, never in the mutual exclusion");
+this phase couples it to the narration's transport without
+touching that design's other half — the bed still plays OVER
+nothing, ducks under everything, and answers to its own
+preference, pick and toggle exactly as before.
+
+## The diagnosis
+
+Every pause surface drives the single `#audio` element —
+`#pPlay` (one button; FULL, MINI and PILL are folds of the
+same player element), the Media Session play/pause handlers,
+`#pClose`. The narration's `pause` listener only re-ran
+`applyAmbVolume()`, which RAISED the bed to full volume the
+moment the voice stopped (no foreground → duck factor 1).
+Nothing anywhere paused `#amb` except its own toggle and
+the master mute.
+
+## The coupling (an `ambHold` debt, at the element's own seam)
+
+- `holdAmbience()` — called from the narration's `pause`
+  listener, guarded: if a bed is actually sounding, pause it
+  and set `ambHold` (the debt: WE took this bed down for this
+  pause). Two pauses are NOT the narration's: a natural end
+  (`audio.ended` — the advance/autoplay owns what happens
+  next, and the book's end leaves the bed playing on, as it
+  always has), and the soundtrack's mutual-exclusion pause
+  (a `#music` source starting — the bed ducks under music
+  by design, so the listener stands down while `!music.paused`).
+- `releaseAmbience()` — called from the narration's `play`
+  listener, so EVERY resume path pays the same way (the play
+  button in any fold, the lock screen, a segment advance, an
+  LT mirror, the mute's remembered set): clear the debt and
+  restart the bed — only while `ambOn` stands and the house
+  is unmuted. A bed the reader had off is never forced on;
+  a bed that was never sounding records no debt.
+- `engageAmbience()` stands down while the debt stands:
+  engagement points (a reader opening, `startPlayback`) and
+  book-default retargets (`ambSetCurrent` only ever changed
+  the src — a paused element stays paused) can never
+  resurrect a held bed behind a paused voice. Deliberate bed
+  presses — a picker pick, the deck's ambience tap, the
+  ambience toggle — clear the debt and take the bed into the
+  reader's hands; a toggle press over a held bed asks for
+  the bed back, not for the preference flip its face would
+  otherwise mean.
+- The sleep timer's chapter mode stops the voice in the
+  `ended` listener, past the pause listener's `ended` guard,
+  so that branch now calls `holdAmbience()` itself — a
+  sleep stop takes the bed down too. (The timed mode fires
+  `audio.pause()` and is coupled by the listener as usual.)
+- The master mute is untouched: it still pauses and resumes
+  all three feeds at its own seam from its remembered set.
+  Over a held pause its set records the bed as down, so an
+  unmute resurrects nothing and the debt survives the
+  round-trip until the voice itself resumes.
+
+## Listen Together (no LT code changed)
+
+The room already mirrors the host's transport at this same
+element seam: the host's pause publishes `playing:false`
+(the pause listener's `ltOnPlayState`), and a guest applies
+a room pause with `audio.pause()` — which now holds the
+guest's bed on the guest's device, as a debt of their own;
+the host's resume plays the guest's voice and pays it back.
+A guest's own play press still steps out (and holds their
+bed — their pause, their silence); rejoining a playing room
+releases it. Suite test55 group L proves the guest half end
+to end through `ltApplyRoom`.
+
+## The change, exactly
+
+- `docs/index.html` (+936 B net, 534,965 B against the
+  535,000 pin): the `ambHold` pair beside `engageAmbience`,
+  the hold guard inside it, the two listener calls, the
+  chapter-sleep call, the debt-clearing in `pickAmbience` /
+  `ambienceTap` / `toggleAmbience`, and the `__p55Test`
+  seam. Comments trimmed to fit — the story lives here.
+- `harness/test55.js` (new): 60 checks — statics, the
+  coupling at the button, the preference outranking the
+  debt (off from the start; toggled off mid-listen), the
+  mute's round-trips, retarget/reader-opening non-resurrection,
+  the soundtrack exception, natural ends, the LT guest, the
+  version trio.
+- Version trio stamped 63 → 64; changelog v64 prepended,
+  bilingual (headlines at char 39 ES / 34 EN, inside the
+  short-title rule).
+
+## Verification
+
+- Rig: **1,704 pass / 0 fail across 26 suites, twice,
+  identical; size pin OK.**
+- Door verification (deploy-verify 64 + cache-busted spot
+  checks) runs after this push; its results live in the
+  shell-64 report and in sync record entry 71.
+
+## The phase's honesty
+
+jsdom proves the coupling's logic at the element seam; it
+cannot hear a bed fall silent, and the lock-screen half of
+the promise runs through the phone's own media controls,
+which no harness holds. Whether the pause stills voice and
+marsh together on a real device — player in every fold, and
+from the notification shade — is fingerprint row 65.

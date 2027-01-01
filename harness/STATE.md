@@ -5,7 +5,7 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 63**. The number lives ONLY in `version.json`;
+- **Shell 64**. The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
 - **Shell 62 (Guía EN Entrega 1 flip):** the English Guide
   opened — Prologue + Chapter One live in English with
@@ -19,6 +19,25 @@ re-teach what this file should say, fix this file.
   (D5/A7/B/P) now assert the lit world, and its fetch seam
   re-seals the Carnival slot so the «En camino» refusal still
   has a world to live in.
+- **Phase 55 (one pause silences everything):** the
+  narration's pause now takes the ambience bed down with it.
+  The coupling lives at `#audio`'s own play/pause listeners
+  (every surface drives that one element: `#pPlay` in all
+  three folds, the Media Session handlers, `#pClose`): a
+  `pause` that is neither a natural end nor the soundtrack's
+  mutual-exclusion pause records an `ambHold` debt and
+  pauses a sounding bed; the next `play` pays it back only
+  while `ambOn` stands and the house is unmuted.
+  `engageAmbience` stands down while the debt stands, so no
+  engagement point or book retarget resurrects a held bed;
+  deliberate bed presses (pick, deck tap, toggle) clear it.
+  Chapter-mode sleep holds the bed from its `ended` branch.
+  The master mute is untouched (its remembered set rules its
+  own round-trips; over a held pause it resurrects nothing
+  and the debt survives). Listen Together needed no change:
+  the room mirrors transport at the same seam, so a host
+  pause holds each guest's bed as that guest's own debt.
+  Suite: harness/test55.js (60 checks).
 - **Phase 54 (Ambiente por Libro — per-book ambience):** a book
   package may declare `ambience: {default, sets:[{id,
   name:{es,en}, src, src64?, coming?}]}`; the shell builds the

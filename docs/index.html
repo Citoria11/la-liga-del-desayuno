@@ -2236,6 +2236,7 @@ function applyBookAmbience(b){
 function pickAmbience(key){
   const e=ambFind(key); if(!ambAvail(e)) return;
   unmuteForPlay(); /* a pick is a play press, like the deck's bed tap */
+  ambHold=false; /* Phase 55 */
   S.ambPick=key;
   if(!ambOn){ ambOn=true; S.ambOn=true; }
   save();
@@ -2329,6 +2330,8 @@ function applyAmbVolume(){
   }, 25);
 }
 function toggleAmbience(){
+  if(ambHold && !S.muted){ ambHold=false; engageAmbience(); return; } /* Phase 55: the press asks for the held bed, not the preference */
+  ambHold=false;
   if(S.muted){
     /* Part D: the bed is down BECAUSE the house is muted, so this
        tap is a toggle-on: un-mute, make sure the preference is on,
@@ -2354,9 +2357,21 @@ function toggleAmbience(){
   applyAmbVolume();
   refreshAmbienceButton();
 }
+/* Phase 55: the voice's pause takes the bed down with it. ambHold
+   means WE paused a sounding bed for that pause; the voice's next
+   play owes it back — no engagement point or retarget raises it
+   first, and only while the preference stands, unmuted. */
+let ambHold=false;
+function holdAmbience(){ if(ambOn && !amb.paused){ ambHold=true; amb.pause(); } }
+function releaseAmbience(){
+  if(!ambHold) return;
+  ambHold=false;
+  if(ambOn && !S.muted && amb.paused) amb.play().catch(()=>{});
+}
 /* Phase 15: start the bed because an engagement point was reached (the reader opened, the narration started) and the preference is on. A rejected play() (no gesture yet) does NOT clear the preference — the bed starts at the next engagement point that carries a gesture. The master mute always wins. */
 function engageAmbience(){
   if(S.muted || !ambOn) return;
+  if(ambHold) return; /* Phase 55 */
   curAmb=ambCurSrc();
   if(amb.paused){
     const p=amb.play();
@@ -2372,6 +2387,7 @@ function engageAmbience(){
    of switching the preference off sight unseen. */
 function ambienceTap(){
   unmuteForPlay(); /* Part D: a deck tap on the bed is a play press */
+  ambHold=false; /* Phase 55 */
   if(ambOn && !amb.paused) toggleAmbience();
   else if(!ambOn) toggleAmbience();
   else engageAmbience();
@@ -6178,8 +6194,8 @@ function applyBookVolume(){
   else audio.volume= S.muted? 0 : Math.max(0, Math.min(1, S.bookVol));
 }
 applyBookVolume();
-audio.addEventListener('play', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='⏸'; pb.setAttribute('aria-label', t().pauseLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); ltOnPlayState(); });
-audio.addEventListener('pause', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='▶'; pb.setAttribute('aria-label', t().playLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); ltOnPlayState(); });
+audio.addEventListener('play', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='⏸'; pb.setAttribute('aria-label', t().pauseLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; raUpdate(true); applyAmbVolume(); releaseAmbience(); syncChrome(); ensureGain(); if(AC && AC.state==='suspended'){ try{ const r=AC.resume(); if(r && r.catch) r.catch(()=>{}); }catch(e){} } applyBookVolume(); ltOnPlayState(); });
+audio.addEventListener('pause', ()=>{ const pb=document.getElementById('pPlay'); pb.textContent='▶'; pb.setAttribute('aria-label', t().playLbl); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; saveListenPos(); applyAmbVolume(); if(!audio.ended && music.paused) holdAmbience(); ltOnPlayState(); });
 /* Master mute (Ph. 12; reversed Ph. 15 Part D): S.muted pauses every feed (muteResume remembers what played) and drops the narration gain to 0. Any DELIBERATE play while muted auto-unmutes first (unmuteForPlay) — the welcome fade-in and resume-on-load do NOT. */
 const SVG_SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9.8a3.6 3.6 0 0 1 0 4.4"/><path d="M18.2 7.2a7.4 7.4 0 0 1 0 9.6"/></svg>';
 const SVG_SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.8l5 4.4M21 9.8l-5 4.4"/></svg>';
@@ -6511,6 +6527,8 @@ window.__p54Test={
   choose:(k)=>pickAmbience(k),
   setPick:(v)=>{ S.ambPick=v; save(); }
 };
+/* Test hooks (Phase 55): the pause coupling's debt flag. */
+window.__p55Test={ hold:()=>ambHold };
 
 audio.addEventListener('ended', ()=>{
   finOnEnded(); /* Phase 48: the finish is judged before the advance moves the cursor */
@@ -6519,7 +6537,7 @@ audio.addEventListener('ended', ()=>{
      stops here, on purpose: no advance, the level restored, the
      timer spent. The next play press starts the next chapter
      exactly as it always has. */
-  if(sleepMode==='chapter'){ sleepMode='off'; sleepRestoreGain(); sleepSync(); return; }
+  if(sleepMode==='chapter'){ sleepMode='off'; sleepRestoreGain(); sleepSync(); holdAmbience(); return; }
   if(P.idx < P.queue.length-1){ loadSegment(P.idx+1, 0, true); }
   else { if(P.book){ S.listen[P.book.id]=S.listen[P.book.id]||{}; S.listen[P.book.id][S.lang]={seg:0,time:0}; save(); } }
 });
@@ -8907,7 +8925,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
 });
 
 /* Phase 15 (Part B): the shell updates ITSELF — the page checks version.json (cache:'no-store', never SW-cached) against the baked-in version, on load and on every return to the tab. Server newer: reload ONCE; the loop guard is a sessionStorage flag keyed to the target version. Offline or failed check: silence. */
-const SHELL_VERSION=63;
+const SHELL_VERSION=64;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

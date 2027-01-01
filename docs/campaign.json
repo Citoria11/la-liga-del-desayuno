@@ -915,6 +915,22 @@
  ],
  "changelog": [
   {
+   "v": 64,
+   "date": "2027-01-01",
+   "notes": {
+    "es": [
+     "Pausar ahora también pausa el ambiente: al detener la narración, la música de atmósfera se detiene con ella, en vez de seguir sonando sola.",
+     "Al volver a reproducir, el ambiente regresa solo si lo tenías encendido; si lo habías apagado, se queda apagado y nada lo enciende por ti.",
+     "También vale desde la pantalla bloqueada y en Escuchar juntos: la pausa de la sala detiene la voz y el ambiente en cada teléfono."
+    ],
+    "en": [
+     "Pause now pauses the ambience too: stop the narration and the atmosphere stops with it, instead of playing on alone.",
+     "Press play again and the ambience returns only if you had it on; if you had it off, it stays off and nothing switches it on for you.",
+     "It works the same from the lock screen and in Listen Together: the room's pause stills the voice and the bed on every phone."
+    ]
+   }
+  },
+  {
    "v": 63,
    "date": "2027-01-01",
    "notes": {

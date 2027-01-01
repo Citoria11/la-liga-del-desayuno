@@ -1,4 +1,844 @@
 {
+ "en": {
+  "1": {
+   "segments": [
+    {
+     "duration": 965,
+     "index": 0,
+     "paras": [
+      {
+       "end": 33.76,
+       "p": 0,
+       "start": 2.04
+      },
+      {
+       "end": 40.04,
+       "p": 1,
+       "start": 33.84
+      },
+      {
+       "end": 81.25,
+       "p": 2,
+       "start": 40.12
+      },
+      {
+       "end": 108.18,
+       "p": 3,
+       "start": 81.33
+      },
+      {
+       "end": 128.75,
+       "p": 4,
+       "start": 108.26
+      },
+      {
+       "end": 132.13,
+       "p": 5,
+       "start": 128.83
+      },
+      {
+       "end": 158.27,
+       "p": 6,
+       "start": 132.2
+      },
+      {
+       "end": 173.34,
+       "p": 7,
+       "start": 158.35
+      },
+      {
+       "end": 182.21,
+       "p": 8,
+       "start": 173.5
+      },
+      {
+       "end": 204.9,
+       "p": 9,
+       "start": 182.37
+      },
+      {
+       "end": 213.62,
+       "p": 10,
+       "start": 204.98
+      },
+      {
+       "end": 229.0,
+       "p": 11,
+       "start": 213.69
+      },
+      {
+       "end": 235.99,
+       "p": 12,
+       "start": 229.16
+      },
+      {
+       "end": 249.1,
+       "p": 13,
+       "start": 236.15
+      },
+      {
+       "end": 266.37,
+       "p": 14,
+       "start": 249.18
+      },
+      {
+       "end": 271.24,
+       "p": 15,
+       "start": 266.45
+      },
+      {
+       "end": 285.37,
+       "p": 16,
+       "start": 271.32
+      },
+      {
+       "end": 290.94,
+       "p": 17,
+       "start": 285.53
+      },
+      {
+       "end": 298.17,
+       "p": 18,
+       "start": 291.1
+      },
+      {
+       "end": 301.94,
+       "p": 19,
+       "start": 298.32
+      },
+      {
+       "end": 312.22,
+       "p": 20,
+       "start": 302.01
+      },
+      {
+       "end": 314.73,
+       "p": 21,
+       "start": 312.3
+      },
+      {
+       "end": 335.22,
+       "p": 22,
+       "start": 314.89
+      },
+      {
+       "end": 338.21,
+       "p": 23,
+       "start": 335.3
+      },
+      {
+       "end": 345.66,
+       "p": 24,
+       "start": 338.44
+      },
+      {
+       "end": 355.56,
+       "p": 25,
+       "start": 345.82
+      },
+      {
+       "end": 377.3,
+       "p": 26,
+       "start": 355.63
+      },
+      {
+       "end": 380.52,
+       "p": 27,
+       "start": 377.46
+      },
+      {
+       "end": 409.18,
+       "p": 28,
+       "start": 380.68
+      },
+      {
+       "end": 433.36,
+       "p": 29,
+       "start": 409.25
+      },
+      {
+       "end": 455.73,
+       "p": 30,
+       "start": 433.43
+      },
+      {
+       "end": 469.55,
+       "p": 31,
+       "start": 455.81
+      },
+      {
+       "end": 475.36,
+       "p": 32,
+       "start": 469.7
+      },
+      {
+       "end": 481.4,
+       "p": 33,
+       "start": 475.43
+      },
+      {
+       "end": 487.05,
+       "p": 34,
+       "start": 481.56
+      },
+      {
+       "end": 494.9,
+       "p": 35,
+       "start": 487.13
+      },
+      {
+       "end": 519.48,
+       "p": 36,
+       "start": 494.98
+      },
+      {
+       "end": 566.74,
+       "p": 37,
+       "start": 519.55
+      },
+      {
+       "end": 569.64,
+       "p": 38,
+       "start": 566.89
+      },
+      {
+       "end": 573.02,
+       "p": 39,
+       "start": 569.8
+      },
+      {
+       "end": 575.53,
+       "p": 40,
+       "start": 573.17
+      },
+      {
+       "end": 594.29,
+       "p": 41,
+       "start": 575.77
+      },
+      {
+       "end": 596.41,
+       "p": 42,
+       "start": 594.37
+      },
+      {
+       "end": 599.63,
+       "p": 43,
+       "start": 596.57
+      },
+      {
+       "end": 629.93,
+       "p": 44,
+       "start": 599.71
+      },
+      {
+       "end": 648.46,
+       "p": 45,
+       "start": 630.01
+      },
+      {
+       "end": 653.49,
+       "p": 46,
+       "start": 648.62
+      },
+      {
+       "end": 656.55,
+       "p": 47,
+       "start": 653.64
+      },
+      {
+       "end": 686.15,
+       "p": 48,
+       "start": 656.71
+      },
+      {
+       "end": 690.38,
+       "p": 49,
+       "start": 686.22
+      },
+      {
+       "end": 693.76,
+       "p": 50,
+       "start": 690.46
+      },
+      {
+       "end": 708.36,
+       "p": 51,
+       "start": 693.84
+      },
+      {
+       "end": 716.06,
+       "p": 52,
+       "start": 708.44
+      },
+      {
+       "end": 720.69,
+       "p": 53,
+       "start": 716.13
+      },
+      {
+       "end": 732.94,
+       "p": 54,
+       "start": 720.77
+      },
+      {
+       "end": 736.78,
+       "p": 55,
+       "start": 733.09
+      },
+      {
+       "end": 742.83,
+       "p": 56,
+       "start": 736.94
+      },
+      {
+       "end": 743.93,
+       "p": 57,
+       "start": 742.98
+      },
+      {
+       "end": 744.87,
+       "p": 58,
+       "start": 744.24
+      },
+      {
+       "end": 748.48,
+       "p": 59,
+       "start": 745.1
+      },
+      {
+       "end": 757.43,
+       "p": 60,
+       "start": 748.64
+      },
+      {
+       "end": 763.95,
+       "p": 61,
+       "start": 757.59
+      },
+      {
+       "end": 783.26,
+       "p": 62,
+       "start": 764.02
+      },
+      {
+       "end": 794.88,
+       "p": 63,
+       "start": 783.34
+      },
+      {
+       "end": 801.31,
+       "p": 64,
+       "start": 794.96
+      },
+      {
+       "end": 826.28,
+       "p": 65,
+       "start": 801.39
+      },
+      {
+       "end": 838.68,
+       "p": 66,
+       "start": 826.36
+      },
+      {
+       "end": 842.92,
+       "p": 67,
+       "start": 838.84
+      },
+      {
+       "end": 844.18,
+       "p": 68,
+       "start": 843.0
+      },
+      {
+       "end": 859.64,
+       "p": 69,
+       "start": 844.34
+      },
+      {
+       "end": 864.2,
+       "p": 70,
+       "start": 859.8
+      },
+      {
+       "end": 866.87,
+       "p": 71,
+       "start": 864.35
+      },
+      {
+       "end": 878.64,
+       "p": 72,
+       "start": 867.02
+      },
+      {
+       "end": 884.77,
+       "p": 73,
+       "start": 878.72
+      },
+      {
+       "end": 902.43,
+       "p": 74,
+       "start": 884.85
+      },
+      {
+       "end": 920.33,
+       "p": 75,
+       "start": 902.51
+      },
+      {
+       "end": 939.09,
+       "p": 76,
+       "start": 920.41
+      },
+      {
+       "end": 942.15,
+       "p": 77,
+       "start": 939.25
+      },
+      {
+       "end": 949.14,
+       "p": 78,
+       "start": 942.31
+      },
+      {
+       "end": 964.92,
+       "p": 79,
+       "start": 949.22
+      }
+     ],
+     "turns": [
+      {
+       "end": 2.04,
+       "p": null,
+       "speaker": "Narrator",
+       "start": 0.0
+      },
+      {
+       "end": 33.84,
+       "p": 0,
+       "speaker": "Narrator",
+       "start": 2.04
+      },
+      {
+       "end": 40.12,
+       "p": 1,
+       "speaker": "Narrator",
+       "start": 33.84
+      },
+      {
+       "end": 81.33,
+       "p": 2,
+       "speaker": "Narrator",
+       "start": 40.12
+      },
+      {
+       "end": 108.26,
+       "p": 3,
+       "speaker": "Narrator",
+       "start": 81.33
+      },
+      {
+       "end": 128.83,
+       "p": 4,
+       "speaker": "Narrator",
+       "start": 108.26
+      },
+      {
+       "end": 132.2,
+       "p": 5,
+       "speaker": "Narrator",
+       "start": 128.83
+      },
+      {
+       "end": 158.35,
+       "p": 6,
+       "speaker": "Narrator",
+       "start": 132.2
+      },
+      {
+       "end": 173.42,
+       "p": 7,
+       "speaker": "Narrator",
+       "start": 158.35
+      },
+      {
+       "end": 182.37,
+       "p": 8,
+       "speaker": "Narrator",
+       "start": 173.42
+      },
+      {
+       "end": 204.98,
+       "p": 9,
+       "speaker": "Narrator",
+       "start": 182.37
+      },
+      {
+       "end": 213.69,
+       "p": 10,
+       "speaker": "Narrator",
+       "start": 204.98
+      },
+      {
+       "end": 229.08,
+       "p": 11,
+       "speaker": "Narrator",
+       "start": 213.69
+      },
+      {
+       "end": 236.15,
+       "p": 12,
+       "speaker": "Narrator",
+       "start": 229.08
+      },
+      {
+       "end": 249.18,
+       "p": 13,
+       "speaker": "Narrator",
+       "start": 236.15
+      },
+      {
+       "end": 266.45,
+       "p": 14,
+       "speaker": "Narrator",
+       "start": 249.18
+      },
+      {
+       "end": 271.32,
+       "p": 15,
+       "speaker": "Narrator",
+       "start": 266.45
+      },
+      {
+       "end": 285.45,
+       "p": 16,
+       "speaker": "Narrator",
+       "start": 271.32
+      },
+      {
+       "end": 291.1,
+       "p": 17,
+       "speaker": "Narrator",
+       "start": 285.45
+      },
+      {
+       "end": 298.25,
+       "p": 18,
+       "speaker": "Narrator",
+       "start": 291.1
+      },
+      {
+       "end": 302.01,
+       "p": 19,
+       "speaker": "Narrator",
+       "start": 298.25
+      },
+      {
+       "end": 312.3,
+       "p": 20,
+       "speaker": "Narrator",
+       "start": 302.01
+      },
+      {
+       "end": 335.3,
+       "p": 21,
+       "speaker": "Narrator",
+       "start": 312.3
+      },
+      {
+       "end": 345.82,
+       "p": 23,
+       "speaker": "Narrator",
+       "start": 335.3
+      },
+      {
+       "end": 355.63,
+       "p": 25,
+       "speaker": "Narrator",
+       "start": 345.82
+      },
+      {
+       "end": 377.38,
+       "p": 26,
+       "speaker": "Narrator",
+       "start": 355.63
+      },
+      {
+       "end": 380.68,
+       "p": 27,
+       "speaker": "Narrator",
+       "start": 377.38
+      },
+      {
+       "end": 409.25,
+       "p": 28,
+       "speaker": "Narrator",
+       "start": 380.68
+      },
+      {
+       "end": 433.43,
+       "p": 29,
+       "speaker": "Narrator",
+       "start": 409.25
+      },
+      {
+       "end": 455.81,
+       "p": 30,
+       "speaker": "Narrator",
+       "start": 433.43
+      },
+      {
+       "end": 469.62,
+       "p": 31,
+       "speaker": "Narrator",
+       "start": 455.81
+      },
+      {
+       "end": 475.43,
+       "p": 32,
+       "speaker": "Narrator",
+       "start": 469.62
+      },
+      {
+       "end": 481.48,
+       "p": 33,
+       "speaker": "Narrator",
+       "start": 475.43
+      },
+      {
+       "end": 487.13,
+       "p": 34,
+       "speaker": "Narrator",
+       "start": 481.48
+      },
+      {
+       "end": 494.98,
+       "p": 35,
+       "speaker": "Narrator",
+       "start": 487.13
+      },
+      {
+       "end": 519.55,
+       "p": 36,
+       "speaker": "Narrator",
+       "start": 494.98
+      },
+      {
+       "end": 566.82,
+       "p": 37,
+       "speaker": "Narrator",
+       "start": 519.55
+      },
+      {
+       "end": 573.1,
+       "p": 38,
+       "speaker": "Narrator",
+       "start": 566.82
+      },
+      {
+       "end": 594.37,
+       "p": 40,
+       "speaker": "Narrator",
+       "start": 573.1
+      },
+      {
+       "end": 599.71,
+       "p": 42,
+       "speaker": "Narrator",
+       "start": 594.37
+      },
+      {
+       "end": 630.01,
+       "p": 44,
+       "speaker": "Narrator",
+       "start": 599.71
+      },
+      {
+       "end": 648.54,
+       "p": 45,
+       "speaker": "Narrator",
+       "start": 630.01
+      },
+      {
+       "end": 653.64,
+       "p": 46,
+       "speaker": "Narrator",
+       "start": 648.54
+      },
+      {
+       "end": 686.22,
+       "p": 47,
+       "speaker": "Narrator",
+       "start": 653.64
+      },
+      {
+       "end": 690.46,
+       "p": 49,
+       "speaker": "Narrator",
+       "start": 686.22
+      },
+      {
+       "end": 693.84,
+       "p": 50,
+       "speaker": "Narrator",
+       "start": 690.46
+      },
+      {
+       "end": 708.44,
+       "p": 51,
+       "speaker": "Narrator",
+       "start": 693.84
+      },
+      {
+       "end": 716.13,
+       "p": 52,
+       "speaker": "Narrator",
+       "start": 708.44
+      },
+      {
+       "end": 720.77,
+       "p": 53,
+       "speaker": "Narrator",
+       "start": 716.13
+      },
+      {
+       "end": 733.01,
+       "p": 54,
+       "speaker": "Narrator",
+       "start": 720.77
+      },
+      {
+       "end": 736.86,
+       "p": 55,
+       "speaker": "Narrator",
+       "start": 733.01
+      },
+      {
+       "end": 742.91,
+       "p": 56,
+       "speaker": "Narrator",
+       "start": 736.86
+      },
+      {
+       "end": 748.56,
+       "p": 57,
+       "speaker": "Narrator",
+       "start": 742.91
+      },
+      {
+       "end": 757.59,
+       "p": 60,
+       "speaker": "Narrator",
+       "start": 748.56
+      },
+      {
+       "end": 764.02,
+       "p": 61,
+       "speaker": "Narrator",
+       "start": 757.59
+      },
+      {
+       "end": 783.34,
+       "p": 62,
+       "speaker": "Narrator",
+       "start": 764.02
+      },
+      {
+       "end": 794.96,
+       "p": 63,
+       "speaker": "Narrator",
+       "start": 783.34
+      },
+      {
+       "end": 801.39,
+       "p": 64,
+       "speaker": "Narrator",
+       "start": 794.96
+      },
+      {
+       "end": 826.36,
+       "p": 65,
+       "speaker": "Narrator",
+       "start": 801.39
+      },
+      {
+       "end": 838.76,
+       "p": 66,
+       "speaker": "Narrator",
+       "start": 826.36
+      },
+      {
+       "end": 843.0,
+       "p": 67,
+       "speaker": "Narrator",
+       "start": 838.76
+      },
+      {
+       "end": 859.72,
+       "p": 68,
+       "speaker": "Narrator",
+       "start": 843.0
+      },
+      {
+       "end": 864.28,
+       "p": 70,
+       "speaker": "Narrator",
+       "start": 859.72
+      },
+      {
+       "end": 878.72,
+       "p": 71,
+       "speaker": "Narrator",
+       "start": 864.28
+      },
+      {
+       "end": 884.85,
+       "p": 73,
+       "speaker": "Narrator",
+       "start": 878.72
+      },
+      {
+       "end": 902.51,
+       "p": 74,
+       "speaker": "Narrator",
+       "start": 884.85
+      },
+      {
+       "end": 920.41,
+       "p": 75,
+       "speaker": "Narrator",
+       "start": 902.51
+      },
+      {
+       "end": 939.17,
+       "p": 76,
+       "speaker": "Narrator",
+       "start": 920.41
+      },
+      {
+       "end": 942.31,
+       "p": 77,
+       "speaker": "Narrator",
+       "start": 939.17
+      },
+      {
+       "end": 949.22,
+       "p": 78,
+       "speaker": "Narrator",
+       "start": 942.31
+      },
+      {
+       "end": 965.0,
+       "p": 79,
+       "speaker": "Narrator",
+       "start": 949.22
+      }
+     ]
+    }
+   ]
+  }
+ },
  "es": {
   "1": {
    "segments": [

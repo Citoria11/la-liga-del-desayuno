@@ -83,7 +83,12 @@ async function openPanel(h) {
       bootRaw += buf.length;
       bootGz += zlib.gzipSync(buf, { level: 9 }).length;
     }
-    s.check(bootRaw <= 780000, 'W3 the cold boot (shell + data) fits its budget (' + bootRaw + ' B ≤ 780,000 raw)');
+    /* W3/W9 re-based +25,000 at shell 62 (2027-01-01): the Guía's
+       EN edition made its package bilingual (+22,449 B) — the
+       standing model is bilingual books, so the boot-data budget
+       carries both languages. E2/E3 growth will need the boot
+       architecture conversation, not another raise. */
+    s.check(bootRaw <= 805000, 'W3 the cold boot (shell + data) fits its budget (' + bootRaw + ' B ≤ 805,000 raw)');
     s.check(bootGz <= 260000, 'W4 …and gzipped (' + bootGz + ' B ≤ 260,000)');
 
     /* every converted picture: the twin exists and is lighter */
@@ -105,7 +110,7 @@ async function openPanel(h) {
        first is a book cover — it must fit, alone, in 150 KB */
     const covEs = readRepo('img/cover-es.webp').length, covEn = readRepo('img/cover-en.webp').length;
     s.check(Math.max(covEs, covEn) <= 150000, 'W8 a cover\'s WebP fits the first-paint budget (worst ' + Math.max(covEs, covEn) + ' B ≤ 150,000)');
-    s.check(bootRaw + Math.max(covEs, covEn) <= 930000, 'W9 boot + first paint, all in (' + (bootRaw + Math.max(covEs, covEn)) + ' B ≤ 930,000)');
+    s.check(bootRaw + Math.max(covEs, covEn) <= 955000, 'W9 boot + first paint, all in (' + (bootRaw + Math.max(covEs, covEn)) + ' B ≤ 955,000)');
 
     /* the light chapters: on disk, half the data, same durations.
        (The full chapters are weighed by their durations at

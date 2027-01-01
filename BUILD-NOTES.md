@@ -9373,3 +9373,74 @@ whether the deck's late-landing repaint is invisible on a
 real first visit, and — when Victor's files land — whether
 Pantano de Hither sounds like a marsh: a phone's to judge.
 Fingerprint rows 59–62 carry them.
+
+## Shell 62 — La Guía en inglés: the English Guide opens (2027-01-01)
+
+Victor opened the Guide in English on shell 61 and found an
+empty book: the EN edition was fully produced (Stage G) but
+never packaged — the ES flips had shipped the package
+ES-only. This flip is the catch-up, fired from the prepared
+bundle in `guia-staging/en-e1-flip/` (its MANIFEST carries
+the prep leg's verification numbers). The runbook's rule
+now stands in writing: entregas flip both languages
+together, never one left behind.
+
+## What shipped
+
+- `guia-de-prismeer.book.json` gains chapters.en (n=1
+  Prologue + n=2 Chapter One LIVE; n=3–6 `coming: true`,
+  «On its way…») and segments.en (the two EN MP3s + their
+  Ligera twins, uploaded ahead of the flip at bc9b95e).
+  The ES side is byte-identical — verified by
+  re-serialization diff in the prep leg and again here.
+- Read-along at full parity: `books.la-guia-de-prismeer.en`
+  paragraph timings in readalong.json (99.4% / 99.8% script
+  match) + word-level files `la-guia-de-prismeer-en-1.json`
+  (99.08%) and `-en-2.json` (97.56%), faster-whisper base
+  int8. La Torre's and the Guía ES sections are untouched —
+  the staged file was diff-verified against the live door's
+  readalong.json (identical but for the EN section added).
+- Changelog v62, bilingual: the English Guide opens;
+  Chapters Two–Five «On its way» in both languages;
+  Wednesday entregas now arrive in both languages together.
+
+## Two repairs the rig demanded (kept, not hidden)
+
+- **test40 W3/W9 re-based +25,000** (780,000 → 805,000 raw;
+  930,000 → 955,000): the bilingual Guía package weighs
+  +22,449 B over its ES-only self, and the cold boot counts
+  every book package in library.json. The standing model
+  is bilingual books, so the budget carries both
+  languages. Flagged for the parent: Entregas 2–3 (Jan 6 /
+  Jan 20) add roughly +42 KB more of package — they need
+  the boot-architecture conversation (the boot need not
+  fetch every package whole), NOT another raise.
+- **Changelog v60's first note repaired** (ES + EN): its
+  opening colon sat at char 69/78, past the house
+  short-title rule (a headline colon within 60 chars), so
+  its derived headline could never appear in the
+  Comunidad archive — test45 A2 caught it the first time
+  v60 rotated to changelog index 2. The headline clause
+  now opens «La Guía de Prismeer, primera entrega:»
+  (colon at 36 ES / 41 EN); the note's meaning and facts
+  are unchanged. v61 and v62 were checked clean against
+  the same rule, so the next rotations are safe.
+
+## Verification
+
+- Rig: **1,644 pass / 0 fail across 25 suites, twice,
+  identical; size pin OK.** (The first run failed exactly
+  3 — test40 W3/W9 and test45 A2, the two repairs above;
+  the green re-run is the one that shipped.)
+- Door verification (deploy-verify 62 + the per-file,
+  per-door checks) runs after this push, per the flip
+  procedure; its results live in the flip report and in
+  sync record entry 69.
+
+## The flip's honesty
+
+jsdom proves the EN package parses, renders and resolves
+its read-along; it cannot hear Tinsel read English.
+Whether the EN narration plays end-to-end on a phone and
+the read-along tracks it at Victor's 1.25× are real-device
+checks — fingerprint row 63 carries them.

@@ -73,5 +73,37 @@
    }
   ],
   "en": []
+ },
+ "ambience": {
+  "default": "pantano-de-hither",
+  "sets": [
+   {
+    "id": "pantano-de-hither",
+    "name": {
+     "es": "Pantano de Hither",
+     "en": "Hither Marsh"
+    },
+    "src": "music/guia-pantano.mp3",
+    "coming": true
+   },
+   {
+    "id": "luces-del-carnaval",
+    "name": {
+     "es": "Luces del Carnaval",
+     "en": "Carnival Lights"
+    },
+    "src": "music/guia-carnaval.mp3",
+    "coming": true
+   },
+   {
+    "id": "la-torre-al-anochecer",
+    "name": {
+     "es": "La Torre al anochecer",
+     "en": "The Tower at Dusk"
+    },
+    "src": "music/guia-torre.mp3",
+    "coming": true
+   }
+  ]
  }
 }

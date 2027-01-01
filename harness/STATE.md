@@ -5,8 +5,33 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 59** (Phase 53). The number lives ONLY in `version.json`;
+- **Shell 61** (Phase 54). The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Phase 54 (Ambiente por Libro — per-book ambience):** a book
+  package may declare `ambience: {default, sets:[{id,
+  name:{es,en}, src, src64?, coming?}]}`; the shell builds the
+  library's set registry from LIB (the tavern bed
+  `music/reading.mp3` first — the fallback, and the default of
+  any book that declares none, La Torre included). Opening a
+  book (renderReader) calls `applyBookAmbience`: the bed
+  retargets to the book's default set — unless `S.ambPick`
+  stands (the reader's own pick, made in the orb panel's
+  picker, which lists every set labelled by its book; a
+  `coming:true` slot shows «En camino», disabled, never
+  loadable). The master mute and the `ambOn` preference still
+  rule whether anything sounds (engageAmbience untouched); a
+  switch only retargets #amb's src (the loop restarts — no
+  crossfade exists). The Guía declares three slots, all
+  `coming:true`, default `pantano-de-hither`:
+  `music/guia-pantano.mp3`, `music/guia-carnaval.mp3`,
+  `music/guia-torre.mp3` — when a file lands and its `coming`
+  flag flips in the package, the slot lights with no code
+  change. **Split Step 3:** the jukebox deck moved from
+  index.html into shelfx.js (the doors deckHTML / bindDeck /
+  refreshDeck delegate to shelfxDeckHTML / shelfxBindDeck /
+  shelfxRefreshDeck; shelfx's tail hook repaints Inicio on a
+  late landing); the deck's ambience row now names the
+  current bed set. index.html 533,889 B (pin 535,000).
 - **Phase 53 (La Estantería Verdadera — the library at scale +
   serialized publication):** the Libro tab is a real BOOKCASE
   now. The shelf window lives in `docs/shelfx.js` (deferred,
@@ -135,7 +160,8 @@ re-teach what this file should say, fix this file.
   CORE-precached, stamped). `shelfx.js` — the shelf window
   (bookcase, reading table, continue rail, catalog; deferred,
   NOT precached — runtime-cached with its shell generation,
-  unstamped; Split Step 2, Phase 53). `sw.js` — the worker. `version.json` — the one number.
+  unstamped; Split Step 2, Phase 53) plus the jukebox deck
+  (Split Step 3, Phase 54). `sw.js` — the worker. `version.json` — the one number.
   `campaign.json` — campaign data + changelog (content data
   since Phase 53: no longer in CORE). `library.json` —
   the shelf list. `*.book.json` — book packages. The chapter

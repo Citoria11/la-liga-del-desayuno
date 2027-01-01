@@ -9220,3 +9220,156 @@ until they land, the Guía's detail cover and audio answer
   edition lands; and the serialized surfaces in the wild
   against the Guía's real entregas. The rig proves the
   machinery; the tavern's warmth is a device verdict.
+
+## Shell 60 — Guía Entrega 1 flip completion: the mirror fires (2026-12-31)
+
+Victor ruled at 23:31 to complete the Entrega 1 flip tonight
+(Sunday Jan 3 stays the announcement premiere at the table).
+The binaries took the browser road in four web-UI commits
+(23:41–23:43 CST): the four MP3s at `docs/`, the four cover
+files at `docs/img/`, the eighteen quote images at
+`docs/img/quotes/`, and `docs/voices/tinsel-guia-es.mp3`; the
+text gaps (the two word-level read-along JSONs and the
+voices.json clip entry) had already closed in commit fc3c774.
+This entry's push is the runbook's final step: `version.json`
+59→60, stamped into the trio by `harness/stamp-version.js`,
+with changelog v60 prepended — worded honestly: Entrega 1
+now actually plays and shows its art; chapters 2–5 (book
+chapters Dos a Cinco) still «En camino»; the premiere is
+still Sunday. Rig before the push: **1,585 pass / 0 fail
+across 24 suites, twice, identical; size pin OK.**
+`deploy-verify.sh 60`: Firebase door at shell 60 after 81 s,
+GitHub Pages after 112 s — the version.json push fired the
+mirror workflow as designed. Cache-busted byte checks on
+BOTH doors (range 206 + HEAD content-length, identical on
+each): cover-guia-es.jpg 767,952 B; cover-guia-en.jpg
+813,882 B; guia-de-prismeer-prologo.mp3 10,005,231 B;
+guia-de-prismeer-capitulo-01.mp3 16,370,511 B;
+guia-de-prismeer-prologo-64.mp3 4,002,927 B;
+img/quotes/q11.jpg 236,751 B; voices/tinsel-guia-es.mp3
+44,079 B; readalong-words/la-guia-de-prismeer-es-1.json
+31,522 B. The half-lit book is whole: what v59 announced,
+v60 makes true on both networks. Still owed and unchanged:
+the Drive-shelf alt URLs and the Entrega 1 PDF upload
+(runbook step 3, coordinator's approval-card step), and the
+real-device fingerprint rows 50–58 from Phase 53.
+
+## Phase 54 — Ambiente por Libro: every book its own weather (2026-12-31)
+
+Victor, 23:51, tired of the same rain: the Guide to Prismeer
+should have its own ambience soundtrack — more options, a
+different default per book, and new music per book as the
+shelf grows. This phase builds the machinery and declares
+the Guide's three beds. The music itself is Victor's to
+compose; the slots wait for it honestly, marked, never faked.
+
+## What was built
+
+- **Data model.** A book package may declare
+  `ambience: {default: '<setId>', sets: [{id, name: {es, en},
+  src, src64?, coming?}]}`. The shell builds the library's
+  set registry from LIB at runtime: the tavern bed
+  (`music/reading.mp3`, "Meditative Rain") stands first as the
+  fallback — and as the default of any book that declares
+  none, La Torre included (its package is untouched). `src64`
+  is an optional Ligera twin, honoured by the same
+  `rateMode()` decider the segments use; the bed historically
+  ships no twin, so the Guide's slots declare `src` only.
+- **Player behaviour.** `renderReader` now calls
+  `applyBookAmbience(b)` just before the engagement point:
+  opening a book retargets the bed to the book's default set.
+  `S.ambPick` — the reader's own pick — outranks every
+  default, forever (the fold law, applied to sound); a pick
+  whose set has left the library clears itself. Picking a set
+  in the panel is a play press (it un-mutes the house and
+  engages the bed, like the deck's bed tap). Nothing else
+  about sounding changed: the master mute and the `ambOn`
+  preference still rule through the untouched
+  `engageAmbience`, the mix and the 0.25 duck are the same,
+  downloads and rooms never see the bed's choice. A switch
+  only retargets `#amb`'s src — the loop restarts; the
+  machinery has never had a crossfade and this phase does
+  not pretend one.
+- **The picker.** The orb panel's Escuchar section gains
+  «Elige el ambiente / Choose the ambience»: one row per set
+  in the library, named and labelled by its book (the tavern
+  bed by the tavern). A declared-but-empty slot stands
+  disabled with its «En camino» tag — visible, promised, and
+  impossible to tap into a dead player. To stand inside
+  test33's sheet budget honestly, the ambience pair (toggle
+  + volume slider) now shares one row; the model counts what
+  the panel really holds, and the panel still fits at first
+  paint (627 model px of picker found its room in the pair's
+  merged row, not in a raised budget).
+- **Split Step 3.** The phase's code could not fit
+  index.html's pin (851 B of headroom stood against ~4.2 KB
+  of feature), so the jukebox deck (~5.8 KB) moved into
+  shelfx.js — the third cut of the Horizon 3 split, after
+  authx (52) and the shelf itself (53). index.html
+  keeps the doors (`deckHTML` / `bindDeck` / `refreshDeck`
+  delegate to `shelfxDeckHTML` / `shelfxBindDeck` /
+  `shelfxRefreshDeck`, silent before the module lands) and
+  shelfx's tail hook repaints Inicio if it painted first —
+  the Phase 53 bridge pattern, word for word. The deck's
+  ambience row now names the CURRENT bed set instead of
+  always the tavern's. index.html: 533,889 B at ship (the
+  stamp later moved only the version face).
+
+## The Guide's slots — the paths are the contract
+
+Declared in `docs/guia-de-prismeer.book.json` under
+`ambience`, all three `coming: true`, default
+`pantano-de-hither`:
+
+| Set | Name (ES / EN) | Declared path |
+| --- | --- | --- |
+| `pantano-de-hither` | Pantano de Hither / Hither Marsh | `music/guia-pantano.mp3` |
+| `luces-del-carnaval` | Luces del Carnaval / Carnival Lights | `music/guia-carnaval.mp3` |
+| `la-torre-al-anochecer` | La Torre al anochecer / The Tower at Dusk | `music/guia-torre.mp3` |
+
+To light a slot: drop Victor's MP3 at the declared path
+(the browser-upload road, like every binary) and remove
+that set's `coming: true` from the package — a data edit,
+no code change, no suite change. Until then, opening the
+Guide keeps the tavern rain, because its default names a
+slot that is still «En camino»: the fallback is the design,
+not a bug.
+
+## The standing pattern (new music per book, from now on)
+
+A book production that brings its own weather declares it
+in the package before it ships: an `ambience` block with a
+`default` and its `sets`, beds as files under `music/`
+named for the book (`music/<book>-<set>.mp3`), an optional
+`src64` twin when the production masters one, and
+`coming: true` on any set whose file has not landed. The
+picker, the defaults and the deck pick the new sets up from
+the data alone — no phase, no code. Book packages stay the
+single source; library.json needs nothing.
+
+## Verification
+
+- `harness/test54.js` (new): 59 checks — the data model
+  and the slot contract, the registry on production data,
+  defaults against production data (the Guide's default is
+  «En camino», so the tavern bed stands), defaults/picks/
+  fold-law precedence on synthetic live slots, the picker
+  in the panel in both data worlds, and the mute/preference
+  outranking every default.
+- Rig: **1,644 pass / 0 fail across 25 suites, twice,
+  identical; size pin OK.** (First run caught one real
+  failure — test33 G1, the sheet budget — fixed by the
+  merged ambience row above, never by touching the model.)
+- Spoiler sweep over the shipped files: clean.
+
+## The model's honesty
+
+jsdom proves the registry, the switching logic, the
+picker's states and the precedence of pick over default,
+mute over everything. It cannot hear a bed. Whether the
+retarget's loop-restart is felt as a seam under narration,
+whether the merged ambience row is thumb-kind at 360px,
+whether the deck's late-landing repaint is invisible on a
+real first visit, and — when Victor's files land — whether
+Pantano de Hither sounds like a marsh: a phone's to judge.
+Fingerprint rows 59–62 carry them.

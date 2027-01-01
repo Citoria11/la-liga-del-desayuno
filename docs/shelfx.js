@@ -8,7 +8,9 @@
    state if this file is missing — never a dead shelf. Everything
    below reads the shell's globals (S, LIB, LIBARC, WINGS, CAMP,
    app, view) through the shared script scope, and reaches the
-   shell's functions the lazy way, at event time. */
+   shell's functions the lazy way, at event time.
+   Phase 54 (Split Step 3) also moved the jukebox deck here;
+   index.html's deck doors delegate to it the same way. */
 'use strict';
 /* Phase 53: the bookcase's helpers — a book's kind (lore is the
    marked kind; everything else stands with the chronicles), its
@@ -238,10 +240,135 @@ function shelfxRender(){
 }
 
 
+/* Phase 54 (Split Step 3): the tavern's jukebox deck moved in
+   beside the shelf. index.html keeps the doors — deckHTML,
+   bindDeck, refreshDeck — which delegate to the shelfxDeckHTML /
+   shelfxBindDeck / shelfxRefreshDeck entry points below and stay
+   silent before this module lands. The deck's featured plaque
+   still derives from the shared #music / #amb state in the shell;
+   its ambience row now names the CURRENT bed set (Phase 54's
+   per-book ambience), not always the tavern's own. */
+let deckSel=0;
+function deckTracks(){
+  if(!CAMP) return [];
+  const st=CAMP.soundtrack||null;
+  const campName=(CAMP.nextSession&&CAMP.nextSession.campaign[S.lang])||'';
+  const rows=[];
+  if(st && st.campaignTheme) rows.push({src:st.campaignTheme.src, title:st.campaignTheme.title[S.lang], owner:campName, amb:false, glyph:'✦'});
+  rows.push({src:HOME_SRC, title:HOME_TITLE, owner:t().tavern, amb:false, glyph:'⌂'});
+  if(st) (st.characterThemes||[]).forEach(th=>{
+    const c=(CAMP.characters||[]).find(x=>x.id===th.character);
+    rows.push({src:th.src, title:th.title[S.lang], owner:charName(th.character), amb:false, portrait:c? c.portrait : null});
+  });
+  const feat=featuredBook();
+  if(feat && feat.soundtrack) feat.soundtrack.forEach(tr=>rows.push({src:tr.src, title:tr.title[S.lang], owner:feat.title[S.lang], amb:false, glyph:({feast:'❦', starhunt:'★', bavlorna:'☾'})[tr.id]||'✦'}));
+  const ac=ambCur();
+  rows.push({src:ambCurSrc(), title:ac.set.name[S.lang]||ac.set.name.es, owner:ac.book? ac.owner : t().forReading, amb:true, glyph:'∿'});
+  rows.push({src:FANFARE_SRC, title:FANFARE_TITLE, owner:t().fanfareOwner, amb:false, glyph:'⚑'});
+  return rows;
+}
+function shelfxDeckHTML(){
+  const rows=deckTracks();
+  if(!rows.some(r=>r.src)) return '';
+  const feat=rows[deckIndex()]||rows[0];
+  const teaser=feat? (feat.owner+' — '+feat.title) : '';
+  let h='<section class="ost deck" aria-label="'+esc(t().jukebox)+'">'
+    +'<div class="deck-home"><button class="btn primary" type="button" data-trackbtn data-track="'+esc(HOME_SRC)+'" data-label="♪ '+esc(t().homeMusic)+'">♪ '+esc(t().homeMusic)+' ▶</button>'
+    +'<span class="hero-music-t">'+esc(HOME_TITLE)+'</span></div>'
+    +'<div class="deck-main">'
+    +'<button type="button" class="deck-nav" data-deckprev aria-label="'+esc(t().deckPrev)+'">⏮</button>'
+    +'<button type="button" class="deck-play" data-deckplay aria-label="">▶</button>'
+    +'<div class="deck-info"><div class="deck-k"></div><div class="deck-t"></div><div class="deck-n"></div></div>'
+    +'<button type="button" class="deck-nav" data-decknext aria-label="'+esc(t().deckNext)+'">⏭</button>'
+    +'</div>'
+    +'<div class="deck-chips">'
+    +rows.map((r,i)=>{
+      const lbl=r.owner+' — '+r.title;
+      const inner=r.portrait? '<img src="'+esc(imgW(r.portrait))+'" alt="">' : '<span aria-hidden="true">'+r.glyph+'</span>';
+      const attrs=r.amb? 'data-ambchip' : 'data-track="'+esc(r.src||'')+'"';
+      return '<button type="button" class="dchip" data-deckchip="'+i+'" '+attrs+' aria-label="'+esc(lbl)+'" title="'+esc(lbl)+'"'+(r.src?'':' disabled')+'>'+inner+'<span class="vh">'+esc(lbl)+'</span></button>';
+    }).join('')
+    +'</div></section>';
+  return foldSecHTML('deck', t().jukebox, teaser, '<p class="secsub">'+esc(t().jukeboxSub)+'</p>'+h);
+}
+function deckIndex(){
+  const rows=deckTracks();
+  if(!rows.length) return 0;
+  /* The featured plaque follows the FOREGROUND (#music) first: since the
+     ambience became a bed on its own element, it can play under a track —
+     the track is what the deck features, and the ambience chip shows its
+     own on/playing state (see refreshDeck). Ambience alone → its row. */
+  if(curTrack){ const i=rows.findIndex(r=>!r.amb && !!r.src && r.src===curTrack); if(i>=0) return i; }
+  if(curAmb){ const i=rows.findIndex(r=>r.amb); if(i>=0) return i; }
+  return Math.max(0, Math.min(deckSel, rows.length-1));
+}
+function shelfxRefreshDeck(){
+  const deck=document.querySelector('.deck'); if(!deck) return;
+  const rows=deckTracks(); if(!rows.length) return;
+  const i=deckIndex(); deckSel=i;
+  const r=rows[i];
+  const playing=r.amb? (ambOn && !amb.paused) : (curTrack===r.src && !music.paused);
+  deck.querySelector('.deck-t').textContent=r.title;
+  deck.querySelector('.deck-k').textContent=r.owner;
+  deck.querySelector('.deck-n').textContent=(i+1)+' / '+rows.length;
+  const play=deck.querySelector('[data-deckplay]');
+  play.textContent=playing? '⏸':'▶';
+  play.setAttribute('aria-label', (playing? t().deckPause : t().deckPlay)+' · '+r.title);
+  deck.querySelectorAll('[data-deckchip]').forEach(ch=>{
+    const ci=parseInt(ch.getAttribute('data-deckchip'),10);
+    const isAmb=ci===rows.findIndex(r=>r.amb);
+    ch.classList.toggle('on', ci===i || (isAmb && ambOn));
+    ch.classList.toggle('playing', (ci===i && playing) || (isAmb && ambOn && !amb.paused));
+  });
+}
+function deckPlay(){
+  const rows=deckTracks(); const r=rows[deckIndex()];
+  if(!r || !r.src) return;
+  if(r.amb) ambienceTap(); else toggleTrack(r.src);
+  shelfxRefreshDeck();
+}
+function deckStep(d){
+  const rows=deckTracks(); const n=rows.length; if(!n) return;
+  let i=deckIndex();
+  for(let k=0;k<n;k++){ i=(i+d+n)%n; if(rows[i].src) break; }
+  deckSel=i;
+  const r=rows[i]; if(!r || !r.src) return;
+  if(r.amb){ unmuteForPlay(); if(!ambOn) toggleAmbience(); else engageAmbience(); }
+  else toggleTrack(r.src);
+  shelfxRefreshDeck();
+}
+function shelfxBindDeck(root){
+  const deck=(root||document).querySelector('.deck'); if(!deck) return;
+  const play=deck.querySelector('[data-deckplay]'); if(play) play.onclick=deckPlay;
+  const pv=deck.querySelector('[data-deckprev]'); if(pv) pv.onclick=()=>deckStep(-1);
+  const nx=deck.querySelector('[data-decknext]'); if(nx) nx.onclick=()=>deckStep(1);
+  deck.querySelectorAll('[data-deckchip]').forEach(ch=>{
+    ch.onclick=()=>{
+      const rows=deckTracks();
+      const i=parseInt(ch.getAttribute('data-deckchip'),10);
+      const r=rows[i];
+      if(!r || !r.src) return;
+      deckSel=i;
+      if(r.amb) ambienceTap(); else toggleTrack(r.src);
+      shelfxRefreshDeck();
+    };
+  });
+  shelfxRefreshDeck();
+}
+
+
 /* If the shell painted the shelf before this module arrived (a
    fully-cached data load can beat a deferred script), repaint it
    now that the real shelf exists — the door's fallback is a
    bridge, never a destination. */
 try{
   if(typeof curTab==='function' && curTab()==='libro' && view.name==='shelf' && typeof renderApp==='function') renderApp();
+}catch(e){}
+
+
+/* Phase 54: the same bridge for the deck — if Inicio painted
+   before this module arrived, repaint so the deck takes its
+   place beside the tavern. */
+try{
+  if(typeof curTab==='function' && curTab()==='inicio' && view.name!=='reader' && !document.querySelector('.deck') && shelfxDeckHTML() && typeof renderApp==='function') renderApp();
 }catch(e){}

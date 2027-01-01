@@ -915,6 +915,22 @@
  ],
  "changelog": [
   {
+   "v": 61,
+   "date": "2026-12-31",
+   "notes": {
+    "es": [
+     "La Guía de Prismeer trae sus propios ambientes en camino: «Pantano de Hither», «Luces del Carnaval» y «La Torre al anochecer». Ya aparecen en el selector de ambiente del lector, marcados «En camino» hasta que su música llegue.",
+     "Al abrir un libro, el ambiente se ajusta al suyo: cada libro podrá sonar a su propio lugar, y la lluvia de la taberna queda como el ambiente de siempre para los libros que no traen el suyo.",
+     "Si eliges un ambiente a mano en el lector, tu elección manda: ningún libro lo cambiará hasta que tú lo cambies."
+    ],
+    "en": [
+     "The Guide to Prismeer has its own ambiences on the way: “Hither Marsh”, “Carnival Lights” and “The Tower at Dusk”. They already appear in the reader’s ambience picker, marked “On its way” until their music arrives.",
+     "Opening a book now tunes the ambience to that book: each book can sound like its own place, and the tavern’s rain stays the ambience for books that bring none of their own.",
+     "If you pick an ambience yourself in the reader, your choice rules: no book will change it until you do."
+    ]
+   }
+  },
+  {
    "v": 60,
    "date": "2026-12-31",
    "notes": {

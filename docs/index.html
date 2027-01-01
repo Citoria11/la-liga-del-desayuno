@@ -876,6 +876,12 @@ html.lb-open, body.lb-open{overflow:hidden}
 .ambvol.on{opacity:1}
 .ambvol label{font-family:Cinzel,serif;font-size:.74rem;letter-spacing:.05em;color:var(--accent)}
 .ambvol input[type=range]{width:96px;accent-color:var(--gold)}
+/* Phase 54: the ambience picker — one row per set in the library. */
+.ambpick{display:flex;flex-direction:column;gap:6px}
+.ambrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left}
+.ambrow .ambrow-o{margin-left:auto;opacity:.65;font-size:.85em;white-space:nowrap}
+.ambrow .ambrow-c{font-size:.78em;border:1px solid currentColor;border-radius:99px;padding:0 6px;white-space:nowrap}
+.ambrow:disabled{opacity:.55;cursor:default}
 /* Phase 10: the narration volume slider moved OUT of the player bar
    into the reader-controls panel (see .ctlpanel .pvol above). */
 
@@ -1492,7 +1498,7 @@ const STR = {
       pollYours:'tu voto', pollVotesTxt:'votos', pollClosed:'Votación cerrada.', pollThanks:'¡Gracias por votar!',
       reactLabel:'Me encanta este capítulo', viewSheet:'Ver su hoja',
       heroTag:'Crónicas, audiolibros y las voces de nuestras sesiones.',
-      homeMusic:'Música de la taberna', ambience:'Ambiente',
+      homeMusic:'Música de la taberna', ambience:'Ambiente', ambSets:'Elige el ambiente',
       welcomeTitle:'Bienvenido a la taberna', welcomeSub:'Entra y siéntate junto al fuego: las crónicas y la música de la casa ya están servidas.',
       welcomeBack:'Qué bueno verte', welcomeBackSub:'La mesa te estaba esperando.',
       welcomeEnter:'Entrar', welcomeSwitch:'Cambiar', welcomeSkip:'Solo vengo de visita',
@@ -1686,7 +1692,7 @@ const STR = {
       pollYours:'your vote', pollVotesTxt:'votes', pollClosed:'Voting is closed.', pollThanks:'Thanks for voting!',
       reactLabel:'I love this chapter', viewSheet:'View sheet',
       heroTag:'Chronicles, audiobooks and the voices of our sessions.',
-      homeMusic:'Tavern music', ambience:'Ambience',
+      homeMusic:'Tavern music', ambience:'Ambience', ambSets:'Choose the ambience',
       welcomeTitle:'Welcome to the tavern', welcomeSub:'Come in and sit by the fire: the chronicles and the house music are already served.',
       welcomeBack:'Good to see you', welcomeBackSub:'The table was waiting for you.',
       welcomeEnter:'Come in', welcomeSwitch:'Switch', welcomeSkip:'Just visiting',
@@ -1804,7 +1810,7 @@ const STR = {
       spider:{spotlight:'Spotlight', combat:'Combat', heart:'Heart', chaos:'Chaos', solving:'Solving', mystery:'Mystery'}}
 };
 const KEY='liga-biblio-v1';
-let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false, speed:1,
+let S = {lang:'es', font:1, read:{}, listen:{}, readalong:true, raWord:true, raSent:false, ambOn:true, ambPick:null, identity:null, pts:{}, reacted:{}, pollVote:null, predVote:null, tab:'inicio', ambVol:0.6, bookVol:1, muted:false, speed:1,
   rfont:'serif', rlh:'n', rtheme:'pergamino', bookmarks:[], bmGone:{}, fv:{}, newsSeen:0, newsFold:null, folds:{}, lastVisit:null, pfold:null, ctlSecs:null, installOff:false, rate:'full', rateSet:false, finished:{}};
 let storedState=null;
 try{ const raw=localStorage.getItem(KEY); if(raw){ storedState=JSON.parse(raw); S=Object.assign(S, storedState); } }catch(e){}
@@ -1831,6 +1837,7 @@ if(S.volV!==2){
 }
 if(typeof S.bookVol!=='number' || !(S.bookVol>=0 && S.bookVol<=1.6)) S.bookVol=1.35;
 if(typeof S.ambVol!=='number' || !(S.ambVol>=0 && S.ambVol<=1)) S.ambVol=0.6;
+if(typeof S.ambPick!=='string') S.ambPick=null; /* Phase 54: a stored ambience pick is a set key or nothing */
 if(SPEED_RATES.indexOf(S.speed)<0) S.speed=1; /* Phase 26: a stored speed off the list falls back to 1× */
 S.muted=!!S.muted; /* Phase 12: the master mute rides the same state (see the mute block at the player) */
 /* Phase 16: the reader comfort pack + bookmarks ride the same state.
@@ -2180,6 +2187,67 @@ const HOME_SRC='music/home.mp3';        // tavern theme, played from the Inicio 
 const HOME_TITLE="The Tavern's Secret Path";
 const AMB_SRC='music/reading.mp3';      // reading ambience, looped from the reader's chapter bar
 const AMB_TITLE='Meditative Rain';
+/* Phase 54: ambience is per-book now. The library's sets are the
+   tavern bed (this one — the fallback, and La Torre's default,
+   since its package declares none) plus every set a book package
+   declares in its `ambience` field:
+   {default:'<setId>', sets:[{id, name:{es,en}, src, src64?, coming?}]}.
+   A set with coming:true (or no src) is a declared slot: the
+   picker shows it «En camino» and it can never be loaded; when
+   the file lands in the repo and the package flips the flag, the
+   slot lights up with no code change. S.ambPick is the reader's
+   own chosen set ('<bookId>:<setId>', or 'taberna'); while it
+   stands, no book default overrides it — the fold law, applied
+   to sound. A switch retargets #amb's src (the loop restarts);
+   the mix, the ducking and the mute rules are untouched. */
+let ambKey='taberna';   // the set the bed is currently aimed at
+let ambLoaded=AMB_SRC;  // the file actually loaded on #amb
+function ambSets(){
+  const out=[{key:'taberna', book:null, set:{id:'taberna', name:{es:AMB_TITLE, en:AMB_TITLE}, src:AMB_SRC}, owner:t().tavern}];
+  LIB.forEach(b=>{ const a=b.ambience; if(!a || !Array.isArray(a.sets)) return;
+    a.sets.forEach(s=>out.push({key:b.id+':'+s.id, book:b, set:s, owner:(b.title&&b.title[S.lang])||b.id})); });
+  return out;
+}
+function ambFind(key){ return ambSets().find(x=>x.key===key)||null; }
+function ambAvail(e){ return !!(e && e.set && e.set.src && !e.set.coming); }
+function ambFile(e){ return (rateMode()==='lite' && e.set.src64)? e.set.src64 : e.set.src; }
+function ambCur(){ const e=ambFind(ambKey); return ambAvail(e)? e : ambSets()[0]; }
+function ambCurSrc(){ return ambFile(ambCur()); }
+function ambSetCurrent(key){
+  const e=ambFind(key); if(!ambAvail(e)) return;
+  ambKey=key;
+  const f=ambFile(e);
+  if(f!==ambLoaded){ ambLoaded=f; amb.src=f; }
+  curAmb=ambOn? f : null;
+  refreshAmbienceButton(); refreshAmbPicker();
+}
+function applyBookAmbience(b){
+  if(S.ambPick){
+    if(ambAvail(ambFind(S.ambPick))) return;  /* the reader's pick stands */
+    S.ambPick=null; save();                    /* ...unless its set is gone */
+  }
+  let key='taberna';
+  if(b && b.ambience && b.ambience.default){
+    const k=b.id+':'+b.ambience.default, e=ambFind(k);
+    if(ambAvail(e)) key=k;
+  }
+  if(key!==ambKey) ambSetCurrent(key);
+}
+function pickAmbience(key){
+  const e=ambFind(key); if(!ambAvail(e)) return;
+  unmuteForPlay(); /* a pick is a play press, like the deck's bed tap */
+  S.ambPick=key;
+  if(!ambOn){ ambOn=true; S.ambOn=true; }
+  save();
+  ambSetCurrent(key);
+  engageAmbience();
+}
+function refreshAmbPicker(){
+  document.querySelectorAll('[data-ambset]').forEach(x=>{
+    const on=x.getAttribute('data-ambset')===ambKey;
+    x.classList.toggle('on', on); x.setAttribute('aria-checked', on? 'true':'false');
+  });
+}
 const FANFARE_SRC='music/fanfare.mp3';  // grade-unlock sting
 const FANFARE_TITLE='Victory Roll';
 function toggleTrack(src){
@@ -2267,7 +2335,7 @@ function toggleAmbience(){
        and engage the bed. */
     unmuteForPlay();
     if(!ambOn){ ambOn=true; S.ambOn=true; save(); }
-    curAmb=AMB_SRC;
+    curAmb=ambCurSrc();
     if(amb.paused){ const p=amb.play(); if(p && typeof p.catch==='function') p.catch(()=>{}); }
     applyAmbVolume();
     refreshAmbienceButton();
@@ -2276,7 +2344,7 @@ function toggleAmbience(){
   settleAutoHome();
   ambOn=!ambOn;
   S.ambOn=ambOn; save();
-  curAmb=ambOn? AMB_SRC : null;
+  curAmb=ambOn? ambCurSrc() : null;
   if(ambOn){
     const p=amb.play();
     if(p && typeof p.catch==='function') p.catch(()=>{ ambOn=false; S.ambOn=false; save(); curAmb=null; refreshAmbienceButton(); });
@@ -2289,7 +2357,7 @@ function toggleAmbience(){
 /* Phase 15: start the bed because an engagement point was reached (the reader opened, the narration started) and the preference is on. A rejected play() (no gesture yet) does NOT clear the preference — the bed starts at the next engagement point that carries a gesture. The master mute always wins. */
 function engageAmbience(){
   if(S.muted || !ambOn) return;
-  curAmb=AMB_SRC;
+  curAmb=ambCurSrc();
   if(amb.paused){
     const p=amb.play();
     if(p && typeof p.catch==='function') p.catch(()=>{});
@@ -2883,113 +2951,14 @@ function hearthHTML(){
     +'</div></div>';
   return h;
 }
-/* Jukebox deck (Phase 6): the 13 tracks as ONE featured plaque + a chip row. The featured track is DERIVED from the shared #music state (curTrack / curAmb) — the one source every surface syncs through refreshTrackButtons / refreshAmbienceButton. Prev/next step the shipped order, wrapping. --- */
-let deckSel=0;
-function deckTracks(){
-  if(!CAMP) return [];
-  const st=CAMP.soundtrack||null;
-  const campName=(CAMP.nextSession&&CAMP.nextSession.campaign[S.lang])||'';
-  const rows=[];
-  if(st && st.campaignTheme) rows.push({src:st.campaignTheme.src, title:st.campaignTheme.title[S.lang], owner:campName, amb:false, glyph:'✦'});
-  rows.push({src:HOME_SRC, title:HOME_TITLE, owner:t().tavern, amb:false, glyph:'⌂'});
-  if(st) (st.characterThemes||[]).forEach(th=>{
-    const c=(CAMP.characters||[]).find(x=>x.id===th.character);
-    rows.push({src:th.src, title:th.title[S.lang], owner:charName(th.character), amb:false, portrait:c? c.portrait : null});
-  });
-  const feat=featuredBook();
-  if(feat && feat.soundtrack) feat.soundtrack.forEach(tr=>rows.push({src:tr.src, title:tr.title[S.lang], owner:feat.title[S.lang], amb:false, glyph:({feast:'❦', starhunt:'★', bavlorna:'☾'})[tr.id]||'✦'}));
-  rows.push({src:AMB_SRC, title:AMB_TITLE, owner:t().forReading, amb:true, glyph:'∿'});
-  rows.push({src:FANFARE_SRC, title:FANFARE_TITLE, owner:t().fanfareOwner, amb:false, glyph:'⚑'});
-  return rows;
-}
-function deckHTML(){
-  const rows=deckTracks();
-  if(!rows.some(r=>r.src)) return '';
-  const feat=rows[deckIndex()]||rows[0];
-  const teaser=feat? (feat.owner+' — '+feat.title) : '';
-  let h='<section class="ost deck" aria-label="'+esc(t().jukebox)+'">'
-    +'<div class="deck-home"><button class="btn primary" type="button" data-trackbtn data-track="'+esc(HOME_SRC)+'" data-label="♪ '+esc(t().homeMusic)+'">♪ '+esc(t().homeMusic)+' ▶</button>'
-    +'<span class="hero-music-t">'+esc(HOME_TITLE)+'</span></div>'
-    +'<div class="deck-main">'
-    +'<button type="button" class="deck-nav" data-deckprev aria-label="'+esc(t().deckPrev)+'">⏮</button>'
-    +'<button type="button" class="deck-play" data-deckplay aria-label="">▶</button>'
-    +'<div class="deck-info"><div class="deck-k"></div><div class="deck-t"></div><div class="deck-n"></div></div>'
-    +'<button type="button" class="deck-nav" data-decknext aria-label="'+esc(t().deckNext)+'">⏭</button>'
-    +'</div>'
-    +'<div class="deck-chips">'
-    +rows.map((r,i)=>{
-      const lbl=r.owner+' — '+r.title;
-      const inner=r.portrait? '<img src="'+esc(imgW(r.portrait))+'" alt="">' : '<span aria-hidden="true">'+r.glyph+'</span>';
-      const attrs=r.amb? 'data-ambchip' : 'data-track="'+esc(r.src||'')+'"';
-      return '<button type="button" class="dchip" data-deckchip="'+i+'" '+attrs+' aria-label="'+esc(lbl)+'" title="'+esc(lbl)+'"'+(r.src?'':' disabled')+'>'+inner+'<span class="vh">'+esc(lbl)+'</span></button>';
-    }).join('')
-    +'</div></section>';
-  return foldSecHTML('deck', t().jukebox, teaser, '<p class="secsub">'+esc(t().jukeboxSub)+'</p>'+h);
-}
-function deckIndex(){
-  const rows=deckTracks();
-  if(!rows.length) return 0;
-  /* The featured plaque follows the FOREGROUND (#music) first: since the
-     ambience became a bed on its own element, it can play under a track —
-     the track is what the deck features, and the ambience chip shows its
-     own on/playing state (see refreshDeck). Ambience alone → its row. */
-  if(curTrack){ const i=rows.findIndex(r=>!r.amb && !!r.src && r.src===curTrack); if(i>=0) return i; }
-  if(curAmb){ const i=rows.findIndex(r=>r.amb); if(i>=0) return i; }
-  return Math.max(0, Math.min(deckSel, rows.length-1));
-}
-function refreshDeck(){
-  const deck=document.querySelector('.deck'); if(!deck) return;
-  const rows=deckTracks(); if(!rows.length) return;
-  const i=deckIndex(); deckSel=i;
-  const r=rows[i];
-  const playing=r.amb? (ambOn && !amb.paused) : (curTrack===r.src && !music.paused);
-  deck.querySelector('.deck-t').textContent=r.title;
-  deck.querySelector('.deck-k').textContent=r.owner;
-  deck.querySelector('.deck-n').textContent=(i+1)+' / '+rows.length;
-  const play=deck.querySelector('[data-deckplay]');
-  play.textContent=playing? '⏸':'▶';
-  play.setAttribute('aria-label', (playing? t().deckPause : t().deckPlay)+' · '+r.title);
-  deck.querySelectorAll('[data-deckchip]').forEach(ch=>{
-    const ci=parseInt(ch.getAttribute('data-deckchip'),10);
-    const isAmb=ci===rows.findIndex(r=>r.amb);
-    ch.classList.toggle('on', ci===i || (isAmb && ambOn));
-    ch.classList.toggle('playing', (ci===i && playing) || (isAmb && ambOn && !amb.paused));
-  });
-}
-function deckPlay(){
-  const rows=deckTracks(); const r=rows[deckIndex()];
-  if(!r || !r.src) return;
-  if(r.amb) ambienceTap(); else toggleTrack(r.src);
-  refreshDeck();
-}
-function deckStep(d){
-  const rows=deckTracks(); const n=rows.length; if(!n) return;
-  let i=deckIndex();
-  for(let k=0;k<n;k++){ i=(i+d+n)%n; if(rows[i].src) break; }
-  deckSel=i;
-  const r=rows[i]; if(!r || !r.src) return;
-  if(r.amb){ unmuteForPlay(); if(!ambOn) toggleAmbience(); else engageAmbience(); }
-  else toggleTrack(r.src);
-  refreshDeck();
-}
-function bindDeck(root){
-  const deck=(root||document).querySelector('.deck'); if(!deck) return;
-  const play=deck.querySelector('[data-deckplay]'); if(play) play.onclick=deckPlay;
-  const pv=deck.querySelector('[data-deckprev]'); if(pv) pv.onclick=()=>deckStep(-1);
-  const nx=deck.querySelector('[data-decknext]'); if(nx) nx.onclick=()=>deckStep(1);
-  deck.querySelectorAll('[data-deckchip]').forEach(ch=>{
-    ch.onclick=()=>{
-      const rows=deckTracks();
-      const i=parseInt(ch.getAttribute('data-deckchip'),10);
-      const r=rows[i];
-      if(!r || !r.src) return;
-      deckSel=i;
-      if(r.amb) ambienceTap(); else toggleTrack(r.src);
-      refreshDeck();
-    };
-  });
-  refreshDeck();
-}
+/* Phase 54 (Split Step 3): the jukebox deck lives in shelfx.js
+   now — these doors delegate when the module has landed and stay
+   silent before it, exactly as renderShelf's door does. If Inicio
+   painted first, shelfx repaints it when it arrives (its tail
+   hook), so the deck is a bridge, never a destination. */
+function refreshDeck(){ if(typeof shelfxRefreshDeck==='function') shelfxRefreshDeck(); }
+function deckHTML(){ return typeof shelfxDeckHTML==='function'? shelfxDeckHTML() : ''; }
+function bindDeck(root){ if(typeof shelfxBindDeck==='function') shelfxBindDeck(root); }
 /* Tavern diorama v2 (Phase 10): code-drawn stage, palette-map
    sprites at ×2, no image assets. Two posts per character, a
    tiny state machine (never more than two walking). Every
@@ -4436,9 +4405,19 @@ function ctlFill(b, ch){
        lives with the sound controls now (it lived at the foot
        of Lectura, folded away, and read as hidden). The binding
        in ctlFill's tail is untouched; only the rows' home
-       changed. */
-    +'<div class="ctlrow"><button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button></div>'
-    +'<div class="ctlrow"><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
+       changed. Phase 54: the pair shares ONE row — the room the
+       ambience picker below stands in (test33's sheet budget is
+       a real budget: the panel must fit at first paint). */
+    +'<div class="ctlrow"><button class="btn" id="ambToggle" type="button">♪ '+esc(t().ambience)+' ▶</button><span class="ambvol" id="ambVolWrap"><label for="ambVol">'+esc(t().ambVolLabel)+'</label><input type="range" id="ambVol" min="0" max="100" step="1" value="'+Math.round(S.ambVol*100)+'" disabled></span></div>'
+    /* Phase 54: the ambience picker — every set in the library
+       (the tavern bed + each book's declared sets, labelled by
+       their book); a declared-but-empty slot stands disabled with
+       its «En camino» tag, never a dead play button. */
+    +'<div class="ctlgroup">'+esc(t().ambSets)+'</div>'
+    +'<div class="ctlrow"><div class="ambpick" role="radiogroup" aria-label="'+esc(t().ambSets)+'">'
+    + ambSets().map(e=>{ const dis=!ambAvail(e), on=e.key===ambKey;
+        return '<button type="button" class="btn ambrow'+(on?' on':'')+'" data-ambset="'+esc(e.key)+'" role="radio" aria-checked="'+(on?'true':'false')+'"'+(dis?' disabled':'')+'><span>'+esc(e.set.name[S.lang]||e.set.name.es)+'</span><span class="ambrow-o">'+esc(e.owner)+'</span>'+(dis? '<span class="ambrow-c">'+esc(t().soonTag)+'</span>' : '')+'</button>'; }).join('')
+    +'</div></div>'
     +'</div></div>'
     + ctlSecHead('reading', t().reading)
     +'<div class="ctlrow raset"><span class="ralabel">🎧 '+esc(t().readalong)+'</span><div class="ratoggles">'
@@ -4533,6 +4512,8 @@ function ctlFill(b, ch){
   };
   const ambB=document.getElementById('ambToggle');
   ambB.onclick=()=>toggleAmbience();
+  ctlPanel.querySelectorAll('[data-ambset]').forEach(x=>x.onclick=()=>pickAmbience(x.getAttribute('data-ambset')));
+  refreshAmbPicker();
   const ambV=document.getElementById('ambVol');
   if(ambV) ambV.addEventListener('input', ()=>{ S.ambVol=(parseInt(ambV.value,10)||0)/100; save(); applyAmbVolume(); });
   const pV=document.getElementById('pVol');
@@ -5385,6 +5366,7 @@ function renderReader(bookId, scrollTop){
      fill it for this chapter and show the orb — collapsed. */
   ctlFill(b, ch);
   ctlShow(b.id); /* Phase 20: the show consults the panel's standing wish for THIS book */
+  applyBookAmbience(b); /* Phase 54: opening a book aims the bed at the book's own default (a manual pick outranks it; the mute and the preference still rule) */
   engageAmbience(); /* Phase 15: opening the reader is an engagement point for the bed (preference permitting) */
   raCur=-1;
   /* Phase 11: (re)build the read-along for this chapter — kicks the
@@ -6520,6 +6502,14 @@ window.__p53Test={
   cat:()=>Object.assign({}, CAT),
   serial:(id)=>{ const b=findBook(id); return b? {serial:isSerial(b), rel:relChaps(b).length, total:(b.chapters[S.lang]||[]).length} : null; },
   finDone:(id)=>{ const b=findBook(id); return b? finDone(b) : null; }
+};
+window.__p54Test={
+  sets:()=>ambSets().map(e=>({key:e.key, src:e.set.src||null, coming:!ambAvail(e), owner:e.owner, name:e.set.name})),
+  key:()=>ambKey, curSrc:()=>ambCurSrc(), loaded:()=>ambLoaded,
+  pick:()=>S.ambPick, ambOn:()=>ambOn,
+  apply:(id)=>{ const b=findBook(id); if(b) applyBookAmbience(b); },
+  choose:(k)=>pickAmbience(k),
+  setPick:(v)=>{ S.ambPick=v; save(); }
 };
 
 audio.addEventListener('ended', ()=>{
@@ -8917,7 +8907,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
 });
 
 /* Phase 15 (Part B): the shell updates ITSELF — the page checks version.json (cache:'no-store', never SW-cached) against the baked-in version, on load and on every return to the tab. Server newer: reload ONCE; the loop guard is a sessionStorage flag keyed to the target version. Offline or failed check: silence. */
-const SHELL_VERSION=60;
+const SHELL_VERSION=61;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

@@ -915,6 +915,24 @@
  ],
  "changelog": [
   {
+   "v": 60,
+   "date": "2026-12-31",
+   "notes": {
+    "es": [
+     "La primera entrega de «La Guía de Prismeer» ya suena y se ve completa: el audiolibro del Prólogo y del Capítulo Uno se escucha en la biblioteca, con su lectura acompañada, y las portadas del libro ya lucen en el estante.",
+     "El muro de citas muestra por fin las ilustraciones de las nueve líneas de Tinsel, y su voz nueva de la Guía se puede oír en La partida.",
+     "Los capítulos Dos a Cinco siguen «En camino» en el índice de la Guía; se abrirán entrega a entrega, como estaba anunciado.",
+     "La presentación oficial de la Guía sigue siendo este domingo, en la mesa: lo de hoy fue solo darle voz e imagen a lo que ya estaba en el estante."
+    ],
+    "en": [
+     "The first installment of “The Guide to Prismeer” now sounds and looks complete: the Prologue and Chapter One audiobook plays in the library, with its read-along, and the book’s covers now show on the shelf.",
+     "The quote wall finally shows the illustrations for Tinsel’s nine new lines, and his new voice line from the Guide can be heard in The Game.",
+     "Chapters Two through Five are still “On the way” in the Guide’s index; they will open installment by installment, as announced.",
+     "The Guide’s official presentation is still this Sunday, at the table: tonight only gave voice and pictures to what was already on the shelf."
+    ]
+   }
+  },
+  {
    "v": 59,
    "date": "2026-12-31",
    "notes": {

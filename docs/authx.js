@@ -10,7 +10,7 @@
    harness/stamp-version.js from version.json, never by hand.
    If this file fails to load, signInMethodsSafe() degrades
    both surfaces to the honest "connecting" state. */
-const AUTHX_SHELL=59;
+const AUTHX_SHELL=60;
 /* Google Identity Services web client ID — a public identifier
    (it names the app to Google; it is not a secret), read from
    the Firebase console for project la-liga-del-desayuno. */

@@ -10122,3 +10122,119 @@ synthesis.
   Fingerprint rows 80–82 owe the real-phone pass: Hour Four
   in English (render/language-switch landing), EN playback
   end to end, EN read-along at 1.25×.
+
+# Shell 71 — The reader's feet, the Guide's numbers, a narration that recovers (2027-01-01)
+
+Three audited defects and one cosmetic ruling of Victor's
+("cosmetics are important too"), all chased the same evening
+the audit landed. The La Torre ch.5 Listen Together stop was
+the headline; its files proved byte-perfect, so the fixes aim
+at the mechanisms the audit actually confirmed.
+
+## The change, exactly
+
+- **Reader navigation (docs/index.html).** The `bkChap`
+  dropdown keyed `disabled` + the «· En camino» tag on
+  `x.soon`, a key no package uses — unreleased chapters stood
+  selectable and unlabelled. It now uses the app's own
+  `chSoon()` (the `coming` key every package carries), the
+  same predicate the chapter map already used. `bkPrev`/
+  `bkNext` stepped ±1 with no guard, walking readers onto
+  «En camino» placeholders one press at a time (from Carnival
+  Hora Uno: three Next presses to reach the live Hora Cuatro).
+  They now step to the nearest released chapter in that
+  direction (`pRel`/`nRel`, computed in renderReader) and
+  vanish at the released range's ends — the map's rule,
+  everywhere.
+- **The stall watchdog (docs/shelfx.js — Split Step 5).**
+  `#audio` had an `error` handler and an `ended` handler but
+  nothing for a mid-stream hang, the class that fires
+  neither: playback froze forever, and a Listen Together host
+  kept publishing the frozen position, freezing the room with
+  it. The watchdog ticks every 2 s; while the element plays
+  over a loaded segment, a currentTime unmoved for 7 s
+  re-runs the source walk (`applySource`) at the frozen
+  position, advancing the attempt exactly as the error
+  handler does (chain exhausted → restart from the top;
+  doors marked down are stepped over inside applySource).
+  At most 3 consecutive recoveries per segment; progress,
+  pause, end, or a segment change re-arms it. LT's position
+  helpers (`ltAtMs`, `ltRoomLink`) moved here with it —
+  index.html stands at its pin, so the new weight lives in
+  shelfx (534,888 B against the 535,000 pin).
+- **Listen Together clamp (index.html + shelfx.js).**
+  `ltExpected` was never clamped: an overshooting snapshot
+  could seek a guest past the segment's end — `ended`, a
+  local advance, then the next snapshot dragged it back.
+  `ltClamp` (shelfx) now bounds the target to the segment's
+  declared duration in both the apply path and the drift
+  tick.
+- **Guía header numbering (index.html, display only).** The
+  Guide counts its Prólogo as chapter 1, so «Capítulo Uno»
+  wore "Capítulo 2 de 6". The header now agrees with the
+  titles: a chapter whose title opens with «Prólogo» /
+  "Prologue" stands unnumbered, and content chapters carry
+  their own number over the content count («Capítulo Uno» →
+  "Capítulo 1 de 5"; "Chapter One" → "Chapter 1 of 5").
+  Books without a prologue render byte-identically to
+  before. No data was renumbered — packages, segments, and
+  read-along keys are untouched.
+- **La Torre segment titles (docs/la-torre.book.json).**
+  The ES segment titles for chapters 4–6 had dropped their
+  chapter prefixes («Una torre de amigos», «La caza de la
+  estrella», «Nadie come solo») while ch. 1–3 and all EN
+  titles carry the full form. Normalized to the package's
+  own chapter titles, copied programmatically from the
+  chapters array; the structural diff against the pre-change
+  package is exactly the three `/segments/es[3..5]/title`
+  leaves. `library.json` was regenerated with the house
+  derivation script and came back **byte-identical** —
+  segment titles are not part of the summary contract, so
+  the library file does not ride in this push.
+- Version trio stamped 70 → 71; changelog v71 prepended,
+  bilingual (changelog law). New suite: harness/test57.js
+  (39 checks — navigation over the Carnival gap, the
+  dropdown's disabled state, the Guide's header in both
+  languages, the clamp through apply + drift, the
+  watchdog's arm/recover/cap/re-arm cycle).
+
+## Verification
+
+- Rig: **1,846 pass / 0 fail across 28 suites**, runs
+  identical, size pin OK — on the final tree.
+- Spoiler sweep over every changed text surface: zero hits.
+- Pushes: content `38de6e0` (shelfx.js, la-torre.book.json,
+  campaign.json, harness/test57.js), stamp trio `6e7d191`
+  (version.json + the three faces; the version.json push
+  fired the Firebase mirror).
+- deploy-verify 71: **Firebase Hosting live after 112 s,
+  GitHub Pages after 173 s — BOTH DOORS LIVE at shell 71.**
+- Served bytes, checked on BOTH doors after the doors
+  settled: 13/13 — SHELL_VERSION=71, the dropdown's chSoon
+  fix, the pRel/nRel stepping, the prologue header rule,
+  both ltClamp call sites, the rate-free ltState region,
+  shelfx carrying ltClamp + the watchdog + the moved LT
+  helpers, La Torre's three restored ES segment titles, and
+  the bilingual v71 changelog head.
+
+## The phase's honesty
+
+- **The audit's host-rate proposal was weighed and NOT
+  adopted.** Phase 26 pinned the opposite design — the room
+  publishes rate-free, "the choice is this device's alone" —
+  and test40's R23 sweeps the ltState/ltPublish source for
+  the word. The pin guards a deliberate principle (a guest's
+  speed is the guest's own; the host's must not steer the
+  room), and host-rate projection would make a 1× guest's
+  target unreachable against a 1.25× host, inviting the
+  very hard-seek churn this shell removes. The audit's
+  confirmed mechanisms — the freeze (no stall recovery) and
+  the tail overshoot (no clamp) — are both fixed; the
+  rate question is recorded here for Victor to overrule
+  if he wants the room to follow the host's speed.
+- The rig proves shapes and state machines, not ears.
+  Fingerprint rows 83–86 owe the real-device pass: the
+  reader's feet and dropdown on a phone, the Guide's
+  header in both languages, and the two-phone Listen
+  Together repro of La Torre EN ch.5 (host + guest,
+  Firebase door) that closes the original report.

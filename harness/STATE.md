@@ -5,8 +5,45 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 70**. The number lives ONLY in `version.json`;
+- **Shell 71**. The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Shell 71 (the reader's feet, the Guide's numbers, a
+  narration that recovers):** three audited fixes + one
+  cosmetic ruling. (1) Reader navigation follows the map's
+  rule: the `bkChap` dropdown disables + tags unreleased
+  chapters via `chSoon()` (it keyed on a `soon` key no
+  package uses), and `bkPrev`/`bkNext` step to the nearest
+  RELEASED chapter, vanishing at the released range's ends.
+  (2) The stall watchdog (Split Step 5 — the narration
+  resilience kit lives in shelfx.js with LT's moved helpers
+  `ltAtMs`/`ltRoomLink` and the new `ltClamp`): a mid-stream
+  hang fires neither `error` nor `ended`, so a 2 s tick
+  watches for 7 s without progress while playing and
+  re-runs the source walk at the frozen position, ≤3
+  consecutive recoveries per segment — an LT host no longer
+  freezes its room. Guests' targets are clamped to the
+  segment's declared duration in apply + drift (no more
+  seek-past-the-end churn). The audit's host-rate proposal
+  was NOT adopted: Phase 26 pinned the room rate-free
+  (test40 R23) — each device's speed is its own; see
+  BUILD-NOTES shell 71 for the reasoning Victor may
+  overrule. (3) Guía header numbering is display-only: a
+  «Prólogo»/"Prologue" chapter stands unnumbered, content
+  chapters carry their own number over the content count
+  («Capítulo 1 de 5» / "Chapter 1 of 5"); prologue-less
+  books render as before; no data renumbered. Plus La
+  Torre's ES segment titles for ch. 4–6 restored to the
+  package's full chapter titles (structural diff: exactly
+  three title leaves; library.json regenerated
+  byte-identical — titles are outside the summary
+  contract). index.html 534,888 B (pin 535,000). Rig
+  1,846/0 across 28 suites (new: test57, 39 checks).
+  Pushes: content `38de6e0`, stamp `6e7d191`;
+  deploy-verify 71 — Firebase 112 s, GitHub 173 s, both
+  doors live, 13/13 served checks on both doors.
+  Fingerprint rows 83–86 owe the real-device pass (reader
+  feet + dropdown, Guía header ES/EN, the two-phone LT
+  repro of La Torre EN ch.5).
 - **Shell 70 (Carnival Stories — Hour Four in English):**
   `chapters.en[3]` live ("Hour Four — The Snail Race", 28
   paragraphs via the house converter), `segments.en` gains

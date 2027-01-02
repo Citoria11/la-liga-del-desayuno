@@ -5,8 +5,29 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 71**. The number lives ONLY in `version.json`;
+- **Shell 72**. The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Shell 72 (rooms follow the host's speed):** Victor's
+  ruling of 2027-01-01, reversing Phase 26's rate-free room
+  that shell 71 preserved. The host publishes its playback
+  rate in the room state (`ltState`/`ltPublish`); a synced
+  guest plays at it, projects with it (`ltExpected`), and
+  drifts around it (`ltBase`, shelfx — beside the Phase 57
+  kit: `ltRateOf` validates the published rate against
+  SPEED_RATES; an absent/off-list rate reads as 1×).
+  Stepping out, the room ending, and leaving each restore
+  the listener's own speed; a guest's stored S.speed is
+  never written by the room. Shell 71's watchdog + clamp
+  stand. test40's R23 was rewritten to assert the new rule
+  (R23b keeps the data-rate protection: the room never
+  hears about Calidad/Ligera); test57's L7 asserts it too;
+  new suite test58 (26 checks). Rig 1,873/0 across 29
+  suites; index.html 534,976 B (pin 535,000). Pushes:
+  content `f595b7b`, stamp `ba15318`; deploy-verify 72 —
+  Firebase 111 s, GitHub 173 s, both doors live, 11/11
+  served checks on both doors. Fingerprint row 87 owes
+  the two-device pass (host at 1.25× + guest: follows,
+  follows a change, restores on leave).
 - **Shell 71 (the reader's feet, the Guide's numbers, a
   narration that recovers):** three audited fixes + one
   cosmetic ruling. (1) Reader navigation follows the map's

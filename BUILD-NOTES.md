@@ -10238,3 +10238,92 @@ at the mechanisms the audit actually confirmed.
   header in both languages, and the two-phone Listen
   Together repro of La Torre EN ch.5 (host + guest,
   Firebase door) that closes the original report.
+
+# Shell 72 — Rooms follow the host's speed (2027-01-01)
+
+Victor's ruling, given the same evening shell 71 shipped:
+"Rooms follow the host speed when listening together." A
+deliberate reversal of Phase 26's rate-free room, which
+shell 71 had weighed and preserved. This shell implements
+the ruling in full; nothing else changes.
+
+## The change, exactly
+
+- **The host publishes its rate (docs/index.html).**
+  `ltState` now carries `rate:speedBase()` — the host's own
+  chosen listening speed — and `ltPublish` writes it into
+  the room doc beside pos/playing. A host that changes
+  speed mid-session republishes on its next heartbeat or
+  hook, and the new rate rides along.
+- **Guests follow (index.html + docs/shelfx.js).**
+  `ltRateOf` (shelfx) reads a room doc's rate and validates
+  it against the house list (SPEED_RATES); an off-list or
+  absent rate reads as 1×, the rate the old projection
+  silently assumed — so a pre-72 room doc still behaves the
+  way it always did. `ltApplyRoom` sets the guest's element
+  to the host's rate on every playing snapshot (after
+  loadSegment's own stamp, so the room wins); `ltExpected`
+  projects forward at the host's rate; `ltDriftTick` works
+  around `ltBase()` (shelfx) — a synced guest's base is the
+  host's rate, so the ±5% nudges and the settled rate orbit
+  the host's speed, not the guest's.
+- **The exits restore, as they always have.** `ltBase`
+  falls back to the listener's own speedBase() for the
+  host, a solo listener, and a stepped-out guest; stepping
+  out to play solo restores the element at the press, the
+  room ending restores it at ltGuestClosed, and leaving
+  restores it at ltTeardown (Phase 26's seam, kept). A
+  guest's stored S.speed is never written by the room —
+  following is not choosing.
+- **Shell 71's fixes stand untouched:** the stall watchdog
+  and the ltClamp bound on guest targets (test58's C block
+  re-proves the clamp with a host rate in play).
+- **The pins were reversed on the record, not deleted.**
+  test40's R23 — born as the data-rate sweep, read since
+  Phase 57 as the rate-free room's guard — now asserts the
+  NEW rule (ltState publishes the host's playback rate,
+  ltPublish carries it) and keeps its original protection
+  as R23b (the room still never hears about the DATA rate:
+  Calidad/Ligera stays this device's alone; the LT source
+  never touches S.rate). test57's L7 asserts the room
+  carries the host's rate, with the reversal noted in its
+  comment. New suite: harness/test58.js (26 checks — the
+  publish, the validation, the follow, the restores, the
+  clamp).
+- Version trio stamped 71 → 72; changelog v72 prepended,
+  bilingual (changelog law). index.html 534,976 B against
+  the 535,000 pin — the LT edits were paid for by trimming
+  two Phase comments in place; the new weight (ltRateOf /
+  ltBase) lives in shelfx.js with the rest of the Phase 57
+  kit.
+
+## Verification
+
+- Rig: **1,873 pass / 0 fail across 29 suites**, runs
+  identical, size pin OK — on the final tree.
+- Spoiler sweep over every changed text surface: zero hits.
+- Pushes: content `f595b7b` (shelfx.js, campaign.json,
+  harness/test40.js, harness/test57.js, harness/test58.js),
+  stamp trio `ba15318` (version.json + the three faces; the
+  version.json push fired the Firebase mirror).
+- deploy-verify 72: **Firebase Hosting live after 111 s,
+  GitHub Pages after 173 s — BOTH DOORS LIVE at shell 72.**
+- Served bytes, checked on BOTH doors after the doors
+  settled: 11/11 — SHELL_VERSION=72, ltState's
+  rate:speedBase(), ltPublish's rate:st.rate, the ltRateOf
+  projection + apply seams, the ltBase() drift base,
+  shelfx carrying ltRateOf + ltBase + the __p58Test hooks,
+  and the bilingual v72 changelog head.
+
+## The phase's honesty
+
+- The rig proves the state machine, not two phones. The
+  owed real-device check stands in the fingerprint ledger
+  (row 87): host at 1.25× + one guest on a second device —
+  the guest follows the host's speed, follows a mid-session
+  change, and returns to its own speed on leaving.
+- A room hosted by a not-yet-updated shell (71 or older)
+  publishes no rate; a shell-72 guest in such a room reads
+  it as 1× — the old behavior — until the host's app
+  updates. Rooms are minutes long; the mixed fleet heals
+  itself.

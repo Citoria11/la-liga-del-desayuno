@@ -5,8 +5,22 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 67**. The number lives ONLY in `version.json`;
+- **Shell 68**. The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Shell 68 (Carnival Stories — Hour One in English):**
+  the English side of Carnival Stories opens: `chapters.en[0]`
+  live (80 paragraphs via the house converter), `segments.en`
+  gains the Chronicler's 965 s master (`carnival-stories-hour-01.mp3`)
+  + its Ligera twin, the per-book read-along gains its `en`
+  section (paragraph 99.79%, word-level 97.55% base int8),
+  the library summary regenerated from the package
+  (`chaps.en[0]` 1→0, `segs.en` [[1,0,965]]), changelog v68.
+  ES byte-identical throughout. The flip pushed in two halves:
+  content first (commit `e924383`, verified on the GitHub
+  door), then the `version.json` stamp — the Firebase mirror's
+  only trigger — in the completion push with these records,
+  after its first attempt met an expired approval card.
+  Fingerprint rows 74–76 owe the real-phone EN pass.
 - **Shell 67 (Phase 56 — lazy loading):** the boot carries
   the shelf only. library.json entries carry a SUMMARY of
   their book (title, subtitle, cover, coverUrl, `chaps`

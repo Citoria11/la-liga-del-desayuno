@@ -9911,3 +9911,66 @@ as ever).
   two-window room through a stub (rooms need Firestore; the
   harness's fake covers the apply path only as far as it ever
   has).
+
+# Shell 68 — Carnival Stories: Hour One opens in English (2027-01-01)
+
+Victor approved the English flip of Hora 1 minutes after receiving
+the EN producer copy (08:00). The EN production mirrors the sealed
+ES v3 beat for beat and passed its own fresh-editor gate (SHIP);
+the Chronicler's EN master carries word-for-word script
+provenance (2,311 == 2,311 body words), verified before synthesis.
+
+## The change, exactly
+
+- `docs/carnival-stories.book.json`: `chapters.en[0]` live —
+  «The Free Flower», 80 paragraphs of HTML via the byte-verified
+  house converter from the EN final; `segments.en` gains its
+  first entry (chapter 1, 965 s, `carnival-stories-hour-01.mp3`).
+  ES chapters and segments byte-identical to shell 67's package
+  (structural diff, verified); EN hours 2–7 stand `coming:true`.
+- `docs/readalong/carnival-stories.json`: the `es` section
+  byte-identical; a new `en` section lands (ch. "1" paragraph
+  timings, char-proportion-v1: 2,322/2,327 script words matched,
+  99.79% — only the spoken announcement unmatched, by design).
+- `docs/readalong-words/carnival-stories-en-1.json`: word-level,
+  faster-whisper base int8, beam 1: 97.55% directly matched,
+  monotonic, 80/80 paragraphs (55,440 B).
+- Binaries (browser leg, in the repo before the content push,
+  commit `d569dc2`): `carnival-stories-hour-01.mp3`
+  (15,462,500 B, md5-identical to the producer master) + its
+  Ligera twin (7,722,351 B, 64 kbps mono 24 kHz).
+- `docs/library.json`: the Carnival summary regenerated from the
+  package by the derivation script — `chaps.en[0]` 1→0,
+  `segs.en` [] → [[1,0,965]]; the carnival entry is the only one
+  that changed (field-by-field proof).
+- Version trio stamped 67 → 68; changelog v68 prepended,
+  bilingual (changelog law).
+
+## Verification
+
+- Rig: **1,807 pass / 0 fail across 27 suites, twice,
+  identical; size pin OK** (index.html 534,910 B).
+- Spoiler sweep over every new text surface: zero hits.
+- Content push verified on the GitHub door minutes after it
+  landed (EN ch. 1 HTML present, EN segment serving at exactly
+  15,462,500 B, ES segment untouched at 15,619,172 B).
+- Door verification for the stamp (deploy-verify 68) runs with
+  the completion push; results live in the shell-68 report and
+  the sync record (entry 77).
+
+## The phase's honesty
+
+- **The flip landed in two pushes, hours apart.** The content
+  push (`e924383`) went first; the separate `version.json`
+  stamp push — the only trigger of the Firebase mirror — met
+  an expired approval card and waited for Victor's tap. In the
+  interval the GitHub door served shell-68 content under a 67
+  stamp (data files fetch fresh, so Hour One was already
+  readable in English there), while the Firebase door stood
+  whole at 67: the mirror never fires without the stamp, by
+  design, so no door ever served a torn state. The stamp and
+  these records land together in the completion push.
+- The rig proves the flip's shape, not the listening.
+  Fingerprint rows 74–76 owe the real-phone pass: Hour One in
+  English on the shelf, EN playback end to end, EN read-along
+  at 1.25×.

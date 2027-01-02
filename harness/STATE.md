@@ -5,8 +5,42 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 68**. The number lives ONLY in `version.json`;
+- **Shell 70**. The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Shell 70 (Carnival Stories — Hour Four in English):**
+  `chapters.en[3]` live ("Hour Four — The Snail Race", 28
+  paragraphs via the house converter), `segments.en` gains
+  the Chronicler's 825 s master (`carnival-stories-hour-04.mp3`)
+  + its Ligera twin, the per-book read-along gains EN ch. "4"
+  (paragraph 99.75%, word-level 97.81% base int8), the
+  library summary regenerated (`chaps.en[3]` 1→0, `segs.en`
+  [[1,0,965],[4,1,825]]), changelog v70. The EN narration
+  was synthesized for this release (script provenance
+  1,960 == 1,960 words, verified before synthesis) after
+  Victor's seal waiver released it. ES side identical to
+  post-69. Pushes: binaries `2c602a6` (browser), content
+  `f0693c6`, stamp `ebdd4a4`; deploy-verify 70 — Firebase
+  127 s, GitHub 143 s, both doors live, served bytes checked
+  on both doors (hour-04 exactly 13,219,940 B; ES
+  untouched). Fingerprint rows 80–82 owe the real-phone
+  EN pass.
+- **Shell 69 (Carnival Stories — Hora Cuatro in Spanish):**
+  `chapters.es[3]` live («La carrera de caracoles», 28
+  paragraphs via the house converter), `segments.es` gains
+  the Chronicler's 868 s master (`carnival-stories-hora-04.mp3`)
+  + its Ligera twin, the per-book read-along gains ES ch. "4"
+  (paragraph 99.69%, word-level 97.35% base int8), the
+  library summary regenerated (`chaps.es[3]` 1→0, `segs.es`
+  [[1,0,975],[4,1,868]]), the test56 Z4 pin moved to "2 of 7",
+  changelog v69. Horas 2–3 stand `coming:true`; the EN side
+  is byte-identical. Victor pulled the release forward from
+  Jan 27 with his seal waived (pull-down clause) and ruled
+  the Hora Cuatro slot at 20:00. Pushes: binaries `a50c528`
+  (browser), content `62c1b91`, stamp `3f40d82`;
+  deploy-verify 69 — Firebase 111 s, GitHub 158 s, both
+  doors live, served bytes checked on both doors (hora-04
+  exactly 13,903,460 B). Fingerprint rows 77–79 owe the
+  real-phone ES pass.
 - **Shell 68 (Carnival Stories — Hour One in English):**
   the English side of Carnival Stories opens: `chapters.en[0]`
   live (80 paragraphs via the house converter), `segments.en`

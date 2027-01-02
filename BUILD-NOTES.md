@@ -9974,3 +9974,151 @@ provenance (2,311 == 2,311 body words), verified before synthesis.
   Fingerprint rows 74–76 owe the real-phone pass: Hour One in
   English on the shelf, EN playback end to end, EN read-along
   at 1.25×.
+
+# Shell 69 — Carnival Stories: Hora Cuatro abre en español (2027-01-01)
+
+Victor pulled this release forward from the Jan 27 slot at 19:53,
+waiving his personal seal with a pull-down clause ("push it and we
+pull it down later if we dont like it"), and at 20:00 ruled the
+slot question the first build stopped on: the tale publishes as
+**Hora Cuatro** — the sealed package and the already-recorded
+Spanish narration both place it at `chapters.es[3]` («Hora
+Cuatro. La carrera de caracoles.»); Horas Dos y Tres stand «En
+camino» and stay that way. ES first, for the players; the English
+flip follows immediately as shell 70, per his priority note.
+
+## The change, exactly
+
+- `docs/carnival-stories.book.json`: `chapters.es[3]` live —
+  «La carrera de caracoles», 28 paragraphs + 1 scene break of
+  HTML via the house converter from the ES final; `segments.es`
+  gains chapter 4 (868 s, `carnival-stories-hora-04.mp3`). EN
+  chapters and segments byte-identical to shell 68's package
+  (structural diff, verified); Horas 2–3 still `coming:true`.
+- `docs/readalong/carnival-stories.json`: the `en` section and
+  ES ch. "1" byte-identical; ES ch. "4" lands (paragraph
+  timings, char-proportion-v1: 1,922/1,928 script words matched,
+  99.69% — only the spoken announcement unmatched, by design).
+- `docs/readalong-words/carnival-stories-es-4.json`: word-level,
+  faster-whisper base int8, beam 1: 97.35% directly matched,
+  monotonic, 28/28 paragraphs (46,672 B).
+- Binaries (browser leg, in the repo before the text pushes,
+  commit `a50c528`): `carnival-stories-hora-04.mp3`
+  (13,903,460 B, md5-identical to the producer master) + its
+  Ligera twin (6,942,831 B, 64 kbps mono 24 kHz).
+- `docs/library.json`: the Carnival summary regenerated from
+  the package by the derivation script — `chaps.es[3]` 1→0,
+  `segs.es` [[1,0,975]] → [[1,0,975],[4,1,868]]; the carnival
+  entry is the only one that changed (proven).
+- `harness/test56.js`: the Z4 pin moved with the data (house
+  precedent, shells 63/66) — the Carnival serial line now reads
+  "2 of 7" from its flags alone.
+- Version trio stamped 68 → 69; changelog v69 prepended,
+  bilingual (changelog law).
+
+## Verification
+
+- Rig: **1,807 pass / 0 fail across 27 suites**, run twice on
+  the staged post-69 tree in Phase A and once more on the
+  assembled tree in the fire leg; size pin OK.
+- Spoiler sweep over every new text surface: zero hits.
+- Pushes: content `62c1b91` (package, read-along, word file,
+  library, campaign, test56 pin), stamp trio `3f40d82`
+  (version.json + the three faces; the version.json push fired
+  the Firebase mirror).
+- deploy-verify 69: **Firebase Hosting live after 111 s,
+  GitHub Pages after 158 s — BOTH DOORS LIVE at shell 69.**
+- Served bytes, checked on BOTH doors after the doors settled:
+  `chapters.es[3]` carries 11,105 chars of HTML with no
+  `coming` flag; `segments.es` = ch. 1 (975) + ch. 4 (868,
+  `carnival-stories-hora-04.mp3`); the hora-04 segment serves
+  at exactly 13,903,460 B (Content-Range total, both doors);
+  the per-book read-along serves ES keys "1" and "4"; the es-4
+  word file returns 200.
+
+## The phase's honesty
+
+- **The fire leg took two attempts.** The first (evening)
+  content push met a timed-out approval card and stopped with
+  nothing pushed — remote head verified unchanged at the
+  binary commits. Victor ordered the re-run at 21:31 with his
+  phone in hand; both cards were approved promptly and the leg
+  ran clean.
+- The rig proves the flip's shape, not the listening.
+  Fingerprint rows 77–79 owe the real-phone pass: Hora Cuatro
+  on the shelf, ES playback end to end, ES read-along at 1.25×.
+
+# Shell 70 — Carnival Stories: Hour Four arrives in English (2027-01-01)
+
+The English flip of Hora Cuatro, immediately behind the Spanish
+(shell 69) per Victor's priority note: "Don't lag on the
+English — it's my favorite, even though the campaign is in
+Spanish and that's priority for the players." The EN text is
+production-gated SHIP and mirrors the sealed ES beat for beat;
+the Chronicler's EN master was synthesized for this release
+(the seal waiver released it) and carries word-for-word script
+provenance (1,960 == 1,960 body words), verified before
+synthesis.
+
+## The change, exactly
+
+- `docs/carnival-stories.book.json`: `chapters.en[3]` live —
+  "Hour Four — The Snail Race", 28 paragraphs + 1 scene break
+  of HTML via the house converter from the EN final;
+  `segments.en` gains chapter 4 (825 s,
+  `carnival-stories-hour-04.mp3`). ES chapters and segments
+  identical to the post-69 package (structural diff,
+  verified); Hours 2–3 still "On its way".
+- `docs/readalong/carnival-stories.json`: the `es` section
+  byte-identical to post-69; EN ch. "4" lands (paragraph
+  timings, char-proportion-v1: 1,960/1,965 script words
+  matched, 99.75% — only the spoken announcement unmatched,
+  by design).
+- `docs/readalong-words/carnival-stories-en-4.json`:
+  word-level, faster-whisper base int8, beam 1: 97.81%
+  directly matched, monotonic, 28/28 paragraphs (47,066 B).
+  ES side measured 97.35% — parity confirmed.
+- Binaries (browser leg, in the repo before the text pushes,
+  commit `2c602a6`): `carnival-stories-hour-04.mp3`
+  (13,219,940 B, md5-identical to the producer master) + its
+  Ligera twin (6,601,071 B, 64 kbps mono 24 kHz).
+- `docs/library.json`: the Carnival summary regenerated from
+  the package by the derivation script — `chaps.en[3]` 1→0,
+  `segs.en` [[1,0,965]] → [[1,0,965],[4,1,825]]; the carnival
+  entry is the only one that changed vs post-69 (proven).
+- Version trio stamped 69 → 70; changelog v70 prepended,
+  bilingual (changelog law).
+
+## Verification
+
+- Rig: **1,807 pass / 0 fail across 27 suites** on the staged
+  post-70 tree in Phase A (twice, identical) and once more on
+  the assembled tree in the fire leg; size pin OK.
+- Spoiler sweep over every new text surface: zero hits.
+- Pushes: content `f0693c6` (package, read-along, word file,
+  library, campaign), stamp trio `ebdd4a4` (version.json +
+  the three faces; the version.json push fired the Firebase
+  mirror).
+- deploy-verify 70: **Firebase Hosting live after 127 s,
+  GitHub Pages after 143 s — BOTH DOORS LIVE at shell 70.**
+- Served bytes, checked on BOTH doors after the doors
+  settled: `chapters.en[3]` carries 11,166 chars of HTML with
+  no `coming` flag; `segments.en` = ch. 1 (965) + ch. 4 (825,
+  `carnival-stories-hour-04.mp3`); the hour-04 segment serves
+  at exactly 13,219,940 B (Content-Range total, both doors);
+  the per-book read-along serves EN keys "1" and "4"; the
+  en-4 word file returns 200. The ES side is untouched:
+  `chapters.es[3]` still live (11,105 chars) and
+  `segments.es` unchanged at ch. 1 (975) + ch. 4 (868).
+
+## The phase's honesty
+
+- The EN narration did not exist before this production run:
+  it had been held for Victor's seal, and his waiver released
+  it. The synthesis ran in parallel with the ES build so the
+  English flip could follow the Spanish with no lag, exactly
+  as ordered.
+- The rig proves the flip's shape, not the listening.
+  Fingerprint rows 80–82 owe the real-phone pass: Hour Four
+  in English (render/language-switch landing), EN playback
+  end to end, EN read-along at 1.25×.

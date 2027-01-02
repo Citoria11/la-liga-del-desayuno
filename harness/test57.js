@@ -18,11 +18,11 @@
      Books without a prologue read exactly as before.
    L Listen Together — a guest's target is clamped to the
      segment's own duration, so an overshooting snapshot can
-     no longer seek past the end and churn. (The audit's
-     host-rate publishing was NOT adopted: Phase 26 pinned
-     the room rate-free — each device's speed is its own —
-     and test40's R23 guards it; the clamp plus the watchdog
-     carry the audit's confirmed mechanisms.)
+     no longer seek past the end and churn. (Shell 71 weighed
+     the audit's host-rate publishing and did not adopt it —
+     Phase 26's rate-free room stood then. Shell 72 reverses
+     that on Victor's ruling; test58 carries the room-rate
+     suite, and L7 below now asserts the NEW rule.)
    W the stall watchdog (shelfx.js, Split Step 5) — a
      mid-stream hang fires neither `error` nor `ended`; the
      watchdog re-runs the source walk at the frozen position
@@ -139,20 +139,19 @@ function pickChapter(h, n) {
     s.eq(W.clamp(-5, { duration: 10 }), 0, 'L4 ...and at zero below');
     s.eq(W.clamp(50, {}), 50, 'L5 no declared duration, no clamp');
     s.eq(W.clamp(50, null), 50, 'L6 no segment, no clamp');
-    /* Phase 26's pin, reaffirmed in 57: the room stays
-       rate-free — each device's speed is its own choice, and
-       the heartbeat + drift nudges bound the divergence. The
-       audit's host-rate proposal was weighed and not adopted;
-       the clamp and the watchdog carry its confirmed fixes. */
+    /* Shell 72 (Victor's ruling, 2027-01-01): the room DOES
+       carry the host's rate now — Phase 26's rate-free pin,
+       reaffirmed here in shell 71, is reversed. L7 asserts the
+       new rule; the full room-rate suite lives in test58. */
     win.__p29Test.play.start(TORRE, 0);
     await h.tick(300);
+    win.__p26Test.speed.set(1.25);
     LT.host();
     await h.tick(120);
-    h.audio.playbackRate = 1.25;
     LT.publish();
     const writes = h.fbLog.filter(e => e.path.indexOf('rooms/') === 0);
     const last = writes[writes.length - 1];
-    s.check(last && last.data && !('rate' in last.data), 'L7 the room carries no rate — the choice stays this device\'s alone');
+    s.check(last && last.data && last.data.rate === 1.25, 'L7 the room carries the host\'s rate — rooms follow the host\'s speed (shell 72)');
     LT.end();
     h.dom.window.close();
   }

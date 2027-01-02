@@ -484,6 +484,31 @@ function ltClamp(pos, seg){
   const dur=seg? (seg.duration||0) : 0;
   return dur>0? Math.max(0, Math.min(pos, dur)) : Math.max(0, pos);
 }
+/* Phase 58 (Victor's ruling, 2027-01-01): rooms follow the
+   HOST's speed — a deliberate reversal of Phase 26's rate-free
+   room. The host publishes its playback rate in the room state
+   (ltState/ltPublish, index.html); a synced guest plays at it
+   (ltApplyRoom), projects with it (ltExpected), and drifts
+   around it (ltDriftTick via ltBase). ltRateOf reads a room
+   doc's published rate and validates it against the house list
+   (SPEED_RATES, index.html) — a pre-72 doc carries none and
+   reads as 1×, the rate the old projection silently assumed.
+   ltBase is THIS device's working base: a synced guest's base
+   is the host's rate; everyone else's — the host, a solo
+   listener, a stepped-out guest — is their own speedBase().
+   Leaving a room, or the room ending, restores the listener's
+   own speed at the teardown/close seams, as it always has. */
+function ltRateOf(d){
+  const r=d? d.rate : 0;
+  return (typeof SPEED_RATES!=='undefined' && SPEED_RATES.indexOf(r)>=0)? r : 1;
+}
+function ltBase(){
+  try{
+    if(typeof LT!=='undefined' && LT.mode==='guest' && !LT.steppedOut && LT.room && !LT.room.closed)
+      return ltRateOf(LT.room);
+  }catch(e){}
+  return speedBase();
+}
 /* The stall watchdog: the narration element has an `error`
    handler (the source walk) and an `ended` handler, but a
    mid-stream hang — the GitHub door's NAT64 class, a route
@@ -524,3 +549,6 @@ window.__p57Test={
   clamp:ltClamp,
   stall:{ tick:stallTick, state:()=>({last:stallLast, since:stallSince, tries:stallTries, key:stallKey}) }
 };
+/* Test hooks (Phase 58): the room-rate seams — the published
+   rate's validation and this device's working base. */
+window.__p58Test={ rateOf:ltRateOf, base:ltBase };

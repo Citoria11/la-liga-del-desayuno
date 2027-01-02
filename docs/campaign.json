@@ -4,6 +4,20 @@
    "date": "2027-01-01",
    "notes": {
     "en": [
+     "Shared listening now follows the host: join a room and the narration plays at the room creator's speed, so everyone hears it together, at the same pace.",
+     "Your own speed is still yours — it comes back the moment you leave the room, and solo listening never changes."
+    ],
+    "es": [
+     "La escucha compartida ahora sigue al anfitrión: únete a una sala y la narración suena a la velocidad de quien la creó, para escucharla juntos y al mismo ritmo.",
+     "Tu velocidad sigue siendo tuya: vuelve en cuanto sales de la sala, y la escucha en solitario no cambia."
+    ]
+   },
+   "v": 72
+  },
+  {
+   "date": "2027-01-01",
+   "notes": {
+    "en": [
      "The reader's steps learned the map's manners: Next and Back now walk only on chapters already published, and the chapter list marks the ones still on their way.",
      "Shared listening holds steadier: if a stream stalls mid-chapter, the player now recovers on its own instead of freezing — and the room with it.",
      "Small polish: the Guide's pages count themselves the way their titles do (the Prologue stands unnumbered), and La Torre's later chapters wear their full names in the player."

@@ -232,9 +232,17 @@ async function openPanel(h) {
     const paraBack = win.__p29Test.find.para(0, 100);
     s.eq(paraBack, paraFull, 'R22 the paragraph under a given second is the same at either weight');
 
-    /* a room never hears about the rate */
+    /* R23 REVERSED in part (Victor's ruling, 2027-01-01 — shell
+       72): the room now DOES hear about the host's playback
+       speed — ltState publishes it, ltPublish carries it, and
+       guests follow it; Phase 26's rate-free room is gone.
+       What the room still never hears about is the DATA rate:
+       Calidad/Ligera stays this device's alone, and the LT
+       source never touches S.rate. */
     const ltRegion = html.slice(html.indexOf('function ltState(){'), html.indexOf('function ltOnSegment()'));
-    s.check(ltRegion.length > 100 && !/rate/i.test(ltRegion), 'R23 ltState/ltPublish carry no rate — the choice is this device\'s alone');
+    s.check(ltRegion.length > 100 && /rate:speedBase\(\)/.test(ltRegion) && /rate:st\.rate/.test(ltRegion),
+      'R23 ltState publishes the host\'s playback rate and ltPublish carries it — rooms follow the host\'s speed (Victor\'s ruling, 2027-01-01)');
+    s.check(!/S\.rate\b/.test(ltRegion), 'R23b the room still never hears about the data rate — Calidad/Ligera stays this device\'s alone');
   }
 
   /* the road chooses for the session — and only for the session */

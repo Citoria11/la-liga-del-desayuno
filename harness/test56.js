@@ -224,7 +224,7 @@ async function toShelf(h, id) {
     const g = h.doc.querySelector('#bkd-' + GUIA + ' .serialline');
     s.check(!!g && g.textContent.includes('2') && g.textContent.includes('6'), 'Z3 the Guía\'s serial line reads 2 of 6 from its flags alone');
     const c = h.doc.querySelector('#bkd-' + CARN + ' .serialline');
-    s.check(!!c && c.textContent.includes('1') && c.textContent.includes('7'), 'Z4 Carnival Stories reads 1 of 7 from its flags alone');
+    s.check(!!c && c.textContent.includes('2') && c.textContent.includes('7'), 'Z4 Carnival Stories reads 2 of 7 from its flags alone');
     s.eq(h.win.eval('ambSets().length'), 5, 'Z5 the ambience registry stands complete from summaries (taberna + the Guía\'s three + Carnival\'s one)');
     s.check(h.doc.body.textContent.includes('Sigue donde ibas') || !!h.doc.querySelector('.railcard, .rail'),
       'Z6 the continue rail renders against the stub\'s segment triples');

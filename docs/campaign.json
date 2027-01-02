@@ -4,6 +4,22 @@
    "date": "2027-01-01",
    "notes": {
     "en": [
+     "The reader's steps learned the map's manners: Next and Back now walk only on chapters already published, and the chapter list marks the ones still on their way.",
+     "Shared listening holds steadier: if a stream stalls mid-chapter, the player now recovers on its own instead of freezing — and the room with it.",
+     "Small polish: the Guide's pages count themselves the way their titles do (the Prologue stands unnumbered), and La Torre's later chapters wear their full names in the player."
+    ],
+    "es": [
+     "Los pasos del lector aprendieron las maneras del mapa: Siguiente y Atrás ahora caminan solo por capítulos ya publicados, y la lista de capítulos marca los que siguen en camino.",
+     "La escucha compartida se sostiene mejor: si una transmisión se detiene a mitad de capítulo, el reproductor ahora se recupera solo en lugar de quedarse congelado — y la sala con él.",
+     "Pulido fino: las páginas de la Guía se cuentan como dicen sus títulos (el Prólogo va sin número), y los capítulos finales de La Torre llevan su nombre completo en el reproductor."
+    ]
+   },
+   "v": 71
+  },
+  {
+   "date": "2027-01-01",
+   "notes": {
+    "en": [
      "Hour Four arrives in English too: “The Snail Race”, told by the Chronicler, now reads and plays in both languages.",
      "The read-along travels with it: follow the race word by word as it plays."
     ],

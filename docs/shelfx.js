@@ -458,3 +458,69 @@ window.__instKit={
 try{
   if(typeof curTab==='function' && curTab()==='comunidad' && document.getElementById('instSlot')) shelfxRenderInstall();
 }catch(e){}
+
+/* Phase 57 (Split Step 5): the narration's resilience kit lives
+   here — Listen Together's position helpers (moved from
+   index.html, which stands at its size pin) and the stall
+   watchdog. Everything is reached at event time, through the
+   shared script scope, the lazy way this file always has. */
+function ltRoomLink(code){ try{ return location.origin+location.pathname+'?room='+code; }catch(e){ return '?room='+code; } }
+function ltAtMs(d){
+  if(!d) return 0;
+  if(d.at) return d.at;
+  const u=d.updatedAt; if(u==null) return 0;
+  if(typeof u==='number') return u;
+  if(typeof u.toMillis==='function') return u.toMillis();
+  if(u.seconds) return u.seconds*1000;
+  return 0;
+}
+/* A guest's target never lands past the segment's own end:
+   an overshooting snapshot used to seek past the end, fire
+   `ended`, advance, and be dragged back by the next snapshot —
+   stop/start churn at a chapter's tail. The package duration
+   is the segment's declared length; without one, the target
+   stands unclamped above zero. */
+function ltClamp(pos, seg){
+  const dur=seg? (seg.duration||0) : 0;
+  return dur>0? Math.max(0, Math.min(pos, dur)) : Math.max(0, pos);
+}
+/* The stall watchdog: the narration element has an `error`
+   handler (the source walk) and an `ended` handler, but a
+   mid-stream hang — the GitHub door's NAT64 class, a route
+   that neither answers nor refuses — fires NEITHER. Playback
+   froze forever, and in a Listen Together room the host kept
+   publishing the frozen position, so the whole room froze
+   with it. The watchdog ticks every 2 s: while the element
+   is playing (not paused, not ended) over a loaded segment,
+   a currentTime that has not advanced for 7 s is a hang —
+   recover by re-running the source walk (applySource) at the
+   frozen position, advancing the attempt exactly as the
+   error handler does; if the chain is exhausted, restart it
+   from the top (applySource itself steps over doors already
+   marked down). At most 3 consecutive recoveries per segment;
+   any progress, pause, end, or segment change re-arms it. */
+let stallLast=-1, stallSince=0, stallTries=0, stallKey='';
+function stallTick(now){
+  try{
+    if(typeof audio==='undefined' || typeof P==='undefined') return;
+    now=now||Date.now();
+    if(!P.book || !P.queue || !P.queue.length){ stallLast=-1; return; }
+    if(audio.paused || audio.ended){ stallLast=-1; stallTries=0; return; }
+    const seg=P.queue[P.idx]; if(!seg){ stallLast=-1; return; }
+    const key=P.book.id+':'+S.lang+':'+P.idx;
+    if(key!==stallKey){ stallKey=key; stallTries=0; stallLast=-1; }
+    const ct=audio.currentTime||0;
+    if(stallLast<0 || Math.abs(ct-stallLast)>0.05){ stallLast=ct; stallSince=now; stallTries=0; return; }
+    if(now-stallSince<7000 || stallTries>=3) return;
+    stallTries++; stallSince=now;
+    P.attempt=(P.attempt||0)+1;
+    if(!applySource(seg, P.attempt, ct, true)){ P.attempt=0; applySource(seg, 0, ct, true); }
+  }catch(e){}
+}
+setInterval(()=>stallTick(), 2000);
+/* Test hooks (Phase 57): the clamp and the watchdog's state,
+   exposed the way the earlier phases expose theirs. */
+window.__p57Test={
+  clamp:ltClamp,
+  stall:{ tick:stallTick, state:()=>({last:stallLast, since:stallSince, tries:stallTries, key:stallKey}) }
+};

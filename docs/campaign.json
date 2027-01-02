@@ -4,6 +4,20 @@
    "date": "2027-01-01",
    "notes": {
     "en": [
+     "We fixed a strange sound in the English narration of Hour Four of Carnival Stories — the race now runs clean from start to finish.",
+     "The read-along for that hour was re-timed to the corrected recording, so the words still follow the voice."
+    ],
+    "es": [
+     "Se corrigió un sonido extraño en la narración en inglés de la Hora Cuatro de Cuentos del Carnaval: la carrera ahora suena limpia de principio a fin.",
+     "La lectura acompañada de esa hora se ajustó a la grabación corregida, para que las palabras sigan a la voz como siempre."
+    ]
+   },
+   "v": 73
+  },
+  {
+   "date": "2027-01-01",
+   "notes": {
+    "en": [
      "Shared listening now follows the host: join a room and the narration plays at the room creator's speed, so everyone hears it together, at the same pace.",
      "Your own speed is still yours — it comes back the moment you leave the room, and solo listening never changes."
     ],

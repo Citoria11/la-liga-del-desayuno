@@ -4455,7 +4455,7 @@ function ctlFill(b, ch){
     +'<div class="ctlbody">'
     /* Phase 23: a MANUAL segment change also arms a one-shot deferred (350ms) verification of the reader follow — the inline check was caught lost on a real phone (audio on ch. 2, text on ch. 1). Previous: past 8s restarts the segment; at its start, steps to the previous one. */
     + ctlSecHead('listen', t().secListen)
-    +'<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+(x.soon?' disabled':'')+'>'+esc(x.title)+(x.soon? ' · '+esc(t().soonTag):'')+'</option>').join('')+'</select></div>'
+    +'<div class="ctlrow"><select id="bkChap" aria-label="'+esc(t().chapter)+'">'+chaps.map(x=>'<option value="'+x.n+'"'+(x.n===ch?' selected':'')+(chSoon(x)?' disabled':'')+'>'+esc(x.title)+(chSoon(x)? ' · '+esc(t().soonTag):'')+'</option>').join('')+'</select></div>'
     /* Phase 26: the listening speed — all six rates as a segmented
        row in the comfort pills' family. It renders from the same
        S.speed as the player bar's pill; speedSync() keeps both
@@ -5424,25 +5424,26 @@ function renderReader(bookId, scrollTop){
   if(ch<1||ch>chaps.length){ ch=1; landPara=-1; }
   view={name:'reader', bookId, ch};
   const c=chaps[ch-1];
+  let pRel=0, nRel=0; chaps.forEach((x,i)=>{ if(chSoon(x)) return; if(i+1<ch) pRel=i+1; else if(i+1>ch && !nRel) nRel=i+1; });
   const segs=b.segments[S.lang]||[];
   const hasSeg=segs.some(s=>s.chapter===ch);
   const covR=coverOf(b);
   app.innerHTML='<div class="readerhead"><button class="btn back" id="bkBack">'+esc(t().back)+'</button>'
     +(covR? '<img class="readercover" id="rdCover" src="'+esc(imgW(covR))+'" alt="">' : '')
     +'<h2>'+esc(b.title[S.lang])+'</h2><div class="sub">'+esc(b.subtitle[S.lang])+'</div></div>'
-    +(()=>{ const pr=bookProgress(b); return '<div class="readerprog"><span>'+esc(t().chapter)+' '+ch+' '+esc(t().ofText)+' '+chaps.length+' \u00b7 '+pr.pct+'% '+esc(t().chapOfBook)+'</span><span class="rpbar" aria-hidden="true"><i style="width:'+pr.pct+'%"></i></span><button class="btn" id="rdMapBtn" type="button">\u2263 '+esc(t().chapMap)+'</button></div>'; })()
+    +(()=>{ const pr=bookProgress(b); const pro=/^(prólogo|prologue)\b/i; const cont=chaps.filter(x=>!pro.test(x.title||'')); const lbl=pro.test(c.title||'')? String(c.title||'').split(' — ')[0] : t().chapter+' '+(cont.indexOf(c)+1)+' '+t().ofText+' '+cont.length; return '<div class="readerprog"><span>'+esc(lbl)+' \u00b7 '+pr.pct+'% '+esc(t().chapOfBook)+'</span><span class="rpbar" aria-hidden="true"><i style="width:'+pr.pct+'%"></i></span><button class="btn" id="rdMapBtn" type="button">\u2263 '+esc(t().chapMap)+'</button></div>'; })()
     +'<div class="chapter-body'+comfortCls()+'" style="--fs:'+(1.06*FONTSTEPS[S.font])+'rem">'
     +((b.previously && b.previously[String(ch)] && b.previously[String(ch)][S.lang])
        ? '<div class="epigraph">'+esc(t().previously)+': '+esc(b.previously[String(ch)][S.lang])+'</div>' : '')
     +(chSoon(c)? '<div class="chapsoon"><div class="chapsoon-tag">'+esc(t().soonTag)+'</div><p>'+esc(t().soonLine)+'</p></div>' : c.html)+'</div>'
     +'<div class="reactrow hidden" id="reactRow"><button class="btn" id="reactBtn" type="button" aria-label="❤">❤ <span id="reactCount">0</span></button><span class="reactlbl">'+esc(t().reactLabel)+'</span></div>'
-    +'<div class="navrow">'+(ch>1? '<button class="btn" id="bkPrev">'+esc(t().prev)+'</button>':'<span></span>')
-    +(ch<chaps.length? '<button class="btn" id="bkNext">'+esc(t().next)+'</button>':'<span></span>')+'</div>'
+    +'<div class="navrow">'+(pRel? '<button class="btn" id="bkPrev">'+esc(t().prev)+'</button>':'<span></span>')
+    +(nRel? '<button class="btn" id="bkNext">'+esc(t().next)+'</button>':'<span></span>')+'</div>'
     +ostHTML(b)+gradeJumpHTML(b); /* Phase 20: Las voces left the reader for La partida (voicesSectionHTML) */
   document.getElementById('bkBack').onclick=renderShelf;
   const rmBtn=document.getElementById('rdMapBtn'); if(rmBtn) rmBtn.onclick=()=>openChapSheet(b);
-  const pv=document.getElementById('bkPrev'); if(pv) pv.onclick=()=>setChapter(b, ch-1);
-  const nx=document.getElementById('bkNext'); if(nx) nx.onclick=()=>setChapter(b, ch+1);
+  const pv=document.getElementById('bkPrev'); if(pv) pv.onclick=()=>setChapter(b, pRel);
+  const nx=document.getElementById('bkNext'); if(nx) nx.onclick=()=>setChapter(b, nRel);
   /* Every reader control now lives in the orb's panel (Phase 10):
      fill it for this chapter and show the orb — collapsed. */
   ctlFill(b, ch);
@@ -6634,19 +6635,9 @@ if('mediaSession' in navigator){
    publishes the playback state + ~5s heartbeat. A GUEST
    mirrors (~4s drift: rate nudge, hard seek past 4s); their
    play/pause steps OUT (Rejoin). */
-function ltRoomLink(code){ try{ return location.origin+location.pathname+'?room='+code; }catch(e){ return '?room='+code; } }
 function ltCodeGen(){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
 function ltCharOf(who){ return ((CAMP&&CAMP.characters)||[]).find(c=>c.id===who)||null; }
 function ltNameOf(who){ const c=ltCharOf(who); return c? c.name : t().guestName; }
-function ltAtMs(d){
-  if(!d) return 0;
-  if(d.at) return d.at;
-  const u=d.updatedAt; if(u==null) return 0;
-  if(typeof u==='number') return u;
-  if(typeof u.toMillis==='function') return u.toMillis();
-  if(u.seconds) return u.seconds*1000;
-  return 0;
-}
 function ltExpected(d){
   if(!d) return 0;
   const base=d.pos||0;
@@ -6761,7 +6752,7 @@ function ltApplyRoom(d){
   }
   const queue=(book.segments[d.lang]||[]).slice().sort((a,b)=> a.chapter-b.chapter || a.index-b.index);
   if(!queue.length || !queue[d.seg]){ renderLT(); return; }
-  const expected=ltExpected(d);
+  const expected=ltClamp(ltExpected(d), queue[d.seg]);
   const key=book.id+':'+d.lang+':'+d.seg;
   if(LT.appliedKey!==key || !P.book || P.book.id!==book.id){
     LT.appliedKey=key;
@@ -6786,8 +6777,9 @@ function ltDriftTick(){
      would have silently overridden a guest's own speed.) */
   const base=speedBase();
   if(!d.playing || audio.paused){ if(audio.playbackRate!==base) audio.playbackRate=base; return; }
-  const gap=ltExpected(d)-(audio.currentTime||0);
-  if(Math.abs(gap)>4){ try{ audio.currentTime=ltExpected(d); }catch(e){} audio.playbackRate=base; }
+  const exp=ltClamp(ltExpected(d), P.queue[P.idx]);
+  const gap=exp-(audio.currentTime||0);
+  if(Math.abs(gap)>4){ try{ audio.currentTime=exp; }catch(e){} audio.playbackRate=base; }
   else if(Math.abs(gap)>1.5){ audio.playbackRate= gap>0? base*1.05 : base*0.95; }
   else if(Math.abs(gap)<0.3){ audio.playbackRate=base; }
 }
@@ -8947,7 +8939,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
 });
 
 /* Phase 15 (Part B): the shell updates ITSELF — version.json (cache:'no-store', never SW-cached) is checked against the baked-in version on load and on every return to the tab. Server newer: reload ONCE (loop guard: a sessionStorage flag keyed to the target). Offline or failed: silence. */
-const SHELL_VERSION=70;
+const SHELL_VERSION=71;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

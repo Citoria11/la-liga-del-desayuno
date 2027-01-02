@@ -5898,7 +5898,7 @@ document.getElementById('pFind').onclick=()=>{ findInBook(); };
 document.getElementById('pChaps').onclick=()=>{ if(P.book) openChapSheet(P.book); };
 const seekEl=document.getElementById('pSeek');
 seekEl.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=(seekEl.value/100)*audio.duration; });
-/* Playback speed (Phase 26): the rate belongs to #audio ALONE (#music/#amb/clips untouched; nothing sets preservesPitch=false). S.speed persists; loadSegment stamps it on every load; setSpeed applies at once. Two faces via speedSync(). LT: LOCAL. */
+/* Playback speed (Phase 26): the rate belongs to #audio ALONE (#music/#amb/clips untouched; nothing sets preservesPitch=false). S.speed persists; loadSegment stamps it on every load; setSpeed applies at once. Two faces via speedSync(). LT: HOST'S */
 function speedBase(){ return SPEED_RATES.indexOf(S.speed)>=0? S.speed : 1; }
 function speedText(r){ return String(r)+'×'; }
 function applySpeed(){ audio.playbackRate=speedBase(); }
@@ -6643,18 +6643,18 @@ function ltExpected(d){
   const base=d.pos||0;
   if(!d.playing) return base;
   const at=ltAtMs(d); if(!at) return base;
-  return base + Math.max(0, (Date.now()-at)/1000);
+  return base + Math.max(0, (Date.now()-at)/1000)*ltRateOf(d);
 }
 function ltState(){
   if(!P.book || !P.queue.length) return {book:null, lang:S.lang, seg:0, chapter:null, pos:0, playing:false};
   const seg=P.queue[P.idx];
   return {book:P.book.id, lang:S.lang, seg:P.idx, chapter:seg? seg.chapter : null,
-          pos:Math.floor(audio.currentTime||0), playing:!audio.paused && !audio.ended};
+          pos:Math.floor(audio.currentTime||0), playing:!audio.paused && !audio.ended, rate:speedBase()};
 }
 function ltPublish(){
   if(LT.mode!=='host' || !LT.code) return;
   const st=ltState();
-  const data={book:st.book, lang:st.lang, seg:st.seg, chapter:st.chapter, pos:st.pos,
+  const data={book:st.book, lang:st.lang, seg:st.seg, chapter:st.chapter, pos:st.pos, rate:st.rate,
     playing:st.playing, at:Date.now(), hostName:identityName(), hostUid:FB.uid||'', closed:false,
     updatedAt:(typeof firebase!=='undefined' && firebase.firestore && firebase.firestore.FieldValue)
       ? firebase.firestore.FieldValue.serverTimestamp() : Date.now()};
@@ -6691,9 +6691,9 @@ function ltTeardown(){
   ltStopTimers();
   LT.mode=null; LT.code=null; LT.room=null; LT.members={};
   LT.steppedOut=false; LT.closedSeen=false; LT.appliedKey=null; LT.justClosed=false;
-  /* Phase 26: leaving a room returns the element to the listener's
-     own base rate, not to a hardcoded 1× — solo listening resumes
-     at the speed they chose. */
+  /* Leaving a room returns the element to the listener's own
+     base rate (Phase 26; Phase 58 kept the restore and reversed
+     only the room's rate-free middle). */
   if(audio.playbackRate!==speedBase()) audio.playbackRate=speedBase();
 }
 function ltHostStart(){
@@ -6765,17 +6765,17 @@ function ltApplyRoom(d){
     if(d.playing && audio.paused && !S.muted) audio.play().catch(()=>{});
     if(!d.playing && !audio.paused) audio.pause();
   }
+  if(d.playing) audio.playbackRate=ltRateOf(d);
   renderLT();
 }
 function ltDriftTick(){
   if(LT.mode!=='guest' || LT.steppedOut || !LT.room || LT.room.closed) return;
   const d=LT.room;
-  /* Phase 26: the discipline works AROUND the guest's chosen
-     base rate — the nudge is base×1.05 / base×0.95, the settled
-     rate is the base itself, and the hard-seek threshold (4 s)
-     is unchanged. (Pre-26 the constants were absolute, which
-     would have silently overridden a guest's own speed.) */
-  const base=speedBase();
+  /* Phase 58: the discipline works around ltBase() — a synced
+     guest's base is the HOST's published rate (Victor's ruling:
+     rooms follow the host's speed; Phase 26's rate-free room
+     reversed). Nudges ±5% of base, hard seek past 4 s. */
+  const base=ltBase();
   if(!d.playing || audio.paused){ if(audio.playbackRate!==base) audio.playbackRate=base; return; }
   const exp=ltClamp(ltExpected(d), P.queue[P.idx]);
   const gap=exp-(audio.currentTime||0);
@@ -6786,6 +6786,7 @@ function ltDriftTick(){
 function ltGuestClosed(){
   LT.closedSeen=true;
   if(!audio.paused) audio.pause();
+  audio.playbackRate=speedBase();
   renderLT();
 }
 /* The guest's own play/pause never drives the room. Pressing
@@ -6799,7 +6800,7 @@ function ltGuestPlayPress(){
   if(LT.steppedOut){ ltRejoin(); return true; }
   if(!audio.paused){ LT.steppedOut=true; audio.pause(); renderLT(); return true; }
   if(LT.room && LT.room.playing){ unmuteForPlay(); ltApplyRoom(LT.room); }
-  else { LT.steppedOut=true; unmuteForPlay(); audio.play().catch(()=>{}); }
+  else { LT.steppedOut=true; unmuteForPlay(); audio.playbackRate=speedBase(); audio.play().catch(()=>{}); }
   renderLT();
   return true;
 }
@@ -8939,7 +8940,7 @@ document.getElementById('footNote').addEventListener('click', e=>{
 });
 
 /* Phase 15 (Part B): the shell updates ITSELF — version.json (cache:'no-store', never SW-cached) is checked against the baked-in version on load and on every return to the tab. Server newer: reload ONCE (loop guard: a sessionStorage flag keyed to the target). Offline or failed: silence. */
-const SHELL_VERSION=71;
+const SHELL_VERSION=72;
 let shellReloads=0, shellCheckBusy=false;
 function shellReload(){ shellReloads++; try{ location.reload(); }catch(e){} }
 function checkShellUpdate(){

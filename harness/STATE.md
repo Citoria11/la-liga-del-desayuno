@@ -5,8 +5,26 @@ re-teach what this file should say, fix this file.
 
 ## Now
 
-- **Shell 72**. The number lives ONLY in `version.json`;
+- **Shell 73**. The number lives ONLY in `version.json`;
   stamp it, never hand-edit the faces (below).
+- **Shell 73 (hotfix — the Hour Four hum, removed):**
+  data-only swap riding the corrected EN audio (commit
+  `f1cc944`). The scene-break block `Narrator: ---` in the
+  synthesis script had rendered as a 5.1 s voiced hum in
+  «The Snail Race» (43.3–48.4 s); the corrected master
+  (821.04 s) was surgically edited and its read-along
+  regenerated from it — never reused. Package segments.en
+  ch.4 duration 825 → 821 (single-leaf diff); the per-book
+  read-along diff is confined to `en["4"]`; library.json
+  regenerated ([4,1,825] → [4,1,821]); changelog v73. No
+  code changed. Rig 1,873/0 across 29 suites. Pushes:
+  content `1eb1f9f`, stamp `3937f15`; deploy-verify 73 —
+  Firebase 111 s, GitHub 173 s, both doors live, all
+  served-byte checks pass on both doors (hour-04 exactly
+  13,137,837 B; ES untouched). Fingerprint row 88 owes
+  the real-phone listen across the repaired window.
+  Prevention: the boundary-audit gate (production log,
+  incident entry 2027-01-01).
 - **Shell 72 (rooms follow the host's speed):** Victor's
   ruling of 2027-01-01, reversing Phase 26's rate-free room
   that shell 71 preserved. The host publishes its playback
